@@ -10,10 +10,9 @@ import { defineConfig, devices } from "@playwright/test";
  * para que o Playwright use sua resolução padrão.
  */
 function resolveChromiumPath(): string | undefined {
-  const candidates = [
-    process.env.PW_CHROMIUM_PATH,
-    "/chromium-1194/chrome-linux/chrome",
-  ].filter((value): value is string => Boolean(value));
+  const candidates = [process.env.PW_CHROMIUM_PATH, "/chromium-1194/chrome-linux/chrome"].filter(
+    (value): value is string => Boolean(value),
+  );
 
   return candidates.find((candidate) => existsSync(candidate));
 }
@@ -25,6 +24,7 @@ export default defineConfig({
   testDir: "./tests/visual",
   snapshotDir: "./tests/visual/__screenshots__",
   fullyParallel: false,
+  updateSnapshots: "none",
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
@@ -47,7 +47,17 @@ export default defineConfig({
     launchOptions: chromiumPath ? { executablePath: chromiumPath } : undefined,
   },
   webServer: {
-    command: "bun run dev",
+    // Snapshot/navigation fixtures use the labeled demo catalog, never production data.
+    // Opt in to a live backend explicitly when verifying deployed account integration.
+    env:
+      process.env.PW_LIVE_BACKEND === "1"
+        ? {}
+        : {
+            VITE_SUPABASE_URL: "",
+            VITE_SUPABASE_PUBLISHABLE_KEY: "",
+            VITE_SUPABASE_ANON_KEY: "",
+          },
+    command: `bun run dev --port ${new URL(BASE_URL).port || "8080"}`,
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120_000,
@@ -76,5 +86,4 @@ export default defineConfig({
       use: { viewport: { width: 1920, height: 1080 } },
     },
   ],
-
 });

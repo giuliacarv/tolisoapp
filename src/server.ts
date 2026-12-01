@@ -47,9 +47,60 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const requestUrl = new URL(request.url);
+      const accountFormPage = /^\/(?:entrar|criar-conta|recuperar-senha|redefinir-senha)\/?$/.test(
+        requestUrl.pathname,
+      );
+      // Old native GET submissions must not keep credentials in the rendered URL.
+      if (
+        accountFormPage &&
+        ["email", "password", "confirmPassword", "fullName", "acceptTerms"].some((key) =>
+          requestUrl.searchParams.has(key),
+        )
+      ) {
+        return new Response(null, {
+          status: 303,
+          headers: {
+            Location: requestUrl.pathname,
+            "Cache-Control": "private, no-store",
+            "Referrer-Policy": "no-referrer",
+          },
+        });
+      }
+      if (accountFormPage && request.method !== "GET" && request.method !== "HEAD") {
+        return new Response(
+          "O formulário ainda não está pronto. Recarregue a página e tente novamente.",
+          {
+            status: 405,
+            headers: {
+              Allow: "GET, HEAD",
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "private, no-store",
+              "Referrer-Policy": "no-referrer",
+            },
+          },
+        );
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      const pathname = new URL(request.url).pathname;
+      if (
+        /^\/(?:minha-conta|entrar|criar-conta|recuperar-senha|redefinir-senha|auth\/callback)(?:\/|$)/.test(
+          pathname,
+        ) ||
+        pathname.startsWith("/_serverFn")
+      ) {
+        const headers = new Headers(normalized.headers);
+        headers.set("Cache-Control", "private, no-store");
+        headers.set("Referrer-Policy", "no-referrer");
+        return new Response(normalized.body, {
+          status: normalized.status,
+          statusText: normalized.statusText,
+          headers,
+        });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

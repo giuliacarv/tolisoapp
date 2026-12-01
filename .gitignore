@@ -8,13 +8,17 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+/node_modules.full-stage/
 dist
 dist-ssr
 .output
 .vinxi
 .tanstack/**
 .nitro
+# Environment values are configured locally or in the independent host.
+.env
 *.local
+.netlify/
 
 # Wrangler / Cloudflare
 .wrangler/
