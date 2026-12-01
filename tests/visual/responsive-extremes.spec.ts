@@ -17,7 +17,16 @@ import { gotoStable, volatileRegions } from "./utils/stabilize";
  */
 
 /** Rotas com maior densidade de layout — onde overflow costuma nascer. */
-const ROUTES = ["/", "/ofertas", "/cupons", "/como-funciona"] as const;
+const ROUTES = [
+  "/",
+  "/ofertas",
+  "/cupons",
+  "/como-funciona",
+  "/favoritos",
+  "/creditos",
+  "/ajuda",
+  "/contato",
+] as const;
 
 /** Folga em px para absorver arredondamento sub-pixel do próprio navegador. */
 const OVERFLOW_TOLERANCE = 1;
