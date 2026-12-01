@@ -18,7 +18,7 @@ const SECTIONS: LegalSection[] = [
       "Dados de uso da conta: identificadores de produtos favoritos e até 12 produtos vistos recentemente, com a data da visualização.",
       "Contato: dados preenchidos no formulário demonstrativo não são transmitidos nem armazenados. O canal para solicitações sobre dados pessoais ainda não foi publicado.",
       "Dados técnicos: provedores de infraestrutura podem registrar endereço IP, navegador, dispositivo e eventos de autenticação ou acesso, conforme a configuração e as políticas aplicáveis.",
-      "Preferências salvas no seu próprio dispositivo: tema, filtros, favoritos e itens vistos recentemente.",
+      "Preferências salvas no seu próprio dispositivo: filtros, favoritos e itens vistos recentemente.",
     ],
   },
   {

@@ -30,7 +30,6 @@ const SECTIONS: LegalSection[] = [
       "Guardam escolhas feitas por você, no seu dispositivo, para que a experiência continue igual na próxima visita.",
     ],
     bullets: [
-      "Tema claro ou escuro.",
       "Filtros, ordenação e chips selecionados na busca.",
       "Favoritos e itens vistos recentemente.",
     ],

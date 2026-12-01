@@ -19,7 +19,7 @@ export function CatalogSearch(props: CatalogSearchProps) {
       formLabel="Buscar no catálogo de ofertas"
       inputId="busca-catalogo"
       inputLabel="Busque por produto, descrição, categoria ou loja"
-      placeholder="Busque por produto, categoria ou loja"
+      placeholder="Buscar produto ou loja"
     />
   );
 }

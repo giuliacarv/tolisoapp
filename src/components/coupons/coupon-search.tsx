@@ -19,7 +19,7 @@ export function CouponSearch(props: CouponSearchProps) {
       formLabel="Buscar cupons"
       inputId="busca-cupons"
       inputLabel="Busque por loja, título, descrição ou benefício"
-      placeholder="Busque por loja, título ou benefício"
+      placeholder="Buscar loja ou cupom"
     />
   );
 }

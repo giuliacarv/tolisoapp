@@ -92,7 +92,7 @@ export function SolDiscovery({
                 disabled={!hydrated}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder="Busque por produto, marca ou loja"
+                placeholder="Buscar produto ou loja"
                 className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
               />
             </div>

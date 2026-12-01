@@ -2,26 +2,18 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
- * Design system definition.
+ * Design System Solaris — identidade oficial do EconomizAI.
  *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
+ * Estética: laranja saturado de ação, tinta azul-marinho, fundo lavanda claro,
+ * cartões brancos com raio generoso, pílulas, tickets com recorte lateral e
+ * tipografia geométrica Poppins (sem serifas).
  *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Todas as cores utilizam formato oklch.
  */
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
-  --font-display: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -49,1592 +41,32 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
-  --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
-  --color-petrol: var(--petrol);
-  --color-petrol-bright: var(--petrol-bright);
   --color-amber: var(--amber);
   --color-ink: var(--ink);
-  --color-graphite: var(--graphite);
-  --color-offwhite: var(--offwhite);
   --color-saving: var(--saving);
   --color-discount: var(--discount);
-  --color-violet: var(--violet);
-  --color-violet-soft: var(--violet-soft);
-  --color-violet-bright: var(--violet-bright);
-  /*
-   * Escada de elevação (Soft Shadows).
-   * Blur entre 8px e 24px+, spread 0–4px e opacidades de 0.04 a 0.14 —
-   * sombras difusas e frias, nunca o "drop-shadow" duro padrão.
-   */
-  --shadow-hairline: 0 1px 2px rgb(11 11 12 / 0.04);
-  --shadow-soft: 0 1px 2px rgb(11 11 12 / 0.04), 0 8px 24px -12px rgb(11 11 12 / 0.14);
-  --shadow-lift: 0 2px 6px rgb(11 11 12 / 0.05), 0 16px 40px -16px rgb(11 11 12 / 0.16);
-  --shadow-float: 0 4px 10px rgb(11 11 12 / 0.06), 0 24px 56px -20px rgb(11 11 12 / 0.2);
-  --shadow-inset-hairline: inset 0 1px 0 rgb(255 255 255 / 0.6);
 
-  /* Curva de easing única do produto: saída rápida, chegada suave. */
+  --shadow-soft:
+    0 1px 2px oklch(0.22 0.055 268 / 0.05), 0 12px 32px -16px oklch(0.22 0.055 268 / 0.2);
+  --shadow-lift:
+    0 2px 6px oklch(0.22 0.055 268 / 0.06), 0 24px 52px -20px oklch(0.22 0.055 268 / 0.22);
+  --shadow-float:
+    0 8px 18px oklch(0.22 0.055 268 / 0.08), 0 40px 80px -28px oklch(0.22 0.055 268 / 0.26);
+
   --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Curva com leve "overshoot" — reservada a hover de cards e selos. */
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.44, 1);
-  /* Curva editorial lenta — entradas de conteúdo longas (reveal). */
-  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/*
- * Breakpoints por ponto de virada do CONTEÚDO, não por dispositivo.
- * - xs (22.5rem / 360px): menor largura em que o par "imagem + texto" dos
- *   cards cabe lado a lado; abaixo disso tudo empilha em coluna única.
- * - sm..2xl: mantidos nos valores padrão do Tailwind, já validados contra
- *   as faixas intermediárias (768–1023px e 1280–1535px).
- * - 3xl (120rem / 1920px): teto para telas ultrawide, onde o container
- *   para de crescer e passamos a distribuir espaço em vez de esticar linha.
- * Em rem para respeitar o zoom de fonte do sistema operacional.
- */
-@theme {
-  --breakpoint-xs: 22.5rem;
-  --breakpoint-3xl: 120rem;
-}
-
-:root {
-  /* Informa ao navegador quais controles nativos (scrollbar, inputs) usar. */
-  color-scheme: light;
-  --radius: 1rem;
-
-  --ink: oklch(0.16 0.004 285);
-  --graphite: oklch(0.22 0.004 285);
-  --offwhite: oklch(0.968 0.008 85);
-  --gold: oklch(0.75 0.075 82);
-  --gold-soft: oklch(0.88 0.045 85);
-  /*
-   * Azul-petróleo: acento secundário frio que contrabalança o ouro.
-   * Reservado a selos de desconto e realces de dado — nunca a ações primárias.
-   */
-  --petrol: oklch(0.52 0.062 210);
-  /* Par claro do petróleo, legível sobre superfícies de tinta em qualquer tema. */
-  --petrol-bright: oklch(0.82 0.07 205);
-  /* Âmbar legível sobre fundos claros — usado no estado "Validação pendente". */
-  --amber: oklch(0.58 0.105 74);
-  --saving: oklch(0.51 0.11 160);
-  --discount: oklch(0.6 0.15 22);
-  --violet: oklch(0.585 0.233 277);
-  --violet-soft: oklch(0.75 0.15 277);
-  --violet-bright: oklch(0.82 0.12 277);
-
-  --background: oklch(0.985 0.005 85);
-  --foreground: oklch(0.16 0.004 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.004 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0.004 285);
-  --primary: oklch(0.16 0.004 285);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.008 85);
-  --secondary-foreground: oklch(0.22 0.004 285);
-  --muted: oklch(0.955 0.008 85);
-  --muted-foreground: oklch(0.55 0.005 285);
-  --accent: oklch(0.75 0.075 82);
-  --accent-foreground: oklch(0.16 0.004 285);
-  --destructive: oklch(0.6 0.15 22);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.006 85);
-  --input: oklch(0.9 0.006 85);
-  --ring: oklch(0.75 0.075 82);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.16 0.004 285);
-
-  --foreground: oklch(0.968 0.008 85);
-  --card: oklch(0.22 0.004 285);
-  --card-foreground: oklch(0.968 0.008 85);
-  --popover: oklch(0.22 0.004 285);
-  --popover-foreground: oklch(0.968 0.008 85);
-  --primary: oklch(0.968 0.008 85);
-  --primary-foreground: oklch(0.16 0.004 285);
-  --secondary: oklch(0.26 0.004 285);
-  --secondary-foreground: oklch(0.968 0.008 85);
-  --muted: oklch(0.26 0.004 285);
-  --muted-foreground: oklch(0.7 0.005 285);
-  --accent: oklch(0.75 0.075 82);
-  --accent-foreground: oklch(0.16 0.004 285);
-  --destructive: oklch(0.65 0.15 22);
-  --destructive-foreground: oklch(0.99 0 0);
-  /*
-   * Verde/âmbar/vermelho de estado precisam clarear no tema escuro: os valores
-   * claros (L ~0.5) ficariam abaixo de 3:1 sobre a superfície de tinta.
-   */
-  --saving: oklch(0.76 0.13 162);
-  --amber: oklch(0.82 0.1 80);
-  --discount: oklch(0.72 0.15 25);
-  --petrol: oklch(0.78 0.075 205);
-  --petrol-bright: oklch(0.84 0.07 205);
-  --violet: oklch(0.78 0.18 277);
-  --violet-soft: oklch(0.65 0.2 277);
-  --violet-bright: oklch(0.85 0.12 277);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.75 0.075 82);
-}
-
-/* ---------------------------------------------------------------------------
- * Escala fluida (mobile-first)
- * Todos os degraus usam clamp(min, preferencial-em-vw, max) para escalar
- * continuamente de ~240px (smartwatch/dobrável fechado) até ultrawide,
- * eliminando saltos entre breakpoints. Os valores mínimos foram escolhidos
- * para preservar legibilidade (>= 0.8125rem em textos de corpo).
- * ------------------------------------------------------------------------ */
-:root {
-  --header-h: clamp(3.5rem, 3.1rem + 1.6vw, 4.5rem);
-
-  /* Tipografia */
-  --fs-micro: clamp(0.625rem, 0.6rem + 0.12vw, 0.6875rem);
-  --fs-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
-  --fs-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
-  --fs-base: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
-  --fs-lg: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  --fs-h3: clamp(1.125rem, 1.02rem + 0.5vw, 1.5rem);
-  --fs-h2: clamp(1.5rem, 1.15rem + 1.7vw, 2.5rem);
-  --fs-h1: clamp(1.875rem, 1.25rem + 3.2vw, 3.75rem);
-
-  /* Espaçamento vertical de seção e gutter horizontal */
-  --space-section: clamp(2.75rem, 1.8rem + 4.5vw, 6rem);
-  --gutter: clamp(0.875rem, 0.4rem + 2.2vw, 2rem);
-}
-
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  body {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    /* Nenhum elemento pode gerar rolagem horizontal; `clip` não cria
-       contexto de rolagem (ao contrário de `hidden`) e preserva
-       `position: sticky` do header. */
-    overflow-x: clip;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    overflow-x: clip;
-    /* Impede que iOS aumente a fonte na rotação para paisagem. */
-    -webkit-text-size-adjust: 100%;
-  }
-
-  /* Mídia nunca estoura o container pai. */
-  img,
-  svg,
-  video {
-    max-width: 100%;
-  }
-
-  /* Palavras longas (URLs, códigos de cupom, e-mails) quebram dentro do
-     container em vez de empurrar a largura da página em telas de ~280px. */
-  p,
-  li,
-  h1,
-  h2,
-  h3,
-  h4,
-  dd,
-  dt,
-  a {
-    overflow-wrap: anywhere;
-  }
-
-  /* Foco visível consistente em toda navegação por teclado. */
-  :focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
-}
-
-/* Utilitários fluidos reutilizáveis. */
-@utility text-fluid-micro {
-  font-size: var(--fs-micro);
-}
-@utility text-fluid-xs {
-  font-size: var(--fs-xs);
-}
-@utility text-fluid-sm {
-  font-size: var(--fs-sm);
-}
-@utility text-fluid-base {
-  font-size: var(--fs-base);
-}
-@utility text-fluid-lg {
-  font-size: var(--fs-lg);
-}
-@utility text-fluid-h3 {
-  font-size: var(--fs-h3);
-}
-@utility text-fluid-h2 {
-  font-size: var(--fs-h2);
-}
-@utility text-fluid-h1 {
-  font-size: var(--fs-h1);
-}
-
-/** Ritmo vertical padrão das seções (substitui py-20 sm:py-24). */
-@utility section-y {
-  padding-block: var(--space-section);
-}
-
-/** Área de toque mínima de 44x44px recomendada pela WCAG 2.5.5. */
-@utility touch-target {
-  min-height: 2.75rem;
-  min-inline-size: 2.75rem;
-}
-
-/**
- * Grade fluida orientada a conteúdo: quebra no ponto em que o card deixa de
- * ser legível (não em larguras de aparelhos específicos). O `--col-min`
- * define esse ponto de quebra e é ajustável por instância.
- */
-@utility grid-fluid {
-  display: grid;
-  gap: clamp(1rem, 0.6rem + 1.4vw, 1.5rem);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 16rem)), 1fr));
-}
-
-/**
- * Rede de segurança global para `prefers-reduced-motion`.
- *
- * Estratégia: em vez de remover as animações (o que quebraria componentes que
- * dependem de `animationend`, como os overlays do Radix), reduzimos a duração
- * a um valor imperceptível e zeramos atrasos. Efeitos puramente decorativos —
- * deslocamentos, brilhos e pulsos infinitos — são desligados de fato.
- */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-    scroll-behavior: auto !important;
-    /* Sem animação não há camada a promover; evita custo de composição. */
-    will-change: auto !important;
-  }
-
-  /* Neutraliza deslocamentos/rotações decorativas. */
-  .motion-safe-transform {
-    transform: none !important;
-  }
-
-  /* Esqueletos: mantêm a forma, mas param de pulsar. */
-  .animate-pulse {
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  /* Varredura de luz no hover: some por completo (é puro enfeite). */
-  .hover-sheen::after {
-    display: none !important;
-  }
-}
-
-/* Faixa do carrossel de logotipos: loop infinito baseado só em transform. */
-@keyframes marquee-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@utility marquee-track {
-  animation-name: marquee-scroll;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Sem movimento automático: o usuário rola horizontalmente se quiser. */
-  .marquee-track {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Camada premium: profundidade, vidro, tipografia editorial e movimento.
- * Tudo definido em tokens para evitar valores mágicos nos componentes.
- * ------------------------------------------------------------------------ */
-:root {
-  /* Gradientes de profundidade — sutis por definição (nunca "arco-íris"). */
-  --gradient-surface: linear-gradient(
-    to bottom right,
-    oklch(0.995 0.004 85),
-    oklch(0.972 0.008 85)
-  );
-  --gradient-ink: linear-gradient(to bottom right, oklch(0.2 0.004 285), oklch(0.13 0.004 285));
-  --gradient-gold: linear-gradient(to bottom right, oklch(0.82 0.07 85), oklch(0.71 0.08 78));
-
-  /*
-   * Superfície das ações primárias.
-   * No tema claro o CTA é uma peça de tinta profunda sobre fundo off-white; no
-   * escuro essa mesma peça desapareceria no fundo, então a ação passa a ser
-   * dourada sobre tinta — mantendo o mesmo peso hierárquico nos dois temas.
-   */
-  --gradient-cta: var(--gradient-ink);
-  --cta-foreground: var(--offwhite);
-
-  /* Halo dourado difuso usado atrás de seções de destaque. */
-  --gradient-halo: radial-gradient(
-    60% 60% at 50% 0%,
-    color-mix(in oklab, var(--gold) 22%, transparent),
-    transparent 70%
-  );
-
-  /* Vidro (Glassmorphism) — mesmos valores em todo o produto. */
-  --glass-bg: color-mix(in oklab, var(--card) 62%, transparent);
-  --glass-border: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --glass-blur: 16px;
-
-  /*
-   * Blocos internos de modais/painéis. No claro, o inset é mais escuro que o
-   * cartão; no escuro precisa ser mais CLARO, senão vira um "buraco" ilegível.
-   */
-  --panel-inset-bg: var(--background);
-  --panel-inset-muted-bg: var(--secondary);
-  --panel-inset-border: var(--color-border);
-
-  /* Escala 8pt: todo espaçamento deriva destes degraus. */
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2rem;
-  --space-6: 3rem;
-  --space-8: 4rem;
-}
-
-.dark {
-  --gradient-surface: linear-gradient(
-    to bottom right,
-    oklch(0.19 0.004 285),
-    oklch(0.15 0.004 285)
-  );
-
-  /*
-   * As faixas noir precisam continuar legíveis sobre um fundo já escuro:
-   * elevamos levemente a luminosidade para preservar a leitura de camadas.
-   */
-  --gradient-ink: linear-gradient(to bottom right, oklch(0.235 0.005 285), oklch(0.165 0.004 285));
-
-  /* Ação primária dourada — único elemento realmente luminoso da tela. */
-  --gradient-cta: var(--gradient-gold);
-  --cta-foreground: var(--ink);
-
-  --glass-bg: color-mix(in oklab, var(--card) 55%, transparent);
-  --glass-border: color-mix(in oklab, oklch(1 0 0) 14%, transparent);
-
-  --panel-inset-bg: color-mix(in oklab, var(--offwhite) 6%, var(--card));
-  --panel-inset-muted-bg: color-mix(in oklab, var(--offwhite) 10%, var(--card));
-  --panel-inset-border: color-mix(in oklab, var(--offwhite) 16%, transparent);
-}
-
-@layer base {
-  /* Hierarquia tipográfica: títulos densos e editoriais, corpo respirável. */
-  h1,
-  h2,
-  h3 {
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  h3 {
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  p,
-  li {
-    line-height: 1.65;
-  }
-}
-
-/** Bloco interno de modal/painel (resumos financeiros, listas de definição). */
-@utility panel-inset {
-  border: 1px solid var(--panel-inset-border);
-  background-color: var(--panel-inset-bg);
-}
-
-/** Variante de destaque do bloco interno (custo, saldo, avisos). */
-@utility panel-inset-muted {
-  border: 1px solid var(--panel-inset-border);
-  background-color: var(--panel-inset-muted-bg);
-}
-
-/** Superfície de vidro: transparência + blur + borda de 1px de baixa opacidade. */
-@utility glass-surface {
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  border: 1px solid var(--glass-border);
-}
-
-/**
- * Superfície da ação primária (botões "Resgatar", "Entrar", chips ativos).
- * Um único token controla os dois temas, garantindo o mesmo peso visual no
- * claro (tinta sobre off-white) e no escuro (ouro sobre tinta).
- */
-@utility cta-surface {
-  background-color: var(--ink);
-  background-image: var(--gradient-cta);
-  color: var(--cta-foreground);
-
-  /* No escuro a ação primária é dourada: um halo curto reforça a hierarquia
-     sem "acender" a interface. */
-  .dark & {
-    box-shadow: 0 10px 30px -14px color-mix(in oklab, var(--gold) 60%, transparent);
-  }
-}
-
-/** Fundo com gradiente neutro — profundidade sem ruído visual. */
-@utility surface-gradient {
-  background-image: var(--gradient-surface);
-}
-
-/** Halo dourado decorativo (usar em pseudo-container com overflow controlado). */
-@utility halo-gradient {
-  background-image: var(--gradient-halo);
-}
-
-/** Filete superior de luz — dá espessura física às superfícies claras. */
-@utility edge-highlight {
-  box-shadow: var(--shadow-soft), var(--shadow-inset-hairline);
-}
-
-/**
- * Interação premium: elevação discreta + sombra mais difusa no hover.
- * `transform` e `opacity` apenas — propriedades compostas na GPU.
- */
-@utility interactive-lift {
-  transition:
-    transform 0.3s var(--ease-premium),
-    box-shadow 0.3s var(--ease-premium),
-    border-color 0.3s var(--ease-premium),
-    background-color 0.3s var(--ease-premium),
-    color 0.3s var(--ease-premium);
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-float);
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
-}
-
-/**
- * Faixa de seção: quebra a monotonia do fundo único alternando uma superfície
- * levemente mais densa, delimitada por filetes que nascem e morrem em
- * transparente (evita a "linha de tabela" que barateia o layout).
- */
-@utility section-band {
-  position: relative;
-  background-image: var(--gradient-surface);
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    height: 1px;
-    background-image: linear-gradient(to right, transparent, var(--color-border), transparent);
-  }
-
-  &::before {
-    top: 0;
-  }
-
-  &::after {
-    bottom: 0;
-  }
-}
-
-/**
- * Brilho diagonal que atravessa a superfície no hover.
- * Fica sob o conteúdo (z-index 0) e nunca intercepta ponteiro.
- */
-@utility hover-sheen {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.45s var(--ease-premium);
-    background-image: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--gold) 12%, transparent),
-      transparent 55%
-    );
-  }
-
-  &:hover::after,
-  &:focus-visible::after {
-    opacity: 1;
-  }
-}
-
-/** Numeral/medalha em gradiente dourado, usado em índices de etapas. */
-@utility gold-medallion {
-  background-image: var(--gradient-gold);
-  color: var(--ink);
-  box-shadow: var(--shadow-soft);
-}
-
-/* ---------------------------------------------------------------------------
- * Animações de entrada escalonadas.
- * O elemento nasce oculto e revela quando ganha `data-revealed="true"`
- * (definido pelo IntersectionObserver do componente <Reveal />).
- * `--reveal-delay` permite o efeito cascata entre 50ms e 200ms por item.
- * ------------------------------------------------------------------------ */
-@keyframes reveal-rise {
-  from {
-    opacity: 0;
-    /* Deslocamento + micro-escala: a peça "chega" em vez de piscar. */
-    transform: translate3d(0, 24px, 0) scale(0.988);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@utility reveal {
-  opacity: 0;
-  will-change: opacity, transform;
-
-  &[data-revealed="true"] {
-    animation: reveal-rise 0.8s var(--ease-editorial) both;
-    animation-delay: var(--reveal-delay, 0ms);
-    /* Libera a camada de composição depois da entrada. */
-    will-change: auto;
-  }
-}
-
-/**
- * Cascata automática: aplique no CONTAINER e cada filho direto herda um
- * atraso de 70ms extra. Evita espalhar `style={{ animationDelay }}` pelos
- * componentes e mantém o ritmo idêntico em todas as grades.
- */
-@utility reveal-stagger {
-  & > * {
-    --reveal-delay: 0ms;
-  }
-  & > *:nth-child(2) {
-    --reveal-delay: 70ms;
-  }
-  & > *:nth-child(3) {
-    --reveal-delay: 140ms;
-  }
-  & > *:nth-child(4) {
-    --reveal-delay: 210ms;
-  }
-  & > *:nth-child(5) {
-    --reveal-delay: 280ms;
-  }
-  & > *:nth-child(6) {
-    --reveal-delay: 350ms;
-  }
-  & > *:nth-child(n + 7) {
-    --reveal-delay: 420ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Sem deslocamento: o conteúdo simplesmente já está visível. */
-  .reveal {
-    opacity: 1 !important;
-    animation: none !important;
-    transform: none !important;
-  }
-
-  .interactive-lift:hover {
-    transform: none !important;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Camada "Awwwards": ambiência, texturas finas e feedback de navegação.
- * Nada aqui introduz cor nova — apenas profundidade sobre os tokens da marca.
- * ------------------------------------------------------------------------ */
-:root {
-  /* Brilho dourado usado como realce de foco/hover em superfícies escuras. */
-  --shadow-gold:
-    0 0 0 1px color-mix(in oklab, var(--gold) 32%, transparent),
-    0 18px 44px -22px color-mix(in oklab, var(--gold) 55%, transparent);
-
-  /* Ambiência do topo: dois focos de luz assimétricos (nunca centralizados). */
-  --ambient-warm: radial-gradient(
-    42rem 26rem at 78% -8%,
-    color-mix(in oklab, var(--gold) 26%, transparent),
-    transparent 68%
-  );
-  --ambient-cool: radial-gradient(
-    36rem 24rem at 6% 18%,
-    color-mix(in oklab, var(--foreground) 7%, transparent),
-    transparent 70%
-  );
-
-  /* Grão fotográfico de 1 tile — quebra o "plástico" dos fundos chapados. */
-  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-}
-
-/** Luz ambiente do topo da página (aplicar em camada decorativa absoluta). */
-@utility ambient-light {
-  background-image: var(--ambient-warm), var(--ambient-cool);
-}
-
-/** Grão finíssimo: textura sem custo de imagem, invisível ao olho destreinado. */
-@utility texture-grain {
-  background-image: var(--texture-grain);
-  background-repeat: repeat;
-  opacity: 0.035;
-  mix-blend-mode: multiply;
-
-  /* No escuro, `multiply` some no fundo: o grão precisa clarear, não escurecer. */
-  .dark & {
-    opacity: 0.05;
-    mix-blend-mode: screen;
-  }
-}
-
-/** Filete horizontal que nasce e morre em transparente. */
-@utility rule-fade {
-  block-size: 1px;
-  border: 0;
-  background-image: linear-gradient(to right, transparent, var(--color-border), transparent);
-}
-
-/** Filete dourado — usado sob o header quando a página é rolada. */
-@utility rule-gold {
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in oklab, var(--gold) 60%, transparent),
-    transparent
-  );
-}
-
-/**
- * Sublinhado de navegação: cresce da esquerda no hover/foco e recolhe
- * pela direita na saída — movimento direcional, não um "liga/desliga".
- */
-@utility nav-underline {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0.5rem;
-    height: 1px;
-    background-image: var(--gradient-gold);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.35s var(--ease-premium);
-  }
-
-  &:hover::after,
-  &:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-underline::after {
-    transition: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Camada "Noir & Gold": contraste de ritmo entre faixas claras e uma faixa
- * escura profunda, texto em gradiente dourado e superfícies com filete de luz.
- * ------------------------------------------------------------------------ */
-
-/** Faixa escura de alto contraste, com halo dourado assimétrico no topo. */
-@utility noir-band {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background-color: var(--ink);
-  background-image: var(--gradient-ink);
-  color: var(--offwhite);
-
-  /* Dentro de uma faixa escura a ação primária é sempre dourada, em qualquer tema. */
-  --gradient-cta: var(--gradient-gold);
-  --cta-foreground: var(--ink);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(
-      46rem 26rem at 84% -6%,
-      color-mix(in oklab, var(--gold) 20%, transparent),
-      transparent 68%
-    );
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 1px;
-    background-image: linear-gradient(
-      to right,
-      transparent,
-      color-mix(in oklab, var(--gold) 45%, transparent),
-      transparent
-    );
-  }
-}
-
-/** Texto em gradiente dourado — reservado a números e palavras-chave. */
-@utility gold-text {
-  background-image: var(--gradient-gold);
-  background-clip: text;
-  color: transparent;
-}
-
-/** Cartão sobre a faixa escura: vidro discreto + filete superior de luz. */
-@utility noir-card {
-  border: 1px solid color-mix(in oklab, var(--offwhite) 12%, transparent);
-  background-color: color-mix(in oklab, var(--offwhite) 5%, transparent);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--offwhite) 10%, transparent);
-  transition:
-    border-color 0.3s var(--ease-premium),
-    background-color 0.3s var(--ease-premium),
-    transform 0.3s var(--ease-premium);
-
-  &:hover {
-    border-color: color-mix(in oklab, var(--gold) 45%, transparent);
-    background-color: color-mix(in oklab, var(--offwhite) 8%, transparent);
-    transform: translateY(-4px);
-  }
-}
-
-/** Moldura dourada finíssima que aparece no hover de superfícies claras. */
-@utility gilded-frame {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    opacity: 0;
-    background-image: linear-gradient(
-      140deg,
-      color-mix(in oklab, var(--gold) 70%, transparent),
-      transparent 45%,
-      color-mix(in oklab, var(--gold) 35%, transparent)
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    transition: opacity 0.35s var(--ease-premium);
-    pointer-events: none;
-  }
-
-  &:hover::before,
-  &:focus-visible::before {
-    opacity: 1;
-  }
-}
-
-/**
- * Cartão "vitrine" do hero.
- *
- * Por que existe: os cards do hero são a primeira prova de valor da página e
- * precisavam de um acabamento acima do `noir-card` genérico — moldura dourada
- * permanente (não só no hover), profundidade real e um brilho que atravessa a
- * superfície ao passar o mouse, como luz correndo sobre vidro polido.
- *
- * Composição em três camadas:
- *  1. base    — vidro escuro com blur e sombra projetada;
- *  2. ::before — filete dourado de 1px desenhado por máscara (não engorda o box);
- *  3. ::after  — faixa de luz diagonal que só se move no hover.
- */
-@utility luxe-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--offwhite) 10%, transparent);
-  background-image: linear-gradient(
-    150deg,
-    color-mix(in oklab, var(--offwhite) 9%, transparent),
-    color-mix(in oklab, var(--offwhite) 3%, transparent) 55%
-  );
-  backdrop-filter: blur(16px) saturate(130%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--offwhite) 14%, transparent),
-    0 24px 60px -32px oklch(0 0 0 / 0.85);
-  transition:
-    border-color 0.45s var(--ease-premium),
-    box-shadow 0.45s var(--ease-premium),
-    transform 0.45s var(--ease-premium);
-
-  /* Filete dourado permanente — a "moldura de joalheria" do cartão. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    padding: 1px;
-    background-image: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--gold) 55%, transparent),
-      transparent 40%,
-      transparent 60%,
-      color-mix(in oklab, var(--gold) 30%, transparent)
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0.5;
-    transition: opacity 0.45s var(--ease-premium);
-    pointer-events: none;
-  }
-
-  /* Varredura de luz: parada fora do cartão até o hover. */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-image: linear-gradient(
-      105deg,
-      transparent 35%,
-      color-mix(in oklab, var(--offwhite) 16%, transparent) 50%,
-      transparent 65%
-    );
-    transform: translateX(-120%);
-    pointer-events: none;
-  }
-
-  &:hover {
-    border-color: color-mix(in oklab, var(--gold) 40%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--offwhite) 18%, transparent),
-      0 32px 70px -30px oklch(0 0 0 / 0.9),
-      0 0 0 1px color-mix(in oklab, var(--gold) 18%, transparent);
-  }
-
-  &:hover::before {
-    opacity: 1;
-  }
-}
-
-/*
- * A varredura e o realce de elevação só existem em ponteiros finos: em telas
- * de toque o "hover grudado" deixaria o brilho congelado sobre o cartão.
- */
-@media (hover: hover) and (pointer: fine) {
-  .luxe-card:hover::after {
-    transform: translateX(120%);
-    transition: transform 1.1s var(--ease-premium);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .noir-card:hover {
-    transform: none !important;
-  }
-
-  .luxe-card::after {
-    display: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Camada de luz: orbes desfocados que simulam iluminação de vitrine.
- * São puramente decorativos — sempre em elementos `aria-hidden` posicionados
- * de forma absoluta, atrás do conteúdo, e nunca interceptam o ponteiro.
- * ------------------------------------------------------------------------ */
-
-/** Orbe quente (ouro velho) — foco principal de luz da composição. */
-@utility glow-orb {
-  pointer-events: none;
-  border-radius: 9999px;
-  filter: blur(60px);
-  background-color: color-mix(in oklab, var(--gold) 22%, transparent);
-}
-
-/** Orbe frio (azul-petróleo) — contraluz que dá profundidade à cena. */
-@utility glow-orb-cool {
-  pointer-events: none;
-  border-radius: 9999px;
-  filter: blur(70px);
-  background-color: color-mix(in oklab, var(--petrol) 20%, transparent);
-}
-
-/**
- * Moeda de crédito do medidor de saldo.
- *
- * Duas variantes controladas por `data-state`, para que o markup expresse
- * semântica (disponível/consumido) em vez de repetir classes utilitárias:
- *  - `available` — disco dourado com brilho especular no topo;
- *  - `spent`     — apenas o contorno, indicando crédito já utilizado.
- */
-@utility credit-pip {
-  position: relative;
-  display: inline-block;
-  block-size: 1.25rem;
-  inline-size: 1.25rem;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in oklab, var(--offwhite) 18%, transparent);
-  background-color: color-mix(in oklab, var(--offwhite) 6%, transparent);
-  transition: transform 0.4s var(--ease-premium);
-
-  &[data-state="available"] {
-    border-color: color-mix(in oklab, var(--gold) 55%, transparent);
-    background-image: var(--gradient-gold);
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, white 45%, transparent),
-      0 0 14px color-mix(in oklab, var(--gold) 35%, transparent);
-  }
-}
-
-/**
- * Selo de desconto no acento frio. Sobre superfícies escuras (`noir-band`) o
- * petróleo já é claro o bastante; no tema claro usamos o par escuro sobre véu.
- */
-@utility petrol-badge {
-  border: 1px solid color-mix(in oklab, var(--petrol) 30%, transparent);
-  background-color: color-mix(in oklab, var(--petrol) 12%, transparent);
-  color: var(--petrol);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glow-orb,
-  .glow-orb-cool {
-    display: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * DESIGN SYSTEM "VIVID" (referências enviadas pelo cliente)
- *
- * Estética: laranja saturado + tinta azul-marinho sobre creme, cartões brancos
- * com raio muito grande, pílulas, sombras difusas e nenhum serif.
- *
- * É um tema ESCOPADO: aplique a classe `.theme-vivid` no wrapper da página.
- * Assim a identidade Noir & Gold da home em produção permanece intacta.
- * ------------------------------------------------------------------------ */
-.theme-vivid {
-  color-scheme: light;
-  --radius: 1.5rem;
-
-  /* Núcleo da paleta */
-  --vivid: oklch(0.66 0.215 34); /* laranja de ação (#FF4A17 aprox.) */
-  --vivid-strong: oklch(0.6 0.22 32);
-  --vivid-soft: oklch(0.95 0.03 45);
-  --navy: oklch(0.24 0.06 268); /* tinta dos títulos */
-  --cream: oklch(0.975 0.014 60);
-
-  --background: var(--cream);
-  --foreground: var(--navy);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--navy);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--navy);
-  --primary: var(--vivid);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.012 60);
-  --secondary-foreground: var(--navy);
-  --muted: oklch(0.965 0.012 60);
-  --muted-foreground: oklch(0.55 0.02 268);
-  --accent: var(--vivid);
-  --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.6 0.19 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.012 60);
-  --input: oklch(0.92 0.012 60);
-  --ring: var(--vivid);
-
-  /* Acentos de dado herdados do produto, recalibrados para o fundo creme. */
-  --gold: var(--vivid);
-  --gold-soft: var(--vivid-soft);
-  --saving: oklch(0.55 0.13 158);
-  --amber: oklch(0.7 0.15 70);
-  --discount: var(--vivid);
-  --petrol: oklch(0.5 0.1 250);
-  --petrol-bright: oklch(0.62 0.14 255);
-  --ink: var(--navy);
-  --graphite: oklch(0.3 0.05 268);
-  --offwhite: var(--cream);
-
-  /* Sombras mais aéreas e frias que as do tema noir. */
-  --shadow-soft:
-    0 1px 2px oklch(0.24 0.06 268 / 0.05), 0 10px 30px -14px oklch(0.24 0.06 268 / 0.18);
-  --shadow-lift:
-    0 2px 6px oklch(0.24 0.06 268 / 0.06), 0 20px 46px -18px oklch(0.24 0.06 268 / 0.2);
-  --shadow-float:
-    0 6px 14px oklch(0.24 0.06 268 / 0.07), 0 32px 70px -24px oklch(0.24 0.06 268 / 0.24);
-
-  font-family: "Poppins", var(--font-sans);
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
-/* Títulos do tema vivid são geométricos e pesados — nunca serifados. */
-.theme-vivid :is(h1, h2, h3, h4),
-.theme-vivid .font-serif {
-  font-family: "Poppins", var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-}
-
-.theme-vivid :focus-visible {
-  outline-color: var(--vivid);
-}
-
-/** Faixa de destaque laranja (substitui o `noir-band` neste tema). */
-.theme-vivid .noir-band {
-  background: linear-gradient(160deg, var(--vivid) 0%, var(--vivid-strong) 100%);
-  color: oklch(0.99 0 0);
-}
-
-/** Superfícies brancas com raio generoso, como nos cartões da referência. */
-@utility surface-vivid {
-  border-radius: 1.75rem;
-  background-color: var(--card);
-  box-shadow: var(--shadow-soft);
-}
-
-/** Pílula de ação sólida (CTA principal). */
-@utility pill-solid {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding-inline: 1.5rem;
-  min-height: 2.75rem;
-  font-weight: 600;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  transition: all 0.3s var(--ease-premium);
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lift);
-  }
-}
-
-/** Pílula neutra escura (Sign In da referência). */
-@utility pill-ink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding-inline: 1.5rem;
-  min-height: 2.75rem;
-  font-weight: 600;
-  background-color: var(--ink);
-  color: oklch(0.99 0 0);
-  transition: all 0.3s var(--ease-premium);
-
-  &:hover {
-    transform: translateY(-3px);
-  }
-}
-
-/** Chip de filtro; o estado ativo recebe o laranja. */
-@utility chip-vivid {
-  display: inline-flex;
-  align-items: center;
-  /* Alvo de toque mínimo de 44px (WCAG 2.5.5) sem alterar a tipografia. */
-  min-height: 2.75rem;
-  gap: 0.375rem;
-
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background-color: var(--card);
-  padding: 0.5rem 1rem;
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--muted-foreground);
-  transition: all 0.3s var(--ease-premium);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-vivid * {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Tema ESCOPADO "Obsidian" — alterna entre claro (roxo + laranja + branco)
- * e escuro (obsidiana + violeta elétrico).
- *
- * Aplique a classe `theme-obsidian` no wrapper da página e adicione/remova
- * `dark` para alternar (ver `src/routes/homepage2.tsx`). Todo o produto já
- * consome tokens semânticos, portanto redefinir os tokens aqui reveste a
- * página inteira sem tocar em nenhum componente — e a home em produção
- * (Noir & Gold) fica intacta.
- * ------------------------------------------------------------------------ */
-.theme-obsidian {
-  color-scheme: light;
-  --radius: 1.25rem;
-
-  /* Núcleo da paleta clara: roxo de ação, laranja de acento e branco puro. */
-  --violet-action: oklch(0.55 0.22 300); /* #7C3AED aprox. */
-  --violet-action-strong: oklch(0.48 0.24 300);
-  --violet-soft: oklch(0.95 0.03 300);
-  --violet-lume: oklch(0.62 0.18 300); /* legível sobre fundos claros */
-  --orange-accent: oklch(0.66 0.18 45); /* #F97316 aprox. */
-  --orange-strong: oklch(0.58 0.2 45);
-  --orange-soft: oklch(0.97 0.03 50);
-  --ink-purple: oklch(0.19 0.055 300); /* fundo REALMENTE escuro das faixas */
-
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.22 0.02 300);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 300);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 300);
-  --primary: var(--violet-action);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.97 0.01 300);
-  --secondary-foreground: oklch(0.22 0.02 300);
-  --muted: oklch(0.97 0.01 300);
-  --muted-foreground: oklch(0.55 0.015 300); /* >= 4.5:1 sobre branco */
-  --accent: var(--orange-accent);
-  --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.6 0.19 22);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.01 300);
-  --input: oklch(0.9 0.01 300);
-  --ring: var(--violet-action);
-
-  /* Acentos de dado, recalibrados para fundos claros. */
-  --gold: var(--orange-accent);
-  --gold-soft: var(--orange-soft);
-  --saving: oklch(0.55 0.13 158);
-  --amber: oklch(0.7 0.15 70);
-  --discount: var(--orange-accent);
-  --petrol: var(--violet-action);
-  /* Usado como texto SOBRE faixas escuras: precisa ser claro. */
-  --petrol-bright: oklch(0.86 0.09 300);
-  --ink: var(--ink-purple);
-  --graphite: oklch(0.27 0.045 300);
-  --offwhite: oklch(0.985 0.004 300);
-
-  /* Sombras aéreas, frias e discretas sobre fundo branco. */
-  --shadow-hairline: 0 0 0 1px oklch(0.22 0.02 300 / 6%);
-  --shadow-soft:
-    0 1px 2px oklch(0.22 0.02 300 / 0.05), 0 10px 30px -14px oklch(0.22 0.02 300 / 0.12);
-  --shadow-lift:
-    0 2px 6px oklch(0.22 0.02 300 / 0.06), 0 20px 46px -18px oklch(0.22 0.02 300 / 0.16);
-  --shadow-float:
-    0 6px 14px oklch(0.22 0.02 300 / 0.07), 0 32px 70px -24px oklch(0.22 0.02 300 / 0.2);
-  --shadow-gold:
-    0 0 0 1px color-mix(in oklab, var(--orange-accent) 35%, transparent),
-    0 18px 44px -20px color-mix(in oklab, var(--orange-accent) 45%, transparent);
-
-  /*
-   * Faixas (`noir-band`, cabeçalho dos cupons, medalhões) sempre carregam
-   * texto claro (`text-offwhite`). Portanto o gradiente de "tinta" precisa
-   * permanecer escuro TAMBÉM no tema claro — antes ele virava violeta médio
-   * e o conteúdo ficava ilegível. O roxo vibrante fica reservado para CTAs.
-   */
-  --gradient-surface: linear-gradient(135deg, oklch(1 0 0), oklch(0.98 0.005 300));
-  --gradient-ink: linear-gradient(135deg, oklch(0.26 0.075 300) 0%, oklch(0.155 0.05 300) 100%);
-  /* Texto/CTA dourado sobre faixa escura: laranja → âmbar claro (alto contraste). */
-  --gradient-gold: linear-gradient(135deg, var(--orange-accent) 0%, oklch(0.86 0.13 72) 100%);
-  --gradient-cta: linear-gradient(
-    135deg,
-    var(--violet-action) 0%,
-    var(--violet-action-strong) 100%
-  );
-  --cta-foreground: oklch(0.99 0 0);
-  --gradient-halo: radial-gradient(
-    60% 60% at 50% 0%,
-    color-mix(in oklab, var(--orange-accent) 20%, transparent),
-    transparent 70%
-  );
-
-  /* Glassmorphism suave sobre fundos claros. */
-  --glass-bg: color-mix(in oklab, var(--card) 72%, transparent);
-  --glass-border: color-mix(in oklab, var(--violet-action) 18%, transparent);
-  --glass-blur: 8px;
-
-  --panel-inset-bg: oklch(0.98 0.005 300);
-  --panel-inset-muted-bg: oklch(0.97 0.01 300);
-  --panel-inset-border: oklch(0.9 0.01 300);
-
-  --ambient-warm: radial-gradient(
-    42rem 26rem at 78% -8%,
-    color-mix(in oklab, var(--orange-accent) 18%, transparent),
-    transparent 68%
-  );
-  --ambient-cool: radial-gradient(
-    36rem 24rem at 6% 18%,
-    color-mix(in oklab, var(--violet-action) 14%, transparent),
-    transparent 70%
-  );
-
-  font-family: "Poppins", var(--font-sans);
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
-.theme-obsidian.dark {
-  color-scheme: dark;
-
-  /* Núcleo da paleta escura: três degraus de obsidiana + dois violetas de ação. */
-  --obsidian-900: oklch(0.145 0 0); /* #0A0A0A */
-  --obsidian-800: oklch(0.215 0 0); /* #1A1A1A */
-  --obsidian-700: oklch(0.28 0 0); /* #2A2A2A */
-  --violet-deep: oklch(0.42 0.24 303); /* #6A0DAD */
-  --violet-electric: oklch(0.53 0.26 302); /* #8A2BE2 */
-  --violet-lume: oklch(0.76 0.16 300); /* leitura sobre fundo escuro (AA+) */
-
-  --background: var(--obsidian-900);
-  --foreground: oklch(0.97 0.005 300);
-  --card: var(--obsidian-800);
-  --card-foreground: var(--foreground);
-  --popover: var(--obsidian-800);
-  --popover-foreground: var(--foreground);
-  --primary: var(--violet-electric);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: var(--obsidian-700);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--obsidian-700);
-  --muted-foreground: oklch(0.74 0.012 300); /* >= 4.5:1 sobre #0A0A0A */
-  --accent: var(--violet-electric);
-  --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.62 0.19 22);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: color-mix(in oklab, oklch(1 0 0) 12%, transparent);
-  --input: color-mix(in oklab, oklch(1 0 0) 14%, transparent);
-  --ring: var(--violet-lume);
-
-  /* Acentos de dado, recalibrados para o fundo obsidiana. */
-  --gold: var(--violet-lume);
-  --gold-soft: color-mix(in oklab, var(--violet-electric) 18%, transparent);
-  --saving: oklch(0.76 0.15 158);
-  --amber: oklch(0.8 0.14 78);
-  --discount: var(--violet-lume);
-  --petrol: oklch(0.68 0.15 285);
-  --petrol-bright: oklch(0.78 0.14 288);
-  --ink: var(--obsidian-900);
-  --graphite: var(--obsidian-800);
-  --offwhite: oklch(0.97 0.005 300);
-
-  /* Profundidade: sombras longas e baixas, nunca "caixa preta". */
-  --shadow-hairline: 0 0 0 1px color-mix(in oklab, oklch(1 0 0) 6%, transparent);
-  --shadow-soft: 0 4px 15px oklch(0 0 0 / 0.35), 0 10px 30px -12px oklch(0 0 0 / 0.45);
-  --shadow-lift:
-    0 6px 20px oklch(0 0 0 / 0.42),
-    0 24px 60px -22px color-mix(in oklab, var(--violet-electric) 45%, transparent);
-  --shadow-float:
-    0 10px 28px oklch(0 0 0 / 0.5),
-    0 40px 90px -28px color-mix(in oklab, var(--violet-electric) 50%, transparent);
-  --shadow-gold:
-    0 0 0 1px color-mix(in oklab, var(--violet-electric) 45%, transparent),
-    0 18px 44px -20px color-mix(in oklab, var(--violet-electric) 65%, transparent);
-
-  /* Gradientes de 135deg — dinamismo sem ruído. */
-  --gradient-surface: linear-gradient(135deg, var(--obsidian-800), var(--obsidian-900));
-  --gradient-ink: linear-gradient(135deg, var(--obsidian-800) 0%, var(--obsidian-900) 100%);
-  --gradient-gold: linear-gradient(135deg, var(--violet-deep), var(--violet-electric));
-  --gradient-cta: var(--gradient-gold);
-  --cta-foreground: oklch(0.99 0 0);
-  --gradient-halo: radial-gradient(
-    60% 60% at 50% 0%,
-    color-mix(in oklab, var(--violet-electric) 26%, transparent),
-    transparent 70%
-  );
-
-  /* Glassmorphism dos cards e modais. */
-  --glass-bg: color-mix(in oklab, var(--obsidian-800) 55%, transparent);
-  --glass-border: color-mix(in oklab, oklch(1 0 0) 12%, transparent);
-  --glass-blur: 8px;
-
-  --panel-inset-bg: color-mix(in oklab, oklch(1 0 0) 4%, var(--obsidian-800));
-  --panel-inset-muted-bg: color-mix(in oklab, oklch(1 0 0) 8%, var(--obsidian-800));
-  --panel-inset-border: color-mix(in oklab, oklch(1 0 0) 14%, transparent);
-
-  --ambient-warm: radial-gradient(
-    42rem 26rem at 78% -8%,
-    color-mix(in oklab, var(--violet-electric) 24%, transparent),
-    transparent 68%
-  );
-  --ambient-cool: radial-gradient(
-    36rem 24rem at 6% 18%,
-    color-mix(in oklab, var(--violet-deep) 20%, transparent),
-    transparent 70%
-  );
-}
-
-/* Tipografia: sans geométrica em todos os níveis — sem serifa neste tema. */
-.theme-obsidian :is(h1, h2, h3, h4),
-.theme-obsidian .font-serif {
-  font-family: "Poppins", var(--font-sans);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.theme-obsidian :is(p, li, span) {
-  letter-spacing: 0;
-}
-
-.theme-obsidian :is(p, li) {
-  line-height: 1.7;
-}
-
-/* Faixa hero: halo assimétrico no tom de acento (laranja no claro, violeta no escuro). */
-.theme-obsidian .noir-band::before {
-  background-image: radial-gradient(
-    48rem 28rem at 82% -8%,
-    color-mix(in oklab, var(--gold) 26%, transparent),
-    transparent 66%
-  );
-}
-
-/*
- * RITMO DE DOBRAS
- * ---------------------------------------------------------------------------
- * A home alterna três níveis de superfície para que nenhuma sequência de
- * seções pareça um bloco único: base (fundo puro) -> faixa tonal
- * (`section-band`) -> faixa escura (`noir-band`). O `--gradient-surface`
- * padrão é quase imperceptível neste tema, então a faixa tonal recebe um
- * degradê próprio, calibrado para cada modo.
- */
-.theme-obsidian:not(.dark) .section-band {
-  background-image: linear-gradient(180deg, oklch(0.955 0.018 300) 0%, oklch(0.925 0.026 300) 100%);
-}
-
-.theme-obsidian.dark .section-band {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in oklab, oklch(1 0 0) 3.5%, transparent) 0%,
-    color-mix(in oklab, oklch(1 0 0) 7%, transparent) 100%
-  );
-}
-
-/* Filetes de borda mais presentes: marcam onde uma dobra termina. */
-.theme-obsidian .section-band::before,
-.theme-obsidian .section-band::after {
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in oklab, var(--gold) 38%, transparent),
-    transparent
-  );
-}
-
-/* Cards sobre a faixa escura: vidro real (blur + saturação) e aro de acento. */
-.theme-obsidian .noir-card {
-  background-color: color-mix(in oklab, var(--card) 58%, transparent);
-  backdrop-filter: blur(8px) saturate(180%);
-  border-color: color-mix(in oklab, var(--offwhite) 10%, transparent);
-  box-shadow: none;
-}
-
-.theme-obsidian .noir-card:hover {
-  border-color: color-mix(in oklab, var(--gold) 55%, transparent);
-  box-shadow: none;
-}
-
-/*
- * No tema claro o `--card` é branco: usar 58% dele sobre a faixa escura
- * produzia cartões lavanda pálidos com texto branco por cima (ilegível).
- * Sobre faixa escura o vidro precisa ser escuro em qualquer modo.
- */
-.theme-obsidian:not(.dark) .noir-card {
-  background-color: color-mix(in oklab, oklch(0.16 0.05 300) 62%, transparent);
-  border-color: color-mix(in oklab, oklch(1 0 0) 16%, transparent);
-}
-
-.theme-obsidian:not(.dark) .noir-card:hover {
-  border-color: color-mix(in oklab, var(--gold) 60%, transparent);
-}
-
-/* Superfícies de conteúdo ganham o mesmo vidro dos cards do hero apenas no escuro;
-   no claro o blur sobre branco puro barateia a leitura. */
-.theme-obsidian.dark [class*="rounded-"][class*="bg-card"] {
-  backdrop-filter: blur(8px) saturate(180%);
-}
-
-.theme-obsidian :focus-visible {
-  outline-color: var(--violet-lume);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-obsidian * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ------------------------------------------------------------------
- * Acessibilidade — WCAG 2.4.7 (Focus Visible) e 1.4.11 (Non-text Contrast)
- *
- * Vários primitivos shadcn aplicam `focus-visible:outline-none` + `ring-1`,
- * o que produz um indicador de apenas 1px (abaixo do mínimo recomendado de
- * 2px) e, em superfícies escuras, com contraste insuficiente. As regras
- * abaixo ficam fora de @layer de propósito: CSS sem camada vence qualquer
- * utilitário do Tailwind, garantindo um foco consistente em toda a página
- * sem precisar editar cada componente.
- * ------------------------------------------------------------------ */
-:where(html) {
-  --focus-ring: var(--gold);
-  --focus-halo: oklch(0.14 0.004 285);
-}
-
-.theme-obsidian {
-  --focus-ring: var(--violet-lume);
-}
-
-.theme-obsidian:not(.dark) {
-  --focus-halo: #ffffff;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-[tabindex]:not([tabindex="-1"]):focus-visible,
-[role="button"]:focus-visible,
-[role="link"]:focus-visible,
-[role="tab"]:focus-visible,
-[role="checkbox"]:focus-visible,
-[role="switch"]:focus-visible,
-[role="menuitem"]:focus-visible,
-[role="option"]:focus-visible {
-  outline-width: 3px !important;
-  outline-style: solid !important;
-  outline-color: var(--focus-ring, currentColor) !important;
-  outline-offset: 2px !important;
-  /* Halo interno: mantém 3:1 mesmo quando o elemento encosta em um fundo
-     da mesma família de cor do anel. Só transform/opacity/box-shadow —
-     nenhuma propriedade que force reflow. */
-  box-shadow: 0 0 0 2px var(--focus-halo) !important;
-  border-radius: var(--radius-sm);
-}
-
-/* Elementos com cantos próprios preservam seu raio no anel de foco. */
-.rounded-full:focus-visible {
-  border-radius: 9999px;
-}
-.rounded-2xl:focus-visible,
-.rounded-3xl:focus-visible {
-  border-radius: inherit;
-}
-
-/* WCAG 2.5.5/2.5.8 — alvos de toque com no mínimo 44px em qualquer eixo. */
-@media (pointer: coarse) {
-  a[href],
-  button:not([disabled]),
-  [role="button"] {
-    min-height: 44px;
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Ergonomia touch: neutralização de hover em ponteiro grosso.
- *
- * O Tailwind v4 já encapsula a variante `hover:` em `@media (hover: hover)`,
- * mas os utilitários customizados acima usam `&:hover` cru dentro de
- * `@utility` — esses NÃO são encapsulados. Em telas de toque o navegador
- * mantém o último elemento tocado em estado :hover ("sticky hover"), o que
- * deixava cards elevados e brilhos acesos depois do toque.
- *
- * Aqui o estado de hover é revertido ao repouso apenas quando o dispositivo
- * não tem ponteiro fino. O feedback de toque continua existindo via `:active`
- * e `:focus-visible`, que permanecem intactos.
- * ------------------------------------------------------------------------ */
-@media (hover: none) and (pointer: coarse) {
-  .interactive-lift:hover,
-  .noir-card:hover,
-  .pill-primary:hover,
-  .pill-ink:hover {
-    transform: none;
-    box-shadow: none;
-  }
-
-  .hover-sheen:hover::after,
-  .gilded-frame:hover::before {
-    opacity: 0;
-  }
-
-  .nav-underline:hover::after {
-    transform: scaleX(0);
-  }
-
-  /* O sublinhado/brilho de foco por teclado ou leitor de tela é preservado. */
-  .hover-sheen:focus-visible::after,
-  .gilded-frame:focus-visible::before {
-    opacity: 1;
-  }
-
-  .nav-underline:focus-visible::after {
-    transform: scaleX(1);
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * DESIGN SYSTEM "SOLARIS" — /homepage3
- *
- * Baseado nas referências enviadas pelo cliente: laranja saturado de ação,
- * tinta azul-marinho, fundo lavanda/creme, cartões brancos com raio muito
- * grande, pílulas e sombras difusas. Nada de serifas, nada de dourado.
- *
- * Tema ESCOPADO: aplique `.theme-solaris` no wrapper da rota. A identidade
- * Obsidian da home em produção permanece intacta.
- * ------------------------------------------------------------------------ */
+:root,
 .theme-solaris {
   color-scheme: light;
   --radius: 1.75rem;
-  --focus-ring: var(--sol);
-  --focus-halo: var(--card);
 
   --sol: oklch(0.64 0.212 32); /* laranja de ação */
   --sol-strong: oklch(0.58 0.216 30);
   --sol-soft: oklch(0.96 0.03 45);
   --navy: oklch(0.22 0.055 268); /* tinta dos títulos */
-  --lav: oklch(0.968 0.012 285); /* fundo lavanda das referências */
-  --royal: oklch(0.52 0.21 268); /* azul dos botões secundários */
+  --lav: oklch(0.968 0.012 285); /* fundo lavanda */
+  --royal: oklch(0.52 0.21 268); /* azul dos links de conta */
 
   --background: var(--lav);
   --foreground: var(--navy);
@@ -1656,32 +88,91 @@ summary:focus-visible,
   --input: oklch(0.925 0.01 285);
   --ring: var(--sol);
 
-  --gold: var(--sol);
-  --gold-soft: var(--sol-soft);
   --saving: oklch(0.55 0.13 158);
   --amber: oklch(0.72 0.15 70);
   --discount: var(--sol);
-  --petrol: var(--royal);
-  --petrol-bright: oklch(0.6 0.2 268);
   --ink: var(--navy);
-  --graphite: oklch(0.3 0.05 268);
-  --offwhite: oklch(0.99 0.005 285);
 
-  --shadow-soft:
-    0 1px 2px oklch(0.22 0.055 268 / 0.05), 0 12px 32px -16px oklch(0.22 0.055 268 / 0.2);
-  --shadow-lift:
-    0 2px 6px oklch(0.22 0.055 268 / 0.06), 0 24px 52px -20px oklch(0.22 0.055 268 / 0.22);
-  --shadow-float:
-    0 8px 18px oklch(0.22 0.055 268 / 0.08), 0 40px 80px -28px oklch(0.22 0.055 268 / 0.26);
+  --focus-ring: var(--sol);
+  --focus-halo: var(--card);
+
+  /* Escala fluida e dimensões globais */
+  --header-h: clamp(3.5rem, 3.1rem + 1.6vw, 4.5rem);
+  --fs-micro: clamp(0.625rem, 0.6rem + 0.12vw, 0.6875rem);
+  --fs-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fs-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
+  --gutter: clamp(0.875rem, 0.4rem + 2.2vw, 2rem);
 
   font-family: "Poppins", var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
 }
 
-.theme-solaris :is(h1, h2, h3, h4),
-.theme-solaris .font-serif,
-.theme-solaris .font-display {
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    /* `clip` evita rolagem horizontal sem quebrar `position: sticky`. */
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  dd,
+  dt,
+  a {
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  p,
+  li {
+    line-height: 1.65;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sol);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* Tipografia Solaris */
+.theme-solaris :is(h1, h2, h3, h4) {
   font-family: "Poppins", var(--font-sans);
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -1694,7 +185,7 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
-/* Account forms use solid Solaris surfaces with stronger reading contrast. */
+/* Formulários de conta usam superfícies sólidas com contraste reforçado. */
 .theme-solaris.auth-page {
   --focus-ring: var(--navy);
   --focus-halo: var(--card);
@@ -1709,7 +200,17 @@ summary:focus-visible,
   line-height: 1.15;
 }
 
-/* Inner Solaris pages carry longer editorial titles; relax leading slightly without altering /. */
+.auth-page form label {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.auth-page form p[id$="-form-item-message"] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Páginas internas têm títulos editoriais mais longos; relaxa a entrelinha sem alterar `/`. */
 .theme-solaris.sol-inner-page h1 {
   line-height: 1.08;
 }
@@ -1723,17 +224,41 @@ summary:focus-visible,
   letter-spacing: -0.02em;
 }
 
-.auth-page form label {
-  font-size: 0.875rem;
-  line-height: 1.5;
+/* Utilitários fluidos reutilizáveis */
+@utility text-fluid-micro {
+  font-size: var(--fs-micro);
+}
+@utility text-fluid-xs {
+  font-size: var(--fs-xs);
+}
+@utility text-fluid-sm {
+  font-size: var(--fs-sm);
 }
 
-.auth-page form p[id$="-form-item-message"] {
-  font-size: 0.875rem;
-  line-height: 1.5;
+/** Área de toque mínima de 44x44px recomendada pela WCAG 2.5.5. */
+@utility touch-target {
+  min-height: 2.75rem;
+  min-inline-size: 2.75rem;
 }
 
-/** Cartão branco com raio muito grande — unidade base do tema. */
+/* Faixa do ticker de lojas: loop contínuo baseado apenas em transform. */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@utility marquee-track {
+  animation-name: marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/** Cartão branco com raio muito grande — unidade base do tema Solaris. */
 @utility sol-card {
   border-radius: 2rem;
   background-color: var(--card);
@@ -1750,7 +275,7 @@ summary:focus-visible,
   }
 }
 
-/** Faixa laranja de página inteira com cantos internos arredondados. */
+/** Faixa laranja de alto contraste. */
 @utility sol-band {
   background: linear-gradient(150deg, var(--sol) 0%, var(--sol-strong) 100%);
   color: oklch(0.99 0 0);
@@ -1873,11 +398,81 @@ summary:focus-visible,
   }
 }
 
+/* Acessibilidade — WCAG 2.4.7 (Focus Visible) e 1.4.11 (Non-text Contrast) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+[role="link"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="checkbox"]:focus-visible,
+[role="switch"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="option"]:focus-visible {
+  outline-width: 3px !important;
+  outline-style: solid !important;
+  outline-color: var(--focus-ring, currentColor) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px var(--focus-halo) !important;
+  border-radius: var(--radius-sm);
+}
+
+.rounded-full:focus-visible {
+  border-radius: 9999px;
+}
+.rounded-2xl:focus-visible,
+.rounded-3xl:focus-visible {
+  border-radius: inherit;
+}
+
+/* WCAG 2.5.5/2.5.8 — alvos de toque com no mínimo 44px em dispositivos touch. */
+@media (pointer: coarse) {
+  a[href],
+  button:not([disabled]),
+  [role="button"] {
+    min-height: 44px;
+  }
+}
+
+/* Ergonomia touch: neutraliza elevação presa no hover em telas de toque. */
+@media (hover: none) and (pointer: coarse) {
+  .sol-card-hover:hover,
+  .sol-pill:hover,
+  .sol-pill-ink:hover {
+    transform: none;
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+/* Rede de segurança global para `prefers-reduced-motion`. */
 @media (prefers-reduced-motion: reduce) {
-  .theme-solaris *,
-  .theme-solaris *::before,
-  .theme-solaris *::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+    will-change: auto !important;
+  }
+
+  .animate-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
   }
 }
