@@ -20,9 +20,6 @@ export interface RedeemProductModalProps {
   confirmationMessage?: string;
 }
 
-
-
-
 /**
  * Confirmação de resgate de produto.
  * Nesta etapa NÃO desconta créditos e NÃO redireciona — apenas antecipa o fluxo.
@@ -31,7 +28,7 @@ export function RedeemProductModal({
   product,
   open,
   onOpenChange,
-  confirmationMessage = "Faça login para resgatar esta oferta. A autenticação será adicionada na próxima etapa.",
+  confirmationMessage = "Simulação concluída. Nenhum crédito foi debitado e nenhuma loja foi aberta.",
 }: RedeemProductModalProps) {
   const credits = product?.creditsRequired ?? 1;
   const savings = product ? calculateSavings(product.originalPrice, product.currentPrice) : 0;
@@ -45,12 +42,12 @@ export function RedeemProductModal({
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Resgatar esta oferta"
+      title="Simular resgate"
       description={
         <>
-          Este resgate utilizará <strong className="font-semibold text-foreground">{formatCreditsLabel(credits)}</strong>.
-          A compra, o pagamento, a entrega, a garantia e o atendimento serão realizados pela loja
-          parceira.
+          Esta demonstração usa{" "}
+          <strong className="font-semibold text-foreground">{formatCreditsLabel(credits)}</strong>{" "}
+          ilustrativos. Nenhum crédito é debitado e nenhum redirecionamento é feito.
         </>
       }
       summary={
@@ -72,7 +69,11 @@ export function RedeemProductModal({
                   {product.name}
                 </p>
                 <p className="mt-1.5 inline-flex items-center gap-1.5 text-fluid-xs text-muted-foreground">
-                  <StoreIcon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                  <StoreIcon
+                    className="h-3.5 w-3.5 shrink-0 text-gold"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
                   <span className="truncate">{product.store}</span>
                 </p>
               </div>
@@ -103,16 +104,29 @@ export function RedeemProductModal({
               <div className="flex items-center justify-between gap-4 border-t border-border pt-2">
                 <dt className="text-muted-foreground">Créditos necessários</dt>
                 <dd className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                  <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                  <Coins
+                    className="h-3.5 w-3.5 shrink-0 text-gold"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
                   {formatCreditsLabel(product.creditsRequired)}
                 </dd>
               </div>
             </dl>
 
             {/* Aviso de redirecionamento externo. */}
-            <p className={cn(panelInsetMuted, "flex items-start gap-2 text-fluid-xs leading-relaxed text-muted-foreground")}>
-              <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-              <span>Ao continuar, você será redirecionado para um site externo.</span>
+            <p
+              className={cn(
+                panelInsetMuted,
+                "flex items-start gap-2 text-fluid-xs leading-relaxed text-muted-foreground",
+              )}
+            >
+              <ExternalLink
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <span>Para consultar preços atuais, pesquise o produto diretamente na loja.</span>
             </p>
           </div>
         ) : null

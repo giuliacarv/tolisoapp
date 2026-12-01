@@ -44,8 +44,7 @@ export const HERO_ORBS: OrbSpec[] = [
   },
   {
     id: "warm-bottom",
-    className:
-      "glow-orb bottom-[-6rem] left-1/2 h-56 w-56 opacity-70 sm:h-72 sm:w-72",
+    className: "glow-orb bottom-[-6rem] left-1/2 h-56 w-56 opacity-70 sm:h-72 sm:w-72",
     speed: 0.04,
     maxShift: 60,
     depth: 1,

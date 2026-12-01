@@ -17,10 +17,7 @@ import { ProductModals } from "@/components/home/product-modals";
 import { Footer } from "@/components/home/site-footer";
 import { Header } from "@/components/home/site-header";
 import { ThemeToggle } from "@/components/home/theme-toggle";
-import {
-  ProductDetailSkeleton,
-  ProductNotFound,
-} from "@/components/product/product-detail-states";
+import { ProductDetailSkeleton, ProductNotFound } from "@/components/product/product-detail-states";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { FavoriteButton } from "@/components/product/favorite-button";
 import { ProductShare } from "@/components/product/product-share";
@@ -32,13 +29,14 @@ import {
 import { useResource } from "@/hooks/use-async-resource";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { useRegisterRecentlyViewed } from "@/hooks/use-recently-viewed";
+import { getProductRetailerLink } from "@/lib/catalog-links";
 import { formatBRL, formatCreditsLabel, formatDateBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { productQueries } from "@/services";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Product } from "@/types";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
 /** Mensagem exigida após a confirmação enquanto não há contas nem créditos. */
 const REDEEM_CONFIRMATION_MESSAGE =
@@ -50,8 +48,9 @@ const EXTERNAL_NOTICE =
 export const Route = createFileRoute("/ofertas/$slug")({
   head: ({ params }) => {
     const title = "Detalhes da oferta | EconomizAI";
-    const description =
-      "Veja preço, desconto, condições e créditos necessários desta oferta demonstrativa no EconomizAI.";
+    const description = hasLiveCatalog()
+      ? "Consulte os dados publicados do produto e confirme preço, disponibilidade e condições na loja."
+      : "Produto de demonstração: preço e desconto são ilustrativos. Consulte as lojas para conferir condições atuais.";
 
     return {
       meta: [
@@ -170,6 +169,7 @@ function ProductDetailContent({
   );
   const unavailableReason = getProductUnavailableReason(product);
   const live = hasLiveCatalog();
+  const retailerLink = getProductRetailerLink(product);
   const highlights = product.highlights ?? [];
 
   return (
@@ -204,14 +204,22 @@ function ProductDetailContent({
               <StoreIcon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
               {product.store}
             </span>
-            {product.verified && !unavailableReason && live ? (
+            {!live ? (
+              <span className="rounded-lg border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-muted-foreground">
+                Produto demonstrativo
+              </span>
+            ) : product.verified && !unavailableReason ? (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-saving/40 bg-saving/10 px-2.5 py-1 text-fluid-micro font-semibold text-saving">
                 <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
                 Oferta verificada
               </span>
             ) : (
               <span className="rounded-lg border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-muted-foreground">
-                {unavailableReason === "expired" ? "Oferta expirada" : unavailableReason === "unavailable" ? "Indisponível" : "Verificação pendente"}
+                {unavailableReason === "expired"
+                  ? "Oferta expirada"
+                  : unavailableReason === "unavailable"
+                    ? "Indisponível"
+                    : "Verificação pendente"}
               </span>
             )}
           </div>
@@ -240,32 +248,52 @@ function ProductDetailContent({
               <span className="rounded-lg border border-saving/40 bg-saving/10 px-2.5 py-1 text-xs font-semibold text-saving">
                 Economia de {formatBRL(savings)}
               </span>
-              {!live ? <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
-                <Coins className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-                {formatCreditsLabel(product.creditsRequired)}
-              </span> : null}
+              {!live ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
+                  <Coins className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                  {formatCreditsLabel(product.creditsRequired)}
+                </span>
+              ) : null}
             </div>
           </dl>
 
           {/* Ação principal */}
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {live && !unavailableReason ? (
-              <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
-                className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}>
-                Abrir oferta na loja
-                <ExternalLink className="size-4" aria-hidden />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={() => modals.openRedeem(product)}
-                disabled={unavailableReason !== null}
-                className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}
-              >
-                {unavailableReason ? formatUnavailableLabel(unavailableReason) : "Simular resgate"}
-              </button>
-            )}
+              {live && retailerLink && !unavailableReason ? (
+                <a
+                  href={retailerLink.href}
+                  target="_blank"
+                  rel={retailerLink.rel}
+                  className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}
+                >
+                  {retailerLink.isAffiliate
+                    ? "Abrir oferta na loja (link comissionado)"
+                    : "Abrir oferta na loja"}
+                  <ExternalLink className="size-4" aria-hidden />
+                </a>
+              ) : live ? (
+                <button
+                  type="button"
+                  disabled
+                  className={cn(buttonSolid, "w-full cursor-not-allowed sm:w-auto sm:min-w-64")}
+                >
+                  {unavailableReason
+                    ? formatUnavailableLabel(unavailableReason)
+                    : "Link da loja indisponível"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => modals.openRedeem(product)}
+                  disabled={unavailableReason !== null}
+                  className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}
+                >
+                  {unavailableReason
+                    ? formatUnavailableLabel(unavailableReason)
+                    : "Simular resgate"}
+                </button>
+              )}
 
               <FavoriteButton
                 productId={product.id}
@@ -279,7 +307,11 @@ function ProductDetailContent({
           </div>
 
           <p className="mt-6 flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-fluid-xs leading-relaxed text-muted-foreground">
-            <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+            <ExternalLink
+              className="mt-0.5 size-3.5 shrink-0 text-gold"
+              strokeWidth={1.75}
+              aria-hidden
+            />
             <span>{EXTERNAL_NOTICE}</span>
           </p>
 
@@ -325,7 +357,11 @@ function ProductDetailContent({
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-border bg-card px-4 py-3">
                 <dt className="inline-flex items-center gap-1.5 text-fluid-micro uppercase tracking-[0.18em] text-muted-foreground">
-                  <RefreshCcw className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                  <RefreshCcw
+                    className="size-3.5 shrink-0 text-gold"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
                   Última atualização
                 </dt>
                 <dd className="mt-1.5 text-fluid-sm font-semibold text-foreground">
@@ -334,7 +370,11 @@ function ProductDetailContent({
               </div>
               <div className="rounded-xl border border-border bg-card px-4 py-3">
                 <dt className="inline-flex items-center gap-1.5 text-fluid-micro uppercase tracking-[0.18em] text-muted-foreground">
-                  <CalendarClock className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                  <CalendarClock
+                    className="size-3.5 shrink-0 text-gold"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
                   Validade da oferta
                 </dt>
                 <dd className="mt-1.5 text-fluid-sm font-semibold text-foreground">
@@ -344,7 +384,9 @@ function ProductDetailContent({
             </dl>
 
             <p className="mt-4 text-fluid-micro text-muted-foreground">
-              {live ? "Preço da última verificação. Confirme a disponibilidade e o valor final na loja." : "Produto, preço e desconto demonstrativos nesta versão inicial."}
+              {live
+                ? "Preço da última verificação. Confirme a disponibilidade e o valor final na loja."
+                : "Produto, preço e desconto demonstrativos nesta versão inicial."}
             </p>
           </section>
         </div>
@@ -353,10 +395,7 @@ function ProductDetailContent({
       {/* Produtos relacionados */}
       {relatedLoading || related.length > 0 ? (
         <section className="mt-16 border-t border-border pt-12" aria-labelledby="relacionados">
-          <h2
-            id="relacionados"
-            className="font-serif text-fluid-h3 tracking-tight text-foreground"
-          >
+          <h2 id="relacionados" className="font-serif text-fluid-h3 tracking-tight text-foreground">
             Ofertas relacionadas
           </h2>
           <p className="mt-2 text-fluid-sm text-muted-foreground">

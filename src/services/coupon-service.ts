@@ -57,14 +57,19 @@ export const couponService: CouponService = {
     const coupons = await loadCoupons();
     const current = coupons.find((c) => c.id === couponId);
     if (!current) return [];
-    return coupons.filter((c) => c.id !== couponId && c.storeId === current.storeId)
+    return coupons
+      .filter((c) => c.id !== couponId && c.storeId === current.storeId)
       .slice(0, Math.max(0, limit));
   },
   async previewRedemption(couponId) {
     const coupon = await couponService.getById(couponId);
     return buildRedemptionPreview({
-      kind: "coupon", itemId: coupon.id, title: coupon.title, store: coupon.store,
-      creditsRequired: coupon.creditsRequired, balance: DEMO_CREDIT_BALANCE,
+      kind: "coupon",
+      itemId: coupon.id,
+      title: coupon.title,
+      store: coupon.store,
+      creditsRequired: coupon.creditsRequired,
+      balance: DEMO_CREDIT_BALANCE,
     });
   },
 };

@@ -11,7 +11,6 @@ import { scrollBehavior } from "@/lib/motion";
 
 export { prefersReducedMotion } from "@/lib/motion";
 
-
 /** Altura atual do header sticky, lida do token CSS `--header-h`. */
 function headerOffset(): number {
   if (typeof window === "undefined") return 0;
@@ -70,7 +69,8 @@ export function handleAnchorClick(
   onNavigate?: () => void,
 ): void {
   if (event.defaultPrevented) return;
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+    return;
   if (!href.startsWith("#")) return;
 
   if (scrollToId(href)) {

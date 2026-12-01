@@ -1,4 +1,10 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { accountKeys, useAccount, useSavedItems } from "@/hooks/use-account";
+import { clearSavedItems, recordRecentView } from "@/services/account-service";
+
+const EMPTY_IDS: string[] = [];
 
 import { useLocalIdList } from "@/hooks/use-local-id-list";
 import {
@@ -12,7 +18,31 @@ import {
 export function useRecentlyViewed() {
   const { ids, clear } = useLocalIdList(GUEST_RECENTLY_VIEWED_KEY);
 
-  return { recentIds: ids, clearRecentlyViewed: clear, limit: RECENTLY_VIEWED_LIMIT };
+  const { account, saved, userId } = useSavedItems();
+  const queryClient = useQueryClient();
+  const clearRecentlyViewed = async () => {
+    if (account.isPending || account.isError) return;
+    if (!userId) {
+      clear();
+      return;
+    }
+    try {
+      await clearSavedItems({ data: { kind: "recent" } });
+      await queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível limpar o histórico.");
+    }
+  };
+  return {
+    recentIds:
+      account.isPending || account.isError
+        ? EMPTY_IDS
+        : userId
+          ? (saved.data?.recent ?? EMPTY_IDS)
+          : ids,
+    clearRecentlyViewed,
+    limit: RECENTLY_VIEWED_LIMIT,
+  };
 }
 
 /**
@@ -21,13 +51,37 @@ export function useRecentlyViewed() {
  * sobrescrever registros feitos em outra aba).
  */
 export function useRegisterRecentlyViewed(productId: string | undefined) {
-  const register = useCallback((id: string) => {
-    const current = readStringList(GUEST_RECENTLY_VIEWED_KEY).filter((item) => item !== id);
-    writeStringList(GUEST_RECENTLY_VIEWED_KEY, [id, ...current].slice(0, RECENTLY_VIEWED_LIMIT));
-  }, []);
+  const account = useAccount();
+  const userId = account.data?.user?.id;
+  const queryClient = useQueryClient();
+  const lastRecord = useRef("");
+  const register = useCallback(
+    (id: string) => {
+      if (userId) {
+        void recordRecentView({ data: { productId: id } })
+          .then(() => queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) }))
+          .catch(() => {
+            toast.error(
+              "Não foi possível sincronizar esta visualização. Tente abrir os detalhes novamente.",
+            );
+          });
+        return;
+      }
+      const current = readStringList(GUEST_RECENTLY_VIEWED_KEY).filter((item) => item !== id);
+      writeStringList(GUEST_RECENTLY_VIEWED_KEY, [id, ...current].slice(0, RECENTLY_VIEWED_LIMIT));
+    },
+    [userId, queryClient],
+  );
 
   useEffect(() => {
-    if (!productId) return;
+    if (!productId) {
+      lastRecord.current = "";
+      return;
+    }
+    if (account.isPending || account.isError) return;
+    const recordKey = `${userId ?? "guest"}:${productId}`;
+    if (lastRecord.current === recordKey) return;
+    lastRecord.current = recordKey;
     register(productId);
-  }, [productId, register]);
+  }, [productId, register, account.isPending, account.isError, userId]);
 }

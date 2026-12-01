@@ -73,7 +73,6 @@ export function HowItWorksStepCard({ step, index }: StepCardProps) {
       </div>
     </div>
   );
-
 }
 
 /**
@@ -93,7 +92,7 @@ export function HowItWorks() {
             align="center"
             eyebrow="Como funciona"
             title={<span id="como-funciona-title">Três passos entre você e o preço justo</span>}
-            description="Você diz o que procura, a inteligência artificial confere se o desconto é real e você finaliza a compra direto na loja parceira."
+            description="Explore exemplos, pesquise nas lojas e confirme preço, disponibilidade e condições antes da compra. O EconomizAI ainda não compara preços automaticamente."
             className="mx-auto items-center text-center"
           />
         </Reveal>

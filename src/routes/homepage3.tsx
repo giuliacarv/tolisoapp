@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Homepage3View } from "@/components/home3/homepage3-view";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 const TITLE = "EconomizAI | Direção visual Solaris (rascunho)";
 const DESCRIPTION =
   "Rascunho da home do EconomizAI na direção Solaris: laranja de ação, tinta marinho e cartões brancos com ofertas, cupons e créditos.";

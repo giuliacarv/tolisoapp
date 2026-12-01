@@ -24,7 +24,9 @@ describe("business-rules — derivadores de crédito", () => {
 
   it("descreve as faixas de produto a partir das constantes", () => {
     expect(describeProductCreditRule("low").cost).toBe(formatCreditCount(PRODUCT_CREDIT_COST_LOW));
-    expect(describeProductCreditRule("high").cost).toBe(formatCreditCount(PRODUCT_CREDIT_COST_HIGH));
+    expect(describeProductCreditRule("high").cost).toBe(
+      formatCreditCount(PRODUCT_CREDIT_COST_HIGH),
+    );
     expect(describeProductCreditRule("low").range).toContain("até");
     expect(describeProductCreditRule("high").range).toContain("acima de");
   });

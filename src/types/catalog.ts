@@ -30,13 +30,7 @@ export interface Store {
  * Guardamos a *chave* (string serializável) em vez do componente React, para
  * que o mesmo dado possa vir do banco sem adaptação.
  */
-export type CategoryIconName =
-  | "smartphone"
-  | "home"
-  | "sparkles"
-  | "shirt"
-  | "laptop"
-  | "watch";
+export type CategoryIconName = "smartphone" | "home" | "sparkles" | "shirt" | "laptop" | "watch";
 
 /** Categoria de navegação. Futura tabela `categories`. */
 export interface Category {
@@ -49,7 +43,7 @@ export interface Category {
   offerCount: number;
 }
 
-/** Oferta de produto afiliado. Futura tabela `products`. */
+/** Oferta de produto da loja. Futura tabela `products`. */
 export interface Product {
   id: string;
   slug: string;
@@ -69,8 +63,10 @@ export interface Product {
   originalPrice: number;
   currentPrice: number;
   discountPercentage: number;
-  /** Placeholder seguro — nenhum link real de afiliado nesta etapa. */
-  affiliateUrl: string;
+  /** URL direta da página do produto na loja, presente no catálogo real. */
+  destinationUrl?: string;
+  /** Link comissionado opcional; só existe quando a oferta usa afiliação. */
+  affiliateUrl?: string;
   creditsRequired: number;
   featured: boolean;
   verified: boolean;
@@ -120,8 +116,8 @@ export interface Coupon {
   /** ISO 8601 da última verificação; null quando nunca verificado. */
   checkedAt: string | null;
   terms: string;
-  /** Placeholder seguro — nenhum link real de afiliado nesta etapa. */
-  affiliateUrl: string;
+  /** URL direta para consultar as condições do cupom na loja. */
+  destinationUrl?: string;
   creditsRequired: number;
   /** Produtos ou categorias elegíveis informados pela loja. */
   eligibleItems?: string[];

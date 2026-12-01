@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
 interface SitemapEntry {
   path: string;
@@ -12,7 +12,8 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const baseUrl = SITE_URL || new URL(request.url).origin;
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "daily", priority: "1.0" },
           { path: "/ofertas", changefreq: "daily", priority: "0.9" },
@@ -27,11 +28,10 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/afiliados", changefreq: "yearly", priority: "0.4" },
         ];
 
-
         const urls = entries.map((entry) =>
           [
             `  <url>`,
-            `    <loc>${BASE_URL}${entry.path}</loc>`,
+            `    <loc>${baseUrl}${entry.path}</loc>`,
             entry.changefreq ? `    <changefreq>${entry.changefreq}</changefreq>` : null,
             entry.priority ? `    <priority>${entry.priority}</priority>` : null,
             `  </url>`,

@@ -1,6 +1,5 @@
-import { Instagram, Linkedin, Mail, Sparkles, Youtube } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 
 import { Shell } from "./shell";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
@@ -34,8 +33,6 @@ const COLUMNS = [
   },
 ] as const;
 
-const SOCIALS = [Instagram, Youtube, Linkedin, Mail];
-
 /**
  * Rodapé invertido: cartão branco flutuando sobre faixa laranja de página
  * inteira — releitura direta da referência "Maile".
@@ -51,27 +48,23 @@ export function SolFooter() {
           <div className="flex flex-col gap-5">
             <span className="flex items-center gap-2">
               <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary">
-                <Sparkles className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} aria-hidden />
+                <Sparkles
+                  className="h-4 w-4 text-primary-foreground"
+                  strokeWidth={2.4}
+                  aria-hidden
+                />
               </span>
               <span className="text-lg font-extrabold tracking-[-0.04em] text-foreground">
                 Economiz<span className="text-primary">AI</span>
               </span>
             </span>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {live ? "Ofertas publicadas após verificação. Confira as condições diretamente na loja." : "Catálogo em demonstração. Pesquise produtos nas lojas antes de tomar sua decisão de compra."}
+              {live
+                ? "Ofertas publicadas após verificação. Confira as condições diretamente na loja."
+                : "Catálogo em demonstração. Pesquise produtos nas lojas antes de tomar sua decisão de compra."}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {SOCIALS.map((Icon, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  aria-label="Rede social (em breve)"
-                  onClick={() => toast("Esta página será publicada em uma próxima etapa.")}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                >
-                  <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
-                </button>
-              ))}
+            <div className="flex min-h-11 items-center">
+              <p className="text-xs text-muted-foreground">Redes sociais ainda não estão ativas.</p>
             </div>
           </div>
 
@@ -99,7 +92,12 @@ export function SolFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 text-xs text-white/85 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} EconomizAI. {live ? "Preços sujeitos a alterações pelas lojas." : "Dados demonstrativos, sem cobrança de créditos."}</p>
+          <p>
+            © {year} EconomizAI.{" "}
+            {live
+              ? "Preços sujeitos a alterações pelas lojas."
+              : "Dados demonstrativos, sem cobrança de créditos."}
+          </p>
           <p>A pesquisa nas lojas não usa links de afiliados nesta etapa.</p>
         </div>
       </Shell>

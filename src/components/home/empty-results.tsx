@@ -15,6 +15,8 @@ export interface EmptyResultsProps {
   filterLabel?: string;
   /** Limpa busca e filtros. */
   onReset: () => void;
+  /** Oculta a ação de limpeza quando nenhum filtro está ativo. */
+  showReset?: boolean;
   /** Sugestões clicáveis de busca. */
   suggestions?: string[];
   onSuggestionSelect?: (suggestion: string) => void;
@@ -28,11 +30,11 @@ export function EmptyResults({
   title = "Nenhuma oferta encontrada",
   description = "Tente buscar outro produto, loja ou categoria.",
   onReset,
+  showReset = true,
   suggestions = [],
   onSuggestionSelect,
 }: EmptyResultsProps) {
   return (
-
     <div
       role="status"
       className="mx-auto flex max-w-xl flex-col items-center rounded-[22px] border border-border bg-card px-6 py-12 text-center shadow-soft"
@@ -48,9 +50,7 @@ export function EmptyResults({
         {title}
       </h4>
 
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        {description}
-      </p>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{description}</p>
 
       {suggestions.length > 0 && (
         <div className="mt-6 w-full">
@@ -72,9 +72,11 @@ export function EmptyResults({
         </div>
       )}
 
-      <button type="button" onClick={onReset} className={cn(buttonSolid, "mt-7")}>
-        Limpar filtros
-      </button>
+      {showReset ? (
+        <button type="button" onClick={onReset} className={cn(buttonSolid, "mt-7")}>
+          Limpar filtros
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -189,7 +189,11 @@ export function AutoCarousel<T>({
               aria-hidden
               // `inert` evita foco por teclado nos controles duplicados.
               inert
-              className={cn("flex shrink-0 motion-reduce:hidden", reduceMotion && "hidden", itemClassName)}
+              className={cn(
+                "flex shrink-0 motion-reduce:hidden",
+                reduceMotion && "hidden",
+                itemClassName,
+              )}
             >
               {renderItem(item)}
             </li>

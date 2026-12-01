@@ -38,7 +38,11 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
         <SolHeading
           eyebrow="Curadoria"
           title={live ? "Ofertas disponíveis" : "Exemplos de produtos"}
-          description={live ? "Ofertas publicadas após verificação recente. Consulte sempre as condições finais da loja." : "Explore o catálogo de demonstração e pesquise produtos diretamente em lojas conhecidas."}
+          description={
+            live
+              ? "O catálogo publica somente ofertas verificadas recentemente. Confirme preço e disponibilidade na loja."
+              : "Explore o catálogo de demonstração e pesquise produtos diretamente em lojas conhecidas."
+          }
           action={
             <Link to="/ofertas" className="sol-pill-ghost text-sm">
               Ver todas as ofertas
@@ -49,7 +53,9 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold text-muted-foreground">
-            {products.isLoading ? "Carregando ofertas…" : `${items.length} ${live ? "ofertas verificadas" : "produtos demonstrativos"}`}
+            {products.isLoading
+              ? "Carregando ofertas…"
+              : `${items.length} ${live ? "ofertas verificadas" : "produtos demonstrativos"}`}
           </span>
           {hasFilters ? (
             <>
@@ -79,13 +85,29 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
           </div>
         ) : items.length === 0 ? (
           <div className="sol-card mt-8 p-10 text-center">
-            <p className="text-lg font-extrabold text-foreground">{live ? "Nenhuma oferta verificada encontrada" : "Nenhum exemplo com esse filtro"}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Tente outro termo ou volte para a vitrine completa.
+            <p className="text-lg font-extrabold text-foreground">
+              {live
+                ? hasFilters
+                  ? "Nenhuma oferta verificada corresponde à sua busca"
+                  : "Ainda não há ofertas publicadas"
+                : hasFilters
+                  ? "Nenhum exemplo corresponde a esses filtros"
+                  : "Nenhum produto de exemplo disponível"}
             </p>
-            <button type="button" onClick={onClearFilters} className="sol-pill mt-5 text-sm">
-              Limpar filtros
-            </button>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {live
+                ? hasFilters
+                  ? "Tente outro termo ou remova os filtros. Você também pode consultar as lojas pelos links abaixo."
+                  : "O catálogo está conectado, mas ainda não recebeu ofertas verificadas. Busque um produto acima para consultar preços diretamente nas lojas."
+                : hasFilters
+                  ? "Tente outro termo ou volte para a vitrine completa."
+                  : "Pesquise um produto nas lojas usando a busca acima."}
+            </p>
+            {hasFilters ? (
+              <button type="button" onClick={onClearFilters} className="sol-pill mt-5 text-sm">
+                Limpar busca e filtros
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -103,7 +125,9 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
         <RetailerSearchLinks term={term} />
 
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          {live ? "Preços e disponibilidade dependem da loja e podem mudar após a última verificação." : "Preços, cupons e descontos desta vitrine são demonstrativos e fictícios."}
+          {live
+            ? "Preços e disponibilidade dependem da loja e podem mudar após a última verificação."
+            : "Preços, cupons e descontos desta vitrine são demonstrativos e fictícios."}
         </p>
       </Shell>
 

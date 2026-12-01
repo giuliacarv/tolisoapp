@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * publicidade ou rede de afiliados é carregado aqui — categorias não
  * essenciais permanecem desativadas até existir consentimento explícito.
  */
-export function CookieBanner() {
+export function CookieBanner({ inline = false }: { readonly inline?: boolean }) {
   const { needsDecision, acceptEssential, acceptAll, save } = useCookieConsent();
   const [customizing, setCustomizing] = useState(false);
   const [draft, setDraft] = useState<CookieConsent>(() => defaultConsent());
@@ -32,7 +32,10 @@ export function CookieBanner() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-banner-titulo"
-      className="fixed inset-x-0 bottom-0 z-50 p-[var(--gutter)] sm:p-4"
+      className={cn(
+        inline ? "theme-solaris relative bg-background" : "fixed inset-x-0 bottom-0 z-50",
+        "p-[var(--gutter)] sm:p-4",
+      )}
     >
       <div className="glass-surface mx-auto w-full max-w-3xl rounded-[20px] border border-border p-5 shadow-float sm:p-6">
         <div className="flex items-start gap-3">
@@ -40,10 +43,7 @@ export function CookieBanner() {
             <Cookie className="size-5 text-gold" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2
-              id="cookie-banner-titulo"
-              className="text-fluid-sm font-semibold text-foreground"
-            >
+            <h2 id="cookie-banner-titulo" className="text-fluid-sm font-semibold text-foreground">
               Este site usa cookies
             </h2>
             <p className="mt-1 text-fluid-xs leading-[1.7] text-muted-foreground">
@@ -54,9 +54,8 @@ export function CookieBanner() {
                 to="/cookies"
                 className="inline-flex min-h-11 items-center font-semibold text-foreground underline-offset-4 hover:underline"
               >
-                Política de cookies
+                Política de cookies.
               </Link>
-              .
             </p>
           </div>
         </div>
@@ -92,14 +91,20 @@ export function CookieBanner() {
         ) : null}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={acceptEssential} className={cn(buttonOutline, "w-full sm:w-auto")}>
+          <button
+            type="button"
+            onClick={acceptEssential}
+            className={cn(buttonOutline, "w-full sm:w-auto")}
+          >
             Aceitar necessários
           </button>
 
           {customizing ? (
             <button
               type="button"
-              onClick={() => save({ ...draft, essential: true, decidedAt: new Date().toISOString() })}
+              onClick={() =>
+                save({ ...draft, essential: true, decidedAt: new Date().toISOString() })
+              }
               className={cn(buttonOutline, "w-full sm:w-auto")}
             >
               Salvar preferências

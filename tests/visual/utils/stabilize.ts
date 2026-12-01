@@ -82,6 +82,9 @@ export async function gotoStable(page: Page, path: string): Promise<void> {
   });
 
   await gotoResilient(page, path);
+  await page.waitForLoadState("networkidle").catch(() => {
+    // HMR pode impedir networkidle; nesse caso a estabilização continua.
+  });
   // Espera o `load`: em cold start o Vite pode disparar um reload de
   // otimização de dependências, destruindo o contexto durante os scripts
   // de estabilização abaixo.
@@ -102,21 +105,38 @@ export async function gotoStable(page: Page, path: string): Promise<void> {
   // Aguarda imagens decodificadas para evitar espaços em branco na captura.
   await page.evaluate(async () => {
     const images = Array.from(document.images);
+    // A rolagem rápida de viewport extremo pode passar antes do limiar de
+    // lazy loading do navegador. Força todas as imagens da captura a iniciar.
+    images.forEach((image) => {
+      image.loading = "eager";
+    });
+
     await Promise.all(
-      images.map((image) =>
-        image.complete
-          ? Promise.resolve()
-          : new Promise<void>((resolve) => {
-              image.addEventListener("load", () => resolve(), { once: true });
-              image.addEventListener("error", () => resolve(), { once: true });
-            }),
+      images.map(
+        (image) =>
+          new Promise<void>((resolve) => {
+            const finish = () => {
+              image.removeEventListener("load", finish);
+              image.removeEventListener("error", finish);
+              resolve();
+            };
+
+            if (image.complete) {
+              resolve();
+              return;
+            }
+
+            image.addEventListener("load", finish, { once: true });
+            image.addEventListener("error", finish, { once: true });
+
+            // Close the race where the image completes between the first check
+            // and registration of the load/error handlers.
+            if (image.complete) finish();
+          }),
       ),
     );
   });
 
-  await page.waitForLoadState("networkidle").catch(() => {
-    // networkidle pode não ocorrer com HMR ativo; seguimos com o estado atual.
-  });
   // Congela qualquer animação ainda ativa via Web Animations API. O CSS acima
   // cobre a maioria dos casos, mas marquees recriados após hidratação podem
   // reiniciar e impedir a estabilização da captura.

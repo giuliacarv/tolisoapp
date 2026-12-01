@@ -49,7 +49,9 @@ function DetailRow({
   return (
     <div className="flex items-start justify-between gap-4">
       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
-        {Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden /> : null}
+        {Icon ? (
+          <Icon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+        ) : null}
         {label}
       </dt>
       <dd className="text-right font-medium text-foreground">{children}</dd>
@@ -58,15 +60,14 @@ function DetailRow({
 }
 
 /**
- * Confirmação de resgate de cupom.
- * Nesta etapa NÃO debita créditos, NÃO revela o código completo e NÃO
- * redireciona para a loja parceira — apenas antecipa o fluxo final.
+ * Simulação de resgate de cupom.
+ * Não debita créditos, não revela o código completo e não redireciona para a loja.
  */
 export function RedeemCouponModal({
   coupon,
   open,
   onOpenChange,
-  confirmationMessage = "Faça login para concluir o resgate. A autenticação será adicionada na próxima etapa.",
+  confirmationMessage = "Simulação concluída. Nenhum crédito foi debitado e nenhum código foi liberado.",
 }: RedeemCouponModalProps) {
   const status = coupon ? getCouponStatus(coupon) : "pending";
   const remaining = getRemainingBalance(DEMO_CREDIT_BALANCE, COUPON_REDEMPTION_COST);
@@ -81,15 +82,19 @@ export function RedeemCouponModal({
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Resgatar cupom"
-      description={`Este resgate utilizará ${COUPON_REDEMPTION_COST} créditos. O código completo será liberado depois que o sistema de autenticação e créditos for conectado.`}
+      title="Simular resgate"
+      description={`Esta demonstração usa ${COUPON_REDEMPTION_COST} créditos ilustrativos. Nenhum saldo é alterado e o código completo não é liberado.`}
       summary={
         coupon ? (
           <div className="space-y-4">
             {/* Identificação: loja e benefício em destaque. */}
             <div className={panelInset}>
               <p className="inline-flex items-center gap-1.5 text-fluid-xs text-muted-foreground">
-                <StoreIcon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                <StoreIcon
+                  className="h-3.5 w-3.5 shrink-0 text-gold"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
                 <span className="truncate">{coupon.store}</span>
               </p>
               <p className="mt-1.5 text-fluid-sm font-semibold leading-snug text-foreground">
@@ -106,7 +111,9 @@ export function RedeemCouponModal({
                 {formatDiscountLabel(coupon)}
               </DetailRow>
               <DetailRow label="Compra mínima">
-                {coupon.minimumPurchase === null ? "Sem valor mínimo" : formatBRL(coupon.minimumPurchase)}
+                {coupon.minimumPurchase === null
+                  ? "Sem valor mínimo"
+                  : formatBRL(coupon.minimumPurchase)}
               </DetailRow>
               <DetailRow label="Validade" icon={CalendarDays}>
                 {formatDateBR(coupon.expiresAt)}
@@ -114,21 +121,21 @@ export function RedeemCouponModal({
               <DetailRow label="Última verificação" icon={Clock}>
                 {coupon.checkedAt ? formatDateBR(coupon.checkedAt) : "Não verificado"}
               </DetailRow>
-              <DetailRow label="Status" icon={BadgeCheck}>
+              <DetailRow label="Status demonstrativo" icon={BadgeCheck}>
                 <span className={STATUS_CLASS[status]}>{STATUS_LABEL[status]}</span>
               </DetailRow>
             </dl>
 
             {/* Custo e saldo — ambos demonstrativos, nada é debitado. */}
             <dl className={cn(panelInsetMuted, "space-y-2 text-fluid-xs")}>
-              <DetailRow label="Custo do resgate" icon={Coins}>
+              <DetailRow label="Custo demonstrativo" icon={Coins}>
                 {formatCreditsLabel(COUPON_REDEMPTION_COST)}
               </DetailRow>
               <DetailRow label="Saldo demonstrativo">
                 {formatCreditsLabel(DEMO_CREDIT_BALANCE)}
               </DetailRow>
               <div className="flex items-start justify-between gap-4 border-t border-border pt-2">
-                <dt className="font-semibold text-foreground">Saldo após o resgate</dt>
+                <dt className="font-semibold text-foreground">Saldo após a simulação</dt>
                 <dd className="text-right font-semibold text-foreground">
                   {formatCreditsLabel(remaining)}
                 </dd>
@@ -140,7 +147,7 @@ export function RedeemCouponModal({
           </div>
         ) : null
       }
-      confirmLabel="Continuar"
+      confirmLabel="Entendi"
       cancelLabel="Cancelar"
       onConfirm={handleContinue}
     />

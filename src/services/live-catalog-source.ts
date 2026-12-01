@@ -3,35 +3,48 @@
  * Não requer SDK adicional nem altera o bun.lock.
  *
  * Nunca usar chave service_role. Somente publishable/anon + RLS.
- * Quando não configurado (Lovable/preview sem variáveis), retorna null:
+ * Quando o ambiente não tem configuração pública, retorna null:
  * os serviços permanecem em modo demonstrativo até a integração real.
  */
 import { ServiceError } from "./service-utils";
+import {
+  resolvePublicCatalogConfig,
+  type CatalogTable,
+  type PublicCatalogConfigResult,
+} from "./catalog-connection";
 
-export type CatalogTable = "stores" | "categories" | "products" | "coupons";
+export type { CatalogTable } from "./catalog-connection";
 
 export function hasLiveCatalog(): boolean {
-  return Boolean(getPublicDatabaseConfig());
+  // Qualquer configuração explícita seleciona o modo público. Uma configuração
+  // parcial ou inválida deve gerar erro visível, nunca trocar para dados mockados.
+  return getPublicDatabaseConfig().kind !== "missing";
 }
 
-function getPublicDatabaseConfig(): { base: string; key: string } | null {
-  const rawUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
-    import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
-
-  if (!rawUrl || !key) return null;
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return null;
-    return { base: parsed.origin, key };
-  } catch {
-    return null;
-  }
+function getPublicDatabaseConfig(): PublicCatalogConfigResult {
+  return resolvePublicCatalogConfig({
+    url: import.meta.env.VITE_SUPABASE_URL as string | undefined,
+    publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined,
+    anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
+  });
 }
 
 export async function fetchPublicRows<T>(table: CatalogTable, select = "*"): Promise<T[] | null> {
-  const config = getPublicDatabaseConfig();
-  if (!config) return null;
+  const resolution = getPublicDatabaseConfig();
+  if (resolution.kind === "missing") return null;
+  if (resolution.kind === "incomplete") {
+    throw new ServiceError(
+      "Defina VITE_SUPABASE_URL e uma chave pública para conectar o catálogo.",
+      "catalog_config_incomplete",
+    );
+  }
+  if (resolution.kind === "invalid_url") {
+    throw new ServiceError(
+      "VITE_SUPABASE_URL precisa ser um endereço HTTPS válido.",
+      "catalog_config_invalid_url",
+    );
+  }
+  const config = resolution.config;
 
   const endpoint = new URL(`${config.base}/rest/v1/${table}`);
   endpoint.searchParams.set("select", select);
@@ -51,6 +64,7 @@ export async function fetchPublicRows<T>(table: CatalogTable, select = "*"): Pro
   }
 
   const data: unknown = await response.json();
-  if (!Array.isArray(data)) throw new ServiceError("Formato do catálogo inválido.", "catalog_format");
+  if (!Array.isArray(data))
+    throw new ServiceError("Formato do catálogo inválido.", "catalog_format");
   return data as T[];
 }

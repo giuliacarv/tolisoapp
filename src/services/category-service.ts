@@ -16,7 +16,8 @@ async function loadCategories(): Promise<Category[]> {
   const rows = await fetchPublicRows<LiveCategoryRow>("categories");
   if (rows === null) return resolveMock(MOCK_CATEGORIES);
   const publishedProducts = await fetchPublicRows<{ category_id: string }>(
-    "products", "category_id",
+    "products",
+    "category_id",
   );
   const counts = new Map<string, number>();
   for (const product of publishedProducts ?? []) {

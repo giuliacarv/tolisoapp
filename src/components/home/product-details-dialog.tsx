@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatBRL, formatCreditsLabel } from "@/lib/format";
 import { getProductUnavailableReason } from "@/domain/products/product-rules";
+import { getProductRetailerLink } from "@/lib/catalog-links";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
@@ -35,8 +36,8 @@ export interface ProductDetailsModalProps {
 
 /**
  * Modal de detalhes da oferta, aberto ao clicar no card.
- * Somente leitura nesta etapa: o botão "Ver oferta" é fictício e não
- * redireciona para o link de afiliado.
+ * No modo demonstrativo, a ação de resgate é simulada; com catálogo real,
+ * o botão de saída abre o destino configurado para a loja.
  * Acessibilidade (Escape, foco preso, bloqueio de rolagem de fundo) vem do
  * Radix Dialog; no mobile o conteúdo vira bottom-sheet com scroll interno.
  */
@@ -50,6 +51,7 @@ export function ProductDetailsModal({
 
   const unavailable = getProductUnavailableReason(product);
   const live = hasLiveCatalog();
+  const retailerLink = getProductRetailerLink(product);
   const searchLinks = getRetailerSearchLinks(product.name);
 
   function handleRedeem() {
@@ -80,13 +82,15 @@ export function ProductDetailsModal({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <span className={chipMeta}>
-              <StoreIcon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+              <StoreIcon
+                className="h-3.5 w-3.5 shrink-0 text-gold"
+                strokeWidth={1.75}
+                aria-hidden
+              />
               {product.store}
             </span>
             {product.verified && !unavailable && live ? (
-              <span
-                className={cn(chipMeta, "border-saving/40 bg-saving/10 text-saving")}
-              >
+              <span className={cn(chipMeta, "border-saving/40 bg-saving/10 text-saving")}>
                 <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
                 Oferta verificada
               </span>
@@ -111,10 +115,12 @@ export function ProductDetailsModal({
           <span className="font-serif text-fluid-h3 text-foreground">
             {formatBRL(product.currentPrice)}
           </span>
-          {!live ? <span className={cn(chipMeta, "ml-auto")}>
-            <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            {formatCreditsLabel(product.creditsRequired)}
-          </span> : null}
+          {!live ? (
+            <span className={cn(chipMeta, "ml-auto")}>
+              <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+              {formatCreditsLabel(product.creditsRequired)}
+            </span>
+          ) : null}
         </div>
 
         {/* Acesso à página dedicada: mantém o modal como resumo. */}
@@ -129,14 +135,22 @@ export function ProductDetailsModal({
         </Link>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {live ? "Valor informado na verificação da oferta. Confira preço, frete e estoque na loja." : "Todos os preços e descontos deste exemplo são fictícios. Use a pesquisa nas lojas para consultar produtos reais."}
+          {live
+            ? "Valor informado na verificação da oferta. Confira preço, frete e estoque na loja."
+            : "Todos os preços e descontos deste exemplo são fictícios. Use a pesquisa nas lojas para consultar produtos reais."}
         </p>
 
         <DialogFooter className="gap-2 sm:gap-3">
-          {live && !unavailable ? (
-            <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
-              className={cn(buttonSolid, "w-full sm:w-auto")}>
-              Abrir oferta na loja
+          {live && !unavailable && retailerLink ? (
+            <a
+              href={retailerLink.href}
+              target="_blank"
+              rel={retailerLink.rel}
+              className={cn(buttonSolid, "w-full sm:w-auto")}
+            >
+              {retailerLink.isAffiliate
+                ? "Abrir oferta na loja (link comissionado)"
+                : "Abrir oferta na loja"}
               <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
             </a>
           ) : null}

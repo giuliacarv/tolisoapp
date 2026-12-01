@@ -1,30 +1,51 @@
-# Catálogo persistente do EconomizAI
+# Banco independente do EconomizAI
 
-Banco criado no projeto Lovable `966fdf30-2333-417f-b6bd-7796d44c8822` em 22/10/2026, gerenciado pelo **Lovable Cloud**. A conta Supabase independente conectada ao ChatGPT não contém esse projeto. Este diretório é um espelho de portabilidade para futuras migrações, não a prova de um deploy bem-sucedido.
+Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na organização **App ToLiso**. Conta de infraestrutura indicada pelo usuário: `app1@grupometha.com.br`. Nenhum recurso do Lovable deve ser usado.
 
-## Estado verificado
-- Tabelas `stores`, `categories`, `products` e `coupons` criadas.
-- RLS de leitura pública: somente lojas/categorias ativas, produtos publicados e disponíveis e cupons publicados, dentro da validade e revisados nos últimos 7 dias.
-- Referências: 2 lojas e 6 categorias.
-- Ofertas reais e cupons publicados: **zero**.
-- Não existe rotina de coleta automática nem código de resgate no banco público.
+## Estado implantado em 01/12/2026
 
-## Integração do frontend
-`src/services/live-catalog-source.ts` usa REST (PostgREST) com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (ou `VITE_SUPABASE_ANON_KEY` legada), **somente quando o ambiente de build as disponibilizar**. Sem configuração, os serviços usam os mocks e mostram a interface demonstrativa. Com configuração, devolvem apenas os registros públicos: lista vazia é lista vazia, nunca substituída silenciosamente por mocks.
-
-Chaves secretas/service role nunca podem aparecer com prefixo `VITE_`.
-
-**Pendente:** confirmar como o Lovable Cloud disponibiliza as credenciais públicas no aplicativo, validar consulta REST em preview e execução de produção. Não assumir que Netlify possui acesso automático ao banco gerenciado do Lovable.
-
-## Inserção editorial de oferta (exemplo de processo, sem inventar valores)
-1. Abrir a página do produto na loja e conferir título, imagem, preço, preço anterior e disponibilidade.
-2. Registrar URL da fonte, URL de destino real, data de validade e horário da verificação.
-3. Inserir em `public.products` com `status='draft'`.
-4. Conferir novamente a oferta; somente então atualizar `verified_at=now()`, `published_at=now()` e `status='published'`.
-5. O próprio RLS retira a oferta da vitrine após a data final ou 7 dias sem nova verificação; é necessária revalidação humana ou integração oficial para voltar a publicá-la.
-
-Não cadastrar produtos fictícios como publicados. Não colocar códigos completos de cupons na tabela pública. A cobrança de créditos e resgate de códigos dependem de backend autenticado e transacional.
+- Catálogo: `stores`, `categories`, `products` e `coupons`.
+- Contas: `profiles`, `user_favorites` e `user_recent_views`.
+- RLS habilitada nas sete tabelas. Dados privados exigem identidade e propriedade da linha; visitantes não têm acesso às tabelas privadas.
+- Referências: duas lojas e seis categorias. Não são ofertas, acordos de afiliação ou parceria declarada.
+- Zero ofertas/cupons reais publicados. Nenhum mock foi importado como oferta real.
+- Função `record_recent_view` registra horário no servidor, deduplica e limita o histórico a 12 itens.
+- Checagem REST das quatro tabelas do catálogo passou.
+- Verificação transacional de dois usuários passou: isolamento, tentativas de escrita alheia, exclusão alheia, ordenação, limite e acesso anônimo. Os fixtures são revertidos por ROLLBACK.
 
 ## Arquivos
-- `schema.sql`: DDL portável / políticas de catálogo; espelho do modelo criado (a restrição de compra mínima foi escrita com parênteses equivalentes à expressão instalada).
-- `seed-reference.sql`: dados neutros de referência, sem ofertas fictícias.
+
+| Arquivo | Finalidade |
+| --- | --- |
+| `schema.sql` | Schema, grants e RLS do catálogo |
+| `seed-reference.sql` | Lojas/categorias sem ofertas fictícias |
+| `user-accounts.sql` | Perfil, favoritos, histórico, índices e RLS |
+| `restrict-internal-trigger.sql` | Restrição de EXECUTE da função interna de RLS presente neste projeto |
+| `verify-user-isolation.sql` | Teste transacional com rollback integral |
+| `catalog-manifest.example.json` | Exemplo de entrada para preparar SQL editorial local |
+
+As alterações foram aplicadas por migrations no projeto independente. Em outro ambiente, revisar o destino, instalar o catálogo antes das tabelas de conta e conferir a existência da função interna antes de aplicar sua restrição. Não substituir políticas públicas para tornar rascunhos ou ofertas expiradas acessíveis.
+
+## Integração
+
+As variáveis públicas em `.env.local` já apontam para o projeto independente. No host, configurar os mesmos nomes antes do build. Nunca usar service role ou chave secreta no frontend.
+
+```sh
+bun run catalog:check
+```
+
+O comando usa GET com chave pública, não imprime credenciais e não grava no banco. Resultado sem linhas é válido para catálogo vazio e não deve ser substituído por mocks.
+
+Para preparar ofertas, revisar fontes e validade na loja, usar o schema de manifesto e os scripts locais `scripts/catalog-sql.ts`/`scripts/catalog-check.ts`. O gerador produz SQL e não o executa. Não publicar produtos falsos nem renovar validade sem nova verificação.
+
+## Auth antes de liberar usuários finais
+
+E-mail/senha e confirmação estão habilitados. Site URL local: `http://127.0.0.1:8080`. Allowlist:
+
+- `http://127.0.0.1:8080/auth/callback**`
+- `http://localhost:8080/auth/callback**`
+- `http://127.0.0.1:8081/auth/callback**`
+
+Na implantação, substituir o Site URL pela origem final e adicionar somente o callback dessa origem. O app usa PKCE e cookies processados no servidor. Templates padrão permanecem em uso.
+
+O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, usuário/remetente `app1@grupometha.com.br`. O teste local de certificado/TLS passou. **Pendente:** verificar autenticação e entrega de confirmação/recuperação e validar uma sessão real completa. Não guardar credenciais SMTP neste repositório nem enviá-las no chat.

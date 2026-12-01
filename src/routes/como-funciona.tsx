@@ -10,46 +10,41 @@ import {
   X,
 } from "lucide-react";
 
-import { Container, SectionHeading, buttonOutline, buttonSolid } from "@/components/home/primitives";
+import {
+  Container,
+  SectionHeading,
+  buttonOutline,
+  buttonSolid,
+} from "@/components/home/primitives";
 import { Footer } from "@/components/home/site-footer";
 import { Header } from "@/components/home/site-header";
 import { ThemeToggle } from "@/components/home/theme-toggle";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
-/** As cinco etapas da jornada, do descobrimento à compra na loja parceira. */
+/** Etapas disponíveis hoje, da busca à consulta na loja. */
 const STEPS = [
   {
-    title: "Explore",
-    description: "Encontre produtos e cupons selecionados.",
+    title: "Pesquise",
+    description: "Digite um produto e use os links de busca para consultar as lojas.",
   },
   {
-    title: "Confira",
-    description: "Analise preço, loja, validade, condições e créditos necessários.",
+    title: "Confira na loja",
+    description: "Verifique preço, disponibilidade, frete, validade e condições no site da loja.",
   },
   {
-    title: "Resgate",
-    description: "Utilize créditos para liberar o acesso à oportunidade.",
-  },
-  {
-    title: "Acesse a loja",
-    description:
-      "Depois do resgate, você será direcionado à plataforma responsável pela venda.",
-  },
-  {
-    title: "Finalize a compra",
-    description:
-      "Pagamento, entrega, garantia e suporte são tratados diretamente pela loja.",
+    title: "Compre fora do EconomizAI",
+    description: "A compra, o pagamento e a entrega acontecem no site ou aplicativo da loja.",
   },
 ];
 
 const DOES = [
-  "Seleciona ofertas",
-  "Organiza informações",
-  "Apresenta condições",
-  "Facilita o acesso a links externos",
-  "Informa os créditos necessários",
+  "Mostra exemplos de produtos e cupons",
+  "Organiza informações disponíveis no catálogo",
+  "Abre buscas públicas nas lojas",
+  "Explica quando dados são demonstrativos",
+  "Exibe verificações quando há ofertas publicadas",
 ];
 
 const DOES_NOT = [
@@ -57,6 +52,7 @@ const DOES_NOT = [
   "Não processa o pagamento dos produtos",
   "Não realiza entregas",
   "Não fornece garantia dos produtos",
+  "Não compara preços automaticamente nem libera cupons",
   "Não controla alterações realizadas pelas lojas",
 ];
 
@@ -64,7 +60,7 @@ export const Route = createFileRoute("/como-funciona")({
   head: () => {
     const title = "Como funciona | EconomizAI";
     const description =
-      "Entenda a jornada no EconomizAI: encontrar uma oferta, usar créditos e comprar diretamente na loja parceira.";
+      "Veja como pesquisar produtos, consultar lojas externas e confirmar as condições antes da compra.";
 
     return {
       meta: [
@@ -124,8 +120,8 @@ function HowHero() {
           </h1>
 
           <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-            Entenda como encontrar uma oferta, utilizar créditos e comprar diretamente na loja
-            parceira.
+            Pesquise produtos, consulte as lojas diretamente e confirme as condições antes de
+            comprar.
           </p>
         </div>
       </Container>
@@ -196,8 +192,8 @@ function AffiliateSection() {
               <Handshake className="size-4 text-gold" strokeWidth={1.75} />
             </span>
             <p className="mt-4 text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
-              Alguns links são links de afiliado. Quando uma compra elegível é realizada, o
-              EconomizAI pode receber uma comissão sem custo adicional para o usuário.
+              Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links
+              de afiliado. Qualquer relação comercial futura será identificada antes do clique.
             </p>
           </div>
         </div>
@@ -213,7 +209,7 @@ function ScopeSection() {
         <SectionHeading
           eyebrow="Responsabilidades"
           title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
-          description="Deixar o limite claro evita frustração: a curadoria é nossa, a venda é da loja parceira."
+          description="Esta versão ainda não compara preços, opera contas, debita créditos ou libera códigos de cupom."
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -260,10 +256,14 @@ function ScopeSection() {
         </div>
 
         <p className="mt-6 flex items-start gap-2 text-fluid-xs leading-relaxed text-muted-foreground">
-          <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+          <ExternalLink
+            className="mt-0.5 size-3.5 shrink-0 text-gold"
+            strokeWidth={1.75}
+            aria-hidden
+          />
           <span>
-            Preços, disponibilidade, condições e prazos podem ser alterados pelas lojas parceiras
-            sem aviso prévio.
+            Os resultados externos podem mudar. Confirme preço, disponibilidade, frete e regras no
+            site da loja.
           </span>
         </p>
       </Container>

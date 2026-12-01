@@ -19,13 +19,7 @@ export interface SolSectionProps extends ComponentProps<"section"> {
 /** Seção com ritmo vertical fluido e âncora compensando o header flutuante. */
 export function SolSection({ className, ...props }: SolSectionProps) {
   return (
-    <section
-      className={cn(
-        "scroll-mt-28 py-[clamp(3.5rem,8vw,7rem)]",
-        className,
-      )}
-      {...props}
-    />
+    <section className={cn("scroll-mt-28 py-[clamp(3.5rem,8vw,7rem)]", className)} {...props} />
   );
 }
 
@@ -55,7 +49,12 @@ export function SolHeading({
         className,
       )}
     >
-      <div className={cn("flex max-w-2xl flex-col gap-3", align === "center" && "items-center text-center")}>
+      <div
+        className={cn(
+          "flex max-w-2xl flex-col gap-3",
+          align === "center" && "items-center text-center",
+        )}
+      >
         {eyebrow ? (
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
             {eyebrow}

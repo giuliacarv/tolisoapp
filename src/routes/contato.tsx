@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LifeBuoy, Send, ShieldAlert } from "lucide-react";
+import { Check, LifeBuoy, ShieldAlert } from "lucide-react";
 import { z } from "zod";
 
-import { Container, SectionHeading, buttonOutline, buttonSolid } from "@/components/home/primitives";
+import {
+  Container,
+  SectionHeading,
+  buttonOutline,
+  buttonSolid,
+} from "@/components/home/primitives";
 import { Footer } from "@/components/home/site-footer";
 import { Header } from "@/components/home/site-header";
 import { ThemeToggle } from "@/components/home/theme-toggle";
@@ -29,7 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useComingSoon } from "@/hooks/use-coming-soon";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
 /** Categorias de atendimento oferecidas no formulário. */
 const CONTACT_CATEGORIES = [
@@ -111,7 +116,7 @@ function ContactPage() {
   const messageLength = form.watch("message")?.length ?? 0;
 
   const notifyComingSoon = useComingSoon(
-    "O envio de mensagens será ativado após a integração com o serviço de atendimento.",
+    "O atendimento ainda não está ativo. Os dados não foram enviados.",
   );
 
   /**
@@ -139,11 +144,11 @@ function ContactPage() {
                 Contato
               </span>
               <h1 className="mt-4 font-serif text-fluid-h1 leading-[1.05] tracking-[-0.025em] text-balance">
-                Fale com o EconomizAI
+                Atendimento ainda indisponível
               </h1>
               <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-                Dúvidas sobre créditos, uma oferta desatualizada, um cupom que não funcionou ou uma
-                proposta de parceria: escreva para a gente.
+                O atendimento ainda não está ativo. Este formulário serve apenas para demonstrar a
+                interface e não envia mensagens.
               </p>
             </div>
           </Container>
@@ -154,14 +159,18 @@ function ContactPage() {
             <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
               <div>
                 <SectionHeading
-                  eyebrow="Atendimento"
-                  title={<span id="formulario-contato">Envie sua mensagem</span>}
-                  description="Quanto mais contexto você trouxer (loja, produto, cupom), mais rápida será a resposta quando o atendimento estiver ativo."
+                  eyebrow="Demonstração"
+                  title={<span id="formulario-contato">Prévia do formulário</span>}
+                  description="Use apenas dados fictícios. Os campos demonstram a validação no navegador e nenhuma informação é enviada."
                 />
 
                 <div className="mt-8 space-y-4">
                   <div className="flex items-start gap-3 rounded-[18px] border border-discount/30 bg-discount/5 p-5">
-                    <ShieldAlert className="mt-0.5 size-5 shrink-0 text-discount" strokeWidth={1.75} aria-hidden />
+                    <ShieldAlert
+                      className="mt-0.5 size-5 shrink-0 text-discount"
+                      strokeWidth={1.75}
+                      aria-hidden
+                    />
                     <p className="text-fluid-xs leading-[1.7] text-foreground">
                       Nunca informe senhas, códigos de verificação ou dados de cartão nesta ou em
                       qualquer outra mensagem. O EconomizAI jamais solicita esse tipo de informação.
@@ -169,7 +178,11 @@ function ContactPage() {
                   </div>
 
                   <div className="gilded-frame flex items-start gap-3 rounded-[18px] border border-border bg-card p-5 shadow-soft">
-                    <LifeBuoy className="mt-0.5 size-5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                    <LifeBuoy
+                      className="mt-0.5 size-5 shrink-0 text-gold"
+                      strokeWidth={1.75}
+                      aria-hidden
+                    />
                     <p className="text-fluid-xs leading-[1.7] text-muted-foreground">
                       Muitas dúvidas já estão respondidas na{" "}
                       <Link
@@ -183,8 +196,8 @@ function ContactPage() {
                   </div>
 
                   <p className="text-fluid-xs leading-[1.7] text-muted-foreground">
-                    Nesta versão, os dados preenchidos não são enviados, armazenados nem
-                    encaminhados por e-mail.
+                    Use somente dados fictícios. Esta página não recebe solicitações e não salva as
+                    informações preenchidas.
                   </p>
                 </div>
               </div>
@@ -303,14 +316,10 @@ function ContactPage() {
 
                     <div className="flex flex-wrap gap-3">
                       <button type="submit" className={cn(buttonSolid, "flex-1")}>
-                        <Send className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                        Enviar mensagem
+                        <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                        Testar validação (sem envio)
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => form.reset()}
-                        className={buttonOutline}
-                      >
+                      <button type="button" onClick={() => form.reset()} className={buttonOutline}>
                         Limpar
                       </button>
                     </div>

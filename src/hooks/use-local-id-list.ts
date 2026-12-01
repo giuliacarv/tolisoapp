@@ -1,10 +1,6 @@
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 
-import {
-  readStringList,
-  subscribeToKey,
-  writeStringList,
-} from "@/lib/local-preferences";
+import { readStringList, subscribeToKey, writeStringList } from "@/lib/local-preferences";
 
 const EMPTY: string[] = [];
 
@@ -38,10 +34,7 @@ export function useLocalIdList(storageKey: string) {
 
   const idSet = useMemo(() => new Set(ids), [ids]);
 
-  const set = useCallback(
-    (next: string[]) => writeStringList(storageKey, next),
-    [storageKey],
-  );
+  const set = useCallback((next: string[]) => writeStringList(storageKey, next), [storageKey]);
 
   const clear = useCallback(() => set([]), [set]);
 

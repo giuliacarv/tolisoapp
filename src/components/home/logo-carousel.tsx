@@ -39,7 +39,6 @@ function LogoSlide({ logo, ariaHidden }: { logo: Store; ariaHidden?: boolean }) 
     />
   );
 
-
   return (
     <li
       aria-hidden={ariaHidden || undefined}
@@ -54,7 +53,9 @@ function LogoSlide({ logo, ariaHidden }: { logo: Store; ariaHidden?: boolean }) 
           {image}
         </a>
       ) : (
-        <span className="group/slide flex min-h-11 w-full items-center justify-center">{image}</span>
+        <span className="group/slide flex min-h-11 w-full items-center justify-center">
+          {image}
+        </span>
       )}
     </li>
   );

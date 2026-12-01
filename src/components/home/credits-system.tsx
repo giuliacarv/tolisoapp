@@ -22,7 +22,11 @@ import { Container, buttonBase } from "./primitives";
  */
 const RULES = [
   { icon: Coins, label: describeProductCreditRule("low").sentence, cost: PRODUCT_CREDIT_COST_LOW },
-  { icon: Coins, label: describeProductCreditRule("high").sentence, cost: PRODUCT_CREDIT_COST_HIGH },
+  {
+    icon: Coins,
+    label: describeProductCreditRule("high").sentence,
+    cost: PRODUCT_CREDIT_COST_HIGH,
+  },
   { icon: Ticket, label: describeCouponCreditRule().sentence, cost: COUPON_REDEMPTION_COST },
 ];
 
@@ -36,7 +40,11 @@ const REMAINING_BALANCE = INITIAL_CREDIT_BALANCE - SPENT_CREDITS;
 const REMAINING_RATIO = Math.max(0, Math.min(1, REMAINING_BALANCE / INITIAL_CREDIT_BALANCE));
 
 const LEDGER = [
-  { label: "Saldo inicial", value: formatCreditCount(INITIAL_CREDIT_BALANCE), tone: "credit" as const },
+  {
+    label: "Saldo inicial",
+    value: formatCreditCount(INITIAL_CREDIT_BALANCE),
+    tone: "credit" as const,
+  },
   {
     label: "Resgate de produto",
     value: `−${formatCreditCount(PRODUCT_CREDIT_COST_LOW)}`,
@@ -104,18 +112,24 @@ export function CreditsSystem() {
             <div className="min-w-0 space-y-6">
               <Reveal className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.22em] text-gold">
                 <span className="h-px w-6 bg-[image:var(--gradient-gold)]" aria-hidden />
-                Sistema de créditos
+                Créditos demonstrativos
               </Reveal>
 
-              <Reveal delay={60} as="h2" className="font-serif text-fluid-h2 leading-[1.08] tracking-[-0.025em] text-balance">
-                Um crédito hoje,{" "}
-                <span className="gold-text">uma economia amanhã</span>
+              <Reveal
+                delay={60}
+                as="h2"
+                className="font-serif text-fluid-h2 leading-[1.08] tracking-[-0.025em] text-balance"
+              >
+                Regras de crédito <span className="gold-text">em simulação</span>
               </Reveal>
 
-              <Reveal delay={110} as="p" className="max-w-xl text-fluid-sm leading-[1.7] text-pretty text-offwhite/70">
-                Toda nova conta começa com {formatCreditCount(INITIAL_CREDIT_BALANCE)} gratuitos —
-                o suficiente para testar sem gastar nada. Cada crédito revela uma oferta conferida
-                ou um cupom validado. Sem assinatura, sem pegadinha no preço final.
+              <Reveal
+                delay={110}
+                as="p"
+                className="max-w-xl text-fluid-sm leading-[1.7] text-pretty text-offwhite/70"
+              >
+                O saldo e as regras abaixo são ilustrativos. Cadastro, compra de créditos, débito e
+                resgate de ofertas ou cupons ainda não estão ativos.
               </Reveal>
 
               <ul className="space-y-3">
@@ -151,15 +165,15 @@ export function CreditsSystem() {
                   }}
                   className={`${buttonBase} hover-sheen group bg-[image:var(--gradient-gold)] px-6 text-ink focus-visible:ring-offset-ink`}
                 >
-                  Conhecer planos de créditos
+                  Ver regras demonstrativas
                   <ArrowRight
                     className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden
                   />
                 </a>
                 <p className="max-w-xl text-xs leading-relaxed text-offwhite/50">
-                  Os créditos são utilizados para acessar oportunidades e benefícios. A compra do
-                  produto é realizada diretamente na loja parceira.
+                  Esta simulação não libera ofertas nem cupons. A compra de produtos acontece
+                  diretamente nas lojas.
                 </p>
               </Reveal>
             </div>
@@ -182,7 +196,6 @@ export function CreditsSystem() {
                     Ilustrativo
                   </span>
                 </div>
-
 
                 {/* Bloco de saldo: número em destaque + moedas + consumo. */}
                 <div className="mt-6 rounded-2xl border border-offwhite/10 bg-ink/40 p-5">

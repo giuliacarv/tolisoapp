@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+
+test("área privada sem sessão encaminha para o login e preserva destino", async ({ page }) => {
+  const response = await page.request.get("/minha-conta", { maxRedirects: 0 });
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  await page.goto("/minha-conta");
+  await expect(page).toHaveURL(/\/entrar\?/);
+  await expect(page.getByRole("heading", { name: "Bem-vindo de volta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Minha conta", exact: true })).toHaveCount(0);
+});
+
+test("callback inválido apresenta uma orientação recuperável", async ({ page }) => {
+  await page.goto("/auth/callback");
+  await expect(page).toHaveURL(/\/entrar\?authError=(?:1|true)/);
+  await expect(page.getByRole("alert").filter({ hasText: "O link de confirmação" })).toBeVisible();
+});
+
+test("redefinição sem sessão orienta solicitar um novo link", async ({ page }) => {
+  await page.goto("/redefinir-senha");
+  await expect(page).toHaveURL(/\/recuperar-senha\?sessionExpired=(?:1|true)/);
+  await expect(page.getByRole("alert")).toContainText("Solicite um novo link");
+  await expect(page.getByRole("button", { name: "Enviar instruções", exact: true })).toBeEnabled();
+});
+
+test("home permite acessar conta sem acionar serviços Lovable", async ({ page }) => {
+  const forbidden: string[] = [];
+  const runtimeErrors: string[] = [];
+  page.on("pageerror", (error) => runtimeErrors.push(error.message));
+  page.on("request", (request) => {
+    if (/lovable\.(dev|app)|lovable-api|__lovable/i.test(request.url()))
+      forbidden.push(request.url());
+  });
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Abrir menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+  const loginLink = page
+    .getByRole("link", { name: "Entrar", exact: true })
+    .filter({ visible: true })
+    .first();
+  await expect(loginLink).toBeVisible();
+  await loginLink.click();
+  await expect(page.getByLabel("E-mail", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
+  expect(forbidden).toEqual([]);
+  expect(runtimeErrors.filter((message) => /Hydration failed/i.test(message))).toEqual([]);
+});
+
+for (const path of ["/entrar", "/recuperar-senha", "/criar-conta"]) {
+  test(`formulário ${path} impede envio nativo sem JavaScript`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(path);
+    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    await expect(page.getByLabel("E-mail", { exact: true })).toBeDisabled();
+    await expect(page.locator('form button[type="submit"]')).toBeDisabled();
+    await expect(page.locator("noscript")).toContainText("JavaScript", { useInnerText: true });
+    await context.close();
+  });
+}
+
+for (const scenario of [
+  { path: "/entrar", submit: "Entrar", password: true },
+  { path: "/recuperar-senha", submit: "Enviar instruções", password: false },
+]) {
+  test(`${scenario.path} informa campos obrigatórios sem enviar dados e mantém falha de rede visível`, async ({
+    page,
+  }) => {
+    let submissions = 0;
+    await page.route("**/_serverFn/**", (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      submissions += 1;
+      return route.abort("failed");
+    });
+    await page.goto(scenario.path);
+    const submit = page.getByRole("button", { name: scenario.submit, exact: true });
+    await expect(submit).toBeEnabled();
+    await page.getByLabel(scenario.password ? "Senha" : "E-mail", { exact: true }).focus();
+    await submit.click();
+    await expect(page.getByText("Informe seu e-mail.", { exact: true })).toBeVisible();
+    if (scenario.password)
+      await expect(page.getByText("Informe sua senha.", { exact: true })).toBeVisible();
+    expect(submissions).toBe(0);
+    await page.getByLabel("E-mail", { exact: true }).fill("account-feedback@example.invalid");
+    if (scenario.password)
+      await page.getByLabel("Senha", { exact: true }).fill("test-password-only");
+    await submit.click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    expect(submissions).toBe(1);
+    await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(
+      "account-feedback@example.invalid",
+    );
+    await expect(submit).toBeEnabled();
+    expect(new URL(page.url()).search).toBe("");
+  });
+}

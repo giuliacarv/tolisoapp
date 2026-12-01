@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+export const emailSchema = z.string().trim().email("Informe um e-mail válido.").max(255);
+export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);
+export const profileSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(1, "Informe seu nome.")
+    .max(100, "O nome deve ter no máximo 100 caracteres."),
+});
+export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });
+export const registrationSchema = loginSchema.extend({
+  password: passwordSchema,
+  fullName: profileSchema.shape.fullName,
+  acceptTerms: z.literal(true),
+});
+export const registrationFormSchema = registrationSchema
+  .extend({
+    acceptTerms: z.boolean(),
+    confirmPassword: z.string().min(1, "Confirme sua senha."),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "As senhas precisam ser iguais.",
+  })
+  .refine((values) => values.acceptTerms, {
+    path: ["acceptTerms"],
+    message: "É necessário aceitar os termos para continuar.",
+  });
+export type RegistrationFormValues = z.infer<typeof registrationFormSchema>;
+export const productIdSchema = z.string().trim().min(1).max(200);
+
+/** Only internal paths can be used after login/confirmation. */
+export function safeAccountReturn(value: unknown): string {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    Array.from(value).some((character) => character === "\\" || character.charCodeAt(0) <= 32)
+  ) {
+    return "/minha-conta";
+  }
+  try {
+    const parsed = new URL(value, "https://internal.invalid");
+    return parsed.origin === "https://internal.invalid"
+      ? parsed.pathname + parsed.search + parsed.hash
+      : "/minha-conta";
+  } catch {
+    return "/minha-conta";
+  }
+}

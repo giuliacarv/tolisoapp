@@ -91,18 +91,14 @@ export function SearchHeader({
         <DialogHeader>
           <DialogTitle>Buscar ofertas</DialogTitle>
           <DialogDescription>
-            Combine palavra-chave, categoria, data e preço. Fechar sem aplicar mantém a
-            página como está.
+            Combine palavra-chave, categoria, data e preço. Fechar sem aplicar mantém a página como
+            está.
           </DialogDescription>
         </DialogHeader>
 
         {/* `key` remonta o formulário a cada abertura: o rascunho descartado
             nunca reaparece por engano. */}
-        <SearchFilterForm
-          key={open ? "open" : "closed"}
-          value={applied}
-          onSubmit={handleSubmit}
-        />
+        <SearchFilterForm key={open ? "open" : "closed"} value={applied} onSubmit={handleSubmit} />
       </DialogContent>
     </Dialog>
   );

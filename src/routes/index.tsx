@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Homepage3View } from "@/components/home3/homepage3-view";
 
-const SITE_URL = "https://economizai1.lovable.app";
-const TITLE = "EconomizAI | Pesquisa de produtos e catálogo demonstrativo";
+import { SITE_URL } from "@/config/site";
+const TITLE = "EconomizAI | Ofertas e pesquisa de produtos";
 const DESCRIPTION =
-  "Explore produtos demonstrativos e pesquise diretamente na Amazon e no Mercado Livre para consultar preços e condições atuais.";
+  "Explore o catálogo de produtos do EconomizAI e pesquise preços e condições diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
 export const Route = createFileRoute("/")({
@@ -55,4 +55,3 @@ export const Route = createFileRoute("/")({
 function Index() {
   return <Homepage3View />;
 }
-

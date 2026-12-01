@@ -5,6 +5,7 @@ import {
   getProductUnavailableReason,
 } from "@/domain/products/product-rules";
 import { FavoriteButton } from "@/components/product/favorite-button";
+import { getProductRetailerLink } from "@/lib/catalog-links";
 import { formatBRL, formatCreditsLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
@@ -30,6 +31,7 @@ export function ProductCard({ product, onRedeem, onSelect, className }: ProductC
   const unavailableReason = getProductUnavailableReason(product);
   const isDisabled = unavailableReason !== null;
   const live = hasLiveCatalog();
+  const retailerLink = getProductRetailerLink(product);
 
   return (
     <article
@@ -64,14 +66,17 @@ export function ProductCard({ product, onRedeem, onSelect, className }: ProductC
             -{product.discountPercentage}%
           </span>
 
-
           {isDisabled ? (
             <span className="rounded-lg border border-border bg-card/90 px-2.5 py-1 text-fluid-micro font-semibold text-muted-foreground backdrop-blur">
               {formatUnavailableLabel(unavailableReason)}
             </span>
-          ) : product.verified ? (
+          ) : live && product.verified ? (
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card/90 px-2.5 py-1 text-fluid-micro font-semibold text-foreground backdrop-blur">
-              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-saving" strokeWidth={2} aria-hidden />
+              <BadgeCheck
+                className="h-3.5 w-3.5 shrink-0 text-saving"
+                strokeWidth={2}
+                aria-hidden
+              />
               <span className="truncate">Oferta verificada</span>
             </span>
           ) : null}
@@ -128,37 +133,55 @@ export function ProductCard({ product, onRedeem, onSelect, className }: ProductC
             </span>
           </p>
 
-          {!live ? <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-foreground">
-            <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            {formatCreditsLabel(product.creditsRequired)}
-          </span> : null}
+          {!live ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-foreground">
+              <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+              {formatCreditsLabel(product.creditsRequired)}
+            </span>
+          ) : null}
 
-          {live && !isDisabled ? (
-            <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
-              aria-label={`Abrir oferta de ${product.name} na loja`}
-              className="touch-target relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold cta-surface">
-              Abrir na loja
+          {live && !isDisabled && retailerLink ? (
+            <a
+              href={retailerLink.href}
+              target="_blank"
+              rel={retailerLink.rel}
+              aria-label={`Abrir oferta de ${product.name} na loja${retailerLink.isAffiliate ? ", link comissionado" : ""}`}
+              className="touch-target relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold cta-surface"
+            >
+              {retailerLink.isAffiliate ? "Abrir na loja (link comissionado)" : "Abrir na loja"}
             </a>
+          ) : live ? (
+            <button
+              type="button"
+              disabled
+              aria-label={
+                isDisabled
+                  ? `${formatUnavailableLabel(unavailableReason)}: ${product.name}`
+                  : `Link da loja indisponível: ${product.name}`
+              }
+              className="touch-target relative z-10 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-muted-foreground"
+            >
+              {isDisabled ? formatUnavailableLabel(unavailableReason) : "Link da loja indisponível"}
+            </button>
           ) : (
-          <button
-            type="button"
-            onClick={() => onRedeem(product)}
-            disabled={isDisabled}
-            aria-label={
-              isDisabled
-                ? `${formatUnavailableLabel(unavailableReason)}: ${product.name}`
-                : `Resgatar desconto de ${product.name}`
-            }
-            className={cn(
-              "touch-target relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-[transform,box-shadow,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              isDisabled
-                ? "cursor-not-allowed border border-border bg-secondary text-muted-foreground opacity-70"
-                : "cta-surface hover:-translate-y-0.5",
-            )}
-
-          >
-            {isDisabled ? formatUnavailableLabel(unavailableReason) : "Simular resgate"}
-          </button>
+            <button
+              type="button"
+              onClick={() => onRedeem(product)}
+              disabled={isDisabled}
+              aria-label={
+                isDisabled
+                  ? `${formatUnavailableLabel(unavailableReason)}: ${product.name}`
+                  : `Simular resgate de ${product.name}`
+              }
+              className={cn(
+                "touch-target relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-[transform,box-shadow,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                isDisabled
+                  ? "cursor-not-allowed border border-border bg-secondary text-muted-foreground opacity-70"
+                  : "cta-surface hover:-translate-y-0.5",
+              )}
+            >
+              {isDisabled ? formatUnavailableLabel(unavailableReason) : "Simular resgate"}
+            </button>
           )}
         </div>
       </div>

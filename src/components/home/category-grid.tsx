@@ -87,8 +87,7 @@ function CategoryCard({ category, index, isActive, size, onSelect }: CategoryCar
         size === "compact" && "p-6",
         size === "wide" && "p-6 sm:p-8",
         isHero && "p-8 sm:p-10",
-        dark &&
-          "bg-ink bg-[image:var(--gradient-ink)] text-offwhite",
+        dark && "bg-ink bg-[image:var(--gradient-ink)] text-offwhite",
         // Contraste de borda no tema claro: o fundo branco do card precisa se
         // separar da faixa tonal lavanda, senão vira uma massa indefinida.
         !dark && "border border-foreground/10",
@@ -198,10 +197,7 @@ function CategoryGridSkeleton() {
       {Array.from({ length: BENTO_PATTERN.length }).map((_, index) => (
         <li
           key={`category-skeleton-${index}`}
-          className={cn(
-            "min-w-0 animate-pulse rounded-[18px] bg-muted/50",
-            slotAt(index).span,
-          )}
+          className={cn("min-w-0 animate-pulse rounded-[18px] bg-muted/50", slotAt(index).span)}
         />
       ))}
     </ul>

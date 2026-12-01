@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import type { Product } from "@/types";
+import { useRegisterRecentlyViewed } from "@/hooks/use-recently-viewed";
 
 export interface ProductModalsState {
   selected: Product | null;
@@ -22,6 +23,7 @@ export function useProductModals(): ProductModalsState {
   const [selected, setSelected] = useState<Product | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [redeemOpen, setRedeemOpen] = useState(false);
+  useRegisterRecentlyViewed(detailsOpen ? selected?.id : undefined);
 
   const openDetails = useCallback((product: Product) => {
     setSelected(product);

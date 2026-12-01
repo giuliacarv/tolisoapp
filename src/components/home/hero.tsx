@@ -7,15 +7,14 @@ import { ParallaxOrbs } from "./parallax-orbs";
 import { Container } from "./primitives";
 import { Reveal } from "./reveal";
 
-
 import espressoImage from "@/assets/hero-product-espresso.jpg";
 import headphonesImage from "@/assets/hero-product-headphones.jpg";
 import smartwatchImage from "@/assets/hero-product-smartwatch.jpg";
 
 /** Sinais de confiança exibidos abaixo dos CTAs. */
 const TRUST_SIGNALS = [
-  { label: "Curadoria feita por IA", icon: BadgeCheck },
-  { label: "Cupom só entra depois de testado", icon: TicketCheck },
+  { label: "Produtos de demonstração", icon: BadgeCheck },
+  { label: "Status de cupom ilustrativo", icon: TicketCheck },
   { label: "Só lojas que você já conhece", icon: Store },
   { label: "Você compra direto na loja", icon: ShieldCheck },
 ];
@@ -134,17 +133,15 @@ function HeroOfferCard({
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-offwhite/12 bg-offwhite/[0.06] px-2.5 py-1 text-fluid-micro font-medium text-offwhite/70">
           <Sparkles className="h-3 w-3 shrink-0 text-gold" strokeWidth={2} aria-hidden />
-          {offer.credits} {offer.credits === 1 ? "crédito" : "créditos"}
+          {offer.credits} {offer.credits === 1 ? "crédito" : "créditos"} · exemplo
         </span>
         <span className="text-fluid-micro font-medium uppercase tracking-[0.16em] text-offwhite/40">
-          Liberar oferta
+          Sem resgate real
         </span>
       </div>
     </article>
   );
 }
-
-
 
 export function HeroSection() {
   return (
@@ -164,42 +161,39 @@ export function HeroSection() {
        */}
       <ParallaxOrbs />
 
-
       <Container className="relative section-y">
         <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-16">
           <div className="flex min-w-0 flex-col items-start gap-6 sm:gap-8">
             <Reveal>
               <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold/35 bg-offwhite/5 px-3.5 py-1.5 text-xs font-medium text-offwhite/85 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={2} aria-hidden />
-                <span className="min-w-0">5 créditos grátis. Sem cartão, sem assinatura.</span>
+                <span className="min-w-0">Créditos demonstrativos, sem resgate real.</span>
               </span>
             </Reveal>
 
             <Reveal delay={40}>
               <span className="block text-fluid-micro font-semibold uppercase tracking-[0.28em] text-gold">
-                Curadoria com inteligência artificial
+                Pesquise diretamente nas lojas
               </span>
             </Reveal>
 
-
             <Reveal delay={80}>
               <h1 className="max-w-[18ch] text-balance font-serif text-fluid-h1 leading-[1.04] tracking-[-0.03em] text-offwhite">
-                Chega de pagar caro por{" "}
-                <span className="gold-text">falta de informação</span>.
+                Chega de pagar caro por <span className="gold-text">falta de informação</span>.
               </h1>
             </Reveal>
 
             <Reveal delay={120}>
               <p className="inline-flex max-w-[52ch] items-center gap-2 text-pretty text-fluid-base font-medium leading-[1.6] text-offwhite/80">
                 <Sparkles className="h-4 w-4 shrink-0 text-gold" strokeWidth={2} aria-hidden />
-                Inteligência Artificial pra Economizar de Verdade!
+                Preços e condições são conferidos na loja.
               </p>
             </Reveal>
 
             <Reveal delay={160}>
               <p className="max-w-[52ch] text-pretty text-fluid-base leading-[1.75] text-offwhite/65">
-                Nossa IA compara preços e cupons das maiores lojas do Brasil e descarta o desconto
-                falso. Você vê só o que sobrou: a oferta que realmente vale o clique.
+                Esta vitrine usa produtos e valores ilustrativos. Consulte a busca pública da loja
+                para conferir preço, disponibilidade e condições atuais.
               </p>
             </Reveal>
 
@@ -210,7 +204,7 @@ export function HeroSection() {
                   onClick={(event) => handleAnchorClick(event, "#ofertas")}
                   className="group touch-target inline-flex items-center justify-center gap-2 rounded-xl bg-[image:var(--gradient-gold)] px-6 py-3.5 text-sm font-semibold text-ink shadow-soft transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
-                  Ver as ofertas de hoje
+                  Ver exemplos de produtos
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                     strokeWidth={2}
@@ -222,7 +216,7 @@ export function HeroSection() {
                   onClick={(event) => handleAnchorClick(event, "#cupons")}
                   className="touch-target inline-flex items-center justify-center gap-2 rounded-xl border border-offwhite/25 px-6 py-3.5 text-sm font-semibold text-offwhite transition-colors duration-200 hover:border-gold/50 hover:bg-offwhite/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
-                  Pegar um cupom
+                  Ver cupons de exemplo
                 </a>
               </div>
             </Reveal>
@@ -249,7 +243,6 @@ export function HeroSection() {
             </Reveal>
           </div>
 
-
           <div className="relative mx-auto w-full min-w-0 max-w-[28.75rem] lg:max-w-none">
             <div className="relative flex min-w-0 flex-col gap-4 sm:gap-0">
               <Reveal delay={120}>
@@ -267,7 +260,6 @@ export function HeroSection() {
               </Reveal>
             </div>
           </div>
-
         </div>
       </Container>
     </section>

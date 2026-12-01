@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { accountErrorMessage } from "@/lib/account-feedback";
+import { useState } from "react";
+import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Send } from "lucide-react";
-import { toast } from "sonner";
+import { Check } from "lucide-react";
 import { z } from "zod";
 
-import { AuthShell, authInput, authLink } from "@/components/auth/auth-shell";
-import { buttonSolid } from "@/components/home/primitives";
+import { AuthShell, authInput, authLink, authButton } from "@/components/auth/auth-shell";
+
 import {
   Form,
   FormControl,
@@ -19,7 +20,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
+import { recoverPassword } from "@/services/account-service";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 const recoverSchema = z.object({
   email: z
@@ -33,9 +36,17 @@ const recoverSchema = z.object({
 type RecoverValues = z.infer<typeof recoverSchema>;
 
 export const Route = createFileRoute("/recuperar-senha")({
+  validateSearch: (
+    search: Record<string, unknown> & SearchSchemaInput,
+  ): { sessionExpired?: boolean } => ({
+    sessionExpired:
+      search.sessionExpired === "1" || search.sessionExpired === 1 || search.sessionExpired === true
+        ? true
+        : undefined,
+  }),
   head: () => {
     const title = "Recuperar senha | EconomizAI";
-    const description = "Receba instruções para redefinir o acesso à sua conta EconomizAI.";
+    const description = "Solicite instruções para redefinir sua senha.";
 
     return {
       meta: [
@@ -56,22 +67,38 @@ export const Route = createFileRoute("/recuperar-senha")({
 });
 
 function RecoverPasswordPage() {
+  const search = Route.useSearch();
+  const hydrated = useHydrated();
+  const [sent, setSent] = useState(false);
   const form = useForm<RecoverValues>({
     resolver: zodResolver(recoverSchema),
-    mode: "onBlur",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: { email: "" },
   });
 
-  /** Integração futura: nenhum e-mail é enviado e nada é registrado agora. */
-  function onSubmit(_values: RecoverValues) {
-    toast("A recuperação de senha será ativada após a integração com o sistema de contas.");
+  /** The response does not reveal whether an email address has an account. */
+  async function onSubmit(values: RecoverValues) {
+    form.clearErrors("root");
+    setSent(false);
+    try {
+      await recoverPassword({ data: values, signal: AbortSignal.timeout(30000) });
+      setSent(true);
+    } catch (error) {
+      form.setError("root", {
+        message: accountErrorMessage(
+          error,
+          "Não foi possível solicitar a recuperação. Tente novamente.",
+        ),
+      });
+    }
   }
 
   return (
     <AuthShell
-      eyebrow="Recuperação"
-      title="Recuperar senha"
-      description="Informe o e-mail cadastrado para receber as instruções de redefinição de acesso."
+      eyebrow="Recuperar acesso"
+      title="Esqueceu sua senha?"
+      description="Informe o e-mail da conta para receber um link de redefinição."
       footer={
         <>
           Lembrou a senha?{" "}
@@ -82,36 +109,66 @@ function RecoverPasswordPage() {
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">E-mail</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="voce@email.com"
-                    maxLength={255}
-                    className={authInput}
-                  />
-                </FormControl>
-                <FormDescription className="text-muted-foreground">
-                  Use o mesmo e-mail utilizado no cadastro.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+          {search.sessionExpired ? (
+            <p role="alert" className="text-sm text-destructive">
+              Sua sessão de recuperação expirou ou não foi iniciada. Solicite um novo link abaixo
+              para alterar sua senha.
+            </p>
+          ) : null}
+          {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
+          <noscript>Ative o JavaScript para recuperar sua senha com segurança.</noscript>
+          {sent ? (
+            <p role="status" className="text-sm">
+              Se houver uma conta para esse e-mail, você receberá as instruções. Confira também o
+              spam.
+            </p>
+          ) : null}
+          {form.formState.errors.root?.message ? (
+            <p role="alert" className="text-sm text-destructive">
+              {form.formState.errors.root.message}
+            </p>
+          ) : null}
+          <fieldset
+            disabled={!hydrated || form.formState.isSubmitting}
+            className="min-w-0 space-y-5"
+          >
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-fluid-xs font-medium text-foreground">
+                    E-mail
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="voce@email.com"
+                      maxLength={255}
+                      className={authInput}
+                    />
+                  </FormControl>
+                  <FormDescription className="text-muted-foreground">
+                    Use o e-mail que você informou no cadastro.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <button type="submit" className={cn(buttonSolid, "w-full border border-gold/30")}>
-            <Send className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-            Enviar instruções
-          </button>
+            <button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className={cn(authButton, "w-full border border-gold/30")}
+            >
+              <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              {form.formState.isSubmitting ? "Enviando…" : "Enviar instruções"}
+            </button>
+          </fieldset>
         </form>
       </Form>
     </AuthShell>

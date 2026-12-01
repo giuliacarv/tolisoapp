@@ -19,7 +19,10 @@ export function SolSteps() {
           {HOW_IT_WORKS_STEPS.map((step, index) => {
             const Icon = step.icon;
             return (
-              <li key={step.id} className="sol-card sol-card-hover relative flex flex-col gap-4 p-7">
+              <li
+                key={step.id}
+                className="sol-card sol-card-hover relative flex flex-col gap-4 p-7"
+              >
                 <span className="absolute -top-5 left-7 grid h-10 w-10 place-items-center rounded-2xl bg-ink text-sm font-extrabold text-white">
                   {index + 1}
                 </span>

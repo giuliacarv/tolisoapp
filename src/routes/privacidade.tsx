@@ -2,22 +2,22 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-const SITE_URL = "https://economizai1.lovable.app";
-const UPDATED_AT = "rascunho inicial";
+import { SITE_URL } from "@/config/site";
+const UPDATED_AT = "01/12/2026 (revisão técnica)";
 
 const SECTIONS: LegalSection[] = [
   {
     id: "dados-coletados",
-    title: "Quais dados poderão ser coletados",
+    title: "Dados tratados pelo serviço",
     body: [
-      "Nesta versão, o EconomizAI não possui cadastro ativo, banco de dados de usuários nem envio de formulários. As informações digitadas em telas de login, cadastro ou contato permanecem no seu navegador e não são transmitidas.",
-      "Quando as funcionalidades de conta e atendimento forem ativadas, os dados abaixo poderão ser coletados. Esta lista descreve o tratamento planejado, e não um sistema já em operação.",
+      "Ao criar ou usar uma conta, os dados necessários à autenticação são enviados ao servidor e ao Supabase independente. Na área da conta, o titular pode salvar nome, favoritos e até 12 produtos vistos recentemente. A confirmação e a recuperação por e-mail ainda não foram validadas com SMTP próprio, então o serviço de contas não está liberado ao público.",
+      "O formulário de contato é demonstrativo e não envia nem armazena mensagens. Créditos, pagamentos, resgates, análise de audiência e comunicações de marketing não estão ativos nesta versão.",
     ],
     bullets: [
-      "Dados de cadastro: nome, e-mail e senha (armazenada apenas de forma cifrada, nunca em texto puro).",
-      "Dados de uso da conta: saldo e histórico de créditos, resgates realizados, ofertas e cupons acessados.",
-      "Dados de atendimento: mensagens enviadas pelos canais de suporte e informações necessárias para respondê-las.",
-      "Dados técnicos: endereço IP, tipo de dispositivo, navegador e registros de acesso, na medida necessária para segurança e funcionamento.",
+      "Dados de cadastro: nome, e-mail e credenciais processadas pelo Supabase Auth, além da versão e data de aceite dos termos informadas no cadastro.",
+      "Dados de uso da conta: identificadores de produtos favoritos e até 12 produtos vistos recentemente, com a data da visualização.",
+      "Contato: dados preenchidos no formulário demonstrativo não são transmitidos nem armazenados. O canal para solicitações sobre dados pessoais ainda não foi publicado.",
+      "Dados técnicos: provedores de infraestrutura podem registrar endereço IP, navegador, dispositivo e eventos de autenticação ou acesso, conforme a configuração e as políticas aplicáveis.",
       "Preferências salvas no seu próprio dispositivo: tema, filtros, favoritos e itens vistos recentemente.",
     ],
   },
@@ -25,15 +25,14 @@ const SECTIONS: LegalSection[] = [
     id: "finalidade",
     title: "Finalidade",
     body: [
-      "Os dados serão usados apenas para finalidades específicas, informadas e compatíveis com o serviço oferecido.",
+      "Na implementação atual, os dados da conta são tratados para autenticação e para os recursos que o titular escolhe usar. As demais finalidades abaixo permanecem fora dos recursos ativos desta versão.",
     ],
     bullets: [
-      "Criar e manter a conta, autenticar o acesso e administrar o saldo de créditos.",
-      "Entregar o conteúdo resgatado e registrar o histórico de resgates.",
-      "Responder solicitações de suporte e corrigir problemas relatados.",
-      "Prevenir fraude, abuso do sistema de créditos e uso automatizado indevido.",
-      "Entender, de forma agregada, como a plataforma é utilizada para priorizar melhorias.",
-      "Enviar comunicações sobre novidades e ofertas somente com consentimento, com opção de descadastro em cada mensagem.",
+      "Criar e manter a conta e autenticar o acesso.",
+      "Salvar nome, favoritos e produtos vistos na conta, conforme ação do titular.",
+      "Verificar a sessão no servidor e limitar o acesso aos dados da conta pelas regras do banco.",
+      "Exibir o catálogo público e links de consulta externa. O EconomizAI não envia o cadastro para as lojas.",
+      "Saldo ou débito de créditos, pagamentos, resgates, análise de audiência e marketing não estão ativos.",
     ],
   },
   {
@@ -43,26 +42,26 @@ const SECTIONS: LegalSection[] = [
       "Cada finalidade se apoia em uma base legal prevista na Lei Geral de Proteção de Dados (Lei nº 13.709/2018). A indicação abaixo é preliminar e será confirmada na revisão jurídica.",
     ],
     bullets: [
-      "Execução de contrato: criação de conta, uso de créditos e entrega do conteúdo resgatado.",
+      "Execução de contrato: indicação preliminar para criação e manutenção da conta e uso das funções solicitadas pelo titular.",
       "Cumprimento de obrigação legal ou regulatória: guarda de registros de acesso e atendimento a autoridades competentes.",
-      "Legítimo interesse: segurança da plataforma, prevenção a fraude e melhoria do serviço, sempre com avaliação de impacto e de suas expectativas.",
-      "Consentimento: cookies não essenciais e comunicações de marketing, revogáveis a qualquer momento.",
+      "Legítimo interesse: segurança e funcionamento do serviço, sujeitos à revisão das expectativas dos titulares antes da abertura ao público.",
+      "Consentimento: cookies não essenciais, caso sejam ativados futuramente. Análise e publicidade permanecem desativadas nesta versão.",
     ],
   },
   {
     id: "armazenamento",
     title: "Armazenamento",
     body: [
-      "Hoje, as únicas informações persistidas são preferências guardadas localmente no seu navegador (favoritos, histórico de visualização, tema e escolha de cookies). Elas ficam no seu dispositivo e podem ser apagadas por você a qualquer momento.",
-      "Quando houver conta, os dados serão armazenados em provedores de infraestrutura em nuvem contratados para essa finalidade. O provedor, a região de armazenamento e as salvaguadas aplicáveis serão informados aqui antes da ativação.",
+      "Visitantes mantêm favoritos, histórico, tema e escolha de cookies neste navegador. Com uma conta conectada, perfil, favoritos e histórico são persistidos no Supabase independente. A importação de favoritos locais para a conta depende de uma ação explícita no painel.",
+      "O Supabase independente está configurado na região us-east-2. A publicação na Netlify e o canal operacional para solicitações de privacidade ainda estão em preparação e serão confirmados antes da abertura ao público.",
     ],
   },
   {
     id: "seguranca",
     title: "Segurança",
     body: [
-      "Adotaremos medidas técnicas e administrativas proporcionais ao risco, como transporte de dados por conexão cifrada, senhas armazenadas com algoritmo de hash, controle de acesso por perfil e registro de eventos relevantes.",
-      "Não afirmamos que essas medidas já estejam implementadas nesta versão: a maior parte depende da camada de conta e servidor, ainda não ativada. Nenhum sistema é totalmente imune a incidentes; em caso de evento com risco relevante, os titulares e a autoridade competente serão comunicados na forma da lei.",
+      "No fluxo de conta implementado, a sessão é verificada no servidor, os cookies de autenticação usam HttpOnly e o banco restringe dados privados por usuário com RLS. O provedor de autenticação armazena as credenciais; o app não recebe nem persiste senhas em texto aberto.",
+      "A implantação pública e a entrega de e-mails de confirmação e recuperação ainda não foram validadas. Essas medidas não eliminam todos os riscos; a operação e a resposta a incidentes precisam de revisão antes da abertura ao público.",
     ],
   },
   {
@@ -72,7 +71,7 @@ const SECTIONS: LegalSection[] = [
       "Não vendemos dados pessoais. O compartilhamento ocorrerá apenas quando necessário e limitado ao mínimo indispensável.",
     ],
     bullets: [
-      "Operadores contratados: hospedagem, envio de e-mail, atendimento e prevenção a fraude, sob obrigações contratuais de proteção.",
+      "Supabase independente: autenticação e armazenamento dos dados privados da conta. SMTP próprio e hospedagem pública ainda não foram configurados para produção.",
       "Lojas e redes de afiliados: ao clicar em um link de saída, a loja de destino passa a tratar seus dados sob a política dela. Não enviamos seu cadastro para as lojas.",
       "Autoridades públicas: mediante requisição legal, ordem judicial ou para defesa de direitos.",
       "Operações societárias: em caso de reorganização, mantendo as mesmas finalidades e informando os titulares.",
@@ -82,7 +81,7 @@ const SECTIONS: LegalSection[] = [
     id: "direitos-do-titular",
     title: "Direitos do titular",
     body: [
-      "Você pode exercer, a qualquer momento e gratuitamente, os direitos garantidos pela LGPD.",
+      "Os direitos previstos na LGPD podem ser solicitados sem custo. O canal oficial para esses pedidos ainda não foi publicado; esta versão não recebe solicitações de privacidade.",
     ],
     bullets: [
       "Confirmação da existência de tratamento e acesso aos dados.",
@@ -102,7 +101,7 @@ const SECTIONS: LegalSection[] = [
     bullets: [
       "Dados de conta: enquanto a conta existir e por período adicional razoável após o encerramento, para defesa de direitos.",
       "Registros de acesso: pelo prazo previsto no Marco Civil da Internet.",
-      "Mensagens de suporte: pelo tempo necessário à solução e ao histórico de atendimento.",
+      "Solicitações de privacidade: o formulário demonstrativo não retém dados. O prazo aplicável aos pedidos recebidos por um canal oficial será publicado quando esse canal existir.",
       "Preferências locais: até que você as apague no dispositivo ou limpe os dados do navegador.",
     ],
   },
@@ -130,8 +129,8 @@ const SECTIONS: LegalSection[] = [
     id: "contato-responsavel",
     title: "Contato do responsável",
     body: [
-      "Pedidos relacionados a dados pessoais podem ser enviados pela página de contato, selecionando o assunto “Privacidade”.",
-      "O encarregado pelo tratamento de dados (DPO) e o endereço oficial de contato ainda serão designados e publicados nesta página antes do lançamento público. Enquanto isso, responderemos pelos canais disponíveis na plataforma.",
+      "O formulário da página de contato é apenas demonstrativo e não encaminha solicitações relacionadas a dados pessoais.",
+      "O encarregado pelo tratamento de dados (DPO) e os canais oficiais para essas solicitações ainda não foram publicados. Não informe dados pessoais no formulário demonstrativo de contato.",
     ],
   },
 ];
@@ -140,7 +139,7 @@ export const Route = createFileRoute("/privacidade")({
   head: () => {
     const title = "Política de privacidade | EconomizAI";
     const description =
-      "Política de privacidade provisória do EconomizAI: dados que poderão ser coletados, finalidades, bases legais, segurança, retenção e direitos do titular.";
+      "Política provisória do EconomizAI: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
 
     return {
       meta: [
@@ -167,7 +166,7 @@ function PrivacyPage() {
     <LegalPage
       eyebrow="Legal"
       title="Política de privacidade"
-      description="O que poderá ser coletado quando as contas forem ativadas, com que finalidade, por quanto tempo e quais direitos você tem sobre esses dados."
+      description="Como os dados são tratados nos recursos atuais e o que ainda está pendente antes da abertura ao público."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
     />

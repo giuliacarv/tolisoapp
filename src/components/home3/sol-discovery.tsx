@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
 import { useResource } from "@/hooks/use-async-resource";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { categoryQueries } from "@/services";
 import type { CategoryIconName } from "@/types";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,13 @@ const ICONS: Record<CategoryIconName, LucideIcon> = {
   watch: Watch,
 };
 
-const TRENDING = ["Fone bluetooth", "Air fryer", "Teclado mecânico", "Skincare", "Tênis running"];
+const SEARCH_SUGGESTIONS = [
+  "Fone bluetooth",
+  "Air fryer",
+  "Teclado mecânico",
+  "Skincare",
+  "Tênis running",
+];
 
 export interface SolDiscoveryProps {
   term: string;
@@ -39,6 +46,7 @@ export function SolDiscovery({
   activeCategory,
   onCategoryChange,
 }: SolDiscoveryProps) {
+  const hydrated = useHydrated();
   const categories = useResource(categoryQueries.list());
   const live = hasLiveCatalog();
   const [draft, setDraft] = useState(term);
@@ -81,22 +89,23 @@ export function SolDiscovery({
               <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
               <input
                 id="sol-search"
+                disabled={!hydrated}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Busque por produto, marca ou loja"
                 className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
               />
             </div>
-            <button type="submit" className="sol-pill text-sm">
+            <button type="submit" disabled={!hydrated} className="sol-pill text-sm">
               Buscar
             </button>
           </form>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
-              Em alta
+              Sugestões de busca
             </span>
-            {TRENDING.map((item) => (
+            {SEARCH_SUGGESTIONS.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -117,7 +126,11 @@ export function SolDiscovery({
           <SolHeading
             eyebrow="Categorias"
             title="Escolha por onde começar"
-            description={live ? "Explore as categorias das ofertas publicadas, sujeitas à disponibilidade da loja." : "Explore produtos ilustrativos por categoria. Os preços exibidos não são cotações atuais."}
+            description={
+              live
+                ? "Explore as categorias das ofertas publicadas, sujeitas à disponibilidade da loja."
+                : "Explore produtos ilustrativos por categoria. Os preços exibidos não são cotações atuais."
+            }
             action={
               <button
                 type="button"

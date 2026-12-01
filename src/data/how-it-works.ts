@@ -1,7 +1,6 @@
 import { MessageSquareText, Rocket, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-
 /**
  * Etapa do fluxo "Como funciona".
  *

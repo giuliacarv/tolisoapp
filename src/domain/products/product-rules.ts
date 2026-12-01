@@ -36,10 +36,7 @@ export function calculateCreditsRequired(currentPrice: number): number {
 }
 
 /** Percentual de desconto arredondado a partir dos preços. */
-export function calculateDiscountPercentage(
-  originalPrice: number,
-  currentPrice: number,
-): number {
+export function calculateDiscountPercentage(originalPrice: number, currentPrice: number): number {
   if (originalPrice <= 0 || currentPrice >= originalPrice) return 0;
   return Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
 }

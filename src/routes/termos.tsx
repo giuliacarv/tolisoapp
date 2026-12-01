@@ -3,7 +3,7 @@ import { describeCouponCreditRule, describeProductCreditRule } from "@/config/bu
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
@@ -11,35 +11,35 @@ const SECTIONS: LegalSection[] = [
     id: "natureza-da-plataforma",
     title: "Natureza da plataforma",
     body: [
-      "O EconomizAI é uma plataforma de descoberta e curadoria de ofertas e cupons. Reunimos, organizamos e apresentamos informações sobre produtos e promoções divulgados por lojas e marketplaces de terceiros.",
-      "Não vendemos produtos, não processamos pagamentos, não emitimos notas fiscais e não realizamos entregas. Toda compra ocorre no site da loja escolhida, sob os termos, preços e condições dessa loja.",
+      "Nesta versão, a vitrine contém dados demonstrativos e a busca pode abrir páginas públicas das lojas. O EconomizAI ainda não publica ofertas verificadas, não compara preços automaticamente nem oferece resgate de cupons.",
+      "Não vendemos produtos, não processamos pagamentos, não emitimos notas fiscais e não realizamos entregas. Qualquer compra ocorre no site da loja, sob os termos, preços e condições informados por ela.",
     ],
     bullets: [
       "Não somos loja, intermediador de pagamento nem representante comercial das lojas listadas.",
       "As marcas citadas pertencem aos respectivos titulares e são mencionadas apenas para identificar a origem da oferta.",
-      "Nesta fase, parte do conteúdo exibido é demonstrativa e serve para validar a experiência do produto.",
+      "Produtos, preços, descontos, créditos e cupons mostrados como exemplos são fictícios e servem apenas para demonstrar a interface.",
     ],
   },
   {
     id: "uso-dos-creditos",
     title: "Uso dos créditos",
     body: [
-      "Créditos são uma unidade interna de uso da plataforma, utilizada para liberar o acesso a determinados conteúdos, como o link final de uma oferta ou o código completo de um cupom.",
-      "Créditos não são moeda, não têm curso legal, não são conversíveis em dinheiro e não representam desconto adicional na loja.",
+      "O saldo e as regras de créditos exibidos na interface são demonstrativos. Não há compra, saldo real, débito ou resgate ativo nesta versão.",
+      "Os valores abaixo são exemplos de uma experiência planejada. Se o recurso for ativado, as regras serão informadas antes de qualquer uso.",
     ],
     bullets: [
-      `Ofertas com preço ${describeProductCreditRule("low").range} custam ${describeProductCreditRule("low").cost}; ${describeProductCreditRule("high").range}, ${describeProductCreditRule("high").cost}.`,
-      describeCouponCreditRule().sentence,
-      "O consumo de créditos remunera a curadoria e a verificação do conteúdo, e não garante estoque, preço, aprovação de pedido ou êxito da compra.",
-      "Regras, custos e formas de obtenção de créditos podem ser ajustados; mudanças relevantes serão comunicadas na plataforma.",
+      `Exemplo: ${describeProductCreditRule("low").range} custariam ${describeProductCreditRule("low").cost}; ${describeProductCreditRule("high").range}, ${describeProductCreditRule("high").cost}.`,
+      `Exemplo: ${describeCouponCreditRule().sentence}`,
+      "Se créditos vierem a ser ativados, seu uso não garantirá estoque, preço, aprovação do pedido ou êxito da compra.",
+      "Nenhuma cobrança ou alteração de saldo acontece nesta versão.",
     ],
   },
   {
     id: "redirecionamentos-externos",
     title: "Redirecionamentos externos",
     body: [
-      "Ao concluir um resgate, você poderá ser direcionado para um site de terceiros. A partir do momento em que sai do EconomizAI, aplicam-se exclusivamente os termos, a política de privacidade e as regras de compra do destino.",
-      "Sempre que um link levar para fora da plataforma, essa saída será identificada na interface antes da confirmação.",
+      "Nesta versão, as pesquisas públicas abrem páginas das lojas; não existe fluxo de resgate. Ao acessar uma loja, aplicam-se os termos, a política de privacidade e as regras de compra do destino.",
+      "As pesquisas nas lojas não usam links de afiliado nesta etapa.",
     ],
     bullets: [
       "Não controlamos o conteúdo, a disponibilidade nem as práticas de sites de terceiros.",
@@ -51,15 +51,15 @@ const SECTIONS: LegalSection[] = [
     title: "Responsabilidade das lojas",
     body: [
       "A relação de consumo se estabelece entre você e a loja que efetua a venda. Cabe à loja a responsabilidade por cobrança, faturamento, entrega, garantia, troca, devolução, atendimento pós-venda e cumprimento das condições anunciadas.",
-      "Podemos ajudar a esclarecer dúvidas sobre o conteúdo exibido aqui, mas não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
+      "O canal de atendimento do EconomizAI ainda não está ativo. Não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
     ],
   },
   {
     id: "disponibilidade-de-ofertas",
     title: "Disponibilidade de ofertas",
     body: [
-      "Preços, descontos, estoques, prazos e condições são definidos pelas lojas e podem mudar ou terminar a qualquer momento, sem aviso prévio.",
-      "Fazemos esforços razoáveis para manter as informações atualizadas, mas não garantimos que toda oferta ou cupom estará ativo, válido ou aplicável ao seu carrinho no momento da compra.",
+      "Não há ofertas nem cupons publicados no catálogo público nesta versão. Os exemplos da vitrine não são ofertas ativas e não devem ser usados como cotação ou confirmação de validade.",
+      "Quando houver conteúdo publicado, preços, descontos, estoques, prazos e condições serão definidos pelas lojas e poderão mudar ou terminar a qualquer momento.",
     ],
     bullets: [
       "Cupons podem ter limites de uso, valor mínimo, restrição de categoria, região ou primeiro pedido.",
@@ -101,8 +101,8 @@ const SECTIONS: LegalSection[] = [
     id: "contato",
     title: "Contato",
     body: [
-      "Dúvidas, correções de conteúdo, reclamações sobre uma oferta ou pedidos relacionados a estes termos podem ser enviados pela página de contato do EconomizAI.",
-      "Nesta fase de pré-lançamento, o canal de atendimento e o endereço oficial de resposta ainda estão sendo definidos e serão publicados aqui antes da abertura ao público.",
+      "O formulário da página de contato é uma demonstração: ele valida os campos no navegador, mas não envia mensagens nem solicitações.",
+      "Os canais oficiais de atendimento serão publicados quando o serviço estiver ativo.",
     ],
   },
 ];

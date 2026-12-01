@@ -1,14 +1,13 @@
+import { accountErrorMessage } from "@/lib/account-feedback";
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, LogIn } from "lucide-react";
-import { toast } from "sonner";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
-import { AuthShell, authInput, authLink } from "@/components/auth/auth-shell";
-import { buttonSolid } from "@/components/home/primitives";
-import { Checkbox } from "@/components/ui/checkbox";
+import { AuthShell, authInput, authLink, authButton } from "@/components/auth/auth-shell";
+
 import {
   Form,
   FormControl,
@@ -20,7 +19,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
+import { signIn } from "@/services/account-service";
+import { safeAccountReturn } from "@/domain/account";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 /**
  * Contrato de validação da tela de acesso. Fica isolado para que a futura
@@ -37,16 +39,23 @@ const signInSchema = z.object({
     .string()
     .min(1, { message: "Informe sua senha." })
     .max(128, { message: "A senha deve ter no máximo 128 caracteres." }),
-  remember: z.boolean(),
 });
 
 type SignInValues = z.infer<typeof signInSchema>;
 
 export const Route = createFileRoute("/entrar")({
+  validateSearch: (
+    search: Record<string, unknown> & SearchSchemaInput,
+  ): { next?: string; authError?: boolean } => ({
+    next: search.next === undefined ? undefined : safeAccountReturn(search.next),
+    authError:
+      search.authError === "1" || search.authError === 1 || search.authError === true
+        ? true
+        : undefined,
+  }),
   head: () => {
     const title = "Entrar | EconomizAI";
-    const description =
-      "Acesse sua conta EconomizAI para acompanhar ofertas, cupons e créditos.";
+    const description = "Entre na sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {
       meta: [
@@ -67,27 +76,38 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function SignInPage() {
+  const hydrated = useHydrated();
+  const search = Route.useSearch();
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
-    mode: "onBlur",
-    defaultValues: { email: "", password: "", remember: false },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+    defaultValues: { email: "", password: "" },
   });
 
-  /**
-   * Ponto único de integração futura. Hoje apenas confirma que o formulário é
-   * válido — nenhuma credencial é enviada, guardada ou usada para criar sessão.
-   */
-  function onSubmit(_values: SignInValues) {
-    toast("A autenticação segura será ativada na etapa de integração com o Supabase.");
+  /** Credentials are validated again by the server function before reaching Auth. */
+  async function onSubmit(values: SignInValues) {
+    form.clearErrors("root");
+    try {
+      await signIn({
+        data: { email: values.email, password: values.password },
+        signal: AbortSignal.timeout(30000),
+      });
+      window.location.assign(safeAccountReturn(search.next));
+    } catch (error) {
+      form.setError("root", {
+        message: accountErrorMessage(error, "Não foi possível entrar. Tente novamente."),
+      });
+    }
   }
 
   return (
     <AuthShell
-      eyebrow="Acesso"
-      title="Entrar na sua conta"
-      description="Use seu e-mail e senha para acompanhar ofertas resgatadas, cupons e saldo de créditos."
+      eyebrow="Sua conta"
+      title="Bem-vindo de volta"
+      description="Entre para acessar seu perfil, favoritos e produtos vistos em outros dispositivos."
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -98,97 +118,98 @@ function SignInPage() {
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">E-mail</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="voce@email.com"
-                    maxLength={255}
-                    className={authInput}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">Senha</FormLabel>
-                <div className="relative">
+        {search.authError ? (
+          <p role="alert" className="mb-5 text-sm">
+            O link de confirmação ou recuperação expirou ou é inválido. Solicite um novo link.
+          </p>
+        ) : null}
+        <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+          {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
+          <noscript>Ative o JavaScript para entrar com segurança.</noscript>
+          {form.formState.errors.root?.message ? (
+            <p role="alert" className="text-sm text-destructive">
+              {form.formState.errors.root.message}
+            </p>
+          ) : null}
+          <fieldset
+            disabled={!hydrated || form.formState.isSubmitting}
+            className="min-w-0 space-y-5"
+          >
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-fluid-xs font-medium text-foreground">
+                    E-mail
+                  </FormLabel>
                   <FormControl>
                     <Input
                       {...field}
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      placeholder="Sua senha"
-                      maxLength={128}
-                      className={cn(authInput, "pr-12")}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="voce@email.com"
+                      maxLength={255}
+                      className={authInput}
                     />
                   </FormControl>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors duration-200 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" strokeWidth={1.75} aria-hidden />
-                    ) : (
-                      <Eye className="size-4" strokeWidth={1.75} aria-hidden />
-                    )}
-                  </button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <FormField
-              control={form.control}
-              name="remember"
-              render={({ field }) => (
-                // Ergonomia touch: o par caixa + rótulo forma um único alvo de
-                // 44px de altura, evitando toques imprecisos no quadrado de 16px.
-                <FormItem className="flex min-h-11 items-center gap-2 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(checked === true)}
-                      className="size-5 border-border data-[state=checked]:border-gold data-[state=checked]:bg-gold data-[state=checked]:text-ink"
-                    />
-                  </FormControl>
-                  <FormLabel className="flex min-h-11 cursor-pointer items-center text-fluid-xs font-normal text-muted-foreground">
-                    Lembrar de mim
-                  </FormLabel>
+                  <FormMessage />
                 </FormItem>
-
               )}
             />
 
-            <Link to="/recuperar-senha" className={cn(authLink, "text-fluid-xs")}>
-              Esqueci minha senha
-            </Link>
-          </div>
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-fluid-xs font-medium text-foreground">Senha</FormLabel>
+                  <div className="relative">
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        placeholder="Sua senha"
+                        maxLength={128}
+                        className={cn(authInput, "pr-12")}
+                      />
+                    </FormControl>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                      aria-pressed={showPassword}
+                      className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors duration-200 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4" strokeWidth={1.75} aria-hidden />
+                      ) : (
+                        <Eye className="size-4" strokeWidth={1.75} aria-hidden />
+                      )}
+                    </button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <button type="submit" className={cn(buttonSolid, "w-full")}>
-            <LogIn className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-            Entrar
-          </button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link to="/recuperar-senha" className={cn(authLink, "text-fluid-xs")}>
+                Esqueci minha senha
+              </Link>
+            </div>
+
+            <button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className={cn(authButton, "w-full")}
+            >
+              <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              {form.formState.isSubmitting ? "Entrando…" : "Entrar"}
+            </button>
+          </fieldset>
         </form>
       </Form>
     </AuthShell>

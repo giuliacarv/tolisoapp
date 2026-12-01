@@ -5,7 +5,6 @@
  */
 import { describeCouponCreditRule, describeProductCreditRule } from "@/config/business-rules";
 
-
 export type FaqCategory =
   | "Conta"
   | "Créditos"
@@ -36,21 +35,20 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Conta",
     question: "Como criar uma conta no EconomizAI?",
     answer:
-      "As telas de cadastro e acesso já existem, mas a autenticação ainda não está conectada. Quando a integração for concluída, a criação de conta será feita com e-mail e senha e sua conta começará com 5 créditos.",
+      "Abra Criar conta, informe seus dados e aceite os termos. Quando a conexão com o serviço de contas estiver disponível, o cadastro será enviado ao Supabase e poderá exigir confirmação por e-mail. Se a página informar conexão indisponível, não há cadastro operacional naquele ambiente.",
   },
   {
     id: "conta-dados",
     category: "Conta",
     question: "Preciso de conta para navegar pelas ofertas?",
     answer:
-      "Não. Navegar, buscar e comparar ofertas e cupons é livre. A conta será necessária apenas para resgatar oportunidades com créditos.",
+      "Não. Você pode usar a busca e abrir pesquisas públicas nas lojas sem criar conta. O EconomizAI ainda não compara preços automaticamente nem oferece resgates com créditos.",
   },
   {
     id: "creditos-como-funcionam",
     category: "Créditos",
     question: "Como funcionam os créditos?",
-    answer:
-      `Créditos são usados para liberar o acesso a uma oportunidade. ${describeProductCreditRule("low").sentence} ${describeProductCreditRule("high").sentence} ${describeCouponCreditRule().sentence}`,
+    answer: `O saldo e as regras de crédito são demonstrativos; não há compra, débito nem resgate ativo. A simulação usa estas regras ilustrativas: ${describeProductCreditRule("low").sentence} ${describeProductCreditRule("high").sentence} ${describeCouponCreditRule().sentence}`,
   },
   {
     id: "creditos-comprar",
@@ -71,35 +69,35 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Ofertas",
     question: "O que acontece se uma oferta expirar?",
     answer:
-      "Ofertas expiradas ficam visualmente desativadas e o botão de resgate é desabilitado. Preços, disponibilidade e condições podem ser alterados pelas lojas parceiras sem aviso prévio.",
+      "Itens marcados como expirados ficam visualmente desativados. Os produtos e preços da demonstração são ilustrativos; confirme preço, disponibilidade e condições diretamente na loja.",
   },
   {
     id: "ofertas-preco",
     category: "Ofertas",
     question: "O preço exibido é sempre o preço final?",
     answer:
-      "O preço apresentado reflete a informação disponível no momento da curadoria. O valor final, o frete e as condições de pagamento são sempre os exibidos na loja parceira no momento da compra.",
+      "Não. Os preços da demonstração são ilustrativos e não são cotações atuais. Confira valor final, frete e condições de pagamento diretamente na loja.",
   },
   {
     id: "cupons-validado",
     category: "Cupons",
     question: "Como saber se um cupom foi validado?",
     answer:
-      "Cada cupom mostra o status e a data da última verificação. \"Validado\" indica que a checagem mais recente foi bem-sucedida, \"Validação pendente\" indica que a checagem ainda não foi concluída e \"Expirado\" indica que o cupom não está mais disponível.",
+      "Em cupons publicados, o status e a data da última verificação são informados quando disponíveis. Na demonstração, nomes, status, datas e códigos são ilustrativos. Confirme as condições na loja antes de comprar.",
   },
   {
     id: "cupons-nao-funciona",
     category: "Cupons",
     question: "E se o cupom não funcionar na loja?",
     answer:
-      "Lojas podem alterar, limitar ou encerrar campanhas a qualquer momento. Nenhum cupom é garantido: se o código não for aceito, recomendamos verificar as condições de uso e a compra mínima informadas no cupom.",
+      "Os códigos da demonstração são fictícios. No catálogo público, o código não é liberado pelo EconomizAI; confirme na loja se há um benefício ativo e quais regras se aplicam.",
   },
   {
     id: "compras-onde",
     category: "Compras nas lojas",
     question: "Onde finalizo a compra?",
     answer:
-      "A compra é sempre finalizada no site ou aplicativo da loja parceira. Depois do resgate, você é direcionado para a plataforma responsável pela venda.",
+      "A compra é finalizada no site ou aplicativo da loja. Use o link ou a pesquisa externa e confira as condições antes de pagar; o EconomizAI não tem um fluxo de resgate ativo.",
   },
   {
     id: "compras-vende",
@@ -120,7 +118,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Privacidade e segurança",
     question: "Como funciona um link de afiliado?",
     answer:
-      "Alguns links desta plataforma são links de afiliado. Quando uma compra elegível é realizada, o EconomizAI pode receber uma comissão da loja, sem custo adicional para você e sem alterar o preço do produto.",
+      "As buscas públicas nas lojas disponíveis nesta etapa não são links de afiliado. Se links com relação comercial forem ativados no futuro, serão identificados antes do clique.",
   },
   {
     id: "privacidade-dados",

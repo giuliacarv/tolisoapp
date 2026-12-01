@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { AccountLink } from "@/components/auth/account-link";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Coins, Menu, Search, Sparkles, X } from "lucide-react";
 
 import { handleAnchorClick } from "@/lib/smooth-scroll";
-import { INITIAL_CREDIT_BALANCE } from "@/config/business-rules";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,8 @@ const LINKS = [
  * conteúdo com margem lateral e raio total.
  */
 export function SolHeader() {
+  const hydrated = useHydrated();
+  const isHome = useRouterState({ select: (state) => state.location.pathname === "/" });
   const [open, setOpen] = useState(false);
   const live = hasLiveCatalog();
 
@@ -37,15 +40,17 @@ export function SolHeader() {
           </Link>
 
           <span className="ml-1 hidden rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground lg:inline-flex">
-            {live ? "Ofertas verificadas" : "Catálogo demonstrativo"}
+            {live ? "Catálogo público" : "Catálogo demonstrativo"}
           </span>
 
           <nav className="mx-auto hidden items-center gap-1 md:flex" aria-label="Seções da página">
             {LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
-                onClick={(event) => handleAnchorClick(event, link.href)}
+                href={isHome ? link.href : `/${link.href}`}
+                onClick={(event) => {
+                  if (isHome) handleAnchorClick(event, link.href);
+                }}
                 className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 {link.label}
@@ -55,54 +60,63 @@ export function SolHeader() {
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <a
-              href="#sol-busca"
-              onClick={(event) => handleAnchorClick(event, "#sol-busca")}
+              href={isHome ? "#sol-busca" : "/#sol-busca"}
+              onClick={(event) => {
+                if (isHome) handleAnchorClick(event, "#sol-busca");
+              }}
               aria-label="Ir para a busca"
               className="grid h-11 w-11 place-items-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               <Search className="h-4 w-4" strokeWidth={2.2} aria-hidden />
             </a>
-            {!live ? <span aria-label="Saldo demonstrativo" className="hidden min-h-11 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-bold text-foreground sm:inline-flex">
-              <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
-              {INITIAL_CREDIT_BALANCE}
-            </span> : null}
-            {!live ? <Link to="/entrar" className="sol-pill-ink hidden text-sm sm:inline-flex">
-              Entrar
-            </Link> : null}
+            {!live ? (
+              <Link
+                to="/creditos"
+                aria-label="Entender os créditos demonstrativos"
+                className="hidden min-h-11 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
+              >
+                <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
+                <span>Créditos</span>
+                <span className="text-[0.65rem] font-extrabold uppercase tracking-wide text-muted-foreground">
+                  demo
+                </span>
+              </Link>
+            ) : null}
+            <AccountLink className="sol-pill-ink hidden text-sm sm:inline-flex" />
             <button
               type="button"
+              disabled={!hydrated}
               onClick={() => setOpen((prev) => !prev)}
               aria-expanded={open}
               aria-label={open ? "Fechar menu" : "Abrir menu"}
               className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white md:hidden"
             >
-              {open ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
+              {open ? (
+                <X className="h-4 w-4" aria-hidden />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden />
+              )}
             </button>
           </div>
         </div>
 
         <div
-          className={cn(
-            "sol-card mt-2 overflow-hidden p-2 md:hidden",
-            open ? "block" : "hidden",
-          )}
+          className={cn("sol-card mt-2 overflow-hidden p-2 md:hidden", open ? "block" : "hidden")}
         >
           {LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={isHome ? link.href : `/${link.href}`}
               onClick={(event) => {
                 setOpen(false);
-                handleAnchorClick(event, link.href);
+                if (isHome) handleAnchorClick(event, link.href);
               }}
               className="flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
             >
               {link.label}
             </a>
           ))}
-          {!live ? <Link to="/entrar" className="sol-pill mt-2 w-full text-sm">
-            Entrar
-          </Link> : null}
+          <AccountLink className="sol-pill mt-2 w-full text-sm" />
         </div>
       </div>
     </header>

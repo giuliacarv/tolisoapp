@@ -1,4 +1,4 @@
-import { Sparkles, TrendingUp } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { SearchBar } from "../search-bar";
 import { QuickFilters, type QuickFilterOption } from "./quick-filters";
@@ -11,10 +11,16 @@ export interface DiscoveryPanelProps {
   onFilterChange: (id: string) => void;
 }
 
-/** Termos demonstrativos de busca em alta. */
-const TRENDING_TERMS = ["Fone bluetooth", "Smartwatch", "Skincare", "Teclado mecânico", "Air fryer"];
+/** Termos de exemplo para preencher a busca. */
+const SEARCH_SUGGESTIONS = [
+  "Fone bluetooth",
+  "Smartwatch",
+  "Skincare",
+  "Teclado mecânico",
+  "Air fryer",
+];
 
-/** Cartão de descoberta: campo de busca + termos em alta + chips de filtro rápido. */
+/** Cartão de descoberta: campo de busca + sugestões + chips de filtro rápido. */
 export function DiscoveryPanel({
   query,
   onQueryChange,
@@ -30,11 +36,10 @@ export function DiscoveryPanel({
           Descoberta
         </span>
         <h2 className="mt-4 text-balance text-fluid-h2 font-semibold tracking-tight text-foreground">
-          Diga o que você quer. Nós achamos o <span className="gold-text">melhor preço</span>.
+          Encontre produtos para consultar nas lojas.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-pretty text-fluid-sm text-muted-foreground">
-          Digite um produto, marca ou loja e refine com um toque. Os resultados mudam na hora —
-          sem recarregar, sem enrolação.
+          Busque por produto, marca ou loja e use os filtros para refinar os resultados do catálogo.
         </p>
       </div>
 
@@ -48,17 +53,19 @@ export function DiscoveryPanel({
           aria-hidden
           className="glow-orb pointer-events-none absolute -bottom-24 -left-20 h-56 w-56 opacity-30"
         />
-        <span aria-hidden className="texture-grain pointer-events-none absolute inset-0 opacity-[0.35]" />
+        <span
+          aria-hidden
+          className="texture-grain pointer-events-none absolute inset-0 opacity-[0.35]"
+        />
 
         <div className="relative">
           <SearchBar value={query} onValueChange={onQueryChange} />
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <span className="inline-flex items-center gap-1.5 text-fluid-micro font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              <TrendingUp className="h-3.5 w-3.5 text-gold" strokeWidth={1.9} aria-hidden />
-              Em alta
+              Sugestões de busca
             </span>
-            {TRENDING_TERMS.map((term) => (
+            {SEARCH_SUGGESTIONS.map((term) => (
               <button
                 key={term}
                 type="button"

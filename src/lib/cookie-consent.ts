@@ -104,8 +104,7 @@ export function readConsent(): CookieConsent | null {
       analytics: parsed.analytics === true,
       marketing: parsed.marketing === true,
       version: COOKIE_CONSENT_VERSION,
-      decidedAt:
-        typeof parsed.decidedAt === "string" ? parsed.decidedAt : new Date().toISOString(),
+      decidedAt: typeof parsed.decidedAt === "string" ? parsed.decidedAt : new Date().toISOString(),
     };
   } catch {
     // Storage indisponível (modo privado, quota, JSON inválido): trata como

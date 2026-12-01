@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Search, ShoppingBag, Sparkles } from "lucide-react";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 const TITLE = "Design System Vivid | EconomizAI";
 const DESCRIPTION =
   "Referência viva do design system Vivid do EconomizAI: cores, tipografia, superfícies e componentes.";
@@ -65,8 +65,9 @@ function DesignSystemPage() {
         <h1 className="mt-5 text-fluid-h1">Vivid</h1>
         <p className="mt-4 max-w-prose text-fluid-base text-muted-foreground">
           Laranja saturado sobre creme, tinta azul-marinho, cartões brancos de raio generoso e
-          pílulas. Aplique a classe <code className="rounded bg-muted px-1.5 py-0.5">theme-vivid</code>{" "}
-          no wrapper da página para ativar todos os tokens.
+          pílulas. Aplique a classe{" "}
+          <code className="rounded bg-muted px-1.5 py-0.5">theme-vivid</code> no wrapper da página
+          para ativar todos os tokens.
         </p>
 
         <Section title="Cores">
@@ -89,8 +90,8 @@ function DesignSystemPage() {
             <p className="text-fluid-h1">Great Products.</p>
             <p className="text-fluid-h2 text-primary">Even Cheaper Price.</p>
             <p className="mt-4 max-w-prose text-fluid-base text-muted-foreground">
-              Poppins em pesos 600–800 para títulos com <code>letter-spacing -0.02em</code>; corpo em
-              peso 400–500 com altura de linha entre 1.4 e 1.6.
+              Poppins em pesos 600–800 para títulos com <code>letter-spacing -0.02em</code>; corpo
+              em peso 400–500 com altura de linha entre 1.4 e 1.6.
             </p>
           </div>
         </Section>

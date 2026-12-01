@@ -1,18 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Coins,
-  Gift,
-  ShieldCheck,
-  Sparkles,
-  Ticket,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, Coins, ShieldCheck, Sparkles, Ticket, Wallet } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/home/confirm-dialog";
-import { Container, SectionHeading, buttonOutline, buttonSolid } from "@/components/home/primitives";
+import {
+  Container,
+  SectionHeading,
+  buttonOutline,
+  buttonSolid,
+} from "@/components/home/primitives";
 import { Footer } from "@/components/home/site-footer";
 import { Header } from "@/components/home/site-header";
 import { ThemeToggle } from "@/components/home/theme-toggle";
@@ -22,20 +18,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  describeCouponCreditRule,
-  describeProductCreditRule,
-  formatCreditCount,
-} from "@/config/business-rules";
+import { describeCouponCreditRule, describeProductCreditRule } from "@/config/business-rules";
 import { COUPON_REDEMPTION_COST } from "@/domain/coupons/coupon-rules";
 import { DEMO_CREDIT_BALANCE } from "@/domain/credits/credit-rules";
 import { formatCreditsLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
-
-/** Créditos concedidos a uma nova conta (demonstrativo). */
-const NEW_ACCOUNT_CREDITS = DEMO_CREDIT_BALANCE;
+import { SITE_URL } from "@/config/site";
 
 /** Opções do simulador — puramente educativas, nada é persistido. */
 const SIMULATION_OPTIONS = [
@@ -65,17 +54,24 @@ const SIMULATION_OPTIONS = [
 type SimulationId = (typeof SIMULATION_OPTIONS)[number]["id"];
 
 const RULES = [
-  { icon: Coins, title: `Produto ${describeProductCreditRule("low").range}`, value: describeProductCreditRule("low").cost },
-  { icon: Coins, title: `Produto ${describeProductCreditRule("high").range}`, value: describeProductCreditRule("high").cost },
+  {
+    icon: Coins,
+    title: `Produto ${describeProductCreditRule("low").range}`,
+    value: describeProductCreditRule("low").cost,
+  },
+  {
+    icon: Coins,
+    title: `Produto ${describeProductCreditRule("high").range}`,
+    value: describeProductCreditRule("high").cost,
+  },
   { icon: Ticket, title: "Cupom", value: describeCouponCreditRule().cost },
-  { icon: Gift, title: "Nova conta", value: `${formatCreditCount(NEW_ACCOUNT_CREDITS)} gratuitos` },
 ];
 
 const FAQ = [
   {
     question: "O que são créditos?",
     answer:
-      "Créditos são a unidade usada no EconomizAI para liberar o acesso a uma oferta ou ao código de um cupom selecionado. Eles não são dinheiro, não substituem o pagamento na loja parceira e não geram desconto adicional além do informado na oferta.",
+      "Créditos e regras são demonstrativos nesta versão. Não há saldo real, compra de créditos ou resgate de ofertas e cupons.",
   },
   {
     question: "Os créditos expiram?",
@@ -90,12 +86,12 @@ const FAQ = [
   {
     question: "A compra do produto está incluída?",
     answer:
-      "Não. Os créditos servem apenas para acessar a oferta ou o cupom. A compra, o pagamento, a entrega, a garantia e o atendimento são realizados diretamente pela loja parceira, nas condições dela.",
+      "Não há créditos ativos no EconomizAI. Quando você compra um produto encontrado por uma busca externa, pagamento, entrega, garantia e atendimento são responsabilidade da loja.",
   },
   {
     question: "Onde acompanho meu saldo?",
     answer:
-      "O indicador de créditos no topo do site mostra um saldo demonstrativo nesta versão. O saldo real e o extrato de uso ficarão disponíveis na sua conta quando o sistema de contas e créditos for conectado.",
+      "A conta atual salva perfil, favoritos e produtos vistos. Não há saldo real nem extrato de créditos; o indicador e as regras desta página são apenas demonstrativos.",
   },
 ];
 
@@ -103,7 +99,7 @@ export const Route = createFileRoute("/creditos")({
   head: () => {
     const title = "Créditos | EconomizAI";
     const description =
-      "Entenda como funcionam os créditos do EconomizAI: quanto custa resgatar ofertas e cupons e o que está incluído.";
+      "Créditos, compras e resgates não estão ativos no EconomizAI. O envio de e-mails de conta ainda precisa ser validado antes da liberação ao público.";
 
     return {
       meta: [
@@ -147,8 +143,8 @@ function CreditsPage() {
       <ConfirmDialog
         open={purchaseOpen}
         onOpenChange={setPurchaseOpen}
-        title="Compra de créditos em breve"
-        description="Estamos preparando uma experiência segura para você adquirir novos créditos."
+        title="Compra de créditos não disponível"
+        description="Não há compra nem cobrança de créditos nesta versão do EconomizAI."
         confirmLabel="Entendi"
         cancelLabel="Fechar"
         onConfirm={() => setPurchaseOpen(false)}
@@ -168,15 +164,16 @@ function CreditsHero() {
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.22em] text-gold">
             <span className="h-px w-6 bg-gold" aria-hidden />
-            Sistema de créditos
+            Simulação educativa
           </span>
 
           <h1 className="mt-4 font-serif text-fluid-h1 leading-[1.05] tracking-[-0.025em] text-balance">
-            Créditos que desbloqueiam novas economias
+            Créditos ainda não estão ativos
           </h1>
 
           <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-            Use créditos para acessar descontos e cupons selecionados no EconomizAI.
+            Esta página ilustra regras planejadas. Nenhum saldo pode ser comprado, debitado ou usado
+            para simular o resgate de ofertas e cupons.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -202,8 +199,8 @@ function CreditsRules() {
       <Container>
         <SectionHeading
           eyebrow="Regras"
-          title={<span id="regras-de-credito">Quanto custa cada resgate</span>}
-          description="As regras valem para toda a plataforma e são as mesmas exibidas nos cards de ofertas e cupons."
+          title={<span id="regras-de-credito">Regras apenas ilustrativas</span>}
+          description="Os valores abaixo servem somente para a simulação e não representam um serviço disponível hoje."
         />
 
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -262,7 +259,7 @@ function CreditsSimulator() {
           {/* Seleção do tipo de resgate */}
           <fieldset className="min-w-0">
             <legend className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-              O que você quer resgatar
+              O que você quer simular
             </legend>
 
             <div className="mt-4 grid gap-3">
@@ -293,9 +290,7 @@ function CreditsSimulator() {
                       aria-hidden
                       className={cn(
                         "mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border",
-                        isActive
-                          ? "border-gold/45 bg-gold/15"
-                          : "border-border bg-secondary",
+                        isActive ? "border-gold/45 bg-gold/15" : "border-border bg-secondary",
                       )}
                     >
                       <Icon className="size-4 text-gold" strokeWidth={1.75} />
@@ -331,7 +326,7 @@ function CreditsSimulator() {
             </p>
 
             <p className="mt-3 text-fluid-sm leading-relaxed text-muted-foreground">
-              É o que seria utilizado para resgatar: {option.label.toLowerCase()}.
+              Custo hipotético para simular: {option.label.toLowerCase()}.
             </p>
 
             <dl className="mt-6 space-y-2 border-t border-border pt-4 text-fluid-xs">
@@ -354,7 +349,11 @@ function CreditsSimulator() {
             </dl>
 
             <p className="mt-4 flex items-start gap-2 text-fluid-micro leading-relaxed text-muted-foreground">
-              <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+              <ShieldCheck
+                className="mt-0.5 size-3.5 shrink-0 text-gold"
+                strokeWidth={1.75}
+                aria-hidden
+              />
               <span>
                 Simulação educativa. Nenhum crédito é debitado e nenhuma informação é armazenada.
               </span>
@@ -385,7 +384,7 @@ function BuyCredits({ onOpen }: { onOpen: () => void }) {
               id="comprar-creditos"
               className="mt-4 font-serif text-fluid-h2 leading-[1.08] tracking-[-0.025em] text-balance"
             >
-              Precisa de mais créditos?
+              Compra de créditos indisponível
             </h2>
 
             <p className="mt-4 max-w-[54ch] text-fluid-sm leading-[1.7] text-pretty text-offwhite/70">
@@ -394,11 +393,15 @@ function BuyCredits({ onOpen }: { onOpen: () => void }) {
 
             <button type="button" onClick={onOpen} className={cn(buttonSolid, "mt-8")}>
               <Coins className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-              Comprar créditos
+              Ver status da compra
             </button>
 
             <p className="mt-4 inline-flex items-start gap-2 text-fluid-micro leading-relaxed text-offwhite/60">
-              <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+              <BadgeCheck
+                className="mt-0.5 size-3.5 shrink-0 text-gold"
+                strokeWidth={1.75}
+                aria-hidden
+              />
               <span>
                 Nenhum dado financeiro é solicitado nesta etapa. Valores e pacotes serão publicados
                 quando o checkout estiver disponível.

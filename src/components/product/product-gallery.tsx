@@ -64,9 +64,7 @@ export function ProductGallery({ image, gallery, name, discountPercentage }: Pro
                 aria-pressed={index === activeIndex}
                 className={cn(
                   "size-20 overflow-hidden rounded-xl border bg-secondary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  index === activeIndex
-                    ? "border-gold"
-                    : "border-border hover:border-gold/40",
+                  index === activeIndex ? "border-gold" : "border-border hover:border-gold/40",
                 )}
               >
                 <img

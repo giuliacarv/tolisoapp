@@ -123,10 +123,7 @@ export function SearchFilterForm({
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`${fieldId}-category`}>Categoria</Label>
-          <Select
-            value={draft.categoryId}
-            onValueChange={(categoryId) => patch({ categoryId })}
-          >
+          <Select value={draft.categoryId} onValueChange={(categoryId) => patch({ categoryId })}>
             <SelectTrigger id={`${fieldId}-category`} className="h-11">
               <SelectValue
                 placeholder={categories.isLoading ? "Carregando…" : "Todas as categorias"}
@@ -197,12 +194,7 @@ export function SearchFilterForm({
       </div>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={handleReset}
-          className="min-h-11 gap-2"
-        >
+        <Button type="button" variant="ghost" onClick={handleReset} className="min-h-11 gap-2">
           <RotateCcw className="h-4 w-4" aria-hidden />
           Limpar campos
         </Button>

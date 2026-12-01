@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Heart, Sparkles } from "lucide-react";
 
 import { SearchHeader } from "@/components/search/search-header";
-import { useComingSoon } from "@/hooks/use-coming-soon";
+import { useAccount } from "@/hooks/use-account";
 import { useScrollProgress } from "@/hooks/use-scroll-progress";
 import { handleAnchorClick } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Container } from "./primitives";
 import { CreditsBadge } from "./credits-badge";
 import { HeaderMobileMenu } from "./header-mobile-menu";
-import { LOGIN_COMING_SOON_MESSAGE, NAV_LINKS } from "./header-nav-links";
+import { NAV_LINKS } from "./header-nav-links";
 
 const iconButton =
   "touch-target grid shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground transition-colors duration-200 hover:bg-secondary";
@@ -31,7 +31,7 @@ export function Header() {
 
   const { scrolled: rawScrolled, progress } = useScrollProgress();
   const [open, setOpen] = useState(false);
-  const notifyLoginComingSoon = useComingSoon(LOGIN_COMING_SOON_MESSAGE);
+  const account = useAccount();
 
   const scrolled = rawScrolled || !isHome;
 
@@ -43,7 +43,7 @@ export function Header() {
 
   const handleLogin = () => {
     setOpen(false);
-    notifyLoginComingSoon();
+    window.location.assign(account.data?.user ? "/minha-conta" : "/entrar");
   };
 
   return (
@@ -158,7 +158,7 @@ export function Header() {
                 : "bg-[image:var(--gradient-gold)] text-ink shadow-soft focus-visible:ring-offset-ink",
             )}
           >
-            Entrar
+            {account.data?.user ? "Minha conta" : "Entrar"}
           </button>
 
           <HeaderMobileMenu

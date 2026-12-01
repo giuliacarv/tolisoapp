@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { productQueries } from "@/services";
 import type { Product } from "@/types";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
 /** Aviso obrigatório: os favoritos ainda não pertencem a uma conta. */
 const LOCAL_ONLY_NOTICE = "Seus favoritos estão salvos apenas neste dispositivo.";
@@ -47,7 +47,14 @@ export const Route = createFileRoute("/favoritos")({
 });
 
 function FavoritesPage() {
-  const { favoriteIds, count, clearFavorites } = useFavorites();
+  const {
+    favoriteIds,
+    count,
+    clearFavorites,
+    isAccount,
+    isPending,
+    error: accountError,
+  } = useFavorites();
   const modals = useProductModals();
 
   const favorites = useResource(productQueries.byIds(favoriteIds));
@@ -62,20 +69,28 @@ function FavoritesPage() {
           <header className="max-w-2xl">
             <span className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               <Heart className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-              Preferência local
+              {isAccount ? "Sua conta" : "Preferência local"}
             </span>
             <h1 className="mt-3 font-serif text-fluid-h1 leading-[1.05] tracking-tight text-foreground">
               Favoritos
             </h1>
             <p className="mt-4 text-fluid-base leading-relaxed text-muted-foreground">
-              Ofertas salvas para consultar depois. Quando as contas forem ativadas, esta lista
-              poderá ser sincronizada com o seu perfil.
+              {isAccount
+                ? "Ofertas salvas e sincronizadas com sua conta."
+                : "Ofertas salvas neste dispositivo. Entre na sua conta para acessar favoritos sincronizados."}
             </p>
           </header>
 
           <p className="mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-fluid-xs leading-relaxed text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            <span>{LOCAL_ONLY_NOTICE}</span>
+            <span>
+              {isAccount
+                ? "Acesse Minha conta para gerenciar perfil, itens indisponíveis e histórico."
+                : LOCAL_ONLY_NOTICE}{" "}
+              <a className="font-semibold underline" href={isAccount ? "/minha-conta" : "/entrar"}>
+                {isAccount ? "Minha conta" : "Entrar"}
+              </a>
+            </span>
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
@@ -98,18 +113,29 @@ function FavoritesPage() {
           </div>
 
           <div className="mt-8">
-            {favorites.error ? (
-              <div role="alert" className="rounded-[18px] border border-border bg-card p-10 text-center">
-                <p className="font-medium text-foreground">Não foi possível carregar seus favoritos</p>
-                <p className="mt-1 text-sm text-muted-foreground">{favorites.error}</p>
-                <button type="button" onClick={favorites.refetch} className={cn(buttonSolid, "mt-6")}>
+            {favorites.error || accountError ? (
+              <div
+                role="alert"
+                className="rounded-[18px] border border-border bg-card p-10 text-center"
+              >
+                <p className="font-medium text-foreground">
+                  Não foi possível carregar seus favoritos
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {favorites.error ?? accountError?.message}
+                </p>
+                <button
+                  type="button"
+                  onClick={favorites.refetch}
+                  className={cn(buttonSolid, "mt-6")}
+                >
                   Tentar novamente
                 </button>
               </div>
             ) : (
               <ProductGrid
                 products={products}
-                isLoading={favoriteIds.length > 0 && favorites.isLoading}
+                isLoading={isPending || (favoriteIds.length > 0 && favorites.isLoading)}
                 skeletonCount={Math.min(favoriteIds.length, 4)}
                 onRedeem={modals.openRedeem}
                 onSelect={modals.openDetails}

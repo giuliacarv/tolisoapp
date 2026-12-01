@@ -2,7 +2,15 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LifeBuoy, Mail, Search, X } from "lucide-react";
 
-import { Container, SectionHeading, buttonOutline, buttonSolid, chipActive, chipIdle, linkGold } from "@/components/home/primitives";
+import {
+  Container,
+  SectionHeading,
+  buttonOutline,
+  buttonSolid,
+  chipActive,
+  chipIdle,
+  linkGold,
+} from "@/components/home/primitives";
 import { Footer } from "@/components/home/site-footer";
 import { Header } from "@/components/home/site-header";
 import { ThemeToggle } from "@/components/home/theme-toggle";
@@ -17,7 +25,7 @@ import { FAQ_CATEGORIES, FAQ_ENTRIES, type FaqCategory, type FaqEntry } from "@/
 import { normalizeText } from "@/domain/products/filters";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
 /** Filtro local: combina termo normalizado (sem acento/caixa) e categoria. */
 function filterFaq(
@@ -94,8 +102,8 @@ function HelpCenterPage() {
                 Central de ajuda
               </h1>
               <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-                Respostas diretas sobre créditos, resgates, cupons e o que acontece depois que você
-                é direcionado à loja parceira.
+                Respostas sobre o catálogo demonstrativo, buscas nas lojas e recursos que ainda não
+                estão ativos.
               </p>
             </div>
           </Container>
@@ -133,7 +141,11 @@ function HelpCenterPage() {
             </div>
 
             {/* Categorias */}
-            <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+            <div
+              className="mt-6 flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filtrar por categoria"
+            >
               <button
                 type="button"
                 onClick={() => setCategory(null)}
@@ -161,11 +173,7 @@ function HelpCenterPage() {
                 {results.length === 1 ? "pergunta encontrada" : "perguntas encontradas"}
               </p>
               {hasFilters ? (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className={linkGold}
-                >
+                <button type="button" onClick={clearFilters} className={linkGold}>
                   <X className="size-3.5" strokeWidth={2} aria-hidden />
                   Limpar filtros
                 </button>
@@ -179,7 +187,11 @@ function HelpCenterPage() {
                 className="mt-6 rounded-[18px] border border-border bg-card px-5 shadow-soft sm:px-7"
               >
                 {results.map((entry) => (
-                  <AccordionItem key={entry.id} value={entry.id} className="border-border last:border-b-0">
+                  <AccordionItem
+                    key={entry.id}
+                    value={entry.id}
+                    className="border-border last:border-b-0"
+                  >
                     <AccordionTrigger className="min-h-14 py-5 text-left text-fluid-sm font-semibold text-foreground hover:no-underline">
                       <span className="pr-4">
                         <span className="block text-fluid-micro font-semibold uppercase tracking-[0.2em] text-muted-foreground">

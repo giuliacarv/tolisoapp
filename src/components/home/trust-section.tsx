@@ -18,14 +18,15 @@ interface Pillar {
 
 const PILLARS: Pillar[] = [
   {
-    title: "Só lojas que você já conhece",
-    description: "Nada de site duvidoso: as ofertas vêm de marketplaces e varejistas reconhecidos.",
+    title: "Pesquise nas lojas",
+    description: "Os atalhos abrem páginas públicas das lojas para você conferir os resultados.",
     accent: "gold",
     icon: Home,
   },
   {
-    title: "Cupom com data e prova",
-    description: "Cada código mostra status de validação, quando foi conferido e as regras de uso.",
+    title: "Cupons demonstrativos",
+    description:
+      "Os exemplos não têm códigos utilizáveis; condições reais devem ser conferidas na loja.",
     accent: "violet",
     icon: Ticket,
   },
@@ -36,22 +37,23 @@ const PILLARS: Pillar[] = [
     icon: ShoppingBag,
   },
   {
-    title: "O preço em créditos aparece antes",
-    description: "Você sempre sabe quanto custa antes de resgatar. Nenhum débito surpresa.",
+    title: "Créditos não estão ativos",
+    description: "Saldos e regras exibidos nesta versão são apenas ilustrativos.",
     accent: "violet",
     icon: Eye,
   },
 ];
 
 const ASSURANCES = [
-  { value: "100%", label: "Do custo em créditos exibido antes do resgate" },
+  { value: "0", label: "Créditos reais debitados nesta versão" },
   { value: "0", label: "Rastreadores carregados sem o seu consentimento" },
-  { value: "24h", label: "Janela de revisão dos cupons demonstrativos" },
+  { value: "Loja", label: "Confirme preço, validade e condições no destino" },
 ];
 
 const ACCENT_CLASSES = {
   gold: "border-gold text-gold shadow-[0_0_15px_color-mix(in_oklab,var(--gold)_60%,transparent)]",
-  violet: "border-violet text-violet shadow-[0_0_15px_color-mix(in_oklab,var(--violet)_60%,transparent)]",
+  violet:
+    "border-violet text-violet shadow-[0_0_15px_color-mix(in_oklab,var(--violet)_60%,transparent)]",
 };
 
 const ICON_GLOW_CLASSES = {
@@ -82,9 +84,7 @@ export function TrustSection() {
             eyebrow="Confiança"
             title={
               <span className="font-display text-fluid-h1 uppercase tracking-wide text-offwhite">
-                Sua{" "}
-                <span className="gold-text">Segurança</span>{" "}
-                é Nossa Prioridade
+                Sua <span className="gold-text">Segurança</span> é Nossa Prioridade
               </span>
             }
             description="Transparência total em cada etapa da sua jornada de economia."
@@ -193,8 +193,8 @@ export function TrustSection() {
           <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-offwhite/12 bg-offwhite/5 px-6 py-4 text-fluid-xs text-offwhite/60 backdrop-blur-sm">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.7} aria-hidden />
             <span className="min-w-0">
-              Alguns links desta plataforma são links de afiliado. Podemos receber uma comissão
-              quando uma compra é realizada, sem custo adicional para você.
+              As buscas públicas nas lojas não são links de afiliado. Qualquer relação comercial em
+              uma oferta será identificada junto ao link.
             </span>
           </p>
           <p className="mt-4 flex items-center justify-center gap-2 text-fluid-micro uppercase tracking-[0.18em] text-offwhite/40">

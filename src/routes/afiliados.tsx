@@ -3,24 +3,23 @@ import { BadgePercent } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
   {
-    id: "como-funciona-comissao",
-    title: "Como funciona a comissão",
+    id: "status-atual",
+    title: "Situação atual",
     body: [
-      "Participamos de programas de afiliados de lojas e marketplaces. Quando você clica em um link de afiliado e realiza uma compra elegível, a loja pode pagar ao EconomizAI uma comissão sobre aquela venda.",
-      "Essa remuneração é o que sustenta a curadoria, a verificação de cupons e a manutenção da plataforma.",
+      "As buscas externas disponíveis nesta versão abrem páginas públicas das lojas e não são links de afiliado. O catálogo conectado ainda não tem ofertas ou cupons publicados, portanto esta versão não gera comissões por compras.",
+      "Esta página descreve como a informação será apresentada caso uma relação comercial seja ativada no futuro.",
     ],
   },
   {
-    id: "sem-custo-adicional",
-    title: "A comissão não altera o preço",
+    id: "comissao-futura",
+    title: "Se uma comissão for ativada",
     body: [
-      "O valor pago por você é exatamente o mesmo que pagaria acessando a loja diretamente. A comissão é paga pela loja ao EconomizAI, e não somada ao seu pedido.",
-      "Também não recebemos pagamento para inflar avaliações: a presença de uma oferta na plataforma não garante que ela seja a melhor do mercado naquele momento.",
+      "A relação comercial, a origem da remuneração e qualquer impacto na compra serão explicados antes da ativação. A presença de uma oferta na plataforma não significará que ela é a melhor do mercado naquele momento.",
     ],
   },
   {
@@ -43,15 +42,14 @@ const SECTIONS: LegalSection[] = [
     id: "redirecionamento-identificado",
     title: "O redirecionamento será identificado",
     body: [
-      "Sempre que um link levar você para fora da plataforma, isso será sinalizado antes da confirmação, junto com a identificação da loja de destino.",
-      "Links de afiliado também são identificados nas páginas de oferta e cupom, para que a relação comercial fique clara antes do clique.",
+      "Os links de pesquisa abrem páginas externas da loja indicada. Se uma relação de afiliado vier a ser ativada, ela será identificada junto ao respectivo link.",
     ],
   },
   {
     id: "cookies-afiliados",
     title: "Cookies de afiliados",
     body: [
-      "A atribuição de comissões costuma depender de cookies gravados pela rede do parceiro. No EconomizAI, essa categoria só é ativada mediante consentimento e permanece desligada por padrão.",
+      "Esta versão não carrega rastreadores de afiliados. Se essa tecnologia for adotada no futuro, a categoria correspondente permanecerá desativada até que o usuário consinta.",
     ],
     extra: (
       <p className="text-fluid-sm leading-[1.8] text-muted-foreground">
@@ -79,7 +77,7 @@ export const Route = createFileRoute("/afiliados")({
   head: () => {
     const title = "Divulgação de afiliados | EconomizAI";
     const description =
-      "Alguns links do EconomizAI são links de afiliado. Podemos receber uma comissão por compras elegíveis, sem custo adicional para o usuário.";
+      "Nesta versão, buscas públicas nas lojas não são links afiliados e o catálogo ainda não gera comissões por compras.";
 
     return {
       meta: [
@@ -106,15 +104,19 @@ function AffiliateDisclosurePage() {
     <LegalPage
       eyebrow="Transparência"
       title="Divulgação de afiliados"
-      description="Como o EconomizAI é remunerado, por que isso não muda o preço para você e o que continua sendo responsabilidade da loja."
+      description="Status atual dos links externos e como eventuais relações comerciais serão identificadas antes de serem ativadas."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
       intro={
         <div className="gilded-frame flex items-start gap-4 rounded-[20px] border border-gold/30 bg-gold/5 p-6 shadow-soft">
-          <BadgePercent className="mt-0.5 size-6 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+          <BadgePercent
+            className="mt-0.5 size-6 shrink-0 text-gold"
+            strokeWidth={1.75}
+            aria-hidden
+          />
           <p className="text-fluid-base leading-[1.7] text-pretty text-foreground">
-            Alguns links do EconomizAI são links de afiliado. Podemos receber uma comissão por
-            compras elegíveis, sem custo adicional para o usuário.
+            As pesquisas nas lojas nesta versão não são afiliadas. Se uma relação comercial for
+            ativada no futuro, ela será explicada e identificada junto aos links correspondentes.
           </p>
         </div>
       }

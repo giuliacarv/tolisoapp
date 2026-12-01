@@ -1,26 +1,23 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
+import { AccountCache } from "@/components/auth/account-cache";
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
@@ -95,7 +92,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    // The pre-paint theme script sets the root class before React hydrates.
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -109,16 +107,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const accountPage =
+    /^\/(?:entrar|criar-conta|recuperar-senha|redefinir-senha|minha-conta)(?:\/|$)/.test(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AccountCache />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
       <Toaster position="top-center" offset="calc(var(--header-h) + 0.75rem)" />
       {/* Banner provisório: controla apenas preferências locais, sem carregar rastreadores. */}
-      <CookieBanner />
-
+      <CookieBanner inline={accountPage} />
     </QueryClientProvider>
   );
 }

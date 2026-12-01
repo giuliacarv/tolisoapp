@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { CookiePreferencesPanel } from "@/components/legal/cookie-preferences-panel";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
@@ -19,7 +19,7 @@ const SECTIONS: LegalSection[] = [
     id: "essenciais",
     title: "Essenciais",
     body: [
-      "São indispensáveis para exibir a plataforma, manter a navegação estável, proteger contra uso abusivo e registrar a sua própria escolha sobre cookies.",
+      "São indispensáveis para exibir a plataforma, manter a navegação estável, proteger contra uso abusivo e registrar a sua própria escolha sobre cookies. Quando a autenticação estiver conectada, cookies de sessão também permitem reconhecer sua conta e renovar seu acesso; eles são processados no servidor.",
       "Por serem necessários ao funcionamento do serviço, não podem ser desativados na plataforma. É possível bloqueá-los no navegador, mas partes da interface deixarão de funcionar corretamente.",
     ],
   },

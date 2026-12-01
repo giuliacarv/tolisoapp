@@ -85,10 +85,7 @@ export function useCatalog() {
     [products, filters, sort],
   );
 
-  const visibleProducts = useMemo(
-    () => results.slice(0, visibleCount),
-    [results, visibleCount],
-  );
+  const visibleProducts = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
 
   /**
    * Facetas de categoria e loja derivadas dos produtos carregados: só

@@ -48,6 +48,12 @@ export function toUserMessage(error: unknown): string {
   if (error instanceof ValidationError) {
     return "Não foi possível processar esta consulta.";
   }
+  if (error instanceof ServiceError && error.code === "catalog_config_incomplete") {
+    return "A conexão do catálogo está incompleta. Configure VITE_SUPABASE_URL e uma chave pública.";
+  }
+  if (error instanceof ServiceError && error.code === "catalog_config_invalid_url") {
+    return "A URL do catálogo é inválida. Configure VITE_SUPABASE_URL com um endereço HTTPS válido.";
+  }
   return "Não foi possível carregar os dados agora. Tente novamente.";
 }
 

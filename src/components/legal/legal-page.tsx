@@ -79,7 +79,10 @@ export function LegalPage({
           <LegalDraftNotice />
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-14">
-            <nav aria-label="Nesta página" className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
+            <nav
+              aria-label="Nesta página"
+              className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start"
+            >
               <h2 className="text-fluid-micro font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 Nesta página
               </h2>

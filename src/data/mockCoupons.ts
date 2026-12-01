@@ -35,7 +35,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: true,
     checkedAt: "2026-07-25T09:12:00-03:00",
     terms: "Não cumulativo com outras promoções. Limite de um uso por conta.",
-    affiliateUrl: "#placeholder-afiliado/cpn_001",
     eligibleItems: ["Eletrônicos", "Casa e decoração", "Informática"],
   },
   {
@@ -53,7 +52,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: true,
     checkedAt: "2026-07-26T08:40:00-03:00",
     terms: "Quantidade limitada de resgates por dia definida pela loja.",
-    affiliateUrl: "#placeholder-afiliado/cpn_002",
     eligibleItems: ["Moda", "Acessórios", "Beleza e cuidados"],
   },
   {
@@ -71,7 +69,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: true,
     checkedAt: "2026-07-24T18:05:00-03:00",
     terms: "Disponível apenas para regiões atendidas pelo envio participante.",
-    affiliateUrl: "#placeholder-afiliado/cpn_003",
     eligibleItems: ["Produtos com selo de envio participante"],
   },
   {
@@ -89,7 +86,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: false,
     checkedAt: null,
     terms: "Condições definidas pela loja podem mudar sem aviso prévio.",
-    affiliateUrl: "#placeholder-afiliado/cpn_004",
     eligibleItems: ["Casa e decoração", "Eletrodomésticos selecionados"],
   },
   {
@@ -107,7 +103,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: false,
     checkedAt: null,
     terms: "Sujeito à disponibilidade de estoque durante o período promocional.",
-    affiliateUrl: "#placeholder-afiliado/cpn_005",
     eligibleItems: ["Beleza e cuidados"],
   },
   {
@@ -125,7 +120,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: true,
     checkedAt: "2026-07-11T10:00:00-03:00",
     terms: "Promoção encerrada. Mantida apenas para demonstração da interface.",
-    affiliateUrl: "#placeholder-afiliado/cpn_006",
     eligibleItems: ["Eletrodomésticos", "Casa e decoração"],
   },
   {
@@ -143,7 +137,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: true,
     checkedAt: "2026-07-26T11:30:00-03:00",
     terms: "Brinde sujeito à disponibilidade informada pela loja parceira.",
-    affiliateUrl: "#placeholder-afiliado/cpn_007",
     eligibleItems: ["Marcas participantes da campanha"],
   },
   {
@@ -161,7 +154,6 @@ const COUPON_SEEDS: CouponSeed[] = [
     validated: false,
     checkedAt: null,
     terms: "Regras de envio definidas pela loja e pela região de entrega.",
-    affiliateUrl: "#placeholder-afiliado/cpn_008",
     eligibleItems: ["Itens com selo de frete promocional"],
   },
 ];

@@ -1,9 +1,10 @@
-import { Instagram, Linkedin, Mail, Sparkles, Youtube } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { handleAnchorClick } from "@/lib/smooth-scroll";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 import { Container } from "./primitives";
 
@@ -50,15 +51,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   },
 ];
 
-
-
-const SOCIALS = [
-  { icon: Instagram, label: "Instagram" },
-  { icon: Youtube, label: "YouTube" },
-  { icon: Linkedin, label: "LinkedIn" },
-  { icon: Mail, label: "E-mail" },
-];
-
 const SOON_MESSAGE = "Esta página será publicada em uma próxima etapa.";
 
 const linkClass =
@@ -66,6 +58,7 @@ const linkClass =
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const live = hasLiveCatalog();
 
   return (
     <footer className="border-t border-border bg-card">
@@ -81,22 +74,13 @@ export function Footer() {
               </span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Marketplace de ofertas e cupons que reúne produtos de lojas reconhecidas do Brasil,
-              com curadoria, validação de cupons e redirecionamento seguro para a loja parceira.
+              {live
+                ? "O catálogo público mostra ofertas e cupons quando publicados. Confirme preço, validade e condições diretamente na loja."
+                : "Vitrine de demonstração: produtos, preços e códigos são ilustrativos. Use a busca para consultar as lojas diretamente."}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {SOCIALS.map(({ icon: Icon, label }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => toast(SOON_MESSAGE)}
-                  aria-label={`${label} (em breve)`}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground transition-colors duration-200 hover:border-gold/50 hover:text-gold"
-                >
-                  <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-                </button>
-              ))}
+            <div className="flex min-h-11 items-center">
+              <p className="text-xs text-muted-foreground">Redes sociais ainda não estão ativas.</p>
             </div>
           </div>
 
@@ -130,8 +114,6 @@ export function Footer() {
                           {link.label}
                         </button>
                       )}
-
-
                     </li>
                   ))}
                 </ul>
@@ -146,8 +128,8 @@ export function Footer() {
             sem aviso prévio.
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Alguns links desta plataforma são links de afiliado. Podemos receber uma comissão quando
-            uma compra é realizada, sem custo adicional para você.
+            As buscas públicas nas lojas não são links de afiliado. Qualquer relação comercial em
+            uma oferta será identificada junto ao link.
           </p>
           <p className="text-xs text-muted-foreground">
             © {year} EconomizAI. Todos os direitos reservados.

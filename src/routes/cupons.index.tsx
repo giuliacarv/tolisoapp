@@ -16,38 +16,48 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { COUPON_SORT_OPTIONS, type CouponSortId } from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
 import { cn } from "@/lib/utils";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon } from "@/types";
 
-const SITE_URL = "https://economizai1.lovable.app";
-const TITLE = "Cupons demonstrativos | EconomizAI";
-const DESCRIPTION =
-  "Consulte condições, validade e status de verificação dos cupons demonstrativos das principais lojas online do Brasil.";
+import { SITE_URL } from "@/config/site";
+const TITLE = "Cupons | EconomizAI";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
+const RETAILER_PROMOTION_LINKS = [
+  { label: "Ver promoções na Amazon", url: "https://www.amazon.com.br/deals" },
+  { label: "Ver ofertas no Mercado Livre", url: "https://www.mercadolivre.com.br/ofertas" },
+] as const;
 
 export const Route = createFileRoute("/cupons/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: `${SITE_URL}/cupons` },
-      { property: "og:image", content: OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/cupons` }],
-  }),
+  head: () => {
+    const description = hasLiveCatalog()
+      ? "Consulte o status e a validade informados dos cupons publicados; confirme código e condições diretamente na loja."
+      : "Os cupons desta demonstração são fictícios. Consulte as lojas para encontrar códigos e condições atuais.";
+
+    return {
+      meta: [
+        { title: TITLE },
+        { name: "description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:title", content: TITLE },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `${SITE_URL}/cupons` },
+        { property: "og:image", content: OG_IMAGE },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: TITLE },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: OG_IMAGE },
+      ],
+      links: [{ rel: "canonical", href: `${SITE_URL}/cupons` }],
+    };
+  },
   component: CouponsPage,
 });
 
 function CouponsPage() {
   const catalog = useCouponCatalog();
+  const live = hasLiveCatalog();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selected, setSelected] = useState<Coupon | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -80,7 +90,11 @@ function CouponsPage() {
               eyebrow="Benefícios selecionados"
               as="h1"
               title="Cupons para economizar nas suas lojas favoritas"
-              description="Consulte condições, validade e status de verificação antes de realizar o resgate."
+              description={
+                live
+                  ? "Confira o status e a validade informados. O catálogo público não libera códigos nem realiza resgates; confirme tudo na loja."
+                  : "Os cupons desta demonstração são fictícios e não podem ser usados. Consulte a loja para encontrar códigos e condições atuais."
+              }
             />
             <CouponSearch
               value={catalog.filters.term}
@@ -181,11 +195,7 @@ function CouponsPage() {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      type="button"
-                      onClick={catalog.reset}
-                      className={linkQuiet}
-                    >
+                    <button type="button" onClick={catalog.reset} className={linkQuiet}>
                       Limpar filtros
                     </button>
                   </div>
@@ -215,10 +225,44 @@ function CouponsPage() {
                 ) : total === 0 ? (
                   <div className="mt-8">
                     <EmptyResults
-                      title="Nenhum cupom encontrado"
-                      description="Tente buscar outra loja ou remover os filtros selecionados."
+                      title={
+                        live
+                          ? catalog.isActive
+                            ? "Nenhum cupom corresponde a esses filtros"
+                            : "Ainda não há cupons publicados"
+                          : "Nenhum cupom encontrado"
+                      }
+                      description={
+                        live
+                          ? catalog.isActive
+                            ? "Tente buscar outra loja ou remover os filtros selecionados."
+                            : "O catálogo está conectado, mas ainda não tem cupons verificados. Os cupons publicados aparecerão aqui."
+                          : "Tente buscar outra loja ou remover os filtros selecionados."
+                      }
                       onReset={catalog.reset}
+                      showReset={!live || catalog.isActive}
                     />
+                    <ul
+                      aria-label="Páginas de promoções das lojas"
+                      className="mt-5 flex flex-wrap justify-center gap-2"
+                    >
+                      {RETAILER_PROMOTION_LINKS.map(({ label, url }) => (
+                        <li key={url}>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(chipIdle, "inline-flex")}
+                          >
+                            {label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-center text-xs text-muted-foreground">
+                      As lojas podem exibir promoções sem cupom. Confirme preço, validade e
+                      condições diretamente nelas.
+                    </p>
                   </div>
                 ) : (
                   <ul className="mt-8 grid-fluid [--col-min:18rem]">

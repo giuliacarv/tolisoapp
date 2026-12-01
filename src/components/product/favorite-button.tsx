@@ -13,7 +13,7 @@ export interface FavoriteButtonProps {
 
 /**
  * Botão de coração para favoritar produtos.
- * Preferência puramente local (localStorage) — nenhum dado de conta envolvido.
+ * Usa a conta autenticada quando disponível e preferências locais para visitantes.
  */
 export function FavoriteButton({
   productId,
@@ -21,7 +21,7 @@ export function FavoriteButton({
   variant = "icon",
   className,
 }: FavoriteButtonProps) {
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite, isPending } = useFavorites();
   const active = isFavorite(productId);
 
   const label = active
@@ -31,6 +31,7 @@ export function FavoriteButton({
   return (
     <button
       type="button"
+      disabled={isPending}
       onClick={(event) => {
         // Impede que o clique acione o "stretched link" do card.
         event.preventDefault();

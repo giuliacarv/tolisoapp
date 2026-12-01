@@ -30,18 +30,21 @@ import { useResource } from "@/hooks/use-async-resource";
 import { formatBRL, formatCreditsLabel, formatDateBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { couponQueries } from "@/services";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon, CouponStatus } from "@/types";
 
-const SITE_URL = "https://economizai1.lovable.app";
+import { SITE_URL } from "@/config/site";
 
-/** Mensagem exigida após a confirmação enquanto não há contas nem créditos. */
+/** Mensagem exibida após o encerramento da simulação demonstrativa. */
 const REDEEM_CONFIRMATION_MESSAGE =
-  "O resgate real será ativado quando o sistema seguro de contas e créditos estiver conectado.";
+  "Simulação concluída. Nenhum crédito foi debitado e nenhum código foi liberado.";
 
 const CHANGE_NOTICE =
   "Cupons podem ser alterados ou encerrados pelas lojas sem aviso prévio. Consulte as condições antes de concluir sua compra.";
+const DEMO_NOTICE = "Este cupom é apenas um exemplo e não representa um benefício ativo na loja.";
 
-const DEMO_NOTICE = "Cupom demonstrativo — código real ainda não disponível.";
+const LIVE_NOTICE =
+  "O catálogo público não armazena o código. Confira na loja se o benefício é aplicado automaticamente ou exige um código.";
 
 const DISCOUNT_TYPE_LABEL: Record<Coupon["discountType"], string> = {
   percentage: "Percentual",
@@ -70,7 +73,7 @@ const STATUS_META: Record<
     label: "Expirado",
     className: "border-border bg-secondary text-muted-foreground",
     icon: CalendarX2,
-    message: "A validade informada pela loja já passou. O resgate está desabilitado.",
+    message: "A validade informada pela loja já passou. Confira a situação diretamente com a loja.",
   },
 };
 
@@ -78,7 +81,7 @@ export const Route = createFileRoute("/cupons/$slug")({
   head: ({ params }) => {
     const title = "Detalhes do cupom | EconomizAI";
     const description =
-      "Veja benefício, condições, validade e créditos necessários deste cupom demonstrativo no EconomizAI.";
+      "Consulte benefício, condições, validade e status de verificação do cupom no EconomizAI.";
 
     return {
       meta: [
@@ -225,12 +228,14 @@ function CouponDetailPage() {
         onRedeem={openRedeem}
       />
 
-      <RedeemCouponModal
-        coupon={redeemTarget}
-        open={redeemOpen}
-        onOpenChange={setRedeemOpen}
-        confirmationMessage={REDEEM_CONFIRMATION_MESSAGE}
-      />
+      {!hasLiveCatalog() ? (
+        <RedeemCouponModal
+          coupon={redeemTarget}
+          open={redeemOpen}
+          onOpenChange={setRedeemOpen}
+          confirmationMessage={REDEEM_CONFIRMATION_MESSAGE}
+        />
+      ) : null}
     </PageShell>
   );
 }
@@ -249,7 +254,14 @@ function CouponDetailContent({
   onRedeem,
 }: CouponDetailContentProps) {
   const status = getCouponStatus(coupon);
-  const statusMeta = STATUS_META[status];
+  const live = hasLiveCatalog();
+  const statusMeta = live
+    ? STATUS_META[status]
+    : {
+        ...STATUS_META[status],
+        label: "Status ilustrativo",
+        message: "Status e data deste cupom são exemplos fictícios, sem validação de uso na loja.",
+      };
   const StatusIcon = statusMeta.icon;
   const isExpired = status === "expired";
   const eligibleItems = coupon.eligibleItems ?? [];
@@ -288,7 +300,7 @@ function CouponDetailContent({
               {statusMeta.label}
             </span>
             <span className="rounded-full border border-gold/35 bg-gold/10 px-2.5 py-1 text-fluid-micro font-semibold uppercase tracking-[0.14em] text-foreground">
-              Cupom demonstrativo
+              {live ? "Cupom publicado" : "Cupom demonstrativo"}
             </span>
           </div>
 
@@ -336,13 +348,19 @@ function CouponDetailContent({
           ) : null}
 
           <p className="mt-8 flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-fluid-xs leading-relaxed text-muted-foreground">
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            <span>{CHANGE_NOTICE}</span>
+            <AlertTriangle
+              className="mt-0.5 size-3.5 shrink-0 text-gold"
+              strokeWidth={1.75}
+              aria-hidden
+            />
+            <span>{live ? CHANGE_NOTICE : DEMO_NOTICE}</span>
           </p>
 
           <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-gold/40 bg-gold/8 px-4 py-3 text-fluid-xs leading-relaxed text-foreground">
             <Ticket className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            <span>{DEMO_NOTICE}</span>
+            <span>
+              {live ? LIVE_NOTICE : "Cupom demonstrativo — código real ainda não disponível."}
+            </span>
           </p>
         </div>
 
@@ -355,14 +373,18 @@ function CouponDetailContent({
 
             <div
               className="mt-5 flex items-center gap-2 rounded-xl border border-dashed border-gold/45 bg-gold/8 px-4 py-3"
-              aria-label="Código do cupom parcialmente oculto"
+              aria-label={
+                live
+                  ? "Código não disponível no catálogo público"
+                  : "Código do cupom parcialmente oculto"
+              }
             >
               <Ticket className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
               <span className="truncate font-mono text-sm font-semibold tracking-[0.14em] text-foreground">
-                {maskCouponCode(coupon.code)}
+                {live ? "Código não disponível" : maskCouponCode(coupon.code)}
               </span>
               <span className="ml-auto shrink-0 text-fluid-micro text-muted-foreground">
-                Código oculto
+                {live ? "Consulte a loja" : "Código oculto"}
               </span>
             </div>
 
@@ -385,37 +407,62 @@ function CouponDetailContent({
               <Row label="Status" icon={BadgeCheck}>
                 {statusMeta.label}
               </Row>
-              <Row label="Custo do resgate" icon={Coins}>
-                {formatCreditsLabel(COUPON_REDEMPTION_COST)}
-              </Row>
+              {!live ? (
+                <Row label="Custo demonstrativo do resgate" icon={Coins}>
+                  {formatCreditsLabel(COUPON_REDEMPTION_COST)}
+                </Row>
+              ) : null}
             </dl>
 
             {isExpired ? (
               <button
                 type="button"
                 disabled
-                aria-label={`Cupom expirado: ${coupon.title} da loja ${coupon.store}`}
+                aria-label={`${live ? "Cupom expirado" : "Exemplo expirado"}: ${coupon.title} da loja ${coupon.store}`}
                 className={cn(
                   buttonSolid,
                   "mt-6 w-full cursor-not-allowed bg-secondary bg-none text-muted-foreground shadow-none hover:translate-y-0 hover:shadow-none",
                 )}
               >
-                Cupom expirado
+                {live ? "Cupom expirado" : "Exemplo expirado"}
+              </button>
+            ) : live && coupon.destinationUrl ? (
+              <a
+                href={coupon.destinationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonSolid, "mt-6 w-full")}
+              >
+                <Ticket className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                Consultar na loja
+              </a>
+            ) : live ? (
+              <button
+                type="button"
+                disabled
+                className={cn(
+                  buttonSolid,
+                  "mt-6 w-full cursor-not-allowed bg-secondary bg-none text-muted-foreground shadow-none",
+                )}
+              >
+                Link da loja indisponível
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onRedeem(coupon)}
-                aria-label={`Resgatar cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos`}
+                aria-label={`Simular resgate do cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos demonstrativos`}
                 className={cn(buttonSolid, "mt-6 w-full")}
               >
                 <Ticket className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                Resgatar Cupom
+                Simular resgate
               </button>
             )}
 
             <p className="mt-4 text-fluid-micro leading-relaxed text-muted-foreground">
-              Nenhum crédito é debitado nesta etapa e o código completo permanece oculto.
+              {live
+                ? "O catálogo mostra as condições conferidas, mas não libera códigos nem realiza resgates."
+                : "Nenhum crédito é debitado nesta simulação e o código completo permanece oculto."}
             </p>
           </div>
         </aside>
@@ -428,7 +475,9 @@ function CouponDetailContent({
             Outros cupons de {coupon.store}
           </h2>
           <p className="mt-2 text-fluid-sm text-muted-foreground">
-            Todos demonstrativos, com custo de {COUPON_REDEMPTION_COST} créditos por resgate.
+            {live
+              ? "Consulte a validade e as condições de cada benefício diretamente na loja."
+              : `Cupons demonstrativos, com custo ilustrativo de ${COUPON_REDEMPTION_COST} créditos por resgate.`}
           </p>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {siblingsLoading
@@ -458,7 +507,9 @@ function Row({
   return (
     <div className="flex items-start justify-between gap-4">
       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
-        {Icon ? <Icon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden /> : null}
+        {Icon ? (
+          <Icon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+        ) : null}
         {label}
       </dt>
       <dd className="text-right font-medium text-foreground">{children}</dd>

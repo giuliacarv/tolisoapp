@@ -1,5 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, CalendarClock, CalendarX2, Clock3, Coins, ShieldAlert, Ticket } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarClock,
+  CalendarX2,
+  Clock3,
+  Coins,
+  ShieldAlert,
+  Ticket,
+} from "lucide-react";
 
 import {
   COUPON_REDEMPTION_COST,
@@ -9,6 +17,7 @@ import {
 } from "@/domain/coupons/coupon-rules";
 import { formatBRL, formatDateBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon, CouponStatus } from "@/types";
 
 import { buttonOutline } from "./primitives";
@@ -41,6 +50,7 @@ const STATUS_ICON: Record<CouponStatus, typeof BadgeCheck> = {
 };
 
 export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
+  const live = hasLiveCatalog();
   const status = getCouponStatus(coupon);
   const isExpired = status === "expired";
   const StatusIcon = STATUS_ICON[status];
@@ -74,7 +84,7 @@ export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
             )}
           >
             <StatusIcon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-            {statusStyle.label}
+            {live ? statusStyle.label : "Status ilustrativo"}
           </span>
         </div>
 
@@ -83,7 +93,7 @@ export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
         </p>
 
         <span className="relative mt-3 inline-flex items-center rounded-full border border-offwhite/15 bg-offwhite/5 px-2.5 py-1 text-fluid-micro font-semibold uppercase tracking-[0.14em] text-offwhite/60">
-          Cupom demonstrativo
+          {live ? "Cupom publicado" : "Cupom demonstrativo"}
         </span>
       </header>
 
@@ -115,7 +125,6 @@ export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
               params={{ slug: coupon.slug }}
               className="-my-1.5 inline-flex min-h-11 items-center rounded-sm py-1.5 transition-colors duration-200 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
             >
-
               {coupon.title}
             </Link>
           </h3>
@@ -126,14 +135,18 @@ export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
 
         <div
           className="flex items-center gap-2 rounded-xl border border-dashed border-gold/45 bg-gold/8 px-4 py-3"
-          aria-label="Código do cupom parcialmente oculto"
+          aria-label={
+            live
+              ? "Código não disponível no catálogo público"
+              : "Código do cupom parcialmente oculto"
+          }
         >
           <Ticket className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
           <span className="truncate font-mono text-sm font-semibold tracking-[0.14em] text-foreground">
-            {maskCouponCode(coupon.code)}
+            {live ? "Consulte as condições na loja" : maskCouponCode(coupon.code)}
           </span>
           <span className="ml-auto shrink-0 text-fluid-micro text-muted-foreground">
-            Código oculto
+            {live ? "Sem código público" : "Código oculto"}
           </span>
         </div>
 
@@ -161,39 +174,59 @@ export function CouponCard({ coupon, onRedeem }: CouponCardProps) {
           </div>
         </dl>
 
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/35 bg-gold/10 px-2.5 py-1 text-fluid-micro font-semibold text-foreground">
-          <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-          Custa {COUPON_REDEMPTION_COST} créditos
-        </span>
+        {!live ? (
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/35 bg-gold/10 px-2.5 py-1 text-fluid-micro font-semibold text-foreground">
+            <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+            Custa {COUPON_REDEMPTION_COST} créditos demonstrativos
+          </span>
+        ) : null}
 
         {isExpired ? (
           <button
             type="button"
             disabled
-            aria-label={`Cupom expirado: ${coupon.title} da loja ${coupon.store}`}
+            aria-label={`${live ? "Cupom expirado" : "Exemplo expirado"}: ${coupon.title} da loja ${coupon.store}`}
             className={cn(
               buttonOutline,
               "w-full cursor-not-allowed bg-secondary text-muted-foreground hover:border-border hover:bg-secondary hover:text-muted-foreground",
             )}
           >
-            Cupom expirado
+            {live ? "Cupom expirado" : "Exemplo expirado"}
+          </button>
+        ) : live && coupon.destinationUrl ? (
+          <a
+            href={coupon.destinationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Consultar condições de ${coupon.title} na loja ${coupon.store}`}
+            className={cn(buttonOutline, "w-full")}
+          >
+            <Ticket className="h-4 w-4 shrink-0 text-gold" strokeWidth={2} aria-hidden />
+            Consultar na loja
+          </a>
+        ) : live ? (
+          <button
+            type="button"
+            disabled
+            className={cn(buttonOutline, "w-full cursor-not-allowed text-muted-foreground")}
+          >
+            Link da loja indisponível
           </button>
         ) : (
           <button
             type="button"
             onClick={() => onRedeem(coupon)}
-            aria-label={`Resgatar cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos`}
+            aria-label={`Simular resgate do cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos demonstrativos`}
             className="touch-target inline-flex w-full items-center justify-center gap-2 rounded-xl cta-surface px-5 py-3 text-sm font-semibold transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <Ticket className="h-4 w-4 shrink-0 text-gold" strokeWidth={2} aria-hidden />
-            Resgatar Cupom
+            Simular resgate
           </button>
         )}
       </div>
     </article>
   );
 }
-
 
 /** Skeleton alinhado ao card real, para a futura carga assíncrona. */
 export function CouponCardSkeleton() {
@@ -212,12 +245,17 @@ export function CouponCardSkeleton() {
 }
 
 export function CouponDisclaimer() {
+  const live = hasLiveCatalog();
   return (
     <p className="inline-flex items-start gap-2 text-xs text-muted-foreground">
-      <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-      Cupons demonstrativos. A validação automática será conectada ao banco de dados em uma próxima
-      etapa.
+      <ShieldAlert
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold"
+        strokeWidth={1.75}
+        aria-hidden
+      />
+      {live
+        ? "Cupons publicados após verificação recente. O código e o resgate automático ainda não estão disponíveis; confirme as condições diretamente na loja."
+        : "Cupons demonstrativos. Códigos, status e datas são fictícios e não podem ser usados em lojas; nenhum crédito é debitado."}
     </p>
   );
 }
-

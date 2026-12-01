@@ -7,7 +7,9 @@ import type { Product, RedemptionPreview } from "@/types";
 
 import {
   mapLiveProduct,
-  type LiveCategoryRow, type LiveProductRow, type LiveStoreRow,
+  type LiveCategoryRow,
+  type LiveProductRow,
+  type LiveStoreRow,
 } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
 import { NotFoundError, ServiceError, ValidationError, resolveMock } from "./service-utils";
@@ -93,15 +95,20 @@ export const productService: ProductService = {
     const catalog = await loadProducts();
     const current = catalog.find((p) => p.id === productId);
     if (!current) return [];
-    return catalog.filter((p) => p.id !== current.id && p.categoryId === current.categoryId)
+    return catalog
+      .filter((p) => p.id !== current.id && p.categoryId === current.categoryId)
       .slice(0, Math.max(0, limit));
   },
 
   async previewRedemption(productId) {
     const product = await productService.getById(productId);
     return buildRedemptionPreview({
-      kind: "product", itemId: product.id, title: product.name, store: product.store,
-      creditsRequired: product.creditsRequired, balance: DEMO_CREDIT_BALANCE,
+      kind: "product",
+      itemId: product.id,
+      title: product.name,
+      store: product.store,
+      creditsRequired: product.creditsRequired,
+      balance: DEMO_CREDIT_BALANCE,
     });
   },
 };

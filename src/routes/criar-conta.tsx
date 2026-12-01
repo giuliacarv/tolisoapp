@@ -2,63 +2,22 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Sparkles, UserPlus } from "lucide-react";
-import { toast } from "sonner";
-import { z } from "zod";
+import { Check, Mail } from "lucide-react";
 
-import { AuthShell, authInput, authLink } from "@/components/auth/auth-shell";
-import { buttonSolid } from "@/components/home/primitives";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { AuthShell, authButton, authLink } from "@/components/auth/auth-shell";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { Form } from "@/components/ui/form";
+import { accountErrorMessage } from "@/lib/account-feedback";
 
-const SITE_URL = "https://economizai1.lovable.app";
-
-/** Regras de cadastro — reaproveitáveis pela futura integração de contas. */
-const signUpSchema = z
-  .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(1, { message: "Informe seu nome completo." })
-      .max(100, { message: "O nome deve ter no máximo 100 caracteres." }),
-    email: z
-      .string()
-      .trim()
-      .min(1, { message: "Informe seu e-mail." })
-      .email({ message: "Informe um e-mail válido." })
-      .max(255, { message: "O e-mail deve ter no máximo 255 caracteres." }),
-    password: z
-      .string()
-      .min(8, { message: "A senha deve ter pelo menos 8 caracteres." })
-      .max(128, { message: "A senha deve ter no máximo 128 caracteres." }),
-    confirmPassword: z.string().min(1, { message: "Confirme sua senha." }),
-    acceptTerms: z.boolean(),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "As senhas precisam ser iguais.",
-  })
-  .refine((values) => values.acceptTerms, {
-    path: ["acceptTerms"],
-    message: "É necessário aceitar os termos para continuar.",
-  });
-
-type SignUpValues = z.infer<typeof signUpSchema>;
+import { SITE_URL } from "@/config/site";
+import { signUp } from "@/services/account-service";
+import { registrationFormSchema, type RegistrationFormValues } from "@/domain/account";
+import { SignUpFields } from "@/components/auth/signup-fields";
 
 export const Route = createFileRoute("/criar-conta")({
   head: () => {
     const title = "Criar conta | EconomizAI";
-    const description =
-      "Crie sua conta EconomizAI e comece a acompanhar ofertas e cupons selecionados.";
+    const description = "Crie sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {
       meta: [
@@ -79,11 +38,13 @@ export const Route = createFileRoute("/criar-conta")({
 });
 
 function SignUpPage() {
-  const [showPassword, setShowPassword] = useState(false);
+  const hydrated = useHydrated();
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
-  const form = useForm<SignUpValues>({
-    resolver: zodResolver(signUpSchema),
-    mode: "onBlur",
+  const form = useForm<RegistrationFormValues>({
+    resolver: zodResolver(registrationFormSchema),
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: {
       fullName: "",
       email: "",
@@ -93,16 +54,37 @@ function SignUpPage() {
     },
   });
 
-  /** Integração futura: nenhuma conta é criada e nenhuma senha é armazenada. */
-  function onSubmit(_values: SignUpValues) {
-    toast("O cadastro será ativado após a integração segura com o Supabase.");
+  /** Sign-up may require email confirmation before any session is available. */
+  async function onSubmit(values: RegistrationFormValues) {
+    form.clearErrors("root");
+    try {
+      const result = await signUp({
+        signal: AbortSignal.timeout(30_000),
+        data: {
+          email: values.email,
+          password: values.password,
+          fullName: values.fullName,
+          acceptTerms: true,
+        },
+      });
+      if (result.signedIn) {
+        window.location.assign("/minha-conta");
+        return;
+      }
+      setSubmittedEmail(values.email);
+      form.reset();
+    } catch (error) {
+      form.setError("root", {
+        message: accountErrorMessage(error, "Não foi possível cadastrar. Tente novamente."),
+      });
+    }
   }
 
   return (
     <AuthShell
-      eyebrow="Cadastro"
-      title="Criar sua conta"
-      description="Leva menos de um minuto e você passa a acompanhar ofertas, cupons e créditos em um só lugar."
+      eyebrow="Comece por aqui"
+      title="Crie sua conta"
+      description="Salve seus favoritos e continue de onde parou em outros dispositivos."
       footer={
         <>
           Já tem conta?{" "}
@@ -112,140 +94,73 @@ function SignUpPage() {
         </>
       }
     >
-      <p className="mb-6 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/10 p-3 text-fluid-xs leading-relaxed text-foreground">
-        <Sparkles className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-        Sua conta começará com 5 créditos gratuitos.
-      </p>
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
-          <FormField
-            control={form.control}
-            name="fullName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">Nome completo</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    autoComplete="name"
-                    placeholder="Seu nome completo"
-                    maxLength={100}
-                    className={authInput}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">E-mail</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="voce@email.com"
-                    maxLength={255}
-                    className={authInput}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">Senha</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      placeholder="Pelo menos 8 caracteres"
-                      maxLength={128}
-                      className={cn(authInput, "pr-12")}
-                    />
-                  </FormControl>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors duration-200 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" strokeWidth={1.75} aria-hidden />
-                    ) : (
-                      <Eye className="size-4" strokeWidth={1.75} aria-hidden />
-                    )}
-                  </button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="confirmPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-fluid-xs font-medium text-foreground">Confirmar senha</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Repita a senha"
-                    maxLength={128}
-                    className={authInput}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="acceptTerms"
-            render={({ field }) => (
-              <FormItem className="space-y-2">
-                <div className="flex items-start gap-3">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(checked === true)}
-                      className="mt-0.5 border-border data-[state=checked]:border-gold data-[state=checked]:bg-gold data-[state=checked]:text-ink"
-                    />
-                  </FormControl>
-                  <FormLabel className="cursor-pointer text-fluid-xs font-normal leading-relaxed text-muted-foreground">
-                    Li e aceito os termos de uso e a política de privacidade do EconomizAI.
-                  </FormLabel>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <button type="submit" className={cn(buttonSolid, "w-full border border-gold/30")}>
-            <UserPlus className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-            Criar conta
+      {submittedEmail ? (
+        <div role="status" className="space-y-4 text-base leading-relaxed">
+          <Mail className="size-8 text-primary" aria-hidden />
+          <h2 className="text-xl font-bold">Confira seu e-mail</h2>
+          <p>
+            Para ativar sua conta, abra o link de confirmação recebido em{" "}
+            <strong className="break-all">{submittedEmail}</strong>.
+          </p>
+          <p>Confira também o spam. Se já possui conta, entre ou recupere sua senha.</p>
+          <Link to="/entrar" className={authButton}>
+            Ir para o login
+          </Link>
+          <button type="button" onClick={() => setSubmittedEmail(null)} className={authLink}>
+            Usar outro e-mail
           </button>
-        </form>
-      </Form>
+        </div>
+      ) : (
+        <Form {...form}>
+          <form
+            method="post"
+            onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
+            aria-busy={!hydrated || form.formState.isSubmitting}
+          >
+            {!hydrated && (
+              <p role="status" className="mb-4 text-sm">
+                Preparando formulário seguro…
+              </p>
+            )}
+            <noscript>Ative o JavaScript para criar sua conta com segurança.</noscript>
+            {form.formState.errors.root && (
+              <p
+                role="alert"
+                className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-800"
+              >
+                {form.formState.errors.root.message}
+              </p>
+            )}
+            {form.formState.submitCount > 0 &&
+              !form.formState.isValid &&
+              Object.keys(form.formState.errors).some((key) => key !== "root") && (
+                <p role="alert" className="mb-5 text-sm font-medium text-red-800">
+                  Confira os campos indicados abaixo para continuar.
+                </p>
+              )}
+            <fieldset
+              disabled={!hydrated || form.formState.isSubmitting}
+              className="min-w-0 space-y-5"
+            >
+              <SignUpFields />
+
+              <button
+                type="submit"
+                disabled={!hydrated || form.formState.isSubmitting}
+                className={authButton}
+              >
+                <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                {!hydrated
+                  ? "Carregando…"
+                  : form.formState.isSubmitting
+                    ? "Criando conta…"
+                    : "Criar conta"}
+              </button>
+            </fieldset>
+          </form>
+        </Form>
+      )}
     </AuthShell>
   );
 }

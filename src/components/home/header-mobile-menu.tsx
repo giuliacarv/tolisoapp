@@ -85,7 +85,11 @@ export function HeaderMobileMenu({
           ))}
         </nav>
 
-        <button type="button" onClick={onLogin} className={cn(buttonSolid, "mt-auto w-full py-3.5")}>
+        <button
+          type="button"
+          onClick={onLogin}
+          className={cn(buttonSolid, "mt-auto w-full py-3.5")}
+        >
           Entrar
         </button>
       </SheetContent>

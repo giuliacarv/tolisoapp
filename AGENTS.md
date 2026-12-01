@@ -11,11 +11,14 @@
 
 # EconomizAI | Regras para agentes de desenvolvimento
 
+## Infraestrutura vigente
+Por decisão explícita do usuário em 01/12/2026, não usar Lovable: Cloud, ferramentas, banco, autenticação, hospedagem, telemetria ou plugins. O bloco acima é histórico e não autoriza uso ou sincronização. Usar Supabase direto e Netlify, sob as contas do app (`app1@grupometha.com.br`). Não fazer push para uma branch com sync antigo sem desligar o vínculo.
+
 ## Objetivo
 Entregar jornadas comerciais verificáveis, sem apresentar mocks como ofertas, promoções ou créditos reais. Antes de editar, ler o README e o módulo afetado.
 
 ## Stack e execução
-React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind 4; gerenciador Bun (`bun.lock`). Configuração gerenciada por `@lovable.dev/vite-tanstack-config`; NÃO duplicar plugins de Vite/SSR.
+React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind 4; gerenciador Bun (`bun.lock`). Build em `vite.config.ts` com plugins oficiais e adaptador Netlify. Não duplicar plugins nem reintroduzir pacotes Lovable/Nitro como segundo adaptador.
 
 ## Camadas e limites
 - `src/domain/`: regras puras, sem dependência React ou mocks.
@@ -27,6 +30,7 @@ React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind 4; gerenciador
 - Não converter URLs de placeholder em links afiliados arbitrários ou renovar datas expiradas sem verificação da fonte.
 - Não anunciar autenticação, resgate, validação de cupom, comparação de preços ou IA como operacionais se não forem.
 - Não implementar débito de créditos, pagamentos ou sessão real no frontend isoladamente.
+- Toda ação deve mostrar requisitos ausentes, carregamento e resultado persistente. Em formulários de conta, indicar o campo inválido, preservar dados na falha e impedir envio nativo antes da hidratação; credenciais trafegam somente por POST, fora da URL.
 
 ## Git e validação
 Desenvolver correções significativas em branches e PRs. Preservar blocos Lovable no AGENTS.md e não reescrever histórico publicado. Não atualizar snapshots para esconder regressões.

@@ -135,17 +135,11 @@ export function applyCouponFilters(
 
     if (filters.storeIds.length > 0 && !filters.storeIds.includes(coupon.storeId)) return false;
 
-    if (
-      filters.discountTypes.length > 0 &&
-      !filters.discountTypes.includes(coupon.discountType)
-    ) {
+    if (filters.discountTypes.length > 0 && !filters.discountTypes.includes(coupon.discountType)) {
       return false;
     }
 
-    if (
-      filters.statuses.length > 0 &&
-      !filters.statuses.includes(getCouponStatus(coupon, now))
-    ) {
+    if (filters.statuses.length > 0 && !filters.statuses.includes(getCouponStatus(coupon, now))) {
       return false;
     }
 

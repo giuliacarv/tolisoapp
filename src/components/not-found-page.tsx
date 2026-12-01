@@ -59,22 +59,34 @@ export function NotFoundPage() {
         <nav aria-label="Atalhos úteis" className="mt-10">
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-offwhite/50">
             <li>
-              <Link to="/cupons" className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <Link
+                to="/cupons"
+                className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+              >
                 Cupons
               </Link>
             </li>
             <li>
-              <Link to="/como-funciona" className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <Link
+                to="/como-funciona"
+                className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+              >
                 Como funciona
               </Link>
             </li>
             <li>
-              <Link to="/ajuda" className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <Link
+                to="/ajuda"
+                className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+              >
                 Ajuda
               </Link>
             </li>
             <li>
-              <Link to="/contato" className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <Link
+                to="/contato"
+                className="rounded-sm hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+              >
                 Contato
               </Link>
             </li>

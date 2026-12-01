@@ -65,7 +65,11 @@ export function SolCredits() {
                   key={rule}
                   className="flex items-start gap-2 rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold text-foreground"
                 >
-                  <Coins className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
+                  <Coins
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    strokeWidth={2.2}
+                    aria-hidden
+                  />
                   <dd>{rule}</dd>
                 </div>
               ))}

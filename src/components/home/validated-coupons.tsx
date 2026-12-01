@@ -12,12 +12,8 @@ import { handleAnchorClick } from "@/lib/smooth-scroll";
 
 import { Container, SectionHeading } from "./primitives";
 
-
-
 /**
- * Cupons validados.
- * Os dados chegam pelo `couponService` — a troca para o Supabase não exige
- * nenhuma alteração neste componente.
+ * Cards de cupons, identificados como demonstrativos ou publicados conforme a fonte.
  */
 export function CouponSection() {
   const coupons = useResource(couponQueries.list());
@@ -30,16 +26,13 @@ export function CouponSection() {
   }
 
   return (
-    <section
-      id="cupons"
-      className="section-y scroll-mt-[calc(var(--header-h)+1rem)]"
-    >
+    <section id="cupons" className="section-y scroll-mt-[calc(var(--header-h)+1rem)]">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
             eyebrow="Cupons"
-            title="Cupom testado antes de chegar até você"
-            description="Nada de código expirado no meio do carrinho: cada cupom mostra status de verificação e custa 3 créditos para liberar."
+            title="Cupons e condições"
+            description="Os códigos da demonstração são fictícios. No catálogo público, consulte a validade informada e confirme as regras diretamente na loja; nenhum resgate é realizado aqui."
           />
           <a
             href="#cupons"
@@ -58,7 +51,10 @@ export function CouponSection() {
             ))}
           </div>
         ) : coupons.error ? (
-          <div role="alert" className="mt-10 rounded-2xl border border-border bg-card p-8 text-center">
+          <div
+            role="alert"
+            className="mt-10 rounded-2xl border border-border bg-card p-8 text-center"
+          >
             <p className="text-sm text-muted-foreground">{coupons.error}</p>
             <button
               type="button"
@@ -69,15 +65,13 @@ export function CouponSection() {
             </button>
           </div>
         ) : coupons.isEmpty ? (
-          <p className="mt-10 text-sm text-muted-foreground">
-            Nenhum cupom disponível no momento.
-          </p>
+          <p className="mt-10 text-sm text-muted-foreground">Nenhum cupom disponível no momento.</p>
         ) : (
           <div className="mt-12">
             <AutoCarousel
               items={coupons.data ?? []}
               getKey={(coupon) => coupon.id}
-              ariaLabel="Carrossel de cupons validados"
+              ariaLabel="Carrossel de cupons demonstrativos ou publicados"
               intervalMs={4200}
               renderItem={(coupon) => (
                 <div className="w-full">
@@ -86,8 +80,6 @@ export function CouponSection() {
               )}
             />
           </div>
-
-
         )}
 
         <div className="mt-8">

@@ -1,26 +1,42 @@
 # EconomizAI
 
-Plataforma em desenvolvimento para descoberta de ofertas e cupons. **Os produtos, preços, cupons e créditos disponíveis na aplicação atual são demonstrativos.** Não são promoções ativas, nem verificações de preços em tempo real.
+Aplicação em desenvolvimento para descoberta de ofertas e cupons. **Lovable não pode ser usado**: sem Cloud, ferramentas, hospedagem, plugins ou telemetria. Infraestrutura escolhida: Supabase direto + Netlify, nas contas do app `app1@grupometha.com.br`.
 
-## Situação das funcionalidades (outubro/2026)
+## Estado atual — 01/12/2026
 
-- Homepage Solaris, navegação, busca e filtros: implementados; usam dados reais se as variáveis públicas do banco estiverem configuradas e mocks se não estiverem.
-- Pesquisa nas lojas: a busca da homepage oferece links externos para consultar o produto na Amazon e no Mercado Livre. Os resultados e preços são definidos pelas lojas, sem integração/API ou atribuição de afiliados.
-- Produtos e cupons: o Lovable Cloud já possui as tabelas públicas. Sem conexão de frontend, os serviços usam mocks históricos. Com conexão, consultam somente registros publicados e dentro da validade. Ainda não há atualização automática nem ofertas reais cadastradas.
-- Autenticação: formulários demonstrativos, sem sessões reais.
-- Créditos e resgates: simulações, sem débito ou persistência.
-- Pagamentos e comparação automática de histórico: ainda não implementados. Para ofertas reais publicadas, o CTA aponta para a URL da loja cadastrada; nenhum débito de crédito ocorre.
+- Build independente: Vite, TanStack Start, React e Tailwind com adaptador oficial Netlify.
+- Catálogo: REST conectado ao Supabase independente `rgheplnxfngudbezgykg` (organização App ToLiso, projeto app1 Projects). Duas lojas e seis categorias cadastradas; zero ofertas e cupons reais publicados.
+- Login, cadastro, confirmação, recuperação, redefinição e logout: implementação por funções de servidor, com cookies de sessão HttpOnly. A validação integral com e-mail real ainda está pendente.
+- Painel em `/minha-conta`: perfil, favoritos e até 12 produtos vistos, com persistência por usuário e RLS. Importação de favoritos locais é explícita.
+- Visitantes: favoritos e histórico continuam locais. Ambientes sem configuração exibem catálogo demonstrativo identificado; configuração parcial/inválida gera erro.
+- Créditos, pagamentos, resgates, IA e comparação automática: não operacionais. Não são benefícios ou saldos reais.
 
 ## Desenvolvimento
 
-Requisitos: Bun e ambiente compatível com a configuração atual do Lovable/TanStack Start.
+Requisitos: Bun e Node 22.12+ (ou Node 24+).
 
 ```sh
 bun install
 bun run dev
 ```
 
-Validação:
+O servidor usa `http://127.0.0.1:8080`. Configuração pública em `.env.local` (ignorado pelo Git):
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY` (ou `VITE_SUPABASE_ANON_KEY` legada)
+- `VITE_SITE_URL`: origem pública sem barra final; em builds Netlify, a variável `URL` é usada como alternativa.
+
+Nunca usar service role, chaves secretas ou credenciais SMTP em variáveis `VITE_*`.
+
+## Contas e banco
+
+Consulte [db/README.md](db/README.md) e o [estado da implementação](docs/usuario-final-mvp.md).
+
+O provedor de e-mail/senha e a confirmação de e-mail estão habilitados. Retornos locais foram configurados no Auth para o callback nas portas 8080/8081. O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, remetente `app1@grupometha.com.br`. A conexão TLS local passou, mas a autenticação SMTP e a entrega de confirmação/recuperação ainda dependem do teste de cadastro real. Não desativar a confirmação para contornar falhas de envio.
+
+A conta Netlify conectada ao agente ainda não é a conta `app1@grupometha.com.br`. Nenhum site/deploy foi criado nesta entrega. Na publicação, configurar variáveis, Site URL e callbacks com a origem final e validar os fluxos reais.
+
+## Validação
 
 ```sh
 bunx tsc --noEmit
@@ -28,41 +44,21 @@ bun run lint
 bunx vitest run
 bun run build
 bun run test:visual
+bun run catalog:check
 ```
 
-**Não trate a existência desses comandos como evidência de testes aprovados.**
+Os testes visuais usam catálogo demonstrativo por padrão, sem dados de produção. `PW_LIVE_BACKEND=1` permite uma execução explícita contra o backend configurado; não usar usuários ou ofertas falsas em produção para preencher snapshots.
+
+A existência desses comandos não comprova aprovação. A validação desta implementação está registrada no documento de estado.
 
 ## Arquitetura
 
-- `src/domain/`: regras de negócio.
-- `src/services/`: fronteira de dados, atualmente lendo `src/data/mock*`.
-- `src/hooks/`: estado e orquestração.
-- `src/routes/`: rotas TanStack Router.
-- `src/components/home3/`: homepage Solaris ativa em `/`.
-- `src/config/business-rules.ts`: constantes de créditos demonstrativos.
-- `tests/unit/` e `tests/visual/`: testes.
+- `src/domain/`: regras puras e validação.
+- `src/services/`: acesso ao catálogo e funções de servidor para contas.
+- `src/hooks/`: orquestração e cache separado por usuário.
+- `src/components/home3/`: homepage Solaris ativa.
+- `src/routes/minha-conta.tsx`: área privada.
+- `db/`: SQL versionado e verificação transacional de isolamento.
+- `netlify.toml`: build SSR com saída `dist/client`, sem rewrite de SPA.
 
-## Infraestrutura e publicação
-
-A publicação pública atual ainda não contém as alterações desta branch. O projeto Lovable possui banco Cloud ativo com 2 lojas, 6 categorias e zero ofertas/cupons. Não assuma que a presença de uma integração do Lovable implica integração com Supabase ou Netlify. Confira `vite.config.ts` antes de configurar adaptadores, pois o plugin do Lovable já registra os componentes essenciais de build.
-
-Editor do Lovable: https://lovable.dev/projects/966fdf30-2333-417f-b6bd-7796d44c8822
-Repositório: https://github.com/giuliacarv/tolisoapp
-
-## Próxima entrega funcional
-
-1. Verificar build, tipagem, lint e testes em ambiente Bun.
-2. Definir hospedagem operacional para SSR do TanStack Start.
-3. Escolher fonte autorizada de produtos e cupons reais.
-4. Conectar banco e persistência dos catálogos (sem inventar preços).
-5. Só então ativar contas, saldo transacional, resgates e monetização.
-
-## Catálogo PostgreSQL (implantação em preparação)
-
-O banco foi provisionado no projeto Lovable e validado por consultas SQL. Veja `db/schema.sql`, `db/seed-reference.sql` e `db/README.md`.
-
-O frontend dispõe de uma camada REST em `src/services/live-catalog-source.ts`. Quando receber `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (ou chave pública legada `VITE_SUPABASE_ANON_KEY`) do **mesmo backend**, passa a usar o catálogo publicado. Antes disso, os mocks permanecem apenas como demonstração.
-
-**Pendente:** confirmar a disponibilização dessas variáveis pelo Lovable Cloud e testar a requisição real. O backend Lovable Cloud não equivale ao Supabase da conta independente e pode exigir migração se hospedarmos o frontend na Netlify. Nunca definir `VITE_*` com chave secreta/service role.
-
-**Não publicar a branch sem** validação dos testes/build, configuração de conexão, primeiro registro real conferido e revisão das telas de créditos e resgate.
+Preservar o trabalho local anterior. Não fazer push à branch com sync antigo antes de desligar o vínculo com Lovable; não reescrever histórico publicado.

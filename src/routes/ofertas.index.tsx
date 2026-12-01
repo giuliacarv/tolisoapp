@@ -17,11 +17,12 @@ import { CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { cn } from "@/lib/utils";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 
-const SITE_URL = "https://economizai1.lovable.app";
-const TITLE = "Produtos demonstrativos | EconomizAI";
+import { SITE_URL } from "@/config/site";
+const TITLE = "Ofertas e produtos | EconomizAI";
 const DESCRIPTION =
-  "Explore um catálogo demonstrativo de produtos e pesquise opções reais nas lojas.";
+  "Explore o catálogo de produtos do EconomizAI e pesquise preços diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
 export const Route = createFileRoute("/ofertas/")({
@@ -50,6 +51,7 @@ function CatalogPage() {
   const catalog = useCatalog();
   const modals = useProductModals();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const live = hasLiveCatalog();
 
   // Props compartilhadas entre a barra lateral e o drawer: uma única
   // configuração evita que as duas versões divirjam com o tempo.
@@ -72,10 +74,14 @@ function CatalogPage() {
         <section className="border-b border-border bg-secondary/40 py-12 sm:py-16">
           <Container>
             <SectionHeading
-              eyebrow="Catálogo de demonstração"
+              eyebrow={live ? "Catálogo público" : "Catálogo de demonstração"}
               as="h1"
               title="Encontre sua próxima oportunidade de economia"
-              description="Produtos e preços ilustrativos: pesquise o item nas lojas para conferir condições reais."
+              description={
+                live
+                  ? "Consulte produtos publicados e confirme o preço e a disponibilidade na loja."
+                  : "Produtos e preços são ilustrativos. Pesquise o item nas lojas para conferir condições reais."
+              }
             />
             <CatalogSearch
               value={catalog.filters.term}
@@ -83,11 +89,19 @@ function CatalogPage() {
               className="mt-8 max-w-2xl"
             />
             {catalog.filters.term.trim() ? (
-              <div className="mt-4 flex flex-wrap items-center gap-3" aria-label="Pesquisar nas lojas">
+              <div
+                className="mt-4 flex flex-wrap items-center gap-3"
+                aria-label="Pesquisar nas lojas"
+              >
                 <span className="text-xs text-muted-foreground">Conferir produtos reais:</span>
                 {getRetailerSearchLinks(catalog.filters.term).map(({ name, url }) => (
-                  <a key={name} href={url} target="_blank" rel="noopener noreferrer"
-                    className={cn(chipIdle, "inline-flex")}>
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(chipIdle, "inline-flex")}
+                  >
                     Pesquisar {name === "Mercado Livre" ? "no" : "na"} {name}
                   </a>
                 ))}
@@ -100,10 +114,7 @@ function CatalogPage() {
           <Container>
             <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
               {/* Barra lateral — apenas no desktop. */}
-              <aside
-                aria-label="Filtros do catálogo"
-                className="hidden lg:block"
-              >
+              <aside aria-label="Filtros do catálogo" className="hidden lg:block">
                 <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
                   <CatalogFiltersPanel {...panelProps} />
                 </div>
@@ -112,11 +123,7 @@ function CatalogPage() {
               <div className="min-w-0">
                 {/* Régua de controle: contagem, drawer mobile e ordenação. */}
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="text-sm text-muted-foreground"
-                  >
+                  <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
                     {catalog.isLoading
                       ? "Carregando ofertas…"
                       : `${catalog.results.length} ${
@@ -129,10 +136,7 @@ function CatalogPage() {
                   <div className="flex flex-wrap items-center gap-3">
                     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
                       <SheetTrigger asChild>
-                        <button
-                          type="button"
-                          className={cn(chipIdle, "gap-2 lg:hidden")}
-                        >
+                        <button type="button" className={cn(chipIdle, "gap-2 lg:hidden")}>
                           <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
                           Filtrar
                           {catalog.activeChips.length > 0 ? (
@@ -170,9 +174,7 @@ function CatalogPage() {
                       <select
                         id="ordenar-catalogo"
                         value={catalog.sort}
-                        onChange={(event) =>
-                          catalog.setSort(event.target.value as CatalogSortId)
-                        }
+                        onChange={(event) => catalog.setSort(event.target.value as CatalogSortId)}
                         className="min-h-11 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors duration-200 hover:border-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                       >
                         {CATALOG_SORT_OPTIONS.map((option) => (
@@ -205,11 +207,7 @@ function CatalogPage() {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      type="button"
-                      onClick={catalog.reset}
-                      className={linkQuiet}
-                    >
+                    <button type="button" onClick={catalog.reset} className={linkQuiet}>
                       Limpar filtros
                     </button>
                   </div>
@@ -240,9 +238,22 @@ function CatalogPage() {
                       skeletonCount={CATALOG_PAGE_SIZE}
                       emptyState={
                         <EmptyResults
-                          title="Nenhuma oferta encontrada"
-                          description="Tente remover alguns filtros ou buscar outro produto."
+                          title={
+                            live
+                              ? catalog.isActive
+                                ? "Nenhuma oferta corresponde a esses filtros"
+                                : "Ainda não há ofertas publicadas"
+                              : "Nenhuma oferta encontrada"
+                          }
+                          description={
+                            live
+                              ? catalog.isActive
+                                ? "Tente remover filtros ou buscar outro produto. Você também pode consultar as lojas pelos links abaixo."
+                                : "O catálogo está conectado, mas ainda não recebeu ofertas verificadas. Digite um produto acima para pesquisar diretamente nas lojas."
+                              : "Tente remover alguns filtros ou buscar outro produto."
+                          }
                           onReset={catalog.reset}
+                          showReset={!live || catalog.isActive}
                         />
                       }
                     />
@@ -262,7 +273,9 @@ function CatalogPage() {
                 ) : null}
 
                 <p className="mt-10 text-xs text-muted-foreground">
-                  Produtos, preços e descontos demonstrativos nesta versão inicial.
+                  {live
+                    ? "Preços e disponibilidade podem mudar; confirme os dados e as condições na loja."
+                    : "Produtos, preços e descontos demonstrativos nesta versão inicial."}
                 </p>
               </div>
             </div>

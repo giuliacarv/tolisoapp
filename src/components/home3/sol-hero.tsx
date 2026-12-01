@@ -26,17 +26,21 @@ export function SolHero() {
       <Shell className="flex flex-col items-center text-center">
         <span className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-xs font-bold text-foreground shadow-soft">
           <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
-          {live ? "Ofertas publicadas com verificação recente" : "Encontre produtos e pesquise nas lojas"}
+          {live ? "Catálogo público" : "Encontre produtos e pesquise nas lojas"}
         </span>
 
         <h1 className="mt-6 max-w-5xl text-[clamp(2.5rem,9vw,6.5rem)] text-foreground">
-          {live ? "Produtos selecionados." : "Pesquise primeiro."}
+          {live ? "Pesquise produtos." : "Pesquise primeiro."}
           <br />
-          <span className="text-primary">{live ? "Compre direto na loja." : "Compare na loja."}</span>
+          <span className="text-primary">
+            {live ? "Confira direto na loja." : "Compare na loja."}
+          </span>
         </h1>
 
         <p className="mt-6 max-w-[46ch] text-[clamp(1rem,1.6vw,1.15rem)] leading-relaxed text-muted-foreground">
-          {live ? "Encontre ofertas cadastradas, veja as informações da última verificação e finalize diretamente na loja responsável." : "Explore uma vitrine demonstrativa de produtos e use a busca para consultar preços e condições diretamente nas lojas."}
+          {live
+            ? "Consulte o catálogo publicado e confirme preço, disponibilidade e condições na loja responsável."
+            : "Explore uma vitrine demonstrativa de produtos e use a busca para consultar preços e condições diretamente nas lojas."}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -60,29 +64,29 @@ export function SolHero() {
 
         {/* Prova visual puramente fictícia: oculta quando o catálogo real está ativo. */}
         {!live ? (
-        <div className="mt-12 grid w-full gap-4 sm:mt-16 sm:grid-cols-2 lg:max-w-4xl">
-          <HeroProof
-            image={headphonesImage}
-            store="Amazon"
-            name="Fone Bluetooth ANC Studio"
-            price={289.9}
-            old={469}
-            discount="-38%"
-            tilt="-rotate-2"
-          />
-          <HeroProof
-            image={smartwatchImage}
-            store="Mercado Livre"
-            name="Smartwatch Titanium 46mm"
-            price={749}
-            old={1199}
-            discount="-37%"
-            tilt="rotate-2"
-          />
-          <p className="col-span-full text-center text-xs text-muted-foreground">
-            Imagens e preços apenas ilustrativos. Não são ofertas ativas.
-          </p>
-        </div>
+          <div className="mt-12 grid w-full gap-4 sm:mt-16 sm:grid-cols-2 lg:max-w-4xl">
+            <HeroProof
+              image={headphonesImage}
+              store="Amazon"
+              name="Fone Bluetooth ANC Studio"
+              price={289.9}
+              old={469}
+              discount="-38%"
+              tilt="-rotate-2"
+            />
+            <HeroProof
+              image={smartwatchImage}
+              store="Mercado Livre"
+              name="Smartwatch Titanium 46mm"
+              price={749}
+              old={1199}
+              discount="-37%"
+              tilt="rotate-2"
+            />
+            <p className="col-span-full text-center text-xs text-muted-foreground">
+              Imagens e preços apenas ilustrativos. Não são ofertas ativas.
+            </p>
+          </div>
         ) : null}
       </Shell>
     </section>
@@ -112,7 +116,9 @@ function HeroProof({ image, store, name, price, old, discount, tilt }: HeroProof
         className="h-20 w-20 shrink-0 rounded-2xl object-cover"
       />
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{store}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          {store}
+        </p>
         <p className="mt-1 line-clamp-2 text-sm font-bold text-foreground">{name}</p>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="text-lg font-extrabold text-foreground">{formatBRL(price)}</span>

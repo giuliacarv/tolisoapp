@@ -33,7 +33,6 @@ export function HomepageView() {
         isDark ? "dark theme-night" : "theme-day",
       )}
     >
-
       {/* Ambiência: focos de luz roxo e laranja, fixos, atrás de todo o conteúdo. */}
       <div
         aria-hidden
@@ -50,7 +49,6 @@ export function HomepageView() {
 
       <Header />
       <main id="conteudo-principal" tabIndex={-1}>
-
         <HeroSection />
         <LogoCarousel />
 
