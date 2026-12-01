@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Cookie } from "lucide-react";
 
-import { buttonOutline, buttonSolid } from "@/components/home/primitives";
 import { Switch } from "@/components/ui/switch";
 import { useCookieConsent } from "@/hooks/use-cookie-consent";
 import { COOKIE_CATEGORIES, defaultConsent, type CookieConsent } from "@/lib/cookie-consent";
@@ -33,17 +32,18 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
       aria-modal="false"
       aria-labelledby="cookie-banner-titulo"
       className={cn(
-        inline ? "theme-solaris relative bg-background" : "fixed inset-x-0 bottom-0 z-50",
+        "theme-solaris",
+        inline ? "relative bg-background" : "fixed inset-x-0 bottom-0 z-50",
         "p-[var(--gutter)] sm:p-4",
       )}
     >
-      <div className="glass-surface mx-auto w-full max-w-3xl rounded-[20px] border border-border p-5 shadow-float sm:p-6">
+      <div className="sol-card mx-auto w-full max-w-3xl border border-border p-5 shadow-float sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink">
-            <Cookie className="size-5 text-gold" strokeWidth={1.75} aria-hidden />
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Cookie className="size-5" strokeWidth={2.2} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 id="cookie-banner-titulo" className="text-fluid-sm font-semibold text-foreground">
+            <h2 id="cookie-banner-titulo" className="text-base font-extrabold text-foreground">
               Este site usa cookies
             </h2>
             <p className="mt-1 text-fluid-xs leading-[1.7] text-muted-foreground">
@@ -52,7 +52,7 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
               Nenhum rastreador é carregado nesta versão.{" "}
               <Link
                 to="/cookies"
-                className="inline-flex min-h-11 items-center font-semibold text-foreground underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Política de cookies.
               </Link>
@@ -68,7 +68,7 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
                   <p className="text-fluid-xs font-semibold text-foreground">
                     {category.title}
                     {category.locked ? (
-                      <span className="ml-2 text-fluid-micro font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                      <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                         sempre ativo
                       </span>
                     ) : null}
@@ -94,7 +94,7 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
           <button
             type="button"
             onClick={acceptEssential}
-            className={cn(buttonOutline, "w-full sm:w-auto")}
+            className="sol-pill-ghost w-full text-sm sm:w-auto"
           >
             Aceitar necessários
           </button>
@@ -105,7 +105,7 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
               onClick={() =>
                 save({ ...draft, essential: true, decidedAt: new Date().toISOString() })
               }
-              className={cn(buttonOutline, "w-full sm:w-auto")}
+              className="sol-pill-ghost w-full text-sm sm:w-auto"
             >
               Salvar preferências
             </button>
@@ -113,14 +113,14 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
             <button
               type="button"
               onClick={() => setCustomizing(true)}
-              className={cn(buttonOutline, "w-full sm:w-auto")}
+              className="sol-pill-ghost w-full text-sm sm:w-auto"
               aria-expanded={customizing}
             >
               Personalizar
             </button>
           )}
 
-          <button type="button" onClick={acceptAll} className={cn(buttonSolid, "w-full sm:w-auto")}>
+          <button type="button" onClick={acceptAll} className="sol-pill w-full text-sm sm:w-auto">
             Aceitar todos
           </button>
         </div>

@@ -9,11 +9,9 @@ import {
 } from "@/domain/coupons/coupon-rules";
 import { DEMO_CREDIT_BALANCE, getRemainingBalance } from "@/domain/credits/credit-rules";
 import { formatBRL, formatCreditsLabel, formatDateBR } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import type { Coupon, CouponStatus } from "@/types";
 
 import { ConfirmDialog } from "./confirm-dialog";
-import { panelInset, panelInsetMuted } from "./primitives";
 
 export interface RedeemCouponModalProps {
   coupon: Coupon | null;
@@ -32,7 +30,7 @@ const STATUS_LABEL: Record<CouponStatus, string> = {
 
 const STATUS_CLASS: Record<CouponStatus, string> = {
   validated: "text-saving",
-  pending: "text-gold",
+  pending: "text-primary",
   expired: "text-muted-foreground",
 };
 
@@ -50,11 +48,11 @@ function DetailRow({
     <div className="flex items-start justify-between gap-4">
       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
         {Icon ? (
-          <Icon className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+          <Icon className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2} aria-hidden />
         ) : null}
         {label}
       </dt>
-      <dd className="text-right font-medium text-foreground">{children}</dd>
+      <dd className="text-right font-semibold text-foreground">{children}</dd>
     </div>
   );
 }
@@ -88,25 +86,25 @@ export function RedeemCouponModal({
         coupon ? (
           <div className="space-y-4">
             {/* Identificação: loja e benefício em destaque. */}
-            <div className={panelInset}>
-              <p className="inline-flex items-center gap-1.5 text-fluid-xs text-muted-foreground">
+            <div className="rounded-2xl bg-secondary px-4 py-3.5">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                 <StoreIcon
-                  className="h-3.5 w-3.5 shrink-0 text-gold"
-                  strokeWidth={1.75}
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  strokeWidth={2}
                   aria-hidden
                 />
                 <span className="truncate">{coupon.store}</span>
               </p>
-              <p className="mt-1.5 text-fluid-sm font-semibold leading-snug text-foreground">
+              <p className="mt-1.5 text-sm font-bold leading-snug text-foreground">
                 {coupon.title}
               </p>
-              <p className="mt-1.5 text-fluid-xs leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {coupon.description}
               </p>
             </div>
 
             {/* Condições do cupom em lista de definição (acessível a leitores de tela). */}
-            <dl className={cn(panelInset, "space-y-2 text-fluid-xs")}>
+            <dl className="space-y-2 rounded-2xl bg-secondary px-4 py-3.5 text-xs">
               <DetailRow label="Benefício" icon={Tag}>
                 {formatDiscountLabel(coupon)}
               </DetailRow>
@@ -127,16 +125,16 @@ export function RedeemCouponModal({
             </dl>
 
             {/* Custo e saldo — ambos demonstrativos, nada é debitado. */}
-            <dl className={cn(panelInsetMuted, "space-y-2 text-fluid-xs")}>
+            <dl className="space-y-2 rounded-2xl bg-primary/10 px-4 py-3.5 text-xs">
               <DetailRow label="Custo demonstrativo" icon={Coins}>
                 {formatCreditsLabel(COUPON_REDEMPTION_COST)}
               </DetailRow>
               <DetailRow label="Saldo demonstrativo">
                 {formatCreditsLabel(DEMO_CREDIT_BALANCE)}
               </DetailRow>
-              <div className="flex items-start justify-between gap-4 border-t border-border pt-2">
-                <dt className="font-semibold text-foreground">Saldo após a simulação</dt>
-                <dd className="text-right font-semibold text-foreground">
+              <div className="flex items-start justify-between gap-4 border-t border-primary/20 pt-2">
+                <dt className="font-bold text-foreground">Saldo após a simulação</dt>
+                <dd className="text-right font-bold text-foreground">
                   {formatCreditsLabel(remaining)}
                 </dd>
               </div>

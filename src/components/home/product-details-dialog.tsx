@@ -17,14 +17,8 @@ import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
-import {
-  buttonOutline,
-  buttonSolid,
-  chipMeta,
-  linkGold,
-  panelInset,
-  sheetDialogContentWide,
-} from "./primitives";
+const SOL_DIALOG_CONTENT_WIDE =
+  "theme-solaris sol-inner-page fixed inset-x-0 bottom-0 top-auto max-h-[90dvh] w-full max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-[2rem] border border-border bg-card p-[var(--gutter)] text-foreground shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[2rem] sm:p-6";
 
 export interface ProductDetailsModalProps {
   product: Product | null;
@@ -62,9 +56,9 @@ export function ProductDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={sheetDialogContentWide}>
+      <DialogContent className={SOL_DIALOG_CONTENT_WIDE}>
         {/* Imagem com aspect-ratio fixo: sem salto de layout ao abrir. */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-secondary">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-secondary">
           <img
             src={product.image}
             alt={`Foto ilustrativa: ${product.name}`}
@@ -74,50 +68,50 @@ export function ProductDetailsModal({
             height={450}
             className="h-full w-full object-cover"
           />
-          <span className="absolute left-3 top-3 rounded-lg bg-discount px-2.5 py-1 text-xs font-bold text-offwhite">
+          <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
             -{product.discountPercentage}%
           </span>
         </div>
 
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={chipMeta}>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
               <StoreIcon
-                className="h-3.5 w-3.5 shrink-0 text-gold"
-                strokeWidth={1.75}
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                strokeWidth={2.2}
                 aria-hidden
               />
               {product.store}
             </span>
             {product.verified && !unavailable && live ? (
-              <span className={cn(chipMeta, "border-saving/40 bg-saving/10 text-saving")}>
-                <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
+                <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
                 Oferta verificada
               </span>
             ) : null}
-            <span className="text-fluid-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary">
               {product.category}
             </span>
           </div>
 
-          <DialogTitle className="pt-2 text-left font-serif text-fluid-h3 leading-snug tracking-tight text-foreground">
+          <DialogTitle className="pt-2 text-left text-xl font-extrabold leading-snug tracking-[-0.02em] text-foreground">
             {product.name}
           </DialogTitle>
-          <DialogDescription className="text-left text-fluid-sm leading-relaxed text-muted-foreground">
+          <DialogDescription className="text-left text-sm leading-relaxed text-muted-foreground">
             {product.description}
           </DialogDescription>
         </DialogHeader>
 
-        <div className={cn(panelInset, "flex flex-wrap items-baseline gap-x-3 gap-y-1")}>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-secondary px-4 py-3.5">
           <span className="text-sm text-muted-foreground line-through">
             {formatBRL(product.originalPrice)}
           </span>
-          <span className="font-serif text-fluid-h3 text-foreground">
+          <span className="text-2xl font-extrabold tracking-[-0.03em] text-foreground">
             {formatBRL(product.currentPrice)}
           </span>
           {!live ? (
-            <span className={cn(chipMeta, "ml-auto")}>
-              <Coins className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-foreground shadow-soft">
+              <Coins className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
               {formatCreditsLabel(product.creditsRequired)}
             </span>
           ) : null}
@@ -128,10 +122,10 @@ export function ProductDetailsModal({
           to="/ofertas/$slug"
           params={{ slug: product.slug }}
           onClick={() => onOpenChange(false)}
-          className={cn(linkGold, "self-start")}
+          className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full text-sm font-bold text-primary underline-offset-4 transition-colors hover:underline"
         >
           Ver página da oferta
-          <ArrowUpRight className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          <ArrowUpRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         </Link>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
@@ -140,13 +134,13 @@ export function ProductDetailsModal({
             : "Todos os preços e descontos deste exemplo são fictícios. Use a pesquisa nas lojas para consultar produtos reais."}
         </p>
 
-        <DialogFooter className="gap-2 sm:gap-3">
+        <DialogFooter className="flex-wrap gap-2 sm:gap-3">
           {live && !unavailable && retailerLink ? (
             <a
               href={retailerLink.href}
               target="_blank"
               rel={retailerLink.rel}
-              className={cn(buttonSolid, "w-full sm:w-auto")}
+              className="sol-pill w-full text-sm sm:w-auto"
             >
               {retailerLink.isAffiliate
                 ? "Abrir oferta na loja (link comissionado)"
@@ -158,7 +152,7 @@ export function ProductDetailsModal({
             <button
               type="button"
               onClick={handleRedeem}
-              className={cn(buttonOutline, "w-full sm:w-auto")}
+              className="sol-pill-ghost w-full text-sm sm:w-auto"
             >
               Simular resgate
             </button>
@@ -169,10 +163,13 @@ export function ProductDetailsModal({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(index === 0 ? buttonSolid : buttonOutline, "w-full sm:w-auto")}
+              className={cn(
+                index === 0 ? "sol-pill" : "sol-pill-ghost",
+                "w-full text-sm sm:w-auto",
+              )}
             >
               Pesquisar {name === "Mercado Livre" ? "no" : "na"} {name}
-              <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+              <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
             </a>
           ))}
         </DialogFooter>

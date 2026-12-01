@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
 
-import { buttonOutline, buttonSolid, sheetDialogContent } from "./primitives";
+const SOL_DIALOG_CONTENT =
+  "theme-solaris sol-inner-page fixed inset-x-0 bottom-0 top-auto max-h-[90dvh] w-full max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-[2rem] border border-border bg-card p-[var(--gutter)] text-foreground shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[2rem] sm:p-6";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -40,12 +40,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={sheetDialogContent}>
+      <DialogContent className={SOL_DIALOG_CONTENT}>
         <DialogHeader>
-          <DialogTitle className="font-serif text-fluid-h3 tracking-tight text-foreground">
+          <DialogTitle className="text-xl font-extrabold tracking-[-0.02em] text-foreground">
             {title}
           </DialogTitle>
-          <DialogDescription className="pt-1 text-fluid-sm leading-relaxed text-muted-foreground">
+          <DialogDescription className="pt-1 text-sm leading-relaxed text-muted-foreground">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -56,11 +56,11 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className={cn(buttonOutline, "w-full sm:w-auto")}
+            className="sol-pill-ghost w-full text-sm sm:w-auto"
           >
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm} className={cn(buttonSolid, "w-full sm:w-auto")}>
+          <button type="button" onClick={onConfirm} className="sol-pill w-full text-sm sm:w-auto">
             {confirmLabel}
           </button>
         </DialogFooter>

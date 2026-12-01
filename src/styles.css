@@ -1626,6 +1626,8 @@ summary:focus-visible,
 .theme-solaris {
   color-scheme: light;
   --radius: 1.75rem;
+  --focus-ring: var(--sol);
+  --focus-halo: var(--card);
 
   --sol: oklch(0.64 0.212 32); /* laranja de ação */
   --sol-strong: oklch(0.58 0.216 30);
@@ -1705,6 +1707,20 @@ summary:focus-visible,
 
 .auth-page h1 {
   line-height: 1.15;
+}
+
+/* Inner Solaris pages carry longer editorial titles; relax leading slightly without altering /. */
+.theme-solaris.sol-inner-page h1 {
+  line-height: 1.08;
+}
+
+.theme-solaris.sol-inner-page h2 {
+  line-height: 1.14;
+}
+
+.theme-solaris.sol-inner-page :is(h3, h4) {
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .auth-page form label {
