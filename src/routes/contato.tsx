@@ -4,15 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, LifeBuoy, ShieldAlert } from "lucide-react";
 import { z } from "zod";
 
-import {
-  Container,
-  SectionHeading,
-  buttonOutline,
-  buttonSolid,
-} from "@/components/home/primitives";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
+import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import {
   Form,
   FormControl,
@@ -32,7 +24,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useComingSoon } from "@/hooks/use-coming-soon";
-import { cn } from "@/lib/utils";
 
 import { SITE_URL } from "@/config/site";
 
@@ -128,211 +119,198 @@ function ContactPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
+    <SolPageShell>
+      <SolPageHero
+        eyebrow="Contato"
+        title="Atendimento ainda indisponível"
+        description="O atendimento ainda não está ativo. Este formulário serve apenas para demonstrar a interface e não envia mensagens."
+      />
 
-      <main className="pt-[var(--header-h)]">
-        <section className="noir-band">
-          <span
-            aria-hidden
-            className="halo-gradient pointer-events-none absolute inset-x-0 -top-1/2 -z-10 h-[160%] opacity-40"
-          />
-          <Container className="py-16 sm:py-20">
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.22em] text-gold">
-                <span className="h-px w-6 bg-gold" aria-hidden />
-                Contato
-              </span>
-              <h1 className="mt-4 font-serif text-fluid-h1 leading-[1.05] tracking-[-0.025em] text-balance">
-                Atendimento ainda indisponível
-              </h1>
-              <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-                O atendimento ainda não está ativo. Este formulário serve apenas para demonstrar a
-                interface e não envia mensagens.
-              </p>
-            </div>
-          </Container>
-        </section>
+      <SolSection className="pt-4" aria-labelledby="formulario-contato">
+        <Shell>
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
+            <div>
+              <SolHeading
+                eyebrow="Demonstração"
+                title={<span id="formulario-contato">Prévia do formulário</span>}
+                description="Use apenas dados fictícios. Os campos demonstram a validação no navegador e nenhuma informação é enviada."
+              />
 
-        <section className="section-y" aria-labelledby="formulario-contato">
-          <Container>
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-              <div>
-                <SectionHeading
-                  eyebrow="Demonstração"
-                  title={<span id="formulario-contato">Prévia do formulário</span>}
-                  description="Use apenas dados fictícios. Os campos demonstram a validação no navegador e nenhuma informação é enviada."
-                />
-
-                <div className="mt-8 space-y-4">
-                  <div className="flex items-start gap-3 rounded-[18px] border border-discount/30 bg-discount/5 p-5">
-                    <ShieldAlert
-                      className="mt-0.5 size-5 shrink-0 text-discount"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                    <p className="text-fluid-xs leading-[1.7] text-foreground">
-                      Nunca informe senhas, códigos de verificação ou dados de cartão nesta ou em
-                      qualquer outra mensagem. O EconomizAI jamais solicita esse tipo de informação.
-                    </p>
-                  </div>
-
-                  <div className="gilded-frame flex items-start gap-3 rounded-[18px] border border-border bg-card p-5 shadow-soft">
-                    <LifeBuoy
-                      className="mt-0.5 size-5 shrink-0 text-gold"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                    <p className="text-fluid-xs leading-[1.7] text-muted-foreground">
-                      Muitas dúvidas já estão respondidas na{" "}
-                      <Link
-                        to="/ajuda"
-                        className="inline-flex min-h-11 items-center font-semibold text-foreground underline-offset-4 hover:underline"
-                      >
-                        Central de ajuda
-                      </Link>
-                      .
-                    </p>
-                  </div>
-
-                  <p className="text-fluid-xs leading-[1.7] text-muted-foreground">
-                    Use somente dados fictícios. Esta página não recebe solicitações e não salva as
-                    informações preenchidas.
+              <div className="mt-8 space-y-4">
+                <div className="sol-card flex items-start gap-3.5 border border-primary/25 p-5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                    <ShieldAlert className="size-5" strokeWidth={2.2} aria-hidden />
+                  </span>
+                  <p className="text-xs leading-relaxed text-foreground">
+                    Nunca informe senhas, códigos de verificação ou dados de cartão nesta ou em
+                    qualquer outra mensagem. O EconomizAI jamais solicita esse tipo de informação.
                   </p>
                 </div>
-              </div>
 
-              <div className="gilded-frame rounded-[20px] border border-border bg-card p-6 shadow-soft sm:p-8">
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nome</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              autoComplete="name"
-                              placeholder="Seu nome"
-                              maxLength={100}
-                              className="min-h-11"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                <div className="sol-card flex items-start gap-3.5 p-5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                    <LifeBuoy className="size-5" strokeWidth={2.2} aria-hidden />
+                  </span>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Muitas dúvidas já estão respondidas na{" "}
+                    <Link
+                      to="/ajuda"
+                      className="inline-flex min-h-11 items-center font-bold text-primary underline-offset-4 hover:underline"
+                    >
+                      Central de ajuda
+                    </Link>
+                    .
+                  </p>
+                </div>
 
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>E-mail</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              type="email"
-                              inputMode="email"
-                              autoComplete="email"
-                              placeholder="voce@email.com"
-                              maxLength={255}
-                              className="min-h-11"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="subject"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Assunto</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="Resumo em uma linha"
-                              maxLength={120}
-                              className="min-h-11"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="category"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Categoria</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="min-h-11">
-                                <SelectValue placeholder="Selecione uma categoria" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {CONTACT_CATEGORIES.map((category) => (
-                                <SelectItem key={category} value={category}>
-                                  {category}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="message"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Mensagem</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              {...field}
-                              rows={6}
-                              maxLength={1000}
-                              placeholder="Descreva sua dúvida ou o problema encontrado."
-                              className="resize-y"
-                            />
-                          </FormControl>
-                          <FormDescription className="text-right tabular-nums">
-                            {messageLength}/1000
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="flex flex-wrap gap-3">
-                      <button type="submit" className={cn(buttonSolid, "flex-1")}>
-                        <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                        Testar validação (sem envio)
-                      </button>
-                      <button type="button" onClick={() => form.reset()} className={buttonOutline}>
-                        Limpar
-                      </button>
-                    </div>
-                  </form>
-                </Form>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Use somente dados fictícios. Esta página não recebe solicitações e não salva as
+                  informações preenchidas.
+                </p>
               </div>
             </div>
-          </Container>
-        </section>
-      </main>
 
-      <Footer />
-      <ThemeToggle />
-    </div>
+            <div className="sol-card p-6 sm:p-8">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-foreground">
+                          Nome
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            autoComplete="name"
+                            placeholder="Seu nome"
+                            maxLength={100}
+                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-foreground">
+                          E-mail
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            placeholder="voce@email.com"
+                            maxLength={255}
+                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="subject"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-foreground">
+                          Assunto
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="Resumo em uma linha"
+                            maxLength={120}
+                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-foreground">
+                          Categoria
+                        </FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none">
+                              <SelectValue placeholder="Selecione uma categoria" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {CONTACT_CATEGORIES.map((category) => (
+                              <SelectItem key={category} value={category}>
+                                {category}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-semibold text-foreground">
+                          Mensagem
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea
+                            {...field}
+                            rows={6}
+                            maxLength={1000}
+                            placeholder="Descreva sua dúvida ou o problema encontrado."
+                            className="resize-y rounded-2xl border-border bg-secondary p-4 shadow-none"
+                          />
+                        </FormControl>
+                        <FormDescription className="text-right tabular-nums">
+                          {messageLength}/1000
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex flex-wrap gap-3">
+                    <button type="submit" className="sol-pill flex-1 text-sm">
+                      <Check className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+                      Testar validação (sem envio)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => form.reset()}
+                      className="sol-pill-ghost text-sm"
+                    >
+                      Limpar
+                    </button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          </div>
+        </Shell>
+      </SolSection>
+    </SolPageShell>
   );
 }

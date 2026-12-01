@@ -6,7 +6,6 @@ import {
 } from "@/domain/coupons/coupon-filters";
 import type { CouponFacetOption } from "@/hooks/use-coupon-catalog";
 import { CheckRow, FacetGroup } from "@/components/ui/facet-group";
-import { linkQuiet } from "@/components/home/primitives";
 import { cn } from "@/lib/utils";
 
 export interface CouponFiltersPanelProps {
@@ -39,9 +38,13 @@ export function CouponFiltersPanel({
   return (
     <div className={cn("flex flex-col gap-7", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-lg tracking-tight text-foreground">Filtros</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">Filtros</h2>
         {isActive ? (
-          <button type="button" onClick={onReset} className={linkQuiet}>
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex min-h-11 items-center rounded-full px-2 text-xs font-bold text-primary transition-colors hover:underline"
+          >
             Limpar filtros
           </button>
         ) : null}

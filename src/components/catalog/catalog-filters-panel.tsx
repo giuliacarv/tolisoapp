@@ -6,7 +6,6 @@ import {
 } from "@/domain/products/catalog-filters";
 import type { FacetOption } from "@/hooks/use-catalog";
 import { CheckRow, FacetGroup } from "@/components/ui/facet-group";
-import { linkQuiet } from "@/components/home/primitives";
 import { cn } from "@/lib/utils";
 
 export interface CatalogFiltersPanelProps {
@@ -41,9 +40,13 @@ export function CatalogFiltersPanel({
   return (
     <div className={cn("flex flex-col gap-7", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-lg tracking-tight text-foreground">Filtros</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">Filtros</h2>
         {isActive ? (
-          <button type="button" onClick={onReset} className={linkQuiet}>
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex min-h-11 items-center rounded-full px-2 text-xs font-bold text-primary transition-colors hover:underline"
+          >
             Limpar filtros
           </button>
         ) : null}
@@ -107,7 +110,7 @@ export function CatalogFiltersPanel({
           id="desconto-minimo"
           value={filters.minDiscount}
           onChange={(event) => onPatch({ minDiscount: Number(event.target.value) })}
-          className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground transition-colors duration-200 hover:border-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+          className="h-11 min-h-11 rounded-2xl border border-border bg-secondary px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
           {MIN_DISCOUNT_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>

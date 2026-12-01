@@ -2,9 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { buttonOutline } from "@/components/home/primitives";
-import { cn } from "@/lib/utils";
-
 export interface ProductShareProps {
   title: string;
   /** Texto curto usado no compartilhamento nativo. */
@@ -87,18 +84,18 @@ export function ProductShare({ title, text }: ProductShareProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" onClick={handleCopy} className={cn(buttonOutline, "px-4")}>
+      <button type="button" onClick={handleCopy} className="sol-pill-ghost text-sm">
         {copied ? (
-          <Check className="size-4 shrink-0 text-saving" strokeWidth={2} aria-hidden />
+          <Check className="size-4 shrink-0 text-saving" strokeWidth={2.2} aria-hidden />
         ) : (
-          <Link2 className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+          <Link2 className="size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
         )}
         {copied ? "Link copiado" : "Copiar link"}
       </button>
 
       {canShareNatively ? (
-        <button type="button" onClick={handleNativeShare} className={cn(buttonOutline, "px-4")}>
-          <Share2 className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+        <button type="button" onClick={handleNativeShare} className="sol-pill-ghost text-sm">
+          <Share2 className="size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
           Compartilhar
         </button>
       ) : null}

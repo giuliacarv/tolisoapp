@@ -1,7 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 
-import { buttonSolid } from "@/components/home/primitives";
 import { cn } from "@/lib/utils";
 
 export interface SearchInputFormProps {
@@ -20,15 +19,10 @@ export interface SearchInputFormProps {
 }
 
 /**
- * BUSCA DE LISTAGEM (primitivo)
+ * BUSCA DE LISTAGEM (primitivo Solaris)
  * ---------------------------------------------------------------------------
- * Por que existe: `CatalogSearch` e `CouponSearch` eram o mesmo componente com
- * rótulos diferentes — mesmo rascunho local, mesmo submit, mesmo markup.
- * A variação era 100% textual, então virou parâmetro.
- *
- * O rascunho local (`draft`) mantém o input controlado sem depender do ciclo
- * de filtragem; a propagação a cada tecla mantém contador e resultados em
- * sincronia imediata.
+ * Mesma barra em cápsula da home principal (`SolDiscovery`), com rascunho
+ * sincronizado e propagação imediata ao catálogo de ofertas ou cupons.
  */
 export function SearchInputForm({
   value,
@@ -41,6 +35,10 @@ export function SearchInputForm({
 }: SearchInputFormProps) {
   const [draft, setDraft] = useState(value);
 
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(draft.trim());
@@ -51,14 +49,13 @@ export function SearchInputForm({
       role="search"
       aria-label={formLabel}
       onSubmit={handleSubmit}
-      className={cn("grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]", className)}
+      className={cn(
+        "sol-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:rounded-full sm:p-2",
+        className,
+      )}
     >
-      <div className="relative min-w-0">
-        <Search
-          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-          strokeWidth={1.75}
-          aria-hidden
-        />
+      <div className="flex min-w-0 flex-1 items-center gap-3 rounded-full bg-secondary px-5">
+        <Search className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
         <label htmlFor={inputId} className="sr-only">
           {inputLabel}
         </label>
@@ -72,11 +69,11 @@ export function SearchInputForm({
             onSearch(event.target.value);
           }}
           placeholder={placeholder}
-          className="h-13 min-h-12 w-full rounded-xl border border-border bg-background py-3 pl-12 pr-4 text-fluid-sm text-foreground outline-none transition-colors duration-200 placeholder:text-muted-foreground focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+          className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <button type="submit" className={cn(buttonSolid, "min-h-12 px-7")}>
-        <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+      <button type="submit" className="sol-pill shrink-0 px-7 text-sm">
+        <Search className="h-4 w-4" strokeWidth={2.2} aria-hidden />
         Buscar
       </button>
     </form>

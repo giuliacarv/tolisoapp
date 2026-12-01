@@ -14,12 +14,9 @@ import {
   Ticket,
 } from "lucide-react";
 
-import { CouponCard, CouponCardSkeleton } from "@/components/home/coupon-card";
 import { RedeemCouponModal } from "@/components/home/coupon-redeem-dialog";
-import { Container, buttonSolid } from "@/components/home/primitives";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
+import { Shell, SolHeading, SolPageShell } from "@/components/home3/shell";
+import { SolCouponCard, SolCouponCardSkeleton } from "@/components/home3/sol-coupon-card";
 import {
   COUPON_REDEMPTION_COST,
   formatDiscountLabel,
@@ -59,19 +56,19 @@ const STATUS_META: Record<
 > = {
   validated: {
     label: "Validado",
-    className: "border-saving/40 bg-saving/10 text-saving",
+    className: "bg-saving/10 text-saving",
     icon: BadgeCheck,
     message: "Cupom conferido pela curadoria na data da última verificação.",
   },
   pending: {
     label: "Validação pendente",
-    className: "border-amber/40 bg-amber/10 text-amber",
+    className: "bg-amber/15 text-foreground",
     icon: Clock3,
     message: "Ainda não confirmamos este cupom. Confira as condições na loja parceira.",
   },
   expired: {
     label: "Expirado",
-    className: "border-border bg-secondary text-muted-foreground",
+    className: "bg-secondary text-muted-foreground",
     icon: CalendarX2,
     message: "A validade informada pela loja já passou. Confira a situação diretamente com a loja.",
   },
@@ -113,38 +110,33 @@ export const Route = createFileRoute("/cupons/$slug")({
   ),
 });
 
-/** Moldura comum (header/footer) usada também pelos estados de erro. */
+/** Moldura comum Solaris usada também pelos estados de erro. */
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
-      <main className="pt-[var(--header-h)]">
-        <Container className="py-12 sm:py-16">{children}</Container>
-      </main>
-      <Footer />
-      <ThemeToggle />
-    </div>
+    <SolPageShell>
+      <Shell className="py-[clamp(2rem,5vw,4rem)]">{children}</Shell>
+    </SolPageShell>
   );
 }
 
 /** Estado de slug inexistente ou cupom removido. */
 function CouponNotFound() {
   return (
-    <div className="mx-auto max-w-md rounded-[18px] border border-border bg-card px-6 py-14 text-center shadow-soft">
+    <div className="sol-card mx-auto max-w-md px-6 py-14 text-center">
       <span
         aria-hidden
-        className="mx-auto grid size-14 place-items-center rounded-full border border-border bg-secondary"
+        className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"
       >
-        <SearchX className="size-6 text-gold" strokeWidth={1.5} />
+        <SearchX className="size-6" strokeWidth={2} />
       </span>
-      <h1 className="mt-6 font-serif text-fluid-h3 tracking-tight text-foreground">
+      <h1 className="mt-6 text-2xl font-extrabold tracking-[-0.02em] text-foreground">
         Cupom não encontrado
       </h1>
-      <p className="mt-3 text-fluid-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Este cupom pode ter sido encerrado pela loja, alterado ou não está mais disponível.
       </p>
-      <Link to="/cupons" className={cn(buttonSolid, "mt-8")}>
-        <ArrowLeft className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+      <Link to="/cupons" className="sol-pill mt-8 text-sm">
+        <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         Voltar para os cupons
       </Link>
     </div>
@@ -158,18 +150,19 @@ function CouponDetailSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="Carregando cupom"
-      className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14"
+      className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12"
     >
-      <div className="flex flex-col gap-4">
-        <div className="h-5 w-40 rounded-md bg-secondary motion-safe:animate-pulse" />
-        <div className="h-12 w-full rounded-md bg-secondary motion-safe:animate-pulse" />
-        <div className="h-4 w-3/4 rounded-md bg-secondary motion-safe:animate-pulse" />
+      <div className="sol-card flex flex-col gap-4 p-6 sm:p-8">
+        <div className="h-6 w-40 rounded-full bg-secondary motion-safe:animate-pulse" />
+        <div className="h-12 w-full rounded-full bg-secondary motion-safe:animate-pulse" />
+        <div className="h-4 w-3/4 rounded-full bg-secondary motion-safe:animate-pulse" />
         <div className="h-24 w-full rounded-2xl bg-secondary motion-safe:animate-pulse" />
         <div className="h-32 w-full rounded-2xl bg-secondary motion-safe:animate-pulse" />
       </div>
-      <div className="flex flex-col gap-4">
-        <div className="h-48 w-full rounded-2xl bg-secondary motion-safe:animate-pulse" />
-        <div className="h-12 w-full rounded-xl bg-secondary motion-safe:animate-pulse" />
+      <div className="sol-ticket flex flex-col gap-4 p-6 sm:p-8">
+        <div className="h-10 w-40 rounded-full bg-secondary motion-safe:animate-pulse" />
+        <div className="h-44 w-full rounded-2xl bg-secondary motion-safe:animate-pulse" />
+        <div className="h-12 w-full rounded-full bg-secondary motion-safe:animate-pulse" />
       </div>
     </div>
   );
@@ -201,9 +194,9 @@ function CouponDetailPage() {
   if (coupon.error) {
     return (
       <PageShell>
-        <div role="alert" className="mx-auto max-w-md text-center">
-          <p className="text-fluid-sm text-muted-foreground">{coupon.error}</p>
-          <button type="button" onClick={coupon.refetch} className={cn(buttonSolid, "mt-6")}>
+        <div role="alert" className="sol-card mx-auto max-w-md p-8 text-center">
+          <p className="text-sm font-semibold text-foreground">{coupon.error}</p>
+          <button type="button" onClick={coupon.refetch} className="sol-pill mt-6 text-sm">
             Tentar novamente
           </button>
         </div>
@@ -275,62 +268,57 @@ function CouponDetailContent({
 
   return (
     <>
-      <Link
-        to="/cupons"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-fluid-xs font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-      >
-        <ArrowLeft className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+      <Link to="/cupons" className="sol-pill-ghost text-sm">
+        <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         Voltar para os cupons
       </Link>
 
-      <article className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-        <div className="min-w-0">
+      <article className="mt-7 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12">
+        <div className="sol-card min-w-0 p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-fluid-xs font-medium text-foreground">
-              <StoreIcon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
+              <StoreIcon className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
               {coupon.store}
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-fluid-micro font-semibold",
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
                 statusMeta.className,
               )}
             >
-              <StatusIcon className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
+              <StatusIcon className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
               {statusMeta.label}
             </span>
-            <span className="rounded-full border border-gold/35 bg-gold/10 px-2.5 py-1 text-fluid-micro font-semibold uppercase tracking-[0.14em] text-foreground">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary">
               {live ? "Cupom publicado" : "Cupom demonstrativo"}
             </span>
           </div>
 
-          <h1 className="mt-3 font-serif text-fluid-h2 leading-[1.1] tracking-[-0.02em] text-balance text-foreground">
+          <h1 className="mt-4 text-[clamp(1.75rem,4vw,2.75rem)] text-balance text-foreground">
             {coupon.title}
           </h1>
 
-          <p className="mt-4 text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
+          <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
             {coupon.description}
           </p>
 
-          <p className="mt-4 text-fluid-xs leading-relaxed text-muted-foreground">
-            {statusMeta.message}
-          </p>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{statusMeta.message}</p>
 
-          <section className="mt-8" aria-labelledby="condicoes-de-uso">
+          <section className="mt-8 border-t border-border pt-6" aria-labelledby="condicoes-de-uso">
             <h2
               id="condicoes-de-uso"
-              className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground"
+              className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
             >
               Condições de uso
             </h2>
-            <p className="mt-3 text-fluid-xs leading-[1.7] text-muted-foreground">{coupon.terms}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{coupon.terms}</p>
           </section>
 
           {eligibleItems.length > 0 ? (
-            <section className="mt-8" aria-labelledby="elegiveis">
+            <section className="mt-8 border-t border-border pt-6" aria-labelledby="elegiveis">
               <h2
                 id="elegiveis"
-                className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground"
+                className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
               >
                 Produtos ou categorias elegíveis
               </h2>
@@ -338,7 +326,7 @@ function CouponDetailContent({
                 {eligibleItems.map((item) => (
                   <li
                     key={item}
-                    className="rounded-lg border border-border bg-card px-3 py-1.5 text-fluid-xs text-foreground"
+                    className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-foreground"
                   >
                     {item}
                   </li>
@@ -347,48 +335,50 @@ function CouponDetailContent({
             </section>
           ) : null}
 
-          <p className="mt-8 flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-fluid-xs leading-relaxed text-muted-foreground">
-            <AlertTriangle
-              className="mt-0.5 size-3.5 shrink-0 text-gold"
-              strokeWidth={1.75}
-              aria-hidden
-            />
-            <span>{live ? CHANGE_NOTICE : DEMO_NOTICE}</span>
-          </p>
+          <div className="mt-8 space-y-3">
+            <p className="flex items-start gap-2.5 rounded-2xl bg-secondary px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
+              <AlertTriangle
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                strokeWidth={2}
+                aria-hidden
+              />
+              <span>{live ? CHANGE_NOTICE : DEMO_NOTICE}</span>
+            </p>
 
-          <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-gold/40 bg-gold/8 px-4 py-3 text-fluid-xs leading-relaxed text-foreground">
-            <Ticket className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-            <span>
-              {live ? LIVE_NOTICE : "Cupom demonstrativo — código real ainda não disponível."}
-            </span>
-          </p>
+            <p className="flex items-start gap-2.5 rounded-2xl border border-dashed border-primary/40 bg-primary/10 px-4 py-3.5 text-xs font-medium leading-relaxed text-foreground">
+              <Ticket className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
+              <span>
+                {live ? LIVE_NOTICE : "Cupom demonstrativo — código real ainda não disponível."}
+              </span>
+            </p>
+          </div>
         </div>
 
         {/* Painel do benefício e ação */}
         <aside className="min-w-0">
-          <div className="gilded-frame rounded-[18px] border border-border bg-card p-6 shadow-soft sm:p-7">
-            <p className="font-serif text-[clamp(1.75rem,1.2rem+2vw,2.5rem)] leading-[1.05] tracking-[-0.02em] text-foreground">
-              <span className="gold-text">{formatDiscountLabel(coupon)}</span>
+          <div className="sol-ticket p-6 sm:p-8">
+            <p className="text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-none tracking-[-0.04em] text-primary">
+              {formatDiscountLabel(coupon)}
             </p>
 
             <div
-              className="mt-5 flex items-center gap-2 rounded-xl border border-dashed border-gold/45 bg-gold/8 px-4 py-3"
+              className="mt-5 flex items-center gap-2 rounded-2xl border border-dashed border-border bg-secondary px-4 py-3.5"
               aria-label={
                 live
                   ? "Código não disponível no catálogo público"
                   : "Código do cupom parcialmente oculto"
               }
             >
-              <Ticket className="size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
-              <span className="truncate font-mono text-sm font-semibold tracking-[0.14em] text-foreground">
+              <Ticket className="size-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
+              <span className="truncate font-mono text-sm font-bold tracking-[0.14em] text-foreground">
                 {live ? "Código não disponível" : maskCouponCode(coupon.code)}
               </span>
-              <span className="ml-auto shrink-0 text-fluid-micro text-muted-foreground">
-                {live ? "Consulte a loja" : "Código oculto"}
+              <span className="ml-auto shrink-0 text-[0.7rem] font-semibold text-muted-foreground">
+                {live ? "Consulte a loja" : "Oculto"}
               </span>
             </div>
 
-            <dl className="mt-5 space-y-2 text-fluid-xs">
+            <dl className="mt-6 space-y-2.5 border-t border-dashed border-border pt-5 text-xs">
               <Row label="Tipo de desconto" icon={Tag}>
                 {DISCOUNT_TYPE_LABEL[coupon.discountType]}
               </Row>
@@ -419,10 +409,7 @@ function CouponDetailContent({
                 type="button"
                 disabled
                 aria-label={`${live ? "Cupom expirado" : "Exemplo expirado"}: ${coupon.title} da loja ${coupon.store}`}
-                className={cn(
-                  buttonSolid,
-                  "mt-6 w-full cursor-not-allowed bg-secondary bg-none text-muted-foreground shadow-none hover:translate-y-0 hover:shadow-none",
-                )}
+                className="sol-pill-ghost mt-6 w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground hover:border-border hover:text-muted-foreground"
               >
                 {live ? "Cupom expirado" : "Exemplo expirado"}
               </button>
@@ -431,19 +418,16 @@ function CouponDetailContent({
                 href={coupon.destinationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonSolid, "mt-6 w-full")}
+                className="sol-pill mt-6 w-full text-sm"
               >
-                <Ticket className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
                 Consultar na loja
               </a>
             ) : live ? (
               <button
                 type="button"
                 disabled
-                className={cn(
-                  buttonSolid,
-                  "mt-6 w-full cursor-not-allowed bg-secondary bg-none text-muted-foreground shadow-none",
-                )}
+                className="sol-pill-ghost mt-6 w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground"
               >
                 Link da loja indisponível
               </button>
@@ -452,14 +436,14 @@ function CouponDetailContent({
                 type="button"
                 onClick={() => onRedeem(coupon)}
                 aria-label={`Simular resgate do cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos demonstrativos`}
-                className={cn(buttonSolid, "mt-6 w-full")}
+                className="sol-pill mt-6 w-full text-sm"
               >
-                <Ticket className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
                 Simular resgate
               </button>
             )}
 
-            <p className="mt-4 text-fluid-micro leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
               {live
                 ? "O catálogo mostra as condições conferidas, mas não libera códigos nem realiza resgates."
                 : "Nenhum crédito é debitado nesta simulação e o código completo permanece oculto."}
@@ -471,21 +455,22 @@ function CouponDetailContent({
       {/* Outros cupons da mesma loja */}
       {siblingsLoading || siblings.length > 0 ? (
         <section className="mt-16 border-t border-border pt-12" aria-labelledby="mesma-loja">
-          <h2 id="mesma-loja" className="font-serif text-fluid-h3 tracking-tight text-foreground">
-            Outros cupons de {coupon.store}
-          </h2>
-          <p className="mt-2 text-fluid-sm text-muted-foreground">
-            {live
-              ? "Consulte a validade e as condições de cada benefício diretamente na loja."
-              : `Cupons demonstrativos, com custo ilustrativo de ${COUPON_REDEMPTION_COST} créditos por resgate.`}
-          </p>
+          <SolHeading
+            eyebrow={coupon.store}
+            title={<span id="mesma-loja">Outros cupons de {coupon.store}</span>}
+            description={
+              live
+                ? "Consulte a validade e as condições de cada benefício diretamente na loja."
+                : `Cupons demonstrativos, com custo ilustrativo de ${COUPON_REDEMPTION_COST} créditos por resgate.`
+            }
+          />
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {siblingsLoading
               ? Array.from({ length: 3 }).map((_, index) => (
-                  <CouponCardSkeleton key={`sibling-skeleton-${index}`} />
+                  <SolCouponCardSkeleton key={`sibling-skeleton-${index}`} />
                 ))
               : siblings.map((item) => (
-                  <CouponCard key={item.id} coupon={item} onRedeem={onRedeem} />
+                  <SolCouponCard key={item.id} coupon={item} onRedeem={onRedeem} />
                 ))}
           </div>
         </section>
@@ -508,11 +493,11 @@ function Row({
     <div className="flex items-start justify-between gap-4">
       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
         {Icon ? (
-          <Icon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+          <Icon className="size-3.5 shrink-0 text-primary" strokeWidth={2} aria-hidden />
         ) : null}
         {label}
       </dt>
-      <dd className="text-right font-medium text-foreground">{children}</dd>
+      <dd className="text-right font-semibold text-foreground">{children}</dd>
     </div>
   );
 }

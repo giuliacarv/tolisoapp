@@ -108,13 +108,11 @@ function AffiliateDisclosurePage() {
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
       intro={
-        <div className="gilded-frame flex items-start gap-4 rounded-[20px] border border-gold/30 bg-gold/5 p-6 shadow-soft">
-          <BadgePercent
-            className="mt-0.5 size-6 shrink-0 text-gold"
-            strokeWidth={1.75}
-            aria-hidden
-          />
-          <p className="text-fluid-base leading-[1.7] text-pretty text-foreground">
+        <div className="sol-card flex items-start gap-4 border border-primary/25 p-6">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <BadgePercent className="size-5" strokeWidth={2.2} aria-hidden />
+          </span>
+          <p className="text-sm leading-relaxed text-pretty text-foreground">
             As pesquisas nas lojas nesta versão não são afiliadas. Se uma relação comercial for
             ativada no futuro, ela será explicada e identificada junto aos links correspondentes.
           </p>

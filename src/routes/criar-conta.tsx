@@ -127,7 +127,7 @@ function SignUpPage() {
             {form.formState.errors.root && (
               <p
                 role="alert"
-                className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-800"
+                className="mb-5 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
               >
                 {form.formState.errors.root.message}
               </p>
@@ -135,7 +135,7 @@ function SignUpPage() {
             {form.formState.submitCount > 0 &&
               !form.formState.isValid &&
               Object.keys(form.formState.errors).some((key) => key !== "root") && (
-                <p role="alert" className="mb-5 text-sm font-medium text-red-800">
+                <p role="alert" className="mb-5 text-sm font-medium text-destructive">
                   Confira os campos indicados abaixo para continuar.
                 </p>
               )}

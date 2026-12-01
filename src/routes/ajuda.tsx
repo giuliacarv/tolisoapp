@@ -2,25 +2,13 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LifeBuoy, Mail, Search, X } from "lucide-react";
 
-import {
-  Container,
-  SectionHeading,
-  buttonOutline,
-  buttonSolid,
-  chipActive,
-  chipIdle,
-  linkGold,
-} from "@/components/home/primitives";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
+import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Input } from "@/components/ui/input";
 import { FAQ_CATEGORIES, FAQ_ENTRIES, type FaqCategory, type FaqEntry } from "@/data/faq";
 import { normalizeText } from "@/domain/products/filters";
 import { cn } from "@/lib/utils";
@@ -83,174 +71,155 @@ function HelpCenterPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
+    <SolPageShell>
+      <SolPageHero
+        eyebrow="Suporte"
+        title="Central de ajuda"
+        description="Respostas sobre o catálogo demonstrativo, buscas nas lojas e recursos que ainda não estão ativos."
+      />
 
-      <main className="pt-[var(--header-h)]">
-        <section className="noir-band">
-          <span
-            aria-hidden
-            className="halo-gradient pointer-events-none absolute inset-x-0 -top-1/2 -z-10 h-[160%] opacity-40"
+      <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">
+        <Shell>
+          <SolHeading
+            eyebrow="Perguntas frequentes"
+            title={<span id="perguntas-frequentes">Encontre sua resposta</span>}
+            description="Busque por palavra-chave ou filtre por categoria. A busca acontece localmente, sem enviar nada para servidores."
           />
-          <Container className="py-16 sm:py-20">
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.22em] text-gold">
-                <span className="h-px w-6 bg-gold" aria-hidden />
-                Suporte
-              </span>
-              <h1 className="mt-4 font-serif text-fluid-h1 leading-[1.05] tracking-[-0.025em] text-balance">
-                Central de ajuda
-              </h1>
-              <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-                Respostas sobre o catálogo demonstrativo, buscas nas lojas e recursos que ainda não
-                estão ativos.
-              </p>
+
+          {/* Busca local */}
+          <div className="sol-card mt-8 max-w-2xl rounded-full p-2">
+            <label htmlFor="faq-search" className="sr-only">
+              Buscar nas perguntas frequentes
+            </label>
+            <div className="flex items-center gap-3 rounded-full bg-secondary px-5">
+              <Search
+                className="size-5 shrink-0 text-muted-foreground"
+                strokeWidth={2}
+                aria-hidden
+              />
+              <input
+                id="faq-search"
+                type="search"
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                placeholder="Ex.: créditos, cupom, entrega"
+                maxLength={120}
+                className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+              />
             </div>
-          </Container>
-        </section>
+          </div>
 
-        <section className="section-y" aria-labelledby="perguntas-frequentes">
-          <Container>
-            <SectionHeading
-              eyebrow="Perguntas frequentes"
-              title={<span id="perguntas-frequentes">Encontre sua resposta</span>}
-              description="Busque por palavra-chave ou filtre por categoria. A busca acontece localmente, sem enviar nada para servidores."
-            />
-
-            {/* Busca local */}
-            <div className="mt-8 max-w-xl">
-              <label htmlFor="faq-search" className="sr-only">
-                Buscar nas perguntas frequentes
-              </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  strokeWidth={1.75}
-                  aria-hidden
-                />
-                <Input
-                  id="faq-search"
-                  type="search"
-                  value={term}
-                  onChange={(event) => setTerm(event.target.value)}
-                  placeholder="Ex.: créditos, cupom, entrega"
-                  maxLength={120}
-                  className="min-h-12 rounded-xl pl-11"
-                />
-              </div>
-            </div>
-
-            {/* Categorias */}
-            <div
-              className="mt-6 flex flex-wrap gap-2"
-              role="group"
-              aria-label="Filtrar por categoria"
+          {/* Categorias */}
+          <div
+            className="mt-6 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtrar por categoria"
+          >
+            <button
+              type="button"
+              onClick={() => setCategory(null)}
+              aria-pressed={category === null}
+              className={cn("sol-chip text-xs", category === null && "sol-chip-active")}
             >
+              Todas
+            </button>
+            {FAQ_CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setCategory(item)}
+                aria-pressed={category === item}
+                className={cn("sol-chip text-xs", category === item && "sol-chip-active")}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <p className="text-xs font-semibold text-muted-foreground" aria-live="polite">
+              {results.length}{" "}
+              {results.length === 1 ? "pergunta encontrada" : "perguntas encontradas"}
+            </p>
+            {hasFilters ? (
               <button
                 type="button"
-                onClick={() => setCategory(null)}
-                aria-pressed={category === null}
-                className={category === null ? chipActive : chipIdle}
+                onClick={clearFilters}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-primary transition-colors hover:underline"
               >
-                Todas
+                <X className="size-3.5" strokeWidth={2.2} aria-hidden />
+                Limpar filtros
               </button>
-              {FAQ_CATEGORIES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={category === item ? chipActive : chipIdle}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
+            ) : null}
+          </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <p className="text-fluid-xs text-muted-foreground" aria-live="polite">
-                {results.length}{" "}
-                {results.length === 1 ? "pergunta encontrada" : "perguntas encontradas"}
-              </p>
-              {hasFilters ? (
-                <button type="button" onClick={clearFilters} className={linkGold}>
-                  <X className="size-3.5" strokeWidth={2} aria-hidden />
-                  Limpar filtros
-                </button>
-              ) : null}
-            </div>
-
-            {results.length > 0 ? (
-              <Accordion
-                type="single"
-                collapsible
-                className="mt-6 rounded-[18px] border border-border bg-card px-5 shadow-soft sm:px-7"
-              >
+          {results.length > 0 ? (
+            <div className="sol-card mt-6 px-6 py-2 sm:px-8">
+              <Accordion type="single" collapsible>
                 {results.map((entry) => (
                   <AccordionItem
                     key={entry.id}
                     value={entry.id}
                     className="border-border last:border-b-0"
                   >
-                    <AccordionTrigger className="min-h-14 py-5 text-left text-fluid-sm font-semibold text-foreground hover:no-underline">
+                    <AccordionTrigger className="min-h-14 py-5 text-left text-sm font-bold text-foreground hover:no-underline">
                       <span className="pr-4">
-                        <span className="block text-fluid-micro font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
                           {entry.category}
                         </span>
                         <span className="mt-1 block">{entry.question}</span>
                       </span>
                     </AccordionTrigger>
-                    <AccordionContent className="max-w-[70ch] pb-5 text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
+                    <AccordionContent className="max-w-[70ch] pb-5 text-sm leading-relaxed text-pretty text-muted-foreground">
                       {entry.answer}
                     </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
-            ) : (
-              <div className="mt-6 rounded-[18px] border border-dashed border-border bg-secondary/50 p-8 text-center">
-                <LifeBuoy className="mx-auto size-6 text-gold" strokeWidth={1.5} aria-hidden />
-                <h3 className="mt-4 font-serif text-fluid-h3 tracking-tight text-foreground">
-                  Nenhuma resposta encontrada
-                </h3>
-                <p className="mx-auto mt-2 max-w-[46ch] text-fluid-sm leading-[1.7] text-muted-foreground">
-                  Tente outra palavra-chave ou fale com a gente pela página de contato.
-                </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button type="button" onClick={clearFilters} className={buttonOutline}>
-                    Limpar filtros
-                  </button>
-                  <Link to="/contato" className={buttonSolid}>
-                    <Mail className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                    Falar com o suporte
-                  </Link>
-                </div>
-              </div>
-            )}
-          </Container>
-        </section>
-
-        <section className="section-y pt-0">
-          <Container>
-            <div className="gilded-frame flex flex-col gap-5 rounded-[18px] border border-border bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div>
-                <h2 className="font-serif text-fluid-h3 tracking-tight text-foreground">
-                  Não encontrou o que precisava?
-                </h2>
-                <p className="mt-2 max-w-[52ch] text-fluid-sm leading-[1.7] text-muted-foreground">
-                  Envie sua dúvida pela página de contato. Nunca informe senhas ou dados de cartão.
-                </p>
-              </div>
-              <Link to="/contato" className={cn(buttonSolid, "shrink-0")}>
-                <Mail className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                Ir para contato
-              </Link>
             </div>
-          </Container>
-        </section>
-      </main>
+          ) : (
+            <div className="sol-card mt-6 p-10 text-center">
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <LifeBuoy className="size-6" strokeWidth={2} aria-hidden />
+              </span>
+              <h3 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-foreground">
+                Nenhuma resposta encontrada
+              </h3>
+              <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
+                Tente outra palavra-chave ou fale com a gente pela página de contato.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={clearFilters} className="sol-pill-ghost text-sm">
+                  Limpar filtros
+                </button>
+                <Link to="/contato" className="sol-pill text-sm">
+                  <Mail className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+                  Falar com o suporte
+                </Link>
+              </div>
+            </div>
+          )}
+        </Shell>
+      </SolSection>
 
-      <Footer />
-      <ThemeToggle />
-    </div>
+      <SolSection className="pt-0">
+        <Shell>
+          <div className="sol-band flex flex-col gap-6 rounded-[2.5rem] p-[clamp(1.75rem,4vw,3rem)] shadow-lift sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+                Não encontrou o que precisava?
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-white/85">
+                Envie sua dúvida pela página de contato. Nunca informe senhas ou dados de cartão.
+              </p>
+            </div>
+            <Link to="/contato" className="sol-pill-ink shrink-0 text-sm">
+              <Mail className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+              Ir para contato
+            </Link>
+          </div>
+        </Shell>
+      </SolSection>
+    </SolPageShell>
   );
 }

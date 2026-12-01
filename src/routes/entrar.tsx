@@ -119,7 +119,10 @@ function SignInPage() {
     >
       <Form {...form}>
         {search.authError ? (
-          <p role="alert" className="mb-5 text-sm">
+          <p
+            role="alert"
+            className="mb-5 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+          >
             O link de confirmação ou recuperação expirou ou é inválido. Solicite um novo link.
           </p>
         ) : null}
@@ -181,7 +184,7 @@ function SignInPage() {
                       onClick={() => setShowPassword((value) => !value)}
                       aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                       aria-pressed={showPassword}
-                      className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors duration-200 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-2xl text-muted-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {showPassword ? (
                         <EyeOff className="size-4" strokeWidth={1.75} aria-hidden />

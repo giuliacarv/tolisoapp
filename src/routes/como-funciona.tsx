@@ -10,16 +10,7 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  Container,
-  SectionHeading,
-  buttonOutline,
-  buttonSolid,
-} from "@/components/home/primitives";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
-import { cn } from "@/lib/utils";
+import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 
 import { SITE_URL } from "@/config/site";
 
@@ -84,147 +75,114 @@ export const Route = createFileRoute("/como-funciona")({
 
 function HowItWorksPage() {
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
-
-      <main className="pt-[var(--header-h)]">
-        <HowHero />
-        <StepsSection />
-        <AffiliateSection />
-        <ScopeSection />
-        <CtaSection />
-      </main>
-
-      <Footer />
-      <ThemeToggle />
-    </div>
+    <SolPageShell>
+      <HowHero />
+      <StepsSection />
+      <AffiliateSection />
+      <ScopeSection />
+      <CtaSection />
+    </SolPageShell>
   );
 }
 
 function HowHero() {
   return (
-    <section className="noir-band">
-      <span
-        aria-hidden
-        className="halo-gradient pointer-events-none absolute inset-x-0 -top-1/2 -z-10 h-[160%] opacity-40"
-      />
-      <Container className="py-16 sm:py-24">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center gap-2 text-fluid-micro font-semibold uppercase tracking-[0.22em] text-gold">
-            <span className="h-px w-6 bg-gold" aria-hidden />
-            Como funciona
-          </span>
-
-          <h1 className="mt-4 font-serif text-fluid-h1 leading-[1.05] tracking-[-0.025em] text-balance">
-            Economizar com clareza, do início ao fim
-          </h1>
-
-          <p className="mt-5 max-w-[58ch] text-fluid-base leading-[1.7] text-pretty text-offwhite/70">
-            Pesquise produtos, consulte as lojas diretamente e confirme as condições antes de
-            comprar.
-          </p>
-        </div>
-      </Container>
-    </section>
+    <SolPageHero
+      eyebrow="Como funciona"
+      title="Economizar com clareza, do início ao fim"
+      description="Pesquise produtos, consulte as lojas diretamente e confirme as condições antes de comprar."
+    />
   );
 }
 
 function StepsSection() {
   return (
-    <section className="section-y" aria-labelledby="etapas">
-      <Container>
-        <SectionHeading
+    <SolSection className="pt-4" aria-labelledby="etapas">
+      <Shell>
+        <SolHeading
           eyebrow="Jornada"
-          title={<span id="etapas">Cinco etapas, sem letras miúdas</span>}
+          title={<span id="etapas">Etapas simples, sem letras miúdas</span>}
           description="Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o EconomizAI organiza e o que fica sob responsabilidade da loja."
         />
 
-        <ol className="relative mt-12 space-y-6 sm:space-y-0">
-          {/* Trilho dourado contínuo que costura a numeração editorial. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-[1.6rem] top-4 hidden h-[calc(100%-2rem)] w-px bg-[image:var(--gradient-gold)] opacity-40 sm:block"
-          />
-
+        <ol className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li
               key={step.title}
-              className="relative sm:grid sm:grid-cols-[3.5rem_1fr] sm:gap-6 sm:pb-8 sm:last:pb-0"
+              className="sol-card sol-card-hover relative flex flex-col gap-4 p-7"
             >
               <span
                 aria-hidden
-                className="mb-4 grid size-13 min-h-13 min-w-13 place-items-center rounded-full border border-gold/35 bg-card font-serif text-fluid-h3 leading-none text-gold shadow-soft sm:mb-0 sm:size-14"
+                className="absolute -top-5 left-7 grid h-10 w-10 place-items-center rounded-2xl bg-ink text-sm font-extrabold text-white"
               >
                 {index + 1}
               </span>
 
-              <div className="gilded-frame min-w-0 rounded-[18px] border border-border bg-card p-6 shadow-soft sm:p-7">
-                <h3 className="font-serif text-fluid-h3 leading-tight tracking-tight text-foreground">
-                  {step.title}
-                </h3>
-                <p className="mt-2 max-w-[62ch] text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
+              <h3 className="mt-3 text-lg font-extrabold tracking-[-0.02em] text-foreground">
+                {step.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+                {step.description}
+              </p>
             </li>
           ))}
         </ol>
-      </Container>
-    </section>
+      </Shell>
+    </SolSection>
   );
 }
 
 function AffiliateSection() {
   return (
-    <section className="section-y bg-secondary/40" aria-labelledby="afiliados">
-      <Container>
+    <SolSection className="bg-secondary/60" aria-labelledby="afiliados">
+      <Shell>
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14">
-          <SectionHeading
+          <SolHeading
             eyebrow="Transparência"
             title={<span id="afiliados">Como o EconomizAI se mantém</span>}
           />
 
-          <div className="gilded-frame rounded-[18px] border border-border bg-card p-6 shadow-soft sm:p-8">
+          <div className="sol-card p-6 sm:p-8">
             <span
               aria-hidden
-              className="grid size-10 place-items-center rounded-full border border-gold/30 bg-gold/10"
+              className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"
             >
-              <Handshake className="size-4 text-gold" strokeWidth={1.75} />
+              <Handshake className="size-5" strokeWidth={2.2} />
             </span>
-            <p className="mt-4 text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
+            <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
               Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links
               de afiliado. Qualquer relação comercial futura será identificada antes do clique.
             </p>
           </div>
         </div>
-      </Container>
-    </section>
+      </Shell>
+    </SolSection>
   );
 }
 
 function ScopeSection() {
   return (
-    <section className="section-y" aria-labelledby="escopo">
-      <Container>
-        <SectionHeading
+    <SolSection aria-labelledby="escopo">
+      <Shell>
+        <SolHeading
           eyebrow="Responsabilidades"
           title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
           description="Esta versão ainda não compara preços, opera contas, debita créditos ou libera códigos de cupom."
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="gilded-frame rounded-[18px] border border-border bg-card p-6 shadow-soft sm:p-8">
-            <h3 className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+          <div className="sol-card p-6 sm:p-8">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
               O que o EconomizAI faz
             </h3>
             <ul className="mt-5 space-y-3">
               {DOES.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-fluid-sm text-foreground">
+                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
                   <span
                     aria-hidden
-                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-saving/40 bg-saving/10"
+                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-saving/15 text-saving"
                   >
-                    <Check className="size-3 text-saving" strokeWidth={2.5} />
+                    <Check className="size-3.5" strokeWidth={2.5} />
                   </span>
                   {item}
                 </li>
@@ -232,21 +190,18 @@ function ScopeSection() {
             </ul>
           </div>
 
-          <div className="rounded-[18px] border border-dashed border-border bg-secondary/60 p-6 shadow-soft sm:p-8">
-            <h3 className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+          <div className="sol-card border border-dashed border-border p-6 sm:p-8">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
               O que o EconomizAI não faz
             </h3>
             <ul className="mt-5 space-y-3">
               {DOES_NOT.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-3 text-fluid-sm text-muted-foreground"
-                >
+                <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
                   <span
                     aria-hidden
-                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-border bg-background"
+                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
                   >
-                    <X className="size-3 text-discount" strokeWidth={2.5} />
+                    <X className="size-3.5" strokeWidth={2.5} />
                   </span>
                   {item}
                 </li>
@@ -255,10 +210,10 @@ function ScopeSection() {
           </div>
         </div>
 
-        <p className="mt-6 flex items-start gap-2 text-fluid-xs leading-relaxed text-muted-foreground">
+        <p className="mt-6 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
           <ExternalLink
-            className="mt-0.5 size-3.5 shrink-0 text-gold"
-            strokeWidth={1.75}
+            className="mt-0.5 size-4 shrink-0 text-primary"
+            strokeWidth={2}
             aria-hidden
           />
           <span>
@@ -266,56 +221,46 @@ function ScopeSection() {
             site da loja.
           </span>
         </p>
-      </Container>
-    </section>
+      </Shell>
+    </SolSection>
   );
 }
 
 function CtaSection() {
   return (
-    <section className="section-y" aria-labelledby="proximos-passos">
-      <Container>
-        <div className="noir-band rounded-3xl px-6 py-12 text-offwhite shadow-float sm:px-12 sm:py-16">
-          <span
-            aria-hidden
-            className="halo-gradient pointer-events-none absolute inset-x-0 -top-1/2 -z-10 h-[140%] opacity-40"
-          />
+    <SolSection className="pt-0" aria-labelledby="proximos-passos">
+      <Shell>
+        <div className="sol-band rounded-[2.5rem] p-[clamp(1.75rem,4.5vw,3.5rem)] shadow-lift">
           <h2
             id="proximos-passos"
-            className="max-w-2xl font-serif text-fluid-h2 leading-[1.08] tracking-[-0.025em] text-balance"
+            className="max-w-2xl text-balance text-[clamp(1.9rem,5vw,3.2rem)] text-white"
           >
             Pronto para começar?
           </h2>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/ofertas" className={cn(buttonSolid)}>
-              <ShoppingBag className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+            <Link to="/ofertas" className="sol-pill-ink text-sm">
+              <ShoppingBag className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
               Explorar ofertas
             </Link>
             <Link
               to="/cupons"
-              className={cn(
-                buttonOutline,
-                "border-offwhite/25 text-offwhite hover:border-gold hover:bg-offwhite/10 hover:text-offwhite",
-              )}
+              className="inline-flex min-h-[2.875rem] items-center justify-center gap-2 rounded-full border border-white/35 bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
             >
-              <Ticket className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
               Ver cupons
             </Link>
             <Link
               to="/creditos"
-              className={cn(
-                buttonOutline,
-                "border-offwhite/25 text-offwhite hover:border-gold hover:bg-offwhite/10 hover:text-offwhite",
-              )}
+              className="inline-flex min-h-[2.875rem] items-center justify-center gap-2 rounded-full border border-white/35 bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
             >
-              <Coins className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              <Coins className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
               Entender créditos
-              <ArrowRight className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              <ArrowRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
             </Link>
           </div>
         </div>
-      </Container>
-    </section>
+      </Shell>
+    </SolSection>
   );
 }

@@ -1,21 +1,20 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
-import { CouponCard, CouponCardSkeleton, CouponDisclaimer } from "@/components/home/coupon-card";
-import { RedeemCouponModal } from "@/components/home/coupon-redeem-dialog";
 import { CouponFiltersPanel } from "@/components/coupons/coupon-filters-panel";
 import { CouponSearch } from "@/components/coupons/coupon-search";
-import { EmptyResults } from "@/components/home/empty-results";
-import { Container, SectionHeading, chipIdle, linkQuiet } from "@/components/home/primitives";
-import { Reveal } from "@/components/home/reveal";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
+import { RedeemCouponModal } from "@/components/home/coupon-redeem-dialog";
+import { Shell, SolPageHero, SolPageShell } from "@/components/home3/shell";
+import {
+  SolCouponCard,
+  SolCouponCardSkeleton,
+  SolCouponDisclaimer,
+} from "@/components/home3/sol-coupon-card";
+import { SolEmptyState } from "@/components/home3/sol-empty-state";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { COUPON_SORT_OPTIONS, type CouponSortId } from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
-import { cn } from "@/lib/utils";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon } from "@/types";
 
@@ -80,217 +79,207 @@ function CouponsPage() {
   const total = catalog.results.length;
 
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
+    <SolPageShell mainId="cupons">
+      <SolPageHero
+        eyebrow="Benefícios selecionados"
+        title="Cupons para economizar nas suas lojas favoritas"
+        description={
+          live
+            ? "Confira o status e a validade informados. O catálogo público não libera códigos nem realiza resgates; confirme tudo na loja."
+            : "Os cupons desta demonstração são fictícios e não podem ser usados. Consulte a loja para encontrar códigos e condições atuais."
+        }
+      >
+        <CouponSearch
+          value={catalog.filters.term}
+          onSearch={(term) => catalog.patch({ term })}
+          className="max-w-2xl"
+        />
+      </SolPageHero>
 
-      <main id="cupons" className="pt-[var(--header-h)]">
-        <section className="border-b border-border bg-secondary/40 py-12 sm:py-16">
-          <Container>
-            <SectionHeading
-              eyebrow="Benefícios selecionados"
-              as="h1"
-              title="Cupons para economizar nas suas lojas favoritas"
-              description={
-                live
-                  ? "Confira o status e a validade informados. O catálogo público não libera códigos nem realiza resgates; confirme tudo na loja."
-                  : "Os cupons desta demonstração são fictícios e não podem ser usados. Consulte a loja para encontrar códigos e condições atuais."
-              }
-            />
-            <CouponSearch
-              value={catalog.filters.term}
-              onSearch={(term) => catalog.patch({ term })}
-              className="mt-8 max-w-2xl"
-            />
-          </Container>
-        </section>
+      <section className="pb-[clamp(3.5rem,7vw,6rem)] pt-4">
+        <Shell>
+          <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+            <aside aria-label="Filtros de cupons" className="hidden lg:block">
+              <div className="sol-card sticky top-28 p-6">
+                <CouponFiltersPanel {...panelProps} />
+              </div>
+            </aside>
 
-        <section className="py-10 sm:py-14">
-          <Container>
-            <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
-              <aside aria-label="Filtros de cupons" className="hidden lg:block">
-                <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
-                  <CouponFiltersPanel {...panelProps} />
-                </div>
-              </aside>
+            <div className="min-w-0">
+              {/* Régua de controle: contagem, drawer mobile e ordenação. */}
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="text-sm font-semibold text-muted-foreground"
+                >
+                  {catalog.isLoading
+                    ? "Carregando cupons…"
+                    : `${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`}
+                </p>
 
-              <div className="min-w-0">
-                {/* Régua de controle: contagem, drawer mobile e ordenação. */}
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                  <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-                    {catalog.isLoading
-                      ? "Carregando cupons…"
-                      : `${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-                      <SheetTrigger asChild>
-                        <button type="button" className={cn(chipIdle, "gap-2 lg:hidden")}>
-                          <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
-                          Filtrar
-                          {catalog.activeChips.length > 0 ? (
-                            <span className="grid size-5 place-items-center rounded-full cta-surface text-[11px] font-semibold">
-                              {catalog.activeChips.length}
-                            </span>
-                          ) : null}
-                        </button>
-                      </SheetTrigger>
-                      <SheetContent
-                        side="right"
-                        className="flex w-[min(22rem,90vw)] flex-col gap-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-[var(--gutter)]"
-                      >
-                        <SheetHeader className="p-0 text-left">
-                          <SheetTitle className="font-serif text-xl tracking-tight">
-                            Filtrar cupons
-                          </SheetTitle>
-                        </SheetHeader>
-                        <CouponFiltersPanel {...panelProps} className="mt-6" />
-                        <button
-                          type="button"
-                          onClick={() => setDrawerOpen(false)}
-                          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl cta-surface px-6 text-sm font-semibold transition-opacity duration-200 hover:opacity-90"
-                        >
-                          Ver {total} {total === 1 ? "resultado" : "resultados"}
-                        </button>
-                      </SheetContent>
-                    </Sheet>
-
-                    <div className="flex items-center gap-2">
-                      <label htmlFor="ordenar-cupons" className="text-xs text-muted-foreground">
-                        Ordenar por
-                      </label>
-                      <select
-                        id="ordenar-cupons"
-                        value={catalog.sort}
-                        onChange={(event) => catalog.setSort(event.target.value as CouponSortId)}
-                        className="min-h-11 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors duration-200 hover:border-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-                      >
-                        {COUPON_SORT_OPTIONS.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Filtros ativos */}
-                {catalog.activeChips.length > 0 ? (
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <ul className="flex flex-wrap gap-2" aria-label="Filtros ativos">
-                      {catalog.activeChips.map((chip) => (
-                        <li key={chip.key}>
-                          <button
-                            type="button"
-                            onClick={chip.remove}
-                            aria-label={`Remover filtro ${chip.label}`}
-                            className={cn(chipIdle, "gap-1.5")}
-                          >
-                            {chip.label}
-                            <span aria-hidden className="text-base leading-none">
-                              ×
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    <button type="button" onClick={catalog.reset} className={linkQuiet}>
-                      Limpar filtros
-                    </button>
-                  </div>
-                ) : null}
-
-                {/* Resultados */}
-                {catalog.error ? (
-                  <div
-                    role="alert"
-                    className="mt-8 rounded-2xl border border-border bg-card p-8 text-center"
-                  >
-                    <p className="text-sm text-muted-foreground">{catalog.error}</p>
-                    <button
-                      type="button"
-                      onClick={catalog.refetch}
-                      className={cn(chipIdle, "mt-4")}
+                <div className="flex flex-wrap items-center gap-3">
+                  <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                    <SheetTrigger asChild>
+                      <button type="button" className="sol-chip gap-2 text-xs lg:hidden">
+                        <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
+                        Filtrar
+                        {catalog.activeChips.length > 0 ? (
+                          <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                            {catalog.activeChips.length}
+                          </span>
+                        ) : null}
+                      </button>
+                    </SheetTrigger>
+                    <SheetContent
+                      side="right"
+                      className="theme-solaris sol-inner-page flex w-[min(22rem,90vw)] flex-col gap-0 overflow-y-auto overscroll-contain border-l border-border bg-card p-6 text-foreground"
                     >
-                      Tentar novamente
-                    </button>
-                  </div>
-                ) : catalog.isLoading ? (
-                  <div className="mt-8 grid-fluid [--col-min:18rem]">
-                    {Array.from({ length: 6 }).map((_, index) => (
-                      <CouponCardSkeleton key={`coupon-skeleton-${index}`} />
-                    ))}
-                  </div>
-                ) : total === 0 ? (
-                  <div className="mt-8">
-                    <EmptyResults
-                      title={
-                        live
-                          ? catalog.isActive
-                            ? "Nenhum cupom corresponde a esses filtros"
-                            : "Ainda não há cupons publicados"
-                          : "Nenhum cupom encontrado"
-                      }
-                      description={
-                        live
-                          ? catalog.isActive
-                            ? "Tente buscar outra loja ou remover os filtros selecionados."
-                            : "O catálogo está conectado, mas ainda não tem cupons verificados. Os cupons publicados aparecerão aqui."
-                          : "Tente buscar outra loja ou remover os filtros selecionados."
-                      }
-                      onReset={catalog.reset}
-                      showReset={!live || catalog.isActive}
-                    />
-                    <ul
-                      aria-label="Páginas de promoções das lojas"
-                      className="mt-5 flex flex-wrap justify-center gap-2"
-                    >
-                      {RETAILER_PROMOTION_LINKS.map(({ label, url }) => (
-                        <li key={url}>
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cn(chipIdle, "inline-flex")}
-                          >
-                            {label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-3 text-center text-xs text-muted-foreground">
-                      As lojas podem exibir promoções sem cupom. Confirme preço, validade e
-                      condições diretamente nelas.
-                    </p>
-                  </div>
-                ) : (
-                  <ul className="mt-8 grid-fluid [--col-min:18rem]">
-                    {catalog.results.map((coupon, index) => (
-                      <Reveal
-                        as="li"
-                        key={coupon.id}
-                        delay={Math.min(index, 5) * 70}
-                        className="min-w-0"
+                      <SheetHeader className="p-0 text-left">
+                        <SheetTitle className="text-xl font-extrabold tracking-[-0.02em] text-foreground">
+                          Filtrar cupons
+                        </SheetTitle>
+                      </SheetHeader>
+                      <CouponFiltersPanel {...panelProps} className="mt-6" />
+                      <button
+                        type="button"
+                        onClick={() => setDrawerOpen(false)}
+                        className="sol-pill mt-8 w-full text-sm"
                       >
-                        <CouponCard coupon={coupon} onRedeem={handleRedeem} />
-                      </Reveal>
-                    ))}
-                  </ul>
-                )}
+                        Ver {total} {total === 1 ? "resultado" : "resultados"}
+                      </button>
+                    </SheetContent>
+                  </Sheet>
 
-                <div className="mt-10">
-                  <CouponDisclaimer />
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="ordenar-cupons"
+                      className="text-xs font-semibold text-muted-foreground"
+                    >
+                      Ordenar por
+                    </label>
+                    <select
+                      id="ordenar-cupons"
+                      value={catalog.sort}
+                      onChange={(event) => catalog.setSort(event.target.value as CouponSortId)}
+                      className="h-11 min-h-11 max-w-full rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-soft transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      {COUPON_SORT_OPTIONS.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Container>
-        </section>
-      </main>
 
-      <Footer />
-      <ThemeToggle />
+              {/* Filtros ativos */}
+              {catalog.activeChips.length > 0 ? (
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <ul className="flex flex-wrap gap-2" aria-label="Filtros ativos">
+                    {catalog.activeChips.map((chip) => (
+                      <li key={chip.key}>
+                        <button
+                          type="button"
+                          onClick={chip.remove}
+                          aria-label={`Remover filtro ${chip.label}`}
+                          className="sol-chip sol-chip-active gap-1.5 text-xs"
+                        >
+                          {chip.label}
+                          <span aria-hidden className="text-base leading-none">
+                            ×
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={catalog.reset}
+                    className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold text-primary transition-colors hover:underline"
+                  >
+                    Limpar filtros
+                  </button>
+                </div>
+              ) : null}
+
+              {/* Resultados */}
+              {catalog.error ? (
+                <div role="alert" className="sol-card mt-8 p-8 text-center">
+                  <p className="text-sm font-semibold text-foreground">{catalog.error}</p>
+                  <button type="button" onClick={catalog.refetch} className="sol-pill mt-4 text-sm">
+                    Tentar novamente
+                  </button>
+                </div>
+              ) : catalog.isLoading ? (
+                <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <SolCouponCardSkeleton key={`coupon-skeleton-${index}`} />
+                  ))}
+                </div>
+              ) : total === 0 ? (
+                <div className="mt-8">
+                  <SolEmptyState
+                    title={
+                      live
+                        ? catalog.isActive
+                          ? "Nenhum cupom corresponde a esses filtros"
+                          : "Ainda não há cupons publicados"
+                        : "Nenhum cupom encontrado"
+                    }
+                    description={
+                      live
+                        ? catalog.isActive
+                          ? "Tente buscar outra loja ou remover os filtros selecionados."
+                          : "O catálogo está conectado, mas ainda não tem cupons verificados. Os cupons publicados aparecerão aqui."
+                        : "Tente buscar outra loja ou remover os filtros selecionados."
+                    }
+                    onReset={catalog.reset}
+                    showReset={!live || catalog.isActive}
+                  />
+                  <ul
+                    aria-label="Páginas de promoções das lojas"
+                    className="mt-5 flex flex-wrap justify-center gap-3"
+                  >
+                    {RETAILER_PROMOTION_LINKS.map(({ label, url }) => (
+                      <li key={url}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sol-pill-ghost text-sm"
+                        >
+                          {label}
+                          <ArrowUpRight className="size-4" aria-hidden />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-center text-xs text-muted-foreground">
+                    As lojas podem exibir promoções sem cupom. Confirme preço, validade e condições
+                    diretamente nelas.
+                  </p>
+                </div>
+              ) : (
+                <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+                  {catalog.results.map((coupon) => (
+                    <li key={coupon.id} className="min-w-0">
+                      <SolCouponCard coupon={coupon} onRedeem={handleRedeem} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-10">
+                <SolCouponDisclaimer />
+              </div>
+            </div>
+          </div>
+        </Shell>
+      </section>
+
       <RedeemCouponModal coupon={selected} open={modalOpen} onOpenChange={setModalOpen} />
-    </div>
+    </SolPageShell>
   );
 }

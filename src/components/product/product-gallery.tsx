@@ -28,29 +28,31 @@ export function ProductGallery({ image, gallery, name, discountPercentage }: Pro
   const active = images[activeIndex] ?? image;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-border bg-secondary">
-        {/* LCP da página de detalhe: carrega com prioridade alta e dimensões
-            intrínsecas declaradas, para o container reservar altura antes do
-            byte da imagem chegar (CLS = 0). O `sizes` informa ao navegador que
-            a arte ocupa a viewport inteira no mobile e ~55% dela no desktop. */}
-        <img
-          src={active}
-          alt={`Foto ilustrativa: ${name}`}
-          width={1200}
-          height={900}
-          sizes="(min-width: 1024px) 55vw, 100vw"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="h-full w-full object-cover object-center"
-        />
+    <div className="flex flex-col gap-4">
+      <div className="sol-card p-3">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.5rem] bg-secondary">
+          {/* LCP da página de detalhe: carrega com prioridade alta e dimensões
+              intrínsecas declaradas, para o container reservar altura antes do
+              byte da imagem chegar (CLS = 0). O `sizes` informa ao navegador que
+              a arte ocupa a viewport inteira no mobile e ~55% dela no desktop. */}
+          <img
+            src={active}
+            alt={`Foto ilustrativa: ${name}`}
+            width={1200}
+            height={900}
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
 
-        {discountPercentage > 0 ? (
-          <span className="absolute left-4 top-4 rounded-lg bg-discount px-2.5 py-1 text-xs font-bold text-offwhite">
-            -{discountPercentage}%
-          </span>
-        ) : null}
+          {discountPercentage > 0 ? (
+            <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-soft">
+              -{discountPercentage}%
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {images.length > 1 ? (
@@ -63,8 +65,10 @@ export function ProductGallery({ image, gallery, name, discountPercentage }: Pro
                 aria-label={`Ver imagem ${index + 1} de ${images.length}`}
                 aria-pressed={index === activeIndex}
                 className={cn(
-                  "size-20 overflow-hidden rounded-xl border bg-secondary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  index === activeIndex ? "border-gold" : "border-border hover:border-gold/40",
+                  "size-20 overflow-hidden rounded-2xl border-2 bg-card p-1 shadow-soft transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  index === activeIndex
+                    ? "border-primary"
+                    : "border-transparent hover:border-primary/40",
                 )}
               >
                 <img
@@ -75,7 +79,7 @@ export function ProductGallery({ image, gallery, name, discountPercentage }: Pro
                   decoding="async"
                   width={160}
                   height={160}
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full rounded-xl object-cover object-center"
                 />
               </button>
             </li>

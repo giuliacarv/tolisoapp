@@ -18,7 +18,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 import { SITE_URL } from "@/config/site";
 import { recoverPassword } from "@/services/account-service";
@@ -160,11 +159,7 @@ function RecoverPasswordPage() {
               )}
             />
 
-            <button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className={cn(authButton, "w-full border border-gold/30")}
-            >
+            <button type="submit" disabled={form.formState.isSubmitting} className={authButton}>
               <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
               {form.formState.isSubmitting ? "Enviando…" : "Enviar instruções"}
             </button>

@@ -4,7 +4,7 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { getAccount, updatePassword } from "@/services/account-service";
 import { passwordSchema } from "@/domain/account";
-import { AuthShell, authInput, authButton } from "@/components/auth/auth-shell";
+import { AuthShell, authInput, authButton, authLink } from "@/components/auth/auth-shell";
 import { useHydrated } from "@/hooks/use-hydrated";
 
 export const Route = createFileRoute("/redefinir-senha")({
@@ -33,7 +33,11 @@ function ResetPasswordPage() {
       eyebrow="Segurança"
       title="Escolha uma nova senha"
       description="Use pelo menos 8 caracteres e uma senha exclusiva."
-      footer={<Link to="/minha-conta">Voltar para minha conta</Link>}
+      footer={
+        <Link to="/minha-conta" className={authLink}>
+          Voltar para minha conta
+        </Link>
+      }
     >
       <form
         method="post"

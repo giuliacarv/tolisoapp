@@ -3,7 +3,9 @@ import { useAccount } from "@/hooks/use-account";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-import { Container } from "@/components/home/primitives";
+import { Shell } from "@/components/home3/shell";
+import { SolFooter } from "@/components/home3/sol-footer";
+import { SolHeader } from "@/components/home3/sol-header";
 import { cn } from "@/lib/utils";
 
 export interface AuthShellProps {
@@ -24,70 +26,94 @@ export interface AuthShellProps {
  * Usa o tema Solaris da home. Os formulários enviam as operações de conta
  * para funções de servidor; esta moldura apresenta a disponibilidade da conexão.
  */
-export function AuthShell({ title, description, children, footer, className }: AuthShellProps) {
+export function AuthShell({
+  eyebrow,
+  title,
+  description,
+  children,
+  footer,
+  className,
+}: AuthShellProps) {
   const account = useAccount();
 
   return (
-    <div className="theme-solaris auth-page min-h-dvh bg-background text-foreground">
-      <Container className="flex min-h-dvh flex-col py-6 sm:py-10">
-        <div className="mx-auto w-full max-w-[30rem]">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
-            Voltar ao início
-          </Link>
+    <div className="theme-solaris auth-page flex min-h-dvh flex-col bg-background text-foreground">
+      <a
+        href="#sol-conteudo"
+        className="sr-only rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100]"
+      >
+        Pular para o conteúdo principal
+      </a>
 
-          <div className="mt-5 sm:mt-7">
-            <h1 className="text-3xl leading-tight tracking-tight text-balance text-foreground sm:text-4xl">
-              {title}
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
-              {description}
+      <SolHeader />
+
+      <main id="sol-conteudo" tabIndex={-1} className="flex flex-1 flex-col py-8 sm:py-12">
+        <Shell>
+          <div className="mx-auto w-full max-w-[32rem]">
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <ArrowLeft className="size-4" strokeWidth={2.2} aria-hidden />
+              Voltar ao início
+            </Link>
+
+            <div className="mt-4 sm:mt-6">
+              {eyebrow ? (
+                <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+                  {eyebrow}
+                </span>
+              ) : null}
+              <h1 className="mt-3 text-3xl leading-tight tracking-tight text-balance text-foreground sm:text-4xl">
+                {title}
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
+                {description}
+              </p>
+            </div>
+
+            <div className={cn("sol-card mt-6 border border-border p-6 sm:p-8", className)}>
+              {!account.isPending && (!account.data?.configured || account.isError) ? (
+                <div
+                  role="alert"
+                  className="mb-6 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-left"
+                >
+                  <p className="text-sm font-bold text-foreground">
+                    Conexão de contas indisponível.
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    Não foi possível conectar ao serviço de contas. Confira sua conexão e tente
+                    novamente.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => account.refetch()}
+                    className="mt-2 min-h-11 text-sm font-semibold text-primary underline"
+                  >
+                    Tentar conectar novamente
+                  </button>
+                </div>
+              ) : null}
+              {children}
+            </div>
+
+            {footer ? (
+              <div className="mt-5 text-center text-sm text-muted-foreground">{footer}</div>
+            ) : null}
+
+            <p className="mt-4 flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-muted-foreground">
+              <ShieldCheck
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                strokeWidth={2}
+                aria-hidden
+              />
+              <span>Use uma senha exclusiva para sua conta EconomizAI.</span>
             </p>
           </div>
+        </Shell>
+      </main>
 
-          <div
-            className={cn(
-              "mt-6 rounded-[1rem] border border-border bg-card p-5 shadow-soft sm:p-7",
-              className,
-            )}
-          >
-            {!account.isPending && (!account.data?.configured || account.isError) ? (
-              <div
-                role="alert"
-                className="mb-6 rounded-xl border border-destructive/25 bg-destructive/5 p-4 text-left"
-              >
-                <p className="text-sm font-semibold text-foreground">
-                  Conexão de contas indisponível.
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Não foi possível conectar ao serviço de contas. Confira sua conexão e tente
-                  novamente.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => account.refetch()}
-                  className="mt-2 min-h-11 text-sm font-semibold underline"
-                >
-                  Tentar conectar novamente
-                </button>
-              </div>
-            ) : null}
-            {children}
-          </div>
-
-          {footer ? (
-            <div className="mt-4 text-center text-sm text-muted-foreground">{footer}</div>
-          ) : null}
-
-          <p className="mt-4 flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-muted-foreground">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
-            <span>Use uma senha exclusiva para sua conta EconomizAI.</span>
-          </p>
-        </div>
-      </Container>
+      <SolFooter />
     </div>
   );
 }
@@ -104,7 +130,7 @@ export const authLink =
 
 /** Campos opacos e legíveis, sem herdar transparência dos temas alternativos. */
 export const authInput =
-  "h-12 min-h-12 rounded-[0.625rem] border-input bg-card text-base text-foreground placeholder:text-muted-foreground shadow-none transition-[border-color,box-shadow] md:text-base focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive";
+  "h-12 min-h-12 rounded-2xl border-input bg-card text-base text-foreground placeholder:text-muted-foreground shadow-none transition-[border-color,box-shadow] md:text-base focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive";
 
 export const authButton =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[0.625rem] bg-[var(--sol-strong)] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[var(--navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--sol-strong)] px-6 py-3 text-base font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-[var(--navy)] hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";

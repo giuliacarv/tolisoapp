@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -10,16 +10,12 @@ import {
   Store as StoreIcon,
 } from "lucide-react";
 
-import { Container } from "@/components/home/primitives";
-import { buttonSolid } from "@/components/home/primitives";
-import { ProductGrid } from "@/components/home/product-grid";
 import { ProductModals } from "@/components/home/product-modals";
-import { Footer } from "@/components/home/site-footer";
-import { Header } from "@/components/home/site-header";
-import { ThemeToggle } from "@/components/home/theme-toggle";
+import { Shell, SolHeading, SolPageShell } from "@/components/home3/shell";
+import { SolProductGrid } from "@/components/home3/sol-product-grid";
+import { FavoriteButton } from "@/components/product/favorite-button";
 import { ProductDetailSkeleton, ProductNotFound } from "@/components/product/product-detail-states";
 import { ProductGallery } from "@/components/product/product-gallery";
-import { FavoriteButton } from "@/components/product/favorite-button";
 import { ProductShare } from "@/components/product/product-share";
 import {
   calculateSavings,
@@ -31,7 +27,6 @@ import { useProductModals } from "@/hooks/use-product-modals";
 import { useRegisterRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { getProductRetailerLink } from "@/lib/catalog-links";
 import { formatBRL, formatCreditsLabel, formatDateBR } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { productQueries } from "@/services";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Product } from "@/types";
@@ -82,17 +77,12 @@ export const Route = createFileRoute("/ofertas/$slug")({
   ),
 });
 
-/** Moldura comum (header/footer) usada também pelos estados de erro. */
+/** Moldura comum Solaris usada também pelos estados de erro. */
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-background">
-      <Header />
-      <main className="pt-[var(--header-h)]">
-        <Container className="py-12 sm:py-16">{children}</Container>
-      </main>
-      <Footer />
-      <ThemeToggle />
-    </div>
+    <SolPageShell>
+      <Shell className="py-[clamp(2rem,5vw,4rem)]">{children}</Shell>
+    </SolPageShell>
   );
 }
 
@@ -120,9 +110,9 @@ function ProductDetailPage() {
   if (product.error) {
     return (
       <PageShell>
-        <div role="alert" className="mx-auto max-w-md text-center">
-          <p className="text-fluid-sm text-muted-foreground">{product.error}</p>
-          <button type="button" onClick={product.refetch} className={cn(buttonSolid, "mt-6")}>
+        <div role="alert" className="sol-card mx-auto max-w-md p-8 text-center">
+          <p className="text-sm font-semibold text-foreground">{product.error}</p>
+          <button type="button" onClick={product.refetch} className="sol-pill mt-6 text-sm">
             Tentar novamente
           </button>
         </div>
@@ -175,15 +165,12 @@ function ProductDetailContent({
   return (
     <>
       {/* Navegação de retorno — nunca deixa o usuário sem saída. */}
-      <Link
-        to="/ofertas"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-fluid-xs font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-      >
-        <ArrowLeft className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+      <Link to="/ofertas" className="sol-pill-ghost text-sm">
+        <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         Voltar para as ofertas
       </Link>
 
-      <article className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <article className="mt-7 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
         <ProductGallery
           image={product.image}
           gallery={product.gallery}
@@ -191,30 +178,27 @@ function ProductDetailContent({
           discountPercentage={product.discountPercentage}
         />
 
-        <div className="min-w-0">
+        <div className="sol-card min-w-0 p-6 sm:p-8">
           {/* Categoria, loja e verificação */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary">
               {product.category}
             </span>
-            <span aria-hidden className="text-muted-foreground/40">
-              •
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-fluid-xs font-medium text-foreground">
-              <StoreIcon className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
+              <StoreIcon className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
               {product.store}
             </span>
             {!live ? (
-              <span className="rounded-lg border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-muted-foreground">
+              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
                 Produto demonstrativo
               </span>
             ) : product.verified && !unavailableReason ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-saving/40 bg-saving/10 px-2.5 py-1 text-fluid-micro font-semibold text-saving">
-                <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
+                <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
                 Oferta verificada
               </span>
             ) : (
-              <span className="rounded-lg border border-border bg-secondary px-2.5 py-1 text-fluid-micro font-semibold text-muted-foreground">
+              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
                 {unavailableReason === "expired"
                   ? "Oferta expirada"
                   : unavailableReason === "unavailable"
@@ -224,33 +208,33 @@ function ProductDetailContent({
             )}
           </div>
 
-          <h1 className="mt-3 font-serif text-fluid-h2 leading-[1.1] tracking-[-0.02em] text-balance text-foreground">
+          <h1 className="mt-4 text-[clamp(1.65rem,4vw,2.5rem)] text-balance text-foreground">
             {product.name}
           </h1>
 
           {/* Bloco de preço */}
-          <dl className="mt-6 rounded-2xl border border-border bg-secondary/50 p-5">
+          <dl className="mt-6 rounded-[1.5rem] bg-secondary p-5">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <dt className="sr-only">Preço atual</dt>
-              <dd className="font-serif text-fluid-h2 leading-none text-foreground">
+              <dd className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-none tracking-[-0.04em] text-foreground">
                 {formatBRL(product.currentPrice)}
               </dd>
               <dt className="sr-only">Preço anterior</dt>
-              <dd className="text-fluid-sm text-muted-foreground line-through">
+              <dd className="text-sm text-muted-foreground line-through">
                 {formatBRL(product.originalPrice)}
               </dd>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-discount px-2.5 py-1 text-xs font-bold text-offwhite">
+              <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
                 -{product.discountPercentage}%
               </span>
-              <span className="rounded-lg border border-saving/40 bg-saving/10 px-2.5 py-1 text-xs font-semibold text-saving">
+              <span className="rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
                 Economia de {formatBRL(savings)}
               </span>
               {!live ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
-                  <Coins className="size-3.5 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-foreground shadow-soft">
+                  <Coins className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
                   {formatCreditsLabel(product.creditsRequired)}
                 </span>
               ) : null}
@@ -265,7 +249,7 @@ function ProductDetailContent({
                   href={retailerLink.href}
                   target="_blank"
                   rel={retailerLink.rel}
-                  className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}
+                  className="sol-pill w-full text-sm sm:w-auto sm:min-w-64"
                 >
                   {retailerLink.isAffiliate
                     ? "Abrir oferta na loja (link comissionado)"
@@ -276,7 +260,7 @@ function ProductDetailContent({
                 <button
                   type="button"
                   disabled
-                  className={cn(buttonSolid, "w-full cursor-not-allowed sm:w-auto sm:min-w-64")}
+                  className="sol-pill-ghost w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground sm:w-auto sm:min-w-64"
                 >
                   {unavailableReason
                     ? formatUnavailableLabel(unavailableReason)
@@ -287,7 +271,7 @@ function ProductDetailContent({
                   type="button"
                   onClick={() => modals.openRedeem(product)}
                   disabled={unavailableReason !== null}
-                  className={cn(buttonSolid, "w-full sm:w-auto sm:min-w-64")}
+                  className="sol-pill w-full text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-64"
                 >
                   {unavailableReason
                     ? formatUnavailableLabel(unavailableReason)
@@ -299,42 +283,45 @@ function ProductDetailContent({
                 productId={product.id}
                 productName={product.name}
                 variant="label"
-                className="w-full justify-center rounded-xl sm:w-auto"
+                className="w-full justify-center sm:w-auto"
               />
             </div>
 
             <ProductShare title={product.name} text={`${product.name} — ${product.store}`} />
           </div>
 
-          <p className="mt-6 flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-fluid-xs leading-relaxed text-muted-foreground">
+          <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-secondary px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
             <ExternalLink
-              className="mt-0.5 size-3.5 shrink-0 text-gold"
-              strokeWidth={1.75}
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              strokeWidth={2}
               aria-hidden
             />
             <span>{EXTERNAL_NOTICE}</span>
           </p>
 
           {/* Descrição e características */}
-          <section className="mt-8" aria-labelledby="sobre-a-oferta">
+          <section className="mt-8 border-t border-border pt-6" aria-labelledby="sobre-a-oferta">
             <h2
               id="sobre-a-oferta"
-              className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground"
+              className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
             >
               Sobre a oferta
             </h2>
-            <p className="mt-3 text-fluid-sm leading-[1.7] text-pretty text-muted-foreground">
+            <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
               {product.description}
             </p>
 
             {highlights.length > 0 ? (
-              <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
                 {highlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2 text-fluid-xs leading-relaxed text-foreground"
+                    className="flex items-start gap-2 text-xs font-medium leading-relaxed text-foreground"
                   >
-                    <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-gold" />
+                    <span
+                      aria-hidden
+                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
+                    />
                     {item}
                   </li>
                 ))}
@@ -343,47 +330,48 @@ function ProductDetailContent({
           </section>
 
           {/* Condições e datas */}
-          <section className="mt-8" aria-labelledby="condicoes-da-oferta">
+          <section
+            className="mt-8 border-t border-border pt-6"
+            aria-labelledby="condicoes-da-oferta"
+          >
             <h2
               id="condicoes-da-oferta"
-              className="text-fluid-micro font-semibold uppercase tracking-[0.24em] text-muted-foreground"
+              className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
             >
               Condições
             </h2>
-            <p className="mt-3 text-fluid-xs leading-[1.7] text-muted-foreground">
-              {product.terms}
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{product.terms}</p>
 
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <dt className="inline-flex items-center gap-1.5 text-fluid-micro uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="rounded-2xl bg-secondary px-4 py-3.5">
+                <dt className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                   <RefreshCcw
-                    className="size-3.5 shrink-0 text-gold"
-                    strokeWidth={1.75}
+                    className="size-3.5 shrink-0 text-primary"
+                    strokeWidth={2}
                     aria-hidden
                   />
                   Última atualização
                 </dt>
-                <dd className="mt-1.5 text-fluid-sm font-semibold text-foreground">
+                <dd className="mt-1.5 text-sm font-bold text-foreground">
                   {formatDateBR(product.updatedAt ?? product.publishedAt)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-3">
-                <dt className="inline-flex items-center gap-1.5 text-fluid-micro uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="rounded-2xl bg-secondary px-4 py-3.5">
+                <dt className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                   <CalendarClock
-                    className="size-3.5 shrink-0 text-gold"
-                    strokeWidth={1.75}
+                    className="size-3.5 shrink-0 text-primary"
+                    strokeWidth={2}
                     aria-hidden
                   />
                   Validade da oferta
                 </dt>
-                <dd className="mt-1.5 text-fluid-sm font-semibold text-foreground">
+                <dd className="mt-1.5 text-sm font-bold text-foreground">
                   {formatDateBR(product.expiresAt)}
                 </dd>
               </div>
             </dl>
 
-            <p className="mt-4 text-fluid-micro text-muted-foreground">
+            <p className="mt-4 text-xs text-muted-foreground">
               {live
                 ? "Preço da última verificação. Confirme a disponibilidade e o valor final na loja."
                 : "Produto, preço e desconto demonstrativos nesta versão inicial."}
@@ -395,21 +383,19 @@ function ProductDetailContent({
       {/* Produtos relacionados */}
       {relatedLoading || related.length > 0 ? (
         <section className="mt-16 border-t border-border pt-12" aria-labelledby="relacionados">
-          <h2 id="relacionados" className="font-serif text-fluid-h3 tracking-tight text-foreground">
-            Ofertas relacionadas
-          </h2>
-          <p className="mt-2 text-fluid-sm text-muted-foreground">
-            Outras oportunidades em {product.category}.
-          </p>
+          <SolHeading
+            eyebrow="Veja também"
+            title={<span id="relacionados">Ofertas relacionadas</span>}
+            description={`Outras oportunidades em ${product.category}.`}
+          />
           <div className="mt-8">
-            <ProductGrid
+            <SolProductGrid
               products={related}
               onRedeem={modals.openRedeem}
               onSelect={modals.openDetails}
               isLoading={relatedLoading}
               skeletonCount={4}
-              // Grade fixa: com 1 ou 2 relacionados o auto-fit esticaria os cards.
-              className="!grid-cols-1 sm:!grid-cols-2 lg:!grid-cols-4"
+              className="sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4"
             />
           </div>
         </section>

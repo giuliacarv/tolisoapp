@@ -13,8 +13,7 @@ import {
 import { accountKeys, useSavedItems } from "@/hooks/use-account";
 import { productQueries } from "@/services/queries";
 import { GUEST_FAVORITES_KEY, readStringList } from "@/lib/local-preferences";
-import { SolHeader } from "@/components/home3/sol-header";
-import { SolFooter } from "@/components/home3/sol-footer";
+import { Shell, SolPageShell } from "@/components/home3/shell";
 import type { Product } from "@/types";
 
 export const Route = createFileRoute("/minha-conta")({
@@ -75,28 +74,44 @@ function AccountPage() {
   const byId = new Map((products.data ?? []).map((product) => [product.id, product]));
   if (account.isPending)
     return (
-      <p role="status" className="p-8">
-        Verificando sua sessão…
-      </p>
+      <SolPageShell>
+        <Shell className="py-12">
+          <p role="status" className="sol-card p-8 text-sm font-semibold text-muted-foreground">
+            Verificando sua sessão…
+          </p>
+        </Shell>
+      </SolPageShell>
     );
-  if (account.error) return <Retry error={account.error} retry={() => void account.refetch()} />;
+  if (account.error)
+    return (
+      <SolPageShell>
+        <Shell className="py-12">
+          <Retry error={account.error} retry={() => void account.refetch()} />
+        </Shell>
+      </SolPageShell>
+    );
   if (!user)
     return (
-      <div className="p-8">
-        <p>Sua sessão terminou.</p>
-        <a href="/entrar" className="sol-pill mt-4">
-          Entrar novamente
-        </a>
-      </div>
+      <SolPageShell>
+        <Shell className="py-12">
+          <div className="sol-card max-w-md p-8">
+            <p className="text-base font-bold text-foreground">Sua sessão terminou.</p>
+            <a href="/entrar" className="sol-pill mt-4 text-sm">
+              Entrar novamente
+            </a>
+          </div>
+        </Shell>
+      </SolPageShell>
     );
   return (
-    <div className="theme-solaris min-h-dvh bg-background text-foreground">
-      <SolHeader />
-      <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10 sm:px-6 sm:py-16">
+    <SolPageShell>
+      <Shell className="max-w-6xl space-y-8 py-10 sm:py-16">
         <header className="flex flex-wrap items-start justify-between gap-5">
           <div>
-            <p className="text-sm font-bold text-primary">Seu espaço</p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Minha conta</h1>
+            <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+              Seu espaço
+            </span>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Minha conta</h1>
             <p className="mt-3 text-muted-foreground">
               Seu perfil, favoritos e últimos produtos vistos.
             </p>
@@ -104,7 +119,7 @@ function AccountPage() {
           <button
             type="button"
             disabled={mutation.isPending}
-            className="sol-pill-ghost"
+            className="sol-pill-ghost text-sm"
             onClick={() => mutation.mutate({ kind: "logout" })}
           >
             Sair da conta
@@ -143,7 +158,7 @@ function AccountPage() {
                 </h2>
                 <button
                   disabled={mutation.isPending || !saved.data?.favorites.length}
-                  className="sol-pill-ghost"
+                  className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "favorites" })}
                 >
                   Limpar favoritos
@@ -154,7 +169,7 @@ function AccountPage() {
                 abaixo traz apenas produtos públicos válidos salvos neste navegador.
               </p>
               <button
-                className="sol-pill-ghost mt-4"
+                className="sol-pill-ghost mt-4 text-sm"
                 disabled={mutation.isPending}
                 onClick={() => mutation.mutate({ kind: "import" })}
               >
@@ -175,7 +190,7 @@ function AccountPage() {
                 </h2>
                 <button
                   disabled={mutation.isPending || !saved.data?.recent.length}
-                  className="sol-pill-ghost"
+                  className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "recent" })}
                 >
                   Limpar histórico
@@ -194,9 +209,8 @@ function AccountPage() {
             </section>
           </>
         )}
-      </main>
-      <SolFooter />
-    </div>
+      </Shell>
+    </SolPageShell>
   );
 }
 

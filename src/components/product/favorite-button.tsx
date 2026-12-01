@@ -42,7 +42,7 @@ export function FavoriteButton({
       aria-label={label}
       title={label}
       className={cn(
-        "touch-target relative z-10 inline-flex items-center justify-center gap-2 rounded-full border transition-[color,background-color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "touch-target relative z-10 inline-flex items-center justify-center gap-2 rounded-full border transition-[color,background-color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         variant === "icon"
           ? "h-11 w-11 border-border bg-card/90 backdrop-blur hover:-translate-y-0.5"
           : "border-border bg-card px-5 py-3 text-sm font-semibold hover:-translate-y-0.5",
