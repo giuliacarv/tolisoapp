@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import {
   CREDIT_OPTIONS,
   MIN_DISCOUNT_OPTIONS,
@@ -7,6 +9,7 @@ import {
 import type { FacetOption } from "@/hooks/use-catalog";
 import { CheckRow, FacetGroup } from "@/components/ui/facet-group";
 import { cn } from "@/lib/utils";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 export interface CatalogFiltersPanelProps {
   filters: CatalogFilters;
@@ -37,6 +40,9 @@ export function CatalogFiltersPanel({
   isActive,
   className,
 }: CatalogFiltersPanelProps) {
+  const minDiscountId = useId();
+  const live = hasLiveCatalog();
+
   return (
     <div className={cn("flex flex-col gap-7", className)}>
       <div className="flex items-center justify-between gap-3">
@@ -91,23 +97,25 @@ export function CatalogFiltersPanel({
         ))}
       </FacetGroup>
 
-      <FacetGroup title="Créditos">
-        {CREDIT_OPTIONS.map((option) => (
-          <CheckRow
-            key={option.id}
-            label={option.label}
-            checked={filters.credits.includes(option.id)}
-            onToggle={() => onToggle("credits", option.id)}
-          />
-        ))}
-      </FacetGroup>
+      {!live ? (
+        <FacetGroup title="Créditos">
+          {CREDIT_OPTIONS.map((option) => (
+            <CheckRow
+              key={option.id}
+              label={option.label}
+              checked={filters.credits.includes(option.id)}
+              onToggle={() => onToggle("credits", option.id)}
+            />
+          ))}
+        </FacetGroup>
+      ) : null}
 
       <FacetGroup title="Desconto mínimo">
-        <label htmlFor="desconto-minimo" className="sr-only">
+        <label htmlFor={minDiscountId} className="sr-only">
           Percentual mínimo de desconto
         </label>
         <select
-          id="desconto-minimo"
+          id={minDiscountId}
           value={filters.minDiscount}
           onChange={(event) => onPatch({ minDiscount: Number(event.target.value) })}
           className="h-11 min-h-11 rounded-2xl border border-border bg-secondary px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"

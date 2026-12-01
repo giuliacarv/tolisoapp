@@ -130,7 +130,10 @@ function SignInPage() {
           {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
           <noscript>Ative o JavaScript para entrar com segurança.</noscript>
           {form.formState.errors.root?.message ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+            >
               {form.formState.errors.root.message}
             </p>
           ) : null}

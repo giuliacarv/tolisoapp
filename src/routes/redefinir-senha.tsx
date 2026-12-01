@@ -1,11 +1,13 @@
 import { accountErrorMessage } from "@/lib/account-feedback";
 import { useState } from "react";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { getAccount, updatePassword } from "@/services/account-service";
 import { passwordSchema } from "@/domain/account";
 import { AuthShell, authInput, authButton, authLink } from "@/components/auth/auth-shell";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
@@ -22,6 +24,7 @@ function ResetPasswordPage() {
   const hydrated = useHydrated();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<{
     password?: string;
@@ -76,36 +79,64 @@ function ResetPasswordPage() {
         {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
         <noscript>Ative o JavaScript para alterar sua senha com segurança.</noscript>
         {errors.request ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+          >
             {errors.request}
           </p>
         ) : null}
         <fieldset disabled={!hydrated || pending} className="min-w-0 space-y-5">
-          <label className="block text-sm font-semibold">
-            Nova senha
+          <div>
+            <label htmlFor="new-password" className="block text-sm font-semibold text-foreground">
+              Nova senha
+            </label>
+            <div className="relative mt-2">
+              <input
+                id="new-password"
+                required
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? "new-password-error" : undefined}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className={cn(authInput, "w-full border px-3 pr-12")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-2xl text-muted-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" strokeWidth={1.75} aria-hidden />
+                ) : (
+                  <Eye className="size-4" strokeWidth={1.75} aria-hidden />
+                )}
+              </button>
+            </div>
+            {errors.password ? (
+              <p id="new-password-error" role="alert" className="mt-2 text-sm text-destructive">
+                {errors.password}
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor="confirm-new-password"
+              className="block text-sm font-semibold text-foreground"
+            >
+              Confirmar nova senha
+            </label>
             <input
+              id="confirm-new-password"
               required
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              maxLength={128}
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "new-password-error" : undefined}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={`${authInput} mt-2 w-full px-3`}
-            />
-          </label>
-          {errors.password ? (
-            <p id="new-password-error" role="alert" className="text-sm text-destructive">
-              {errors.password}
-            </p>
-          ) : null}
-          <label className="block text-sm font-semibold">
-            Confirmar nova senha
-            <input
-              required
-              type="password"
+              type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               minLength={8}
               maxLength={128}
@@ -113,15 +144,16 @@ function ResetPasswordPage() {
               aria-describedby={errors.confirmation ? "confirmation-error" : undefined}
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
-              className={`${authInput} mt-2 w-full px-3`}
+              className={cn(authInput, "mt-2 w-full border px-3")}
             />
-          </label>
-          {errors.confirmation ? (
-            <p id="confirmation-error" role="alert" className="text-sm text-destructive">
-              {errors.confirmation}
-            </p>
-          ) : null}
-          <button disabled={pending} className={`${authButton} w-full`} type="submit">
+            {errors.confirmation ? (
+              <p id="confirmation-error" role="alert" className="mt-2 text-sm text-destructive">
+                {errors.confirmation}
+              </p>
+            ) : null}
+          </div>
+
+          <button disabled={pending} className={authButton} type="submit">
             {pending ? "Salvando…" : "Salvar nova senha"}
           </button>
         </fieldset>

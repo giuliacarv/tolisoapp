@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AccountLink } from "@/components/auth/account-link";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -9,23 +9,36 @@ import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { label: "Ofertas", href: "#sol-ofertas", to: "/ofertas" },
-  { label: "Cupons", href: "#sol-cupons", to: "/cupons" },
-  { label: "Categorias", href: "#sol-categorias", to: null },
-  { label: "Como funciona", href: "#sol-como-funciona", to: "/como-funciona" },
+  { label: "Ofertas", href: "#sol-ofertas", hash: "sol-ofertas", to: "/ofertas" },
+  { label: "Cupons", href: "#sol-cupons", hash: "sol-cupons", to: "/cupons" },
+  { label: "Categorias", href: "#sol-categorias", hash: "sol-categorias", to: null },
+  {
+    label: "Como funciona",
+    href: "#sol-como-funciona",
+    hash: "sol-como-funciona",
+    to: "/como-funciona",
+  },
 ] as const;
 
 /**
- * Header flutuante em cápsula branca (referência "Maile").
- * Diferente do header colado no topo da home atual: aqui ele paira sobre o
- * conteúdo com margem lateral e raio total.
+ * Header flutuante em cápsula branca (Solaris).
+ * Paira sobre o conteúdo com margem lateral e raio total.
  */
 export function SolHeader() {
   const hydrated = useHydrated();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isHome = pathname === "/" || pathname === "/homepage3";
+  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const live = hasLiveCatalog();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   function isActiveRoute(to: string | null) {
     if (!to) return false;
@@ -49,7 +62,10 @@ export function SolHeader() {
             {live ? "Catálogo público" : "Catálogo demonstrativo"}
           </span>
 
-          <nav className="mx-auto hidden items-center gap-1 md:flex" aria-label="Seções da página">
+          <nav
+            className="mx-auto hidden items-center gap-1 md:flex"
+            aria-label={isHome ? "Seções da página" : "Navegação principal"}
+          >
             {LINKS.map((link) => {
               if (!isHome && link.to) {
                 const active = isActiveRoute(link.to);
@@ -69,13 +85,23 @@ export function SolHeader() {
                   </Link>
                 );
               }
+              if (!isHome) {
+                return (
+                  <Link
+                    key={link.href}
+                    to="/"
+                    hash={link.hash}
+                    className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
               return (
                 <a
                   key={link.href}
-                  href={isHome ? link.href : `/${link.href}`}
-                  onClick={(event) => {
-                    if (isHome) handleAnchorClick(event, link.href);
-                  }}
+                  href={link.href}
+                  onClick={(event) => handleAnchorClick(event, link.href)}
                   className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   {link.label}
@@ -122,6 +148,7 @@ export function SolHeader() {
               disabled={!hydrated}
               onClick={() => setOpen((prev) => !prev)}
               aria-expanded={open}
+              aria-controls="sol-mobile-menu"
               aria-label={open ? "Fechar menu" : "Abrir menu"}
               className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white md:hidden"
             >
@@ -134,7 +161,9 @@ export function SolHeader() {
           </div>
         </div>
 
-        <div
+        <nav
+          id="sol-mobile-menu"
+          aria-label="Menu principal"
           className={cn("sol-card mt-2 overflow-hidden p-2 md:hidden", open ? "block" : "hidden")}
         >
           {LINKS.map((link) => {
@@ -155,13 +184,26 @@ export function SolHeader() {
                 </Link>
               );
             }
+            if (!isHome) {
+              return (
+                <Link
+                  key={link.href}
+                  to="/"
+                  hash={link.hash}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  {link.label}
+                </Link>
+              );
+            }
             return (
               <a
                 key={link.href}
-                href={isHome ? link.href : `/${link.href}`}
+                href={link.href}
                 onClick={(event) => {
                   setOpen(false);
-                  if (isHome) handleAnchorClick(event, link.href);
+                  handleAnchorClick(event, link.href);
                 }}
                 className="flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
               >
@@ -169,8 +211,18 @@ export function SolHeader() {
               </a>
             );
           })}
-          <AccountLink className="sol-pill mt-2 w-full text-sm" />
-        </div>
+          {!live ? (
+            <Link
+              to="/creditos"
+              onClick={() => setOpen(false)}
+              className="flex min-h-12 items-center gap-2 rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary sm:hidden"
+            >
+              <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
+              <span>Créditos (demo)</span>
+            </Link>
+          ) : null}
+          <AccountLink onClick={() => setOpen(false)} className="sol-pill mt-2 w-full text-sm" />
+        </nav>
       </div>
     </header>
   );

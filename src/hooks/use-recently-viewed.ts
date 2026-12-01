@@ -42,6 +42,7 @@ export function useRecentlyViewed() {
           : ids,
     clearRecentlyViewed,
     limit: RECENTLY_VIEWED_LIMIT,
+    isAccount: Boolean(userId),
   };
 }
 

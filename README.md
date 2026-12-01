@@ -56,7 +56,7 @@ A existência desses comandos não comprova aprovação. A validação desta imp
 - `src/domain/`: regras puras e validação.
 - `src/services/`: acesso ao catálogo e funções de servidor para contas.
 - `src/hooks/`: orquestração e cache separado por usuário.
-- `src/components/home3/`: homepage Solaris ativa.
+- `src/components/home3/`: design system **Solaris** compartilhado (homepage, `SolPageShell`, `SolPageHero`, header, rodapé, cards e estados vazios usados em todas as rotas).
 - `src/routes/minha-conta.tsx`: área privada.
 - `db/`: SQL versionado e verificação transacional de isolamento.
 - `netlify.toml`: build SSR com saída `dist/client`, sem rewrite de SPA.

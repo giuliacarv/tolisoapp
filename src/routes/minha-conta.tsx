@@ -56,9 +56,12 @@ function AccountPage() {
         return setFavorite({ data: { productId: action.id, saved: false } });
       if (action.kind === "clear") return clearSavedItems({ data: { kind: action.list } });
       if (action.kind === "import") {
-        const result = await importFavorites({
-          data: { ids: readStringList(GUEST_FAVORITES_KEY).slice(0, 200) },
-        });
+        const localIds = readStringList(GUEST_FAVORITES_KEY).slice(0, 200);
+        if (localIds.length === 0) {
+          toast("Nenhum favorito salvo neste dispositivo para importar.");
+          return { imported: 0 };
+        }
+        const result = await importFavorites({ data: { ids: localIds } });
         toast.success(`${result.imported} favoritos encontrados no catálogo e importados.`);
         return result;
       }
@@ -68,17 +71,24 @@ function AccountPage() {
       window.location.assign("/");
       return { ok: true };
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: accountKeys.saved(userId) }),
+    onSuccess: (_, action) => {
+      if (action.kind !== "logout") {
+        void client.invalidateQueries({ queryKey: accountKeys.saved(userId) });
+      }
+    },
     onError: (error) => toast.error(error.message),
   });
   const byId = new Map((products.data ?? []).map((product) => [product.id, product]));
   if (account.isPending)
     return (
       <SolPageShell>
-        <Shell className="py-12">
-          <p role="status" className="sol-card p-8 text-sm font-semibold text-muted-foreground">
-            Verificando sua sessão…
-          </p>
+        <Shell className="max-w-6xl space-y-6 py-12">
+          <div role="status" aria-busy="true" className="sol-card space-y-4 p-8">
+            <span className="sr-only">Verificando sua sessão…</span>
+            <div className="h-5 w-32 animate-pulse rounded-full bg-secondary" />
+            <div className="h-9 w-56 animate-pulse rounded-full bg-secondary" />
+            <div className="h-4 w-72 animate-pulse rounded-full bg-secondary" />
+          </div>
         </Shell>
       </SolPageShell>
     );
@@ -130,7 +140,12 @@ function AccountPage() {
             Perfil
           </h2>
           {profile.isPending ? (
-            <p role="status">Carregando perfil…</p>
+            <div role="status" aria-busy="true" className="mt-5 max-w-lg space-y-4">
+              <span className="sr-only">Carregando perfil…</span>
+              <div className="h-11 w-full animate-pulse rounded-2xl bg-secondary" />
+              <div className="h-6 w-2/3 animate-pulse rounded-full bg-secondary" />
+              <div className="h-11 w-40 animate-pulse rounded-full bg-secondary" />
+            </div>
           ) : profile.error ? (
             <Retry error={profile.error} retry={() => void profile.refetch()} />
           ) : (
@@ -145,7 +160,12 @@ function AccountPage() {
         {saved.error ? (
           <Retry error={saved.error} retry={() => void saved.refetch()} />
         ) : saved.isPending ? (
-          <p role="status">Carregando seus itens…</p>
+          <div role="status" aria-busy="true" className="sol-card space-y-4 p-5 sm:p-8">
+            <span className="sr-only">Carregando seus itens…</span>
+            <div className="h-6 w-44 animate-pulse rounded-full bg-secondary" />
+            <div className="h-14 w-full animate-pulse rounded-2xl bg-secondary" />
+            <div className="h-14 w-full animate-pulse rounded-2xl bg-secondary" />
+          </div>
         ) : (
           <>
             {products.error ? (
@@ -157,6 +177,7 @@ function AccountPage() {
                   Favoritos ({saved.data?.favorites.length ?? 0})
                 </h2>
                 <button
+                  type="button"
                   disabled={mutation.isPending || !saved.data?.favorites.length}
                   className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "favorites" })}
@@ -169,6 +190,7 @@ function AccountPage() {
                 abaixo traz apenas produtos públicos válidos salvos neste navegador.
               </p>
               <button
+                type="button"
                 className="sol-pill-ghost mt-4 text-sm"
                 disabled={mutation.isPending}
                 onClick={() => mutation.mutate({ kind: "import" })}
@@ -189,6 +211,7 @@ function AccountPage() {
                   Vistos recentemente
                 </h2>
                 <button
+                  type="button"
                   disabled={mutation.isPending || !saved.data?.recent.length}
                   className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "recent" })}
@@ -229,15 +252,21 @@ function SavedList({
 }) {
   if (loading && ids.length)
     return (
-      <p role="status" className="mt-5">
-        Carregando produtos…
-      </p>
+      <div role="status" aria-busy="true" className="mt-5 space-y-3">
+        <span className="sr-only">Carregando produtos…</span>
+        {ids.slice(0, 3).map((id) => (
+          <div key={id} className="flex items-center gap-3 py-2">
+            <div className="size-14 shrink-0 animate-pulse rounded-xl bg-secondary" />
+            <div className="h-4 flex-1 animate-pulse rounded-full bg-secondary" />
+          </div>
+        ))}
+      </div>
     );
   if (!ids.length)
     return (
       <p className="mt-6 text-sm text-muted-foreground">
         Nenhum produto por aqui ainda.{" "}
-        <Link to="/ofertas" className="font-semibold underline">
+        <Link to="/ofertas" className="font-semibold text-primary underline underline-offset-4">
           Explorar ofertas
         </Link>
       </p>
@@ -272,7 +301,7 @@ function SavedList({
               <button
                 disabled={disabled}
                 type="button"
-                className="sol-pill-ghost shrink-0"
+                className="sol-pill-ghost shrink-0 text-sm"
                 aria-label={`Remover ${product?.name ?? "produto indisponível"} dos favoritos`}
                 onClick={() => onRemove(id)}
               >
@@ -288,14 +317,16 @@ function SavedList({
 
 function Retry({ error, retry }: { error: Error; retry: () => void }) {
   return (
-    <div role="alert" className="sol-card p-5">
-      <p>{error.message}</p>
-      <button className="sol-pill-ghost mt-3" onClick={retry}>
-        Tentar novamente
-      </button>
-      <a className="sol-pill-ghost ml-3" href="/entrar">
-        Entrar novamente
-      </a>
+    <div role="alert" className="sol-card border border-destructive/25 p-6">
+      <p className="text-sm font-medium text-destructive">{error.message}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" className="sol-pill-ghost text-sm" onClick={retry}>
+          Tentar novamente
+        </button>
+        <a className="sol-pill-ghost text-sm" href="/entrar">
+          Entrar novamente
+        </a>
+      </div>
     </div>
   );
 }

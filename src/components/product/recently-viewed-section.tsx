@@ -23,7 +23,7 @@ export function RecentlyViewedSection({
   onSelect,
   className,
 }: RecentlyViewedSectionProps) {
-  const { recentIds, clearRecentlyViewed, limit } = useRecentlyViewed();
+  const { recentIds, clearRecentlyViewed, limit, isAccount } = useRecentlyViewed();
 
   // A chave da query já é o próprio array de ids: o Query faz comparação
   // estrutural, então não é preciso serializar em string nem usar `useCallback`.
@@ -38,7 +38,7 @@ export function RecentlyViewedSection({
         <div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
             <History className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-            Histórico local
+            {isAccount ? "Sua conta" : "Histórico local"}
           </span>
           <h2
             id="vistos-recentemente"
@@ -47,8 +47,9 @@ export function RecentlyViewedSection({
             Vistos recentemente
           </h2>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
-            Últimos {limit} produtos abertos neste dispositivo. Nenhuma informação pessoal é
-            registrada.
+            {isAccount
+              ? `Últimos ${limit} produtos abertos e sincronizados na sua conta.`
+              : `Últimos ${limit} produtos abertos neste dispositivo. Nenhuma informação pessoal é registrada.`}
           </p>
         </div>
 

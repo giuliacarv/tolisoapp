@@ -167,7 +167,7 @@ function ScopeSection() {
         <SolHeading
           eyebrow="Responsabilidades"
           title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
-          description="Esta versão ainda não compara preços, opera contas, debita créditos ou libera códigos de cupom."
+          description="Esta versão ainda não compara preços automaticamente, debita créditos ou libera códigos de cupom. Contas salvam perfil, favoritos e histórico."
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">

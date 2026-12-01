@@ -8,7 +8,7 @@ import {
   formatCreditCount,
 } from "@/config/business-rules";
 
-import { Shell, SolHeading, SolSection } from "./shell";
+import { Shell, SolSection } from "./shell";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 /** Carteira demonstrativa em faixa laranja — bloco de maior contraste da página. */

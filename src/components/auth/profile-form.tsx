@@ -68,7 +68,10 @@ export function ProfileForm({
           <p className="mt-2 break-all text-muted-foreground">{email}</p>
         </div>
         {mutation.error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+          >
             {accountErrorMessage(
               mutation.error,
               "Não foi possível salvar o perfil. Tente novamente.",
@@ -76,7 +79,10 @@ export function ProfileForm({
           </p>
         ) : null}
         {mutation.isSuccess ? (
-          <p role="status" className="text-sm">
+          <p
+            role="status"
+            className="rounded-2xl border border-saving/30 bg-saving/10 p-4 text-sm font-medium text-saving"
+          >
             Perfil atualizado.
           </p>
         ) : null}

@@ -51,7 +51,7 @@ export const COOKIE_CATEGORIES: {
     id: "preferences",
     title: "Preferências",
     description:
-      "Guardam escolhas feitas por você no dispositivo, como tema claro/escuro, filtros, favoritos e itens vistos recentemente.",
+      "Guardam escolhas feitas por você no dispositivo, como filtros, favoritos e itens vistos recentemente.",
   },
   {
     id: "analytics",

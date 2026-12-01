@@ -45,6 +45,7 @@ function FavoritesPage() {
     favoriteIds,
     count,
     clearFavorites,
+    refetch: refetchAccountFavorites,
     isAccount,
     isPending,
     error: accountError,
@@ -112,7 +113,14 @@ function FavoritesPage() {
                 <p className="mt-1 text-sm text-muted-foreground">
                   {favorites.error ?? accountError?.message}
                 </p>
-                <button type="button" onClick={favorites.refetch} className="sol-pill mt-6 text-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (accountError) refetchAccountFavorites();
+                    favorites.refetch();
+                  }}
+                  className="sol-pill mt-6 text-sm"
+                >
                   Tentar novamente
                 </button>
               </div>

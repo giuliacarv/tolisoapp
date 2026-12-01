@@ -183,31 +183,46 @@ function time(value: string | null): number {
   return Number.isNaN(parsed) ? Number.NaN : parsed;
 }
 
-const COMPARATORS: Record<CouponSortId, (a: Coupon, b: Coupon) => number> = {
-  // Relevância: validados primeiro, expirados por último, depois o benefício.
-  relevance: (a, b) => {
-    const rank = (coupon: Coupon) => {
-      const status = getCouponStatus(coupon);
-      if (status === "validated") return 0;
-      if (status === "pending") return 1;
-      return 2;
-    };
-    return rank(a) - rank(b) || benefitWeight(b) - benefitWeight(a);
-  },
-  benefit: (a, b) => benefitWeight(b) - benefitWeight(a),
-  "minimum-asc": (a, b) => minimumWeight(a) - minimumWeight(b),
-  expiring: (a, b) => time(a.expiresAt) - time(b.expiresAt),
-  // Nunca verificados vão para o fim da lista.
-  checked: (a, b) => {
-    const left = time(a.checkedAt);
-    const right = time(b.checkedAt);
-    if (Number.isNaN(left) && Number.isNaN(right)) return 0;
-    if (Number.isNaN(left)) return 1;
-    if (Number.isNaN(right)) return -1;
-    return right - left;
-  },
-};
+function buildComparators(now: Date): Record<CouponSortId, (a: Coupon, b: Coupon) => number> {
+  return {
+    // Relevância: validados primeiro, expirados por último, depois o benefício.
+    relevance: (a, b) => {
+      const rank = (coupon: Coupon) => {
+        const status = getCouponStatus(coupon, now);
+        if (status === "validated") return 0;
+        if (status === "pending") return 1;
+        return 2;
+      };
+      return rank(a) - rank(b) || benefitWeight(b) - benefitWeight(a);
+    },
+    benefit: (a, b) => benefitWeight(b) - benefitWeight(a),
+    "minimum-asc": (a, b) => minimumWeight(a) - minimumWeight(b),
+    // Datas ausentes ou inválidas vão para o fim da lista.
+    expiring: (a, b) => {
+      const left = time(a.expiresAt);
+      const right = time(b.expiresAt);
+      if (Number.isNaN(left) && Number.isNaN(right)) return 0;
+      if (Number.isNaN(left)) return 1;
+      if (Number.isNaN(right)) return -1;
+      return left - right;
+    },
+    // Nunca verificados vão para o fim da lista.
+    checked: (a, b) => {
+      const left = time(a.checkedAt);
+      const right = time(b.checkedAt);
+      if (Number.isNaN(left) && Number.isNaN(right)) return 0;
+      if (Number.isNaN(left)) return 1;
+      if (Number.isNaN(right)) return -1;
+      return right - left;
+    },
+  };
+}
 
-export function sortCoupons(coupons: readonly Coupon[], sort: CouponSortId): Coupon[] {
-  return [...coupons].sort(COMPARATORS[sort] ?? COMPARATORS.relevance);
+export function sortCoupons(
+  coupons: readonly Coupon[],
+  sort: CouponSortId,
+  now: Date = new Date(),
+): Coupon[] {
+  const comparators = buildComparators(now);
+  return [...coupons].sort(comparators[sort] ?? comparators.relevance);
 }

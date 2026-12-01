@@ -63,6 +63,11 @@ export function useFavorites() {
     [ids, set, userId, mutation, account.isPending, account.isError],
   );
 
+  const refetch = useCallback(() => {
+    void account.refetch();
+    if (userId) void saved.refetch();
+  }, [account, saved, userId]);
+
   return {
     favoriteIds: ids,
     count: ids.length,
@@ -70,6 +75,7 @@ export function useFavorites() {
     toggleFavorite,
     removeFavorite,
     clearFavorites: clear,
+    refetch,
     isPending: account.isPending || mutation.isPending || Boolean(userId && saved.isPending),
     error: account.error ?? saved.error,
     isAccount: Boolean(userId),

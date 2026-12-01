@@ -110,7 +110,10 @@ function RecoverPasswordPage() {
       <Form {...form}>
         <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
           {search.sessionExpired ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+            >
               Sua sessão de recuperação expirou ou não foi iniciada. Solicite um novo link abaixo
               para alterar sua senha.
             </p>
@@ -118,13 +121,19 @@ function RecoverPasswordPage() {
           {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
           <noscript>Ative o JavaScript para recuperar sua senha com segurança.</noscript>
           {sent ? (
-            <p role="status" className="text-sm">
+            <p
+              role="status"
+              className="rounded-2xl border border-saving/30 bg-saving/10 p-4 text-sm font-medium text-foreground"
+            >
               Se houver uma conta para esse e-mail, você receberá as instruções. Confira também o
               spam.
             </p>
           ) : null}
           {form.formState.errors.root?.message ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+            >
               {form.formState.errors.root.message}
             </p>
           ) : null}
