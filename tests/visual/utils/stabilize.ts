@@ -3,9 +3,8 @@ import type { Locator, Page } from "@playwright/test";
 /**
  * CSS injetado antes da captura para tornar as screenshots determinísticas.
  *
- * Motivo: a home usa marquees infinitos (LogoCarousel/AutoCarousel), animações
- * de entrada (Reveal) e transições em hover. Sem congelar esses elementos, cada
- * execução produziria pixels diferentes e o teste seria instável (flaky).
+ * Motivo: a home usa o ticker contínuo (`SolTicker`) e transições em hover.
+ * Sem congelar esses elementos, cada execução produziria pixels diferentes.
  */
 const DETERMINISTIC_CSS = `
   *, *::before, *::after {
@@ -17,13 +16,8 @@ const DETERMINISTIC_CSS = `
     caret-color: transparent !important;
     scroll-behavior: auto !important;
   }
-  /* Marquees: fixa a posição inicial do trilho. */
-  [data-marquee], .animate-marquee, .marquee-track {
-    transform: none !important;
-  }
-  /* Reveal: garante estado final visível, independente do IntersectionObserver. */
-  [data-reveal] {
-    opacity: 1 !important;
+  /* Marquee do ticker: fixa a posição inicial do trilho. */
+  .marquee-track {
     transform: none !important;
   }
 `;
