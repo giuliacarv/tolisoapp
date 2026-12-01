@@ -1,0 +1,15 @@
+name: webapp-testing
+category: development
+description: Testa aplicações web locais com Playwright para conferir fluxos e investigar
+  falhas da interface.
+how_it_helps:
+- Automatiza verificações no navegador.
+- Captura evidências para diagnosticar falhas.
+source_url: https://github.com/anthropics/skills/tree/main/skills/webapp-testing
+origin: github:anthropics/skills
+license: Apache-2.0
+license_status: declared
+availability: mirrored
+tags:
+- testes
+- frontend
