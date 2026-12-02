@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * ⚠️ Consumir SOMENTE através de `couponService`.
  *
- * TODO(backend): substituir por `select * from coupons`.
+ * Fonte de demonstração usada apenas quando o catálogo não está configurado.
  *
  * Regras importantes desta etapa:
  * - Nenhum código aqui é real; todos são fictícios e servem apenas para

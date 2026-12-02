@@ -112,6 +112,7 @@ CREATE INDEX IF NOT EXISTS products_store_idx ON public.products(store_id);
 CREATE INDEX IF NOT EXISTS products_category_idx ON public.products(category_id);
 CREATE INDEX IF NOT EXISTS coupons_live_filter_idx
   ON public.coupons(status, expires_at DESC, validated_at DESC);
+CREATE INDEX IF NOT EXISTS coupons_store_idx ON public.coupons(store_id);
 
 ALTER TABLE public.stores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;

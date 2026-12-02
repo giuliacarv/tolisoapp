@@ -8,8 +8,9 @@
  * códigos de cupom liberados, tokens de sessão ou dados de pagamento. Somente
  * identificadores públicos de produto (id/slug) são persistidos.
  *
- * TODO(backend): quando houver conta, migrar estas listas para o perfil do
- * usuário e usar este módulo apenas como cache offline/convidado.
+ * Contas autenticadas leem e gravam preferências no Supabase; a importação
+ * destes dados locais é explícita na área da conta. Este módulo permanece para
+ * visitantes e para a cópia local até que o titular escolha importar.
  */
 
 /** Chaves explicitamente marcadas como preferência local de convidado. */

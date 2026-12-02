@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { accountKeys, useAccount, useSavedItems } from "@/hooks/use-account";
@@ -20,17 +20,22 @@ export function useRecentlyViewed() {
 
   const { account, saved, userId } = useSavedItems();
   const queryClient = useQueryClient();
+  const [isClearing, setIsClearing] = useState(false);
   const clearRecentlyViewed = async () => {
-    if (account.isPending || account.isError) return;
+    if (isClearing || account.isPending || account.isError) return;
     if (!userId) {
       clear();
       return;
     }
+    setIsClearing(true);
     try {
       await clearSavedItems({ data: { kind: "recent" } });
       await queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) });
+      toast.success("Histórico da conta apagado.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível limpar o histórico.");
+    } finally {
+      setIsClearing(false);
     }
   };
   return {
@@ -41,6 +46,7 @@ export function useRecentlyViewed() {
           ? (saved.data?.recent ?? EMPTY_IDS)
           : ids,
     clearRecentlyViewed,
+    isClearing,
     limit: RECENTLY_VIEWED_LIMIT,
     isAccount: Boolean(userId),
   };
@@ -59,13 +65,17 @@ export function useRegisterRecentlyViewed(productId: string | undefined) {
   const register = useCallback(
     (id: string) => {
       if (userId) {
-        void recordRecentView({ data: { productId: id } })
-          .then(() => queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) }))
-          .catch(() => {
-            toast.error(
-              "Não foi possível sincronizar esta visualização. Tente abrir os detalhes novamente.",
-            );
-          });
+        const sync = async () => {
+          try {
+            await recordRecentView({ data: { productId: id } });
+            await queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) });
+          } catch {
+            toast.error("Não foi possível sincronizar esta visualização.", {
+              action: { label: "Tentar novamente", onClick: () => void sync() },
+            });
+          }
+        };
+        void sync();
         return;
       }
       const current = readStringList(GUEST_RECENTLY_VIEWED_KEY).filter((item) => item !== id);

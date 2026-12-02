@@ -81,8 +81,7 @@ function CouponsPage() {
   return (
     <SolPageShell mainId="cupons">
       <SolPageHero
-        eyebrow="Benefícios selecionados"
-        title="Cupons para economizar nas suas lojas favoritas"
+        title={live ? "Consulte o catálogo de cupons" : "Exemplos de cupons"}
         description={
           live
             ? "Confira o status e a validade informados. O catálogo público não libera códigos nem realiza resgates; confirme tudo na loja."
@@ -208,8 +207,14 @@ function CouponsPage() {
               {catalog.error ? (
                 <div role="alert" className="sol-card mt-8 p-8 text-center">
                   <p className="text-sm font-semibold text-foreground">{catalog.error}</p>
-                  <button type="button" onClick={catalog.refetch} className="sol-pill mt-4 text-sm">
-                    Tentar novamente
+                  <button
+                    type="button"
+                    onClick={catalog.refetch}
+                    disabled={catalog.isFetching}
+                    aria-busy={catalog.isFetching}
+                    className="sol-pill mt-4 text-sm"
+                  >
+                    {catalog.isFetching ? "Tentando novamente…" : "Tentar novamente"}
                   </button>
                 </div>
               ) : catalog.isLoading ? (

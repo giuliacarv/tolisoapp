@@ -3,9 +3,8 @@
  * ---------------------------------------------------------------------------
  * ⚠️ Consumir SOMENTE através de `creditService`.
  *
- * TODO(backend): substituir por `select * from credit_packages`.
- * Nenhum checkout, pagamento ou débito está conectado nesta etapa: os pacotes
- * existem apenas para comunicar a estrutura de custos.
+ * Não há tabela de pacotes ou checkout conectado nesta etapa: estes exemplos
+ * existem apenas para comunicar uma estrutura de custos demonstrativa.
  */
 
 import type { CreditPackage } from "@/types";

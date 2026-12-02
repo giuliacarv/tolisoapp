@@ -4,7 +4,7 @@ import { getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { DEMO_CREDIT_BALANCE, buildRedemptionPreview } from "@/domain/credits/credit-rules";
 import type { Coupon, CouponStatus, RedemptionPreview } from "@/types";
 
-import { mapLiveCoupon, type LiveCouponRow, type LiveStoreRow } from "./live-catalog-mappers";
+import { liveCouponRowSchema, liveStoreRowSchema, mapLiveCoupon } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
 import { NotFoundError, ServiceError, ValidationError, resolveMock } from "./service-utils";
 
@@ -21,11 +21,11 @@ export interface CouponService {
 }
 
 async function loadCoupons(): Promise<Coupon[]> {
-  const rows = await fetchPublicRows<LiveCouponRow>("coupons");
+  const rows = await fetchPublicRows("coupons", liveCouponRowSchema);
   if (rows === null) return resolveMock(MOCK_COUPONS);
   if (rows.length === 0) return [];
 
-  const stores = await fetchPublicRows<LiveStoreRow>("stores");
+  const stores = await fetchPublicRows("stores", liveStoreRowSchema);
   if (!stores) throw new ServiceError("Não foi possível carregar lojas dos cupons.");
   const byId = new Map(stores.map((s) => [s.id, s.name]));
   return rows.map((row) => {

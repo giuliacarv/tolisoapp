@@ -108,7 +108,13 @@ function RecoverPasswordPage() {
       }
     >
       <Form {...form}>
-        <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <form
+          method="post"
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-5"
+          noValidate
+          aria-busy={!hydrated || form.formState.isSubmitting}
+        >
           {search.sessionExpired ? (
             <p
               role="alert"

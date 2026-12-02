@@ -84,7 +84,7 @@ for (const scenario of [
     if (scenario.password)
       await page.getByLabel("Senha", { exact: true }).fill("test-password-only");
     await submit.click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator("form").getByRole("alert")).toBeVisible();
     expect(submissions).toBe(1);
     await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(
       "account-feedback@example.invalid",

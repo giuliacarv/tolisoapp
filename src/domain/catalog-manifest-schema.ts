@@ -2,8 +2,8 @@ import { z } from "zod";
 
 const MAX_NUMERIC_VALUE = 9_999_999_999.99;
 
-const STORE_IDS = ["str_amazon", "str_mercado_livre"] as const;
-export type CatalogStoreId = (typeof STORE_IDS)[number];
+export const CATALOG_STORE_IDS = ["str_amazon", "str_mercado_livre"] as const;
+export type CatalogStoreId = (typeof CATALOG_STORE_IDS)[number];
 
 export const CATALOG_STORE_HOSTS = {
   str_amazon: "amazon.com.br",
@@ -93,7 +93,7 @@ const productSchema = z
     name: requiredTextSchema(240),
     description: textSchema(1000).default(""),
     image_url: httpsUrlSchema,
-    store_id: z.enum(STORE_IDS),
+    store_id: z.enum(CATALOG_STORE_IDS),
     category_id: z.enum(CATEGORY_IDS),
     original_price: positiveMoneySchema,
     current_price: positiveMoneySchema,
@@ -123,7 +123,7 @@ const couponSchema = z
   .object({
     id: idSchema,
     slug: slugSchema,
-    store_id: z.enum(STORE_IDS),
+    store_id: z.enum(CATALOG_STORE_IDS),
     title: requiredTextSchema(240),
     description: textSchema(1000).default(""),
     discount_type: z.enum(["percentage", "fixed", "shipping", "special"]),

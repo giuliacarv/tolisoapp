@@ -3,16 +3,16 @@
  * ---------------------------------------------------------------------------
  * Contratos estáveis entre a interface e a camada de serviços.
  *
- * Estes tipos foram desenhados para espelhar as futuras tabelas do banco
- * (`stores`, `categories`, `products`, `coupons`). Quando o Supabase for
- * conectado, apenas a implementação dos serviços muda — nenhum componente
- * precisa ser reescrito.
+ * Estes tipos são os contratos internos entre UI e serviços. Os serviços
+ * convertem os registros atuais do Supabase (`stores`, `categories`,
+ * `products`, `coupons`) para este formato; os campos derivados e os mocks de
+ * demonstração seguem o mesmo contrato.
  *
  * Regra: todo campo aqui deve ser serializável (JSON), portanto nada de
  * componentes React, funções ou instâncias de classe.
  */
 
-/** Loja / marketplace parceiro. Futura tabela `stores`. */
+/** Loja ou marketplace cadastrado na tabela `stores`. */
 export interface Store {
   id: string;
   slug: string;
@@ -32,24 +32,24 @@ export interface Store {
  */
 export type CategoryIconName = "smartphone" | "home" | "sparkles" | "shirt" | "laptop" | "watch";
 
-/** Categoria de navegação. Futura tabela `categories`. */
+/** Categoria de navegação da tabela `categories`. */
 export interface Category {
   id: string;
   slug: string;
   label: string;
   description: string;
   iconName: CategoryIconName;
-  /** Contagem ilustrativa — virá de `categories.offer_count`. */
+  /** Contagem de produtos; valores de mocks são ilustrativos e devem ser rotulados. */
   offerCount: number;
 }
 
-/** Oferta de produto da loja. Futura tabela `products`. */
+/** Produto publicado na tabela `products` ou item demonstrativo. */
 export interface Product {
   id: string;
   slug: string;
   name: string;
   description: string;
-  /** URL da imagem (import local nesta fase; virá do storage futuramente). */
+  /** URL da imagem; os mocks usam assets locais e o catálogo usa image_url. */
   image: string;
   /** Rótulo da categoria (denormalizado para busca/exibição). */
   category: string;
@@ -74,7 +74,7 @@ export interface Product {
   expiresAt: string;
   /** ISO 8601 — data de publicação da oferta. */
   publishedAt: string;
-  /** Disponibilidade na loja parceira. Ausente = disponível. */
+  /** Disponibilidade informada no catálogo. Ausente = disponível. */
   available?: boolean;
   /**
    * Imagens adicionais da oferta. Ausente ou com um único item = sem
@@ -83,7 +83,7 @@ export interface Product {
   gallery?: string[];
   /** Características objetivas do produto (bullets curtos). */
   highlights?: string[];
-  /** Condições da oferta informadas pela loja parceira. */
+  /** Condições publicadas junto à oferta. */
   terms?: string;
   /** ISO 8601 — última atualização de preço/condições. */
   updatedAt?: string;
@@ -94,7 +94,7 @@ export type CouponDiscountType = "percentage" | "fixed" | "shipping" | "special"
 /** Estados possíveis exibidos no card de cupom. */
 export type CouponStatus = "validated" | "pending" | "expired";
 
-/** Cupom promocional. Futura tabela `coupons`. */
+/** Cupom publicado na tabela `coupons` ou item demonstrativo. */
 export interface Coupon {
   id: string;
   /** Identificador legível usado na rota /cupons/:slug. */

@@ -46,6 +46,7 @@ function ResetPasswordPage() {
         method="post"
         noValidate
         className="space-y-5"
+        aria-busy={!hydrated || pending}
         onSubmit={async (event) => {
           event.preventDefault();
           if (pending) return;

@@ -29,7 +29,11 @@ function getPublicDatabaseConfig(): PublicCatalogConfigResult {
   });
 }
 
-export async function fetchPublicRows<T>(table: CatalogTable, select = "*"): Promise<T[] | null> {
+export async function fetchPublicRows<T>(
+  table: CatalogTable,
+  schema: { parse(input: unknown): T },
+  select = "*",
+): Promise<T[] | null> {
   const resolution = getPublicDatabaseConfig();
   if (resolution.kind === "missing") return null;
   if (resolution.kind === "incomplete") {
@@ -63,8 +67,19 @@ export async function fetchPublicRows<T>(table: CatalogTable, select = "*"): Pro
     throw new ServiceError(`Falha do catálogo: HTTP ${response.status}.`, "catalog_http");
   }
 
-  const data: unknown = await response.json();
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch (cause) {
+    throw new ServiceError("Resposta inválida do catálogo.", "catalog_format", { cause });
+  }
   if (!Array.isArray(data))
     throw new ServiceError("Formato do catálogo inválido.", "catalog_format");
-  return data as T[];
+  try {
+    return data.map((row: unknown) => schema.parse(row));
+  } catch (cause) {
+    throw new ServiceError("Os dados recebidos do catálogo são inválidos.", "catalog_format", {
+      cause,
+    });
+  }
 }

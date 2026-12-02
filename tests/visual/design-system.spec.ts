@@ -52,6 +52,31 @@ test.describe("consistência do design system Solaris", () => {
     });
   }
 
+  test("contagens de categoria identificam dados reais ou demonstrativos", async ({ page }) => {
+    await gotoStable(page, "/");
+
+    const categories = page.locator("#sol-categorias");
+    if (process.env.PW_LIVE_BACKEND === "1") {
+      await expect(categories.getByText(/^\d+ produtos?$/)).toHaveCount(6);
+      await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(0);
+    } else {
+      await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(6);
+      await expect(categories.getByText(/^\d+ ofertas?$/)).toHaveCount(0);
+    }
+  });
+
+  test("faixa de lojas identifica exemplos e cadastros do catálogo", async ({ page }) => {
+    await gotoStable(page, "/");
+
+    const live = process.env.PW_LIVE_BACKEND === "1";
+    const sectionName = live ? "Lojas cadastradas no catálogo" : "Exemplos de lojas";
+    const visibleLabel = live ? "Lojas cadastradas" : "Exemplos de lojas";
+    const section = page.getByRole("region", { name: sectionName });
+
+    await expect(section).toBeVisible();
+    await expect(section.getByText(visibleLabel, { exact: true })).toBeVisible();
+  });
+
   for (const legacyPath of ["/homepage2", "/homepage3"] as const) {
     test(`${legacyPath} redireciona para a home Solaris (/)`, async ({ page }) => {
       await page.goto(legacyPath);
@@ -62,8 +87,15 @@ test.describe("consistência do design system Solaris", () => {
 
   test("/ajuda filtra perguntas por texto e limpa filtros", async ({ page }) => {
     await gotoStable(page, "/ajuda");
+    await expect(
+      page.getByText(/formulário de contato é apenas uma demonstração e não envia mensagens/i),
+    ).toBeVisible();
 
     const search = page.getByLabel("Buscar nas perguntas frequentes");
+    await search.fill("Como criar uma conta");
+    await page.getByRole("button", { name: "Como criar uma conta no EconomizAI?" }).click();
+    await expect(page.getByText(/O cadastro é encaminhado ao Supabase/)).toBeVisible();
+
     await search.fill("nao-existe-termo-xyz");
     await expect(page.getByText("Nenhuma resposta encontrada")).toBeVisible();
 

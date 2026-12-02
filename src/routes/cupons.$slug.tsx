@@ -64,7 +64,7 @@ const STATUS_META: Record<
     label: "Validação pendente",
     className: "bg-amber/15 text-foreground",
     icon: Clock3,
-    message: "Ainda não confirmamos este cupom. Confira as condições na loja parceira.",
+    message: "Ainda não confirmamos este cupom. Confira as condições na loja indicada.",
   },
   expired: {
     label: "Expirado",
@@ -196,8 +196,14 @@ function CouponDetailPage() {
       <PageShell>
         <div role="alert" className="sol-card mx-auto max-w-md p-8 text-center">
           <p className="text-sm font-semibold text-foreground">{coupon.error}</p>
-          <button type="button" onClick={coupon.refetch} className="sol-pill mt-6 text-sm">
-            Tentar novamente
+          <button
+            type="button"
+            onClick={coupon.refetch}
+            disabled={coupon.isFetching}
+            aria-busy={coupon.isFetching}
+            className="sol-pill mt-6 text-sm"
+          >
+            {coupon.isFetching ? "Tentando novamente…" : "Tentar novamente"}
           </button>
         </div>
       </PageShell>

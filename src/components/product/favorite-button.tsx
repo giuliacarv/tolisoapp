@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart, LoaderCircle } from "lucide-react";
 
 import { useFavorites } from "@/hooks/use-favorites";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ export function FavoriteButton({
     <button
       type="button"
       disabled={isPending}
+      aria-busy={isPending}
       onClick={(event) => {
         // Impede que o clique acione o "stretched link" do card.
         event.preventDefault();
@@ -50,12 +51,16 @@ export function FavoriteButton({
         className,
       )}
     >
-      <Heart
-        className="h-5 w-5 shrink-0"
-        strokeWidth={1.75}
-        fill={active ? "currentColor" : "none"}
-        aria-hidden
-      />
+      {isPending ? (
+        <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" aria-hidden />
+      ) : (
+        <Heart
+          className="h-5 w-5 shrink-0"
+          strokeWidth={1.75}
+          fill={active ? "currentColor" : "none"}
+          aria-hidden
+        />
+      )}
       {variant === "label" ? (
         <span>{active ? "Salvo nos favoritos" : "Salvar nos favoritos"}</span>
       ) : null}

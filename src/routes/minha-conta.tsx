@@ -9,10 +9,15 @@ import {
   setFavorite,
   clearSavedItems,
   importFavorites,
+  importRecentViews,
 } from "@/services/account-service";
 import { accountKeys, useSavedItems } from "@/hooks/use-account";
 import { productQueries } from "@/services/queries";
-import { GUEST_FAVORITES_KEY, readStringList } from "@/lib/local-preferences";
+import {
+  GUEST_FAVORITES_KEY,
+  GUEST_RECENTLY_VIEWED_KEY,
+  readStringList,
+} from "@/lib/local-preferences";
 import { Shell, SolPageShell } from "@/components/home3/shell";
 import type { Product } from "@/types";
 
@@ -50,6 +55,7 @@ function AccountPage() {
         | { kind: "remove"; id: string }
         | { kind: "clear"; list: "favorites" | "recent" }
         | { kind: "import" }
+        | { kind: "importRecent" }
         | { kind: "logout" },
     ) => {
       if (action.kind === "remove")
@@ -62,8 +68,15 @@ function AccountPage() {
           return { imported: 0 };
         }
         const result = await importFavorites({ data: { ids: localIds } });
-        toast.success(`${result.imported} favoritos encontrados no catálogo e importados.`);
         return result;
+      }
+      if (action.kind === "importRecent") {
+        const localIds = readStringList(GUEST_RECENTLY_VIEWED_KEY).slice(0, 12);
+        if (localIds.length === 0) {
+          toast("Nenhum histórico local para importar neste dispositivo.");
+          return null;
+        }
+        return importRecentViews({ data: { ids: localIds } });
       }
       await signOut();
       await client.cancelQueries({ queryKey: accountKeys.private });
@@ -71,14 +84,37 @@ function AccountPage() {
       window.location.assign("/");
       return { ok: true };
     },
-    onSuccess: (_, action) => {
-      if (action.kind !== "logout") {
-        void client.invalidateQueries({ queryKey: accountKeys.saved(userId) });
-      }
+    onSuccess: async (result, action) => {
+      if (action.kind === "logout") return;
+      await client.invalidateQueries({ queryKey: accountKeys.saved(userId) });
+      if (action.kind === "remove") toast.success("Favorito removido da sua conta.");
+      if (action.kind === "import" && result && "imported" in result)
+        toast.success(`${result.imported} favoritos encontrados no catálogo e importados.`);
+      if (action.kind === "importRecent" && result && "imported" in result)
+        toast.success(
+          result.imported > 0
+            ? `${result.imported} itens de histórico importados para sua conta.`
+            : "Nenhum item do histórico local está disponível no catálogo atual.",
+        );
+      if (action.kind === "clear")
+        toast.success(
+          action.list === "favorites"
+            ? "Favoritos apagados da sua conta."
+            : "Histórico apagado da sua conta.",
+        );
     },
     onError: (error) => toast.error(error.message),
   });
   const byId = new Map((products.data ?? []).map((product) => [product.id, product]));
+  const action = mutation.variables;
+  const isLoggingOut = mutation.isPending && action?.kind === "logout";
+  const isImporting = mutation.isPending && action?.kind === "import";
+  const isImportingRecent = mutation.isPending && action?.kind === "importRecent";
+  const isClearingFavorites =
+    mutation.isPending && action?.kind === "clear" && action.list === "favorites";
+  const isClearingRecent =
+    mutation.isPending && action?.kind === "clear" && action.list === "recent";
+  const pendingRemovalId = mutation.isPending && action?.kind === "remove" ? action.id : undefined;
   if (account.isPending)
     return (
       <SolPageShell>
@@ -96,7 +132,11 @@ function AccountPage() {
     return (
       <SolPageShell>
         <Shell className="py-12">
-          <Retry error={account.error} retry={() => void account.refetch()} />
+          <Retry
+            error={account.error}
+            retry={() => void account.refetch()}
+            isFetching={account.isFetching}
+          />
         </Shell>
       </SolPageShell>
     );
@@ -129,10 +169,11 @@ function AccountPage() {
           <button
             type="button"
             disabled={mutation.isPending}
+            aria-busy={isLoggingOut}
             className="sol-pill-ghost text-sm"
             onClick={() => mutation.mutate({ kind: "logout" })}
           >
-            Sair da conta
+            {isLoggingOut ? "Saindo…" : "Sair da conta"}
           </button>
         </header>
         <section className="sol-card p-5 sm:p-8" aria-labelledby="profile-heading">
@@ -147,7 +188,11 @@ function AccountPage() {
               <div className="h-11 w-40 animate-pulse rounded-full bg-secondary" />
             </div>
           ) : profile.error ? (
-            <Retry error={profile.error} retry={() => void profile.refetch()} />
+            <Retry
+              error={profile.error}
+              retry={() => void profile.refetch()}
+              isFetching={profile.isFetching}
+            />
           ) : (
             <ProfileForm
               key={user.id}
@@ -158,7 +203,11 @@ function AccountPage() {
           )}
         </section>
         {saved.error ? (
-          <Retry error={saved.error} retry={() => void saved.refetch()} />
+          <Retry
+            error={saved.error}
+            retry={() => void saved.refetch()}
+            isFetching={saved.isFetching}
+          />
         ) : saved.isPending ? (
           <div role="status" aria-busy="true" className="sol-card space-y-4 p-5 sm:p-8">
             <span className="sr-only">Carregando seus itens…</span>
@@ -169,7 +218,11 @@ function AccountPage() {
         ) : (
           <>
             {products.error ? (
-              <Retry error={products.error} retry={() => void products.refetch()} />
+              <Retry
+                error={products.error}
+                retry={() => void products.refetch()}
+                isFetching={products.isFetching}
+              />
             ) : null}
             <section className="sol-card p-5 sm:p-8" aria-labelledby="favorites-heading">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -179,10 +232,11 @@ function AccountPage() {
                 <button
                   type="button"
                   disabled={mutation.isPending || !saved.data?.favorites.length}
+                  aria-busy={isClearingFavorites}
                   className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "favorites" })}
                 >
-                  Limpar favoritos
+                  {isClearingFavorites ? "Limpando favoritos…" : "Limpar favoritos"}
                 </button>
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
@@ -193,15 +247,17 @@ function AccountPage() {
                 type="button"
                 className="sol-pill-ghost mt-4 text-sm"
                 disabled={mutation.isPending}
+                aria-busy={isImporting}
                 onClick={() => mutation.mutate({ kind: "import" })}
               >
-                Importar favoritos deste dispositivo
+                {isImporting ? "Importando favoritos…" : "Importar favoritos deste dispositivo"}
               </button>
               <SavedList
                 ids={saved.data?.favorites ?? []}
                 products={byId}
                 loading={products.isPending}
                 disabled={mutation.isPending}
+                pendingRemovalId={pendingRemovalId}
                 onRemove={(id) => mutation.mutate({ kind: "remove", id })}
               />
             </section>
@@ -213,16 +269,28 @@ function AccountPage() {
                 <button
                   type="button"
                   disabled={mutation.isPending || !saved.data?.recent.length}
+                  aria-busy={isClearingRecent}
                   className="sol-pill-ghost text-sm"
                   onClick={() => mutation.mutate({ kind: "clear", list: "recent" })}
                 >
-                  Limpar histórico
+                  {isClearingRecent ? "Limpando histórico…" : "Limpar histórico"}
                 </button>
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
                 Até 12 produtos, do mais recente ao mais antigo. Seu histórico anterior de visitante
-                permanece apenas no dispositivo.
+                permanece neste dispositivo até você importar.
               </p>
+              <button
+                type="button"
+                className="sol-pill-ghost mt-4 text-sm"
+                disabled={mutation.isPending}
+                aria-busy={isImportingRecent}
+                onClick={() => mutation.mutate({ kind: "importRecent" })}
+              >
+                {isImportingRecent
+                  ? "Importando histórico…"
+                  : "Importar histórico deste dispositivo"}
+              </button>
               <SavedList
                 ids={saved.data?.recent ?? []}
                 products={byId}
@@ -243,12 +311,14 @@ function SavedList({
   loading,
   onRemove,
   disabled,
+  pendingRemovalId,
 }: {
   ids: string[];
   products: Map<string, Product>;
   loading: boolean;
   onRemove?: (id: string) => void;
   disabled: boolean;
+  pendingRemovalId?: string;
 }) {
   if (loading && ids.length)
     return (
@@ -301,11 +371,12 @@ function SavedList({
               <button
                 disabled={disabled}
                 type="button"
+                aria-busy={pendingRemovalId === id}
                 className="sol-pill-ghost shrink-0 text-sm"
-                aria-label={`Remover ${product?.name ?? "produto indisponível"} dos favoritos`}
+                aria-label={`${pendingRemovalId === id ? "Removendo" : "Remover"} ${product?.name ?? "produto indisponível"} dos favoritos`}
                 onClick={() => onRemove(id)}
               >
-                Remover
+                {pendingRemovalId === id ? "Removendo…" : "Remover"}
               </button>
             ) : null}
           </li>
@@ -315,13 +386,27 @@ function SavedList({
   );
 }
 
-function Retry({ error, retry }: { error: Error; retry: () => void }) {
+function Retry({
+  error,
+  retry,
+  isFetching,
+}: {
+  error: Error;
+  retry: () => void;
+  isFetching: boolean;
+}) {
   return (
     <div role="alert" className="sol-card border border-destructive/25 p-6">
       <p className="text-sm font-medium text-destructive">{error.message}</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" className="sol-pill-ghost text-sm" onClick={retry}>
-          Tentar novamente
+        <button
+          type="button"
+          className="sol-pill-ghost text-sm"
+          onClick={retry}
+          disabled={isFetching}
+          aria-busy={isFetching}
+        >
+          {isFetching ? "Tentando novamente…" : "Tentar novamente"}
         </button>
         <a className="sol-pill-ghost text-sm" href="/entrar">
           Entrar novamente

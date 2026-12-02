@@ -19,7 +19,7 @@ const SECTIONS: LegalSection[] = [
     id: "essenciais",
     title: "Essenciais",
     body: [
-      "São indispensáveis para exibir a plataforma, manter a navegação estável, proteger contra uso abusivo e registrar a sua própria escolha sobre cookies. Quando a autenticação estiver conectada, cookies de sessão também permitem reconhecer sua conta e renovar seu acesso; eles são processados no servidor.",
+      "São indispensáveis para exibir a plataforma, manter a navegação estável, proteger contra uso abusivo e registrar a sua própria escolha sobre cookies. A autenticação já usa cookies de sessão para reconhecer a conta e renovar o acesso; eles são processados no servidor. A liberação pública de contas segue pendente da validação de entrega dos e-mails.",
       "Por serem necessários ao funcionamento do serviço, não podem ser desativados na plataforma. É possível bloqueá-los no navegador, mas partes da interface deixarão de funcionar corretamente.",
     ],
   },
@@ -48,7 +48,7 @@ const SECTIONS: LegalSection[] = [
     body: [
       "Esta categoria abrange cookies de redes de afiliados e de publicidade, usados para atribuir cliques a comissões e para exibir comunicações mais relevantes.",
       "Cookies de marketing não são ativados sem o seu consentimento. Enquanto você não autorizar esta categoria, nenhum rastreador de publicidade ou de atribuição é carregado pelo EconomizAI.",
-      "Importante: ao clicar em um link de saída e chegar à loja de destino, o site do parceiro pode gravar os próprios cookies, sob a política dele. Essa decisão está fora do nosso controle.",
+      "Importante: ao clicar em um link de saída e chegar à loja de destino, o site externo pode gravar os próprios cookies, sob a política dele. Essa decisão está fora do nosso controle.",
     ],
     extra: (
       <p className="text-fluid-sm leading-[1.8] text-muted-foreground">
@@ -76,7 +76,7 @@ const SECTIONS: LegalSection[] = [
     id: "contato-cookies",
     title: "Contato",
     body: [
-      "Dúvidas sobre esta política podem ser enviadas pela página de contato, selecionando o assunto “Privacidade”. O responsável formal pelo tratamento de dados será designado antes do lançamento público.",
+      "O formulário de contato está em demonstração e não encaminha mensagens; selecione “Privacidade” apenas para testar os campos. O responsável formal pelo tratamento de dados será designado antes do lançamento público.",
     ],
   },
 ];

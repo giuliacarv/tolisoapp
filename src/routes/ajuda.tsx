@@ -36,7 +36,7 @@ export const Route = createFileRoute("/ajuda")({
   head: () => {
     const title = "Central de ajuda | EconomizAI";
     const description =
-      "Respostas objetivas sobre conta, créditos, ofertas, cupons, compras nas lojas parceiras e privacidade no EconomizAI.";
+      "Respostas sobre conta, créditos demonstrativos, buscas nas lojas, catálogo e privacidade no EconomizAI.";
 
     return {
       meta: [
@@ -186,7 +186,8 @@ function HelpCenterPage() {
                 Nenhuma resposta encontrada
               </h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
-                Tente outra palavra-chave ou fale com a gente pela página de contato.
+                Tente outra palavra-chave. O formulário de contato é demonstrativo e não encaminha
+                mensagens.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button type="button" onClick={clearFilters} className="sol-pill-ghost text-sm">
@@ -194,7 +195,7 @@ function HelpCenterPage() {
                 </button>
                 <Link to="/contato" className="sol-pill text-sm">
                   <Mail className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-                  Falar com o suporte
+                  Ver formulário de contato
                 </Link>
               </div>
             </div>
@@ -210,7 +211,8 @@ function HelpCenterPage() {
                 Não encontrou o que precisava?
               </h2>
               <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-white/85">
-                Envie sua dúvida pela página de contato. Nunca informe senhas ou dados de cartão.
+                O formulário de contato é apenas uma demonstração e não envia mensagens. Nunca
+                informe senhas ou dados de cartão.
               </p>
             </div>
             <Link to="/contato" className="sol-pill-ink shrink-0 text-sm">

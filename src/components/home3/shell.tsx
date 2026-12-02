@@ -92,7 +92,7 @@ export function SolPageHero({
                 {title}
               </h1>
               {description ? (
-                <p className="mt-4 max-w-[58ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-white/85">
+                <p className="mt-4 max-w-[58ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-white">
                   {description}
                 </p>
               ) : null}

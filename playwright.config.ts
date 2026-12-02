@@ -49,15 +49,17 @@ export default defineConfig({
   webServer: {
     // Snapshot/navigation fixtures use the labeled demo catalog, never production data.
     // Opt in to a live backend explicitly when verifying deployed account integration.
-    env:
-      process.env.PW_LIVE_BACKEND === "1"
+    env: {
+      ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
+      ...(process.env.PW_LIVE_BACKEND === "1"
         ? {}
         : {
             VITE_SUPABASE_URL: "",
             VITE_SUPABASE_PUBLISHABLE_KEY: "",
             VITE_SUPABASE_ANON_KEY: "",
-          },
-    command: `bun run dev --port ${new URL(BASE_URL).port || "8080"}`,
+          }),
+    },
+    command: "bun run dev",
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120_000,

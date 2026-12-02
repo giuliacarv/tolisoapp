@@ -46,9 +46,18 @@ export function SolCoupons() {
         ) : null}
 
         {coupons.error ? (
-          <p role="alert" className="mt-8 text-sm text-destructive">
-            {coupons.error}
-          </p>
+          <div role="alert" className="sol-card mt-8 p-6 text-center">
+            <p className="text-sm text-destructive">{coupons.error}</p>
+            <button
+              type="button"
+              onClick={coupons.refetch}
+              disabled={coupons.isFetching}
+              aria-busy={coupons.isFetching}
+              className="sol-pill mt-4 text-sm"
+            >
+              {coupons.isFetching ? "Tentando novamente…" : "Tentar novamente"}
+            </button>
+          </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {coupons.isLoading

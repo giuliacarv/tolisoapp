@@ -3,8 +3,9 @@
  * ---------------------------------------------------------------------------
  * ⚠️ Consumir SOMENTE através de `categoryService`.
  *
- * TODO(backend): substituir por `select * from categories`.
- * As contagens (`offerCount`) virão de uma coluna agregada no banco.
+ * Fonte de demonstração usada apenas quando o catálogo não está configurado.
+ * `offerCount` é ilustrativo neste mock; a interface não deve apresentá-lo
+ * como uma contagem real de ofertas.
  *
  * `iconName` guarda a CHAVE do ícone (string), não o componente React —
  * assim o mesmo registro pode vir do banco sem adaptação.

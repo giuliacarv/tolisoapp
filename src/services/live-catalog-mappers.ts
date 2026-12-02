@@ -4,62 +4,14 @@ import {
 } from "@/domain/products/product-rules";
 import { COUPON_REDEMPTION_COST } from "@/domain/coupons/coupon-rules";
 import type { Category, CategoryIconName, Coupon, Product, Store } from "@/types";
+import type {
+  LiveCategoryRow,
+  LiveCouponRow,
+  LiveProductRow,
+  LiveStoreRow,
+} from "./live-catalog-schemas";
 
-/** Representações do PostgREST (nomes snake_case do banco). */
-export interface LiveStoreRow {
-  id: string;
-  slug: string;
-  name: string;
-  logo_url: string | null;
-  logo_alt: string;
-  external_url: string | null;
-  active: boolean;
-}
-export interface LiveCategoryRow {
-  id: string;
-  slug: string;
-  label: string;
-  description: string;
-  icon_name: string;
-  active: boolean;
-}
-export interface LiveProductRow {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-  image_url: string;
-  store_id: string;
-  category_id: string;
-  original_price: number | string;
-  current_price: number | string;
-  destination_url: string;
-  affiliate_url: string | null;
-  featured: boolean;
-  available: boolean;
-  expires_at: string;
-  published_at: string;
-  verified_at: string;
-  updated_at: string;
-  gallery: string[] | null;
-  highlights: string[] | null;
-  terms: string;
-}
-export interface LiveCouponRow {
-  id: string;
-  slug: string;
-  store_id: string;
-  title: string;
-  description: string;
-  discount_type: Coupon["discountType"];
-  discount_value: number | string;
-  minimum_purchase: number | string | null;
-  expires_at: string;
-  validated_at: string | null;
-  terms: string;
-  destination_url: string;
-}
-
+export * from "./live-catalog-schemas";
 const VALID_ICONS: readonly CategoryIconName[] = [
   "smartphone",
   "home",

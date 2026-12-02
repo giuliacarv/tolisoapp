@@ -1,15 +1,18 @@
 import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Coins, ShieldCheck, Sparkles, Ticket, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  ChevronDown,
+  Coins,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  Wallet,
+} from "lucide-react";
 
 import { ConfirmDialog } from "@/components/home/confirm-dialog";
 import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { describeCouponCreditRule, describeProductCreditRule } from "@/config/business-rules";
 import { COUPON_REDEMPTION_COST } from "@/domain/coupons/coupon-rules";
 import { DEMO_CREDIT_BALANCE } from "@/domain/credits/credit-rules";
@@ -386,22 +389,18 @@ function CreditsFaq() {
         />
 
         <div className="sol-card mt-10 max-w-3xl px-6 py-2 sm:px-8">
-          <Accordion type="single" collapsible>
-            {FAQ.map((item) => (
-              <AccordionItem
-                key={item.question}
-                value={item.question}
-                className="border-border last:border-b-0"
-              >
-                <AccordionTrigger className="min-h-14 py-5 text-left text-sm font-bold text-foreground hover:no-underline">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          {FAQ.map((item) => (
+            <details key={item.question} className="group border-b border-border last:border-b-0">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-bold text-foreground marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <ChevronDown
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
         </div>
 
         <div className="mt-8">

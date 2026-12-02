@@ -11,7 +11,8 @@
  * 3. Corrida de requisições — o Query descarta respostas fora de ordem por
  *    chave, eliminando a necessidade de tokens manuais nos componentes.
  *
- * Quando o Supabase entrar, apenas `queryFn` muda; chaves e consumidores não.
+ * Os query functions delegam aos serviços, que escolhem PostgREST quando
+ * configurado e usam mocks somente quando não há configuração pública.
  */
 
 import { queryOptions } from "@tanstack/react-query";

@@ -91,7 +91,7 @@ export function SolFooter() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 text-xs text-white/85 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 text-xs text-white sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} EconomizAI.{" "}
             {live

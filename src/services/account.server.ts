@@ -7,24 +7,22 @@ import {
 } from "@tanstack/react-start/server";
 import { resolvePublicCatalogConfig } from "./catalog-connection";
 
-export function accountConfigured() {
-  return (
-    resolvePublicCatalogConfig({
-      url: import.meta.env.VITE_SUPABASE_URL,
-      publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-    }).kind === "configured"
-  );
-}
-
-export function accountClient() {
-  const config = resolvePublicCatalogConfig({
+export function accountConfiguration() {
+  return resolvePublicCatalogConfig({
     url: import.meta.env.VITE_SUPABASE_URL,
     publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
   });
-  if (config.kind !== "configured")
+}
+
+export function accountClient() {
+  const config = accountConfiguration();
+  if (config.kind === "missing")
     throw new Error("A conta ainda não está conectada ao Supabase independente.");
+  if (config.kind === "incomplete")
+    throw new Error("Configuração incompleta: informe a URL e a chave pública do Supabase.");
+  if (config.kind === "invalid_url")
+    throw new Error("A URL do Supabase é inválida ou não usa HTTPS.");
   setResponseHeader("Cache-Control", "private, no-store");
   return createServerClient(config.config.base, config.config.key, {
     cookieOptions: {

@@ -2,7 +2,7 @@
 import { MOCK_STORES } from "@/data/mockStores";
 import type { Store } from "@/types";
 
-import { mapLiveStore, type LiveStoreRow } from "./live-catalog-mappers";
+import { liveStoreRowSchema, mapLiveStore } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
 import { NotFoundError, ValidationError, resolveMock } from "./service-utils";
 
@@ -16,7 +16,7 @@ export interface StoreService {
 }
 
 async function loadStores(): Promise<Store[]> {
-  const rows = await fetchPublicRows<LiveStoreRow>("stores");
+  const rows = await fetchPublicRows("stores", liveStoreRowSchema);
   return rows === null ? resolveMock(MOCK_STORES) : rows.map(mapLiveStore);
 }
 

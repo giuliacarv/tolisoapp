@@ -79,19 +79,26 @@ export function AuthShell({
                   className="mb-6 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-left"
                 >
                   <p className="text-sm font-bold text-foreground">
-                    Conexão de contas indisponível.
+                    {account.isError
+                      ? "Falha na conexão de contas."
+                      : "Conta não configurada neste ambiente."}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    Não foi possível conectar ao serviço de contas. Confira sua conexão e tente
-                    novamente.
+                    {account.error instanceof Error
+                      ? account.error.message
+                      : "Configure a URL e a chave pública do Supabase para habilitar o login."}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => account.refetch()}
-                    className="mt-2 min-h-11 text-sm font-semibold text-primary underline"
-                  >
-                    Tentar conectar novamente
-                  </button>
+                  {account.isError ? (
+                    <button
+                      type="button"
+                      disabled={account.isFetching}
+                      aria-busy={account.isFetching}
+                      onClick={() => account.refetch()}
+                      className="mt-2 min-h-11 text-sm font-semibold text-primary underline"
+                    >
+                      {account.isFetching ? "Conectando…" : "Tentar conectar novamente"}
+                    </button>
+                  ) : null}
                 </div>
               ) : null}
               {children}

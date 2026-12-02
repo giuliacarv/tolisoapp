@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 import { SITE_URL } from "@/config/site";
-const UPDATED_AT = "01/12/2026 (revisão técnica)";
+const UPDATED_AT = "02/12/2026 (revisão técnica)";
 
 const SECTIONS: LegalSection[] = [
   {
@@ -52,7 +52,7 @@ const SECTIONS: LegalSection[] = [
     id: "armazenamento",
     title: "Armazenamento",
     body: [
-      "Visitantes mantêm favoritos, histórico, tema e escolha de cookies neste navegador. Com uma conta conectada, perfil, favoritos e histórico são persistidos no Supabase independente. A importação de favoritos locais para a conta depende de uma ação explícita no painel.",
+      "Visitantes mantêm favoritos, histórico, tema e escolha de cookies neste navegador. Com uma conta conectada, o perfil e os identificadores de produtos favoritos ou vistos recentemente são persistidos no Supabase independente. A importação de favoritos locais e de até 12 itens do histórico do navegador depende de ações explícitas no painel; as cópias locais permanecem no dispositivo.",
       "O Supabase independente está configurado na região us-east-2. A publicação na Netlify e o canal operacional para solicitações de privacidade ainda estão em preparação e serão confirmados antes da abertura ao público.",
     ],
   },
