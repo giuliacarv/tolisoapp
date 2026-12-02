@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Heart, Info, Trash2 } from "lucide-react";
+import { ArrowRight, Heart, Info, LoaderCircle, Trash2 } from "lucide-react";
 
 import { ProductModals } from "@/components/home/product-modals";
 import { Shell, SolPageHero, SolPageShell } from "@/components/home3/shell";
@@ -48,11 +48,13 @@ function FavoritesPage() {
     refetch: refetchAccountFavorites,
     isAccount,
     isPending,
+    isFetching,
     error: accountError,
   } = useFavorites();
   const modals = useProductModals();
 
   const favorites = useResource(productQueries.byIds(favoriteIds));
+  const isRetrying = isFetching || favorites.isFetching;
   const products = favorites.data ?? [];
 
   return (
@@ -97,9 +99,19 @@ function FavoritesPage() {
             </p>
 
             {count > 0 ? (
-              <button type="button" onClick={clearFavorites} className="sol-pill-ghost text-sm">
-                <Trash2 className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-                Limpar favoritos
+              <button
+                type="button"
+                onClick={clearFavorites}
+                disabled={isPending}
+                aria-busy={isPending}
+                className="sol-pill-ghost text-sm"
+              >
+                {isPending ? (
+                  <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
+                ) : (
+                  <Trash2 className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                )}
+                {isPending ? "Atualizando favoritos…" : "Limpar favoritos"}
               </button>
             ) : null}
           </div>
@@ -119,9 +131,11 @@ function FavoritesPage() {
                     if (accountError) refetchAccountFavorites();
                     favorites.refetch();
                   }}
+                  disabled={isRetrying}
+                  aria-busy={isRetrying}
                   className="sol-pill mt-6 text-sm"
                 >
-                  Tentar novamente
+                  {isRetrying ? "Tentando novamente…" : "Tentar novamente"}
                 </button>
               </div>
             ) : (

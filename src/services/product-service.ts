@@ -7,9 +7,9 @@ import type { Product, RedemptionPreview } from "@/types";
 
 import {
   mapLiveProduct,
-  type LiveCategoryRow,
-  type LiveProductRow,
-  type LiveStoreRow,
+  liveCategoryRowSchema,
+  liveProductRowSchema,
+  liveStoreRowSchema,
 } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
 import { NotFoundError, ServiceError, ValidationError, resolveMock } from "./service-utils";
@@ -32,13 +32,13 @@ export interface ProductService {
 }
 
 async function loadProducts(): Promise<Product[]> {
-  const rows = await fetchPublicRows<LiveProductRow>("products");
+  const rows = await fetchPublicRows("products", liveProductRowSchema);
   if (rows === null) return resolveMock(MOCK_PRODUCTS);
   if (rows.length === 0) return [];
 
   const [stores, categories] = await Promise.all([
-    fetchPublicRows<LiveStoreRow>("stores"),
-    fetchPublicRows<LiveCategoryRow>("categories"),
+    fetchPublicRows("stores", liveStoreRowSchema),
+    fetchPublicRows("categories", liveCategoryRowSchema),
   ]);
   if (!stores || !categories) {
     throw new ServiceError("Não foi possível carregar as referências do catálogo.");

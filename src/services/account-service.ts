@@ -10,14 +10,19 @@ import {
 } from "@/domain/account";
 import {
   accountClient,
-  accountConfigured,
+  accountConfiguration,
   accountCallback,
   requireAccount,
   checkAccountError,
 } from "./account.server";
 
 export const getAccount = createServerFn({ method: "GET" }).handler(async () => {
-  if (!accountConfigured()) return { configured: false, user: null };
+  const config = accountConfiguration();
+  if (config.kind === "missing") return { configured: false, user: null };
+  if (config.kind === "incomplete")
+    throw new Error("Configuração incompleta: informe a URL e a chave pública do Supabase.");
+  if (config.kind === "invalid_url")
+    throw new Error("A URL do Supabase é inválida ou não usa HTTPS.");
   const { data, error } = await accountClient().auth.getUser();
   if (error && error.name !== "AuthSessionMissingError") {
     if (!error.status || error.status >= 500)
@@ -68,6 +73,23 @@ export const signUp = createServerFn({ method: "POST" })
         "Não foi possível concluir o cadastro. Tente novamente mais tarde ou recupere sua senha se já possui uma conta.",
       );
     return { signedIn: Boolean(result.session) };
+  });
+
+export const resendSignupConfirmation = createServerFn({ method: "POST" })
+  .validator(z.object({ email: emailSchema }))
+  .handler(async ({ data }) => {
+    const { error } = await accountClient().auth.resend({
+      type: "signup",
+      email: data.email,
+      options: { emailRedirectTo: accountCallback() },
+    });
+    if (error)
+      throw new Error(
+        error.status === 429
+          ? "Muitas solicitações. Aguarde um pouco antes de tentar novamente."
+          : "Não foi possível solicitar o reenvio. Aguarde um pouco e tente novamente.",
+      );
+    return { ok: true };
   });
 
 export const signOut = createServerFn({ method: "POST" }).handler(async () => {
@@ -205,4 +227,17 @@ export const importFavorites = createServerFn({ method: "POST" })
       checkAccountError(error);
     }
     return { imported: rows.length };
+  });
+
+export const importRecentViews = createServerFn({ method: "POST" })
+  .validator(z.object({ ids: z.array(productIdSchema).max(12) }))
+  .handler(async ({ data }) => {
+    const { client } = await requireAccount();
+    const ids = [...new Set(data.ids)];
+    if (!ids.length) return { imported: 0 };
+    const { data: imported, error } = await client.rpc("import_recent_views", {
+      target_product_ids: ids,
+    });
+    checkAccountError(error);
+    return { imported: Number(imported ?? 0) };
   });

@@ -11,7 +11,7 @@ import type { RedeemableKind, RedemptionPreview } from "@/types";
 
 /**
  * Saldo demonstrativo exibido na interface.
- * TODO(backend): substituir pelo saldo real do usuário autenticado.
+ * TODO(financeiro): substituir por saldo de um ledger validado no servidor.
  */
 export const DEMO_CREDIT_BALANCE = INITIAL_CREDIT_BALANCE;
 

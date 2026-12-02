@@ -4,11 +4,11 @@
  * ⚠️ Consumir SOMENTE através de `productService`. Nenhum componente deve
  * importar este arquivo diretamente.
  *
- * TODO(backend): substituir por `select * from products`.
+ * Fonte de demonstração usada apenas quando o catálogo não está configurado.
  *
  * `creditsRequired` e `discountPercentage` NUNCA são digitados à mão: são
  * derivados das regras em `@/domain/products/product-rules`, garantindo que a
- * política de créditos continue única quando o banco entrar.
+ * a política demonstrativa de créditos continue única; ela não gera saldo real.
  */
 
 import bagImg from "@/assets/product-bag.jpg";

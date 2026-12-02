@@ -1,5 +1,5 @@
 import { useQuery, type DataTag, type UseQueryOptions } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 import { toUserMessage } from "@/services";
 
@@ -10,6 +10,8 @@ export interface AsyncResource<T> {
   data: T | null;
   status: ResourceStatus;
   isLoading: boolean;
+  /** Consulta inicial ou nova tentativa em andamento. */
+  isFetching: boolean;
   /** Sucesso, porém sem nenhum registro (lista vazia / item não encontrado). */
   isEmpty: boolean;
   /** Mensagem já traduzida para o usuário; `null` quando não há erro. */
@@ -47,15 +49,17 @@ export function useResource<T>(
   },
 ): AsyncResource<T> {
   const query = useQuery(options);
+  const queryKey = JSON.stringify(options.queryKey);
 
   const refetch = useCallback(() => {
     void query.refetch();
   }, [query]);
 
-  if (query.error) {
+  useEffect(() => {
+    if (!query.error) return;
     // Detalhe técnico fica no console; o usuário recebe mensagem genérica.
-    console.error("[useResource]", options.queryKey, query.error);
-  }
+    console.error("[useResource]", queryKey, query.error);
+  }, [query.error, queryKey]);
 
   const data = (query.data ?? null) as T | null;
 
@@ -63,6 +67,7 @@ export function useResource<T>(
     data,
     status: query.isError ? "error" : query.isPending ? "loading" : "success",
     isLoading: query.isPending,
+    isFetching: query.isFetching,
     isEmpty: query.isSuccess && isEmptyResult(query.data),
     error: query.isError ? toUserMessage(query.error) : null,
     refetch,

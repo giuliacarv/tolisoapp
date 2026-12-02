@@ -28,15 +28,27 @@ function pathLabel(path: readonly (string | number)[]): string {
   return path.length ? path.map(String).join(".") : "manifest";
 }
 
-function retailerUrlMatches(urlValue: string, storeId: CatalogStoreId): boolean {
-  const url = new URL(urlValue);
+export function isDirectRetailerUrl(urlValue: string, storeId: CatalogStoreId): boolean {
+  let url: URL;
+  try {
+    url = new URL(urlValue);
+  } catch {
+    return false;
+  }
   const allowedHost = CATALOG_STORE_HOSTS[storeId];
   const hostMatches =
     url.hostname.toLowerCase() === allowedHost ||
     url.hostname.toLowerCase().endsWith("." + allowedHost);
   const hasCanonicalStorePath =
     !url.search && !url.hash && !urlValue.includes("?") && !urlValue.includes("#");
-  return hostMatches && hasCanonicalStorePath;
+  return (
+    url.protocol === "https:" &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    hostMatches &&
+    hasCanonicalStorePath
+  );
 }
 
 function dateWindowErrors(
@@ -84,10 +96,10 @@ export function validateCatalogManifest(
     if (publish && !product.available) {
       errors.push(path + " não pode ser publicado como indisponível.");
     }
-    if (!retailerUrlMatches(product.source_url, product.store_id)) {
+    if (!isDirectRetailerUrl(product.source_url, product.store_id)) {
       errors.push(path + ".source_url precisa ser URL direta da loja, sem parâmetros.");
     }
-    if (!retailerUrlMatches(product.destination_url, product.store_id)) {
+    if (!isDirectRetailerUrl(product.destination_url, product.store_id)) {
       errors.push(path + ".destination_url precisa ser URL direta da loja, sem parâmetros.");
     }
     errors.push(
@@ -100,10 +112,10 @@ export function validateCatalogManifest(
 
   manifest.coupons.forEach((coupon, index) => {
     const path = "coupons." + index;
-    if (!retailerUrlMatches(coupon.source_url, coupon.store_id)) {
+    if (!isDirectRetailerUrl(coupon.source_url, coupon.store_id)) {
       errors.push(path + ".source_url precisa ser URL direta da loja, sem parâmetros.");
     }
-    if (!retailerUrlMatches(coupon.destination_url, coupon.store_id)) {
+    if (!isDirectRetailerUrl(coupon.destination_url, coupon.store_id)) {
       errors.push(path + ".destination_url precisa ser URL direta da loja, sem parâmetros.");
     }
     errors.push(

@@ -26,7 +26,7 @@ const SECTIONS: LegalSection[] = [
     id: "responsabilidade-da-loja",
     title: "A loja é responsável pela venda",
     body: [
-      "A compra é concluída no site do parceiro. Cobrança, faturamento, entrega, garantia, troca, devolução e atendimento pós-venda são de responsabilidade exclusiva da loja vendedora.",
+      "A compra é concluída no site da loja indicada. Cobrança, faturamento, entrega, garantia, troca, devolução e atendimento pós-venda são de responsabilidade exclusiva da loja vendedora.",
       "O EconomizAI não processa pagamentos, não emite nota fiscal e não pode alterar, cancelar ou reembolsar pedidos.",
     ],
   },
@@ -68,7 +68,7 @@ const SECTIONS: LegalSection[] = [
     id: "contato-afiliados",
     title: "Contato",
     body: [
-      "Dúvidas sobre esta divulgação, sobre parcerias ou sobre uma oferta específica podem ser enviadas pela página de contato.",
+      "O formulário de contato está em demonstração e não encaminha mensagens. Não há atendimento por esse canal nesta versão.",
     ],
   },
 ];

@@ -3,9 +3,9 @@
  * ---------------------------------------------------------------------------
  * Funções puras, sem React e sem acesso a dados mockados.
  *
- * Os ids das facetas (`ate-100`, `percentage`, `validated`, ...) são estáveis e
- * serializáveis: quando o Supabase entrar, cada faceta vira uma cláusula
- * `WHERE` sem precisar tocar na interface.
+ * Os filtros são aplicados em memória sobre os cupons carregados. Os ids das
+ * facetas (`ate-100`, `percentage`, `validated`, ...) são estáveis e
+ * serializáveis para uma futura consulta paginada no servidor.
  *
  * Nada aqui revela o código completo de um cupom nem afirma que ele funciona:
  * o status é apenas o resultado da regra de domínio `getCouponStatus`.

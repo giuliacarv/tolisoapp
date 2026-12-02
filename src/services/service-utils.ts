@@ -3,9 +3,9 @@
  * ---------------------------------------------------------------------------
  * Contratos e utilitários compartilhados por todos os serviços.
  *
- * Objetivo: quando o Supabase for conectado, apenas o corpo de cada serviço
- * muda. Assinaturas, erros e estados permanecem idênticos, então nenhum
- * componente precisa ser reescrito.
+ * Objetivo: manter contratos, erros e mensagens estáveis entre a fonte
+ * pública no Supabase e o catálogo demonstrativo de fallback. A UI não deve
+ * depender de qual fonte respondeu.
  */
 
 /** Erro base da camada de serviços — permite `instanceof` na UI. */

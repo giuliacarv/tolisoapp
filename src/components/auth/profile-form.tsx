@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { profileSchema } from "@/domain/account";
@@ -18,18 +18,27 @@ export function ProfileForm({
 }) {
   const hydrated = useHydrated();
   const [name, setName] = useState(fullName);
+  const [nameIsDirty, setNameIsDirty] = useState(false);
   const [nameError, setNameError] = useState<string>();
   const client = useQueryClient();
+  useEffect(() => {
+    if (!nameIsDirty) setName(fullName);
+  }, [fullName, nameIsDirty]);
   const mutation = useMutation({
     mutationFn: (values: { fullName: string }) =>
       saveProfile({ data: values, signal: AbortSignal.timeout(30000) }),
-    onSuccess: () => client.invalidateQueries({ queryKey: accountKeys.profile(userId) }),
+    onSuccess: (_, values) => {
+      setName(values.fullName);
+      setNameIsDirty(false);
+      return client.invalidateQueries({ queryKey: accountKeys.profile(userId) });
+    },
   });
   return (
     <form
       method="post"
       noValidate
       className="mt-5 max-w-lg"
+      aria-busy={!hydrated || mutation.isPending}
       onSubmit={(event) => {
         event.preventDefault();
         if (mutation.isPending) return;
@@ -54,6 +63,7 @@ export function ProfileForm({
             value={name}
             onChange={(event) => {
               setName(event.target.value);
+              setNameIsDirty(true);
               mutation.reset();
             }}
           />

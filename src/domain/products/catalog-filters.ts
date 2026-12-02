@@ -9,9 +9,9 @@
  * verificação. Manter as duas responsabilidades separadas evita inflar o
  * caminho crítico da home com regras que só o catálogo usa.
  *
- * Quando o Supabase entrar, cada faceta vira uma cláusula `WHERE`; os ids
- * abaixo (`ate-50`, `1`, ...) já são estáveis e serializáveis para virarem
- * parâmetros de query.
+ * Os filtros são aplicados em memória sobre o catálogo carregado. Os ids
+ * (`ate-50`, `1`, ...) são estáveis e serializáveis; podem virar parâmetros
+ * de consulta se o catálogo passar a usar paginação no servidor.
  */
 
 import type { Product } from "@/types";

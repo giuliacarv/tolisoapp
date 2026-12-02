@@ -7,6 +7,30 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
+  const projectRoot = process.cwd();
+  const isGoogleDriveRoot = process.platform === "win32" && /^g:\\meu drive\\/i.test(projectRoot);
+  const forcePolling = process.env.ECONOMIZAI_FS_POLLING === "1";
+  const customPort = Number(process.env.ECONOMIZAI_DEV_PORT);
+  const devPort =
+    Number.isInteger(customPort) && customPort > 0 && customPort <= 65_535 ? customPort : 8080;
+  const watchOptions =
+    isGoogleDriveRoot || forcePolling
+      ? {
+          usePolling: true,
+          interval: 1_000,
+          ignored: [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/.agents/**",
+            "**/.netlify/**",
+            "**/db/**",
+            "**/dist/**",
+            "**/docs/**",
+            "**/tests/**",
+          ],
+        }
+      : undefined;
+
   return {
     plugins: [
       tailwindcss(),
@@ -22,6 +46,11 @@ export default defineConfig(({ mode }) => {
     define: {
       "import.meta.env.VITE_SITE_URL": JSON.stringify(env.VITE_SITE_URL || process.env.URL || ""),
     },
-    server: { host: "127.0.0.1", port: 8080, strictPort: true },
+    server: {
+      host: "127.0.0.1",
+      port: devPort,
+      strictPort: true,
+      ...(watchOptions ? { watch: watchOptions } : {}),
+    },
   };
 });

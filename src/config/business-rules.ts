@@ -5,9 +5,9 @@
  * Nada aqui persiste dados nem representa saldo real: são valores
  * demonstrativos usados apenas para compor a experiência visual.
  *
- * TODO(backend): quando existir backend, estes valores devem ser espelhados
- * (e validados) no servidor. O frontend nunca deve ser a autoridade sobre
- * saldo, custo ou resgate.
+ * TODO(financeiro): estes valores seguem demonstrativos até existir um ledger
+ * de créditos com validação no servidor. O frontend nunca deve ser a
+ * autoridade sobre saldo, custo ou resgate.
  */
 
 /** Saldo inicial demonstrativo exibido na interface (futuro saldo real). */

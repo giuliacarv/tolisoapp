@@ -2,7 +2,11 @@
 import { MOCK_CATEGORIES } from "@/data/mockCategories";
 import type { Category } from "@/types";
 
-import { mapLiveCategory, type LiveCategoryRow } from "./live-catalog-mappers";
+import {
+  liveCategoryRowSchema,
+  liveProductCategoryRowSchema,
+  mapLiveCategory,
+} from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
 import { NotFoundError, ValidationError, resolveMock } from "./service-utils";
 
@@ -13,10 +17,11 @@ export interface CategoryService {
 }
 
 async function loadCategories(): Promise<Category[]> {
-  const rows = await fetchPublicRows<LiveCategoryRow>("categories");
+  const rows = await fetchPublicRows("categories", liveCategoryRowSchema);
   if (rows === null) return resolveMock(MOCK_CATEGORIES);
-  const publishedProducts = await fetchPublicRows<{ category_id: string }>(
+  const publishedProducts = await fetchPublicRows(
     "products",
+    liveProductCategoryRowSchema,
     "category_id",
   );
   const counts = new Map<string, number>();

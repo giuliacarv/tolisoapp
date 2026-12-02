@@ -1,4 +1,4 @@
-import { History, Trash2 } from "lucide-react";
+import { History, LoaderCircle, Trash2 } from "lucide-react";
 
 import { SolProductGrid } from "@/components/home3/sol-product-grid";
 import { useResource } from "@/hooks/use-async-resource";
@@ -23,7 +23,7 @@ export function RecentlyViewedSection({
   onSelect,
   className,
 }: RecentlyViewedSectionProps) {
-  const { recentIds, clearRecentlyViewed, limit, isAccount } = useRecentlyViewed();
+  const { recentIds, clearRecentlyViewed, isClearing, limit, isAccount } = useRecentlyViewed();
 
   // A chave da query já é o próprio array de ids: o Query faz comparação
   // estrutural, então não é preciso serializar em string nem usar `useCallback`.
@@ -53,9 +53,19 @@ export function RecentlyViewedSection({
           </p>
         </div>
 
-        <button type="button" onClick={clearRecentlyViewed} className="sol-pill-ghost text-sm">
-          <Trash2 className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-          Limpar histórico
+        <button
+          type="button"
+          onClick={clearRecentlyViewed}
+          disabled={isClearing}
+          aria-busy={isClearing}
+          className="sol-pill-ghost text-sm"
+        >
+          {isClearing ? (
+            <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
+          ) : (
+            <Trash2 className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+          )}
+          {isClearing ? "Limpando histórico…" : "Limpar histórico"}
         </button>
       </div>
 

@@ -142,6 +142,7 @@ export function useCouponCatalog() {
     activeChips,
     isActive: hasActiveCouponFilters(filters),
     isLoading: couponsResource.isLoading,
+    isFetching: couponsResource.isFetching,
     error: couponsResource.error,
     refetch: couponsResource.refetch,
   };

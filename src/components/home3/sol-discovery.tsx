@@ -193,7 +193,9 @@ export function SolDiscovery({
                       isActive ? "bg-white/20 text-white" : "bg-secondary text-foreground",
                     )}
                   >
-                    {category.offerCount} {category.offerCount === 1 ? "oferta" : "ofertas"}
+                    {live
+                      ? `${category.offerCount} ${category.offerCount === 1 ? "produto" : "produtos"}`
+                      : "Exemplo"}
                   </span>
                 </button>
               );

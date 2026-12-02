@@ -22,6 +22,28 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.user_recent_views WHERE product_id='qa-isolation-1') THEN RAISE EXCEPTION 'Oldest view not removed'; END IF;
   PERFORM public.record_recent_view('qa-isolation-2');
   IF (SELECT count(*) FROM public.user_recent_views) <> 12 THEN RAISE EXCEPTION 'Duplicate history entry'; END IF;
+  IF public.import_recent_views(ARRAY['qa-isolation-13','qa-isolation-12']) <> 2 THEN
+    RAISE EXCEPTION 'Guest history import failed';
+  END IF;
+  IF (SELECT count(*) FROM public.user_recent_views) <> 12 THEN RAISE EXCEPTION 'Imported history retention failed'; END IF;
+  IF (SELECT product_id FROM public.user_recent_views ORDER BY viewed_at DESC, product_id LIMIT 1)
+       <> 'qa-isolation-13' THEN
+    RAISE EXCEPTION 'Imported history did not become the most recent item';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.user_recent_views WHERE product_id='qa-isolation-1') THEN
+    RAISE EXCEPTION 'Oldest imported history item not removed';
+  END IF;
+  PERFORM public.record_recent_view('qa-isolation-2');
+  BEGIN
+    INSERT INTO public.user_recent_views(user_id,product_id) VALUES ('10000000-0000-4000-8000-000000000001','qa-isolation-1');
+    RAISE EXCEPTION 'Direct history insert accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    UPDATE public.user_recent_views SET viewed_at = now() + interval '1 day';
+    RAISE EXCEPTION 'Direct history timestamp update accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 END $$;
 
 SELECT set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
@@ -56,11 +78,22 @@ END $$;
 RESET ROLE;
 DO $$
 BEGIN
+  IF has_table_privilege('authenticated','public.profiles','DELETE')
+    OR has_table_privilege('authenticated','public.user_favorites','UPDATE')
+    OR has_table_privilege('authenticated','public.profiles','TRUNCATE')
+    OR has_table_privilege('authenticated','public.user_favorites','TRUNCATE')
+    OR has_table_privilege('authenticated','public.user_recent_views','TRUNCATE')
+    OR has_table_privilege('authenticated','public.user_recent_views','INSERT')
+    OR has_table_privilege('authenticated','public.user_recent_views','UPDATE')
+    OR has_table_privilege('authenticated','public.profiles','TRIGGER')
+    OR has_table_privilege('authenticated','public.user_favorites','TRIGGER')
+    OR has_table_privilege('authenticated','public.user_recent_views','TRIGGER')
+    THEN RAISE EXCEPTION 'Unexpected broad account-table privilege'; END IF;
   IF has_table_privilege('anon','public.profiles','SELECT')
     OR has_table_privilege('anon','public.user_favorites','SELECT')
     OR has_table_privilege('anon','public.user_recent_views','SELECT')
     OR has_function_privilege('anon','public.record_recent_view(text)','EXECUTE')
     THEN RAISE EXCEPTION 'Anonymous access to private data'; END IF;
 END $$;
-SELECT 'passed: ownership, history limit, ordering, anonymous grants' AS verification;
+SELECT 'passed: ownership, history limit, ordering, anonymous grants, least-privilege table grants' AS verification;
 ROLLBACK;

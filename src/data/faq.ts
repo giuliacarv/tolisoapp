@@ -35,7 +35,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Conta",
     question: "Como criar uma conta no EconomizAI?",
     answer:
-      "Abra Criar conta, informe seus dados e aceite os termos. Quando a conexão com o serviço de contas estiver disponível, o cadastro será enviado ao Supabase e poderá exigir confirmação por e-mail. Se a página informar conexão indisponível, não há cadastro operacional naquele ambiente.",
+      "Abra Criar conta, informe seus dados e aceite os termos. O cadastro é encaminhado ao Supabase e exige confirmação por e-mail. O recebimento da mensagem ainda não foi confirmado; por isso, o fluxo não está liberado para uso público. Se a página informar conexão indisponível, esse ambiente não permite cadastrar.",
   },
   {
     id: "conta-dados",
@@ -104,7 +104,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Compras nas lojas",
     question: "O EconomizAI vende os produtos?",
     answer:
-      "Não. O EconomizAI seleciona ofertas, organiza informações e facilita o acesso aos links. A venda, o pagamento, a entrega e o suporte são responsabilidade da loja parceira.",
+      "Não. Produtos e cupons exibidos na demonstração são exemplos, não ofertas disponíveis. Quando houver itens publicados no catálogo, a venda, o pagamento, a entrega e o suporte serão responsabilidade da loja indicada.",
   },
   {
     id: "compras-entrega",
@@ -125,6 +125,6 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Privacidade e segurança",
     question: "O EconomizAI pede dados de pagamento?",
     answer:
-      "Nunca. Dados de cartão e senhas de lojas são informados apenas no ambiente da loja parceira. O EconomizAI não solicita esse tipo de informação por formulário, e-mail ou mensagem.",
+      "Nunca. Não informe dados de cartão ou senhas no EconomizAI. Se decidir comprar, informe esses dados somente no ambiente da loja em que a compra será concluída.",
   },
 ] as const;

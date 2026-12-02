@@ -217,8 +217,14 @@ function CatalogPage() {
               {catalog.error ? (
                 <div role="alert" className="sol-card mt-8 p-8 text-center">
                   <p className="text-sm font-semibold text-foreground">{catalog.error}</p>
-                  <button type="button" onClick={catalog.refetch} className="sol-pill mt-4 text-sm">
-                    Tentar novamente
+                  <button
+                    type="button"
+                    onClick={catalog.refetch}
+                    disabled={catalog.isFetching}
+                    aria-busy={catalog.isFetching}
+                    className="sol-pill mt-4 text-sm"
+                  >
+                    {catalog.isFetching ? "Tentando novamente…" : "Tentar novamente"}
                   </button>
                 </div>
               ) : (

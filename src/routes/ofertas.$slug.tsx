@@ -38,7 +38,7 @@ const REDEEM_CONFIRMATION_MESSAGE =
   "O resgate real será ativado após a integração segura com o sistema de contas e créditos.";
 
 const EXTERNAL_NOTICE =
-  "A compra, o pagamento, a entrega, a garantia e o atendimento são realizados pela loja parceira.";
+  "A compra, o pagamento, a entrega, a garantia e o atendimento são realizados pela loja indicada.";
 
 export const Route = createFileRoute("/ofertas/$slug")({
   head: ({ params }) => {
@@ -112,8 +112,14 @@ function ProductDetailPage() {
       <PageShell>
         <div role="alert" className="sol-card mx-auto max-w-md p-8 text-center">
           <p className="text-sm font-semibold text-foreground">{product.error}</p>
-          <button type="button" onClick={product.refetch} className="sol-pill mt-6 text-sm">
-            Tentar novamente
+          <button
+            type="button"
+            onClick={product.refetch}
+            disabled={product.isFetching}
+            aria-busy={product.isFetching}
+            className="sol-pill mt-6 text-sm"
+          >
+            {product.isFetching ? "Tentando novamente…" : "Tentar novamente"}
           </button>
         </div>
       </PageShell>

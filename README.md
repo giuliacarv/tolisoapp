@@ -2,7 +2,7 @@
 
 Aplicação em desenvolvimento para descoberta de ofertas e cupons. **Lovable não pode ser usado**: sem Cloud, ferramentas, hospedagem, plugins ou telemetria. Infraestrutura escolhida: Supabase direto + Netlify, nas contas do app `app1@grupometha.com.br`.
 
-## Estado atual — 01/12/2026
+## Estado atual — 02/12/2026
 
 - Build independente: Vite, TanStack Start, React e Tailwind com adaptador oficial Netlify.
 - Catálogo: REST conectado ao Supabase independente `rgheplnxfngudbezgykg` (organização App ToLiso, projeto app1 Projects). Duas lojas e seis categorias cadastradas; zero ofertas e cupons reais publicados.
@@ -22,6 +22,8 @@ bun run dev
 
 O servidor usa `http://127.0.0.1:8080`. Configuração pública em `.env.local` (ignorado pelo Git):
 
+Nesta máquina, a raiz do projeto está no Google Drive (`G:\Meu Drive`), onde eventos de arquivo do Vite são instáveis e varrer diretórios auxiliares deixa as rotas sem resposta. Nesse caminho, a configuração ativa polling de 1 s e ignora diretórios que não participam da execução (`.agents`, `db`, `docs`, `tests`, builds e dependências); em outras raízes, o watcher padrão permanece. Use `ECONOMIZAI_DEV_PORT` para escolher outra porta se a 8080 estiver ocupada. Uma cópia/clone em disco local segue recomendada para desenvolvimento mais rápido.
+
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY` (ou `VITE_SUPABASE_ANON_KEY` legada)
 - `VITE_SITE_URL`: origem pública sem barra final; em builds Netlify, a variável `URL` é usada como alternativa.
@@ -32,7 +34,7 @@ Nunca usar service role, chaves secretas ou credenciais SMTP em variáveis `VITE
 
 Consulte [db/README.md](db/README.md) e o [estado da implementação](docs/usuario-final-mvp.md).
 
-O provedor de e-mail/senha e a confirmação de e-mail estão habilitados. Retornos locais foram configurados no Auth para o callback nas portas 8080/8081. O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, remetente `app1@grupometha.com.br`. A conexão TLS local passou, mas a autenticação SMTP e a entrega de confirmação/recuperação ainda dependem do teste de cadastro real. Não desativar a confirmação para contornar falhas de envio.
+O provedor de e-mail/senha e a confirmação de e-mail estão habilitados. Retornos locais foram configurados no Auth para o callback nas portas 8080/8081. O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, remetente `app1@grupometha.com.br`. Um cadastro real foi aceito pelo Auth e `confirmation_sent_at` foi gravado, sem confirmação da entrega na caixa do destinatário. DNS MX/SPF/DKIM existem; DMARC está em monitoramento (`p=none`) e a porta SMTP responde com TLS 1.3. A entrega final ainda precisa de confirmação no rastreamento do provedor. Não desativar a confirmação para contornar falhas de envio.
 
 A conta Netlify conectada ao agente ainda não é a conta `app1@grupometha.com.br`. Nenhum site/deploy foi criado nesta entrega. Na publicação, configurar variáveis, Site URL e callbacks com a origem final e validar os fluxos reais.
 

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff, LoaderCircle, Mail } from "lucide-react";
 import { z } from "zod";
 
 import { AuthShell, authInput, authLink, authButton } from "@/components/auth/auth-shell";
@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { SITE_URL } from "@/config/site";
-import { signIn } from "@/services/account-service";
+import { resendSignupConfirmation, signIn } from "@/services/account-service";
 import { safeAccountReturn } from "@/domain/account";
 import { useHydrated } from "@/hooks/use-hydrated";
 
@@ -79,6 +79,11 @@ function SignInPage() {
   const hydrated = useHydrated();
   const search = Route.useSearch();
   const [showPassword, setShowPassword] = useState(false);
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
+  const [confirmationFeedback, setConfirmationFeedback] = useState<{
+    kind: "success" | "error";
+    message: string;
+  } | null>(null);
 
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
@@ -103,11 +108,39 @@ function SignInPage() {
     }
   }
 
+  async function onResendConfirmation() {
+    if (resendingConfirmation || !(await form.trigger("email", { shouldFocus: true }))) return;
+    const email = form.getValues("email").trim();
+    setResendingConfirmation(true);
+    setConfirmationFeedback(null);
+    try {
+      await resendSignupConfirmation({
+        data: { email },
+        signal: AbortSignal.timeout(30_000),
+      });
+      setConfirmationFeedback({
+        kind: "success",
+        message:
+          "Solicitação registrada. Se a conta ainda precisa de confirmação, um novo link será enviado. Confira também o spam.",
+      });
+    } catch (error) {
+      setConfirmationFeedback({
+        kind: "error",
+        message: accountErrorMessage(
+          error,
+          "Não foi possível solicitar o reenvio. Tente novamente.",
+        ),
+      });
+    } finally {
+      setResendingConfirmation(false);
+    }
+  }
+
   return (
     <AuthShell
       eyebrow="Sua conta"
       title="Bem-vindo de volta"
-      description="Entre para acessar seu perfil, favoritos e produtos vistos em outros dispositivos."
+      description="Entre para acessar seu perfil, favoritos e histórico da conta. Produtos vistos enquanto você está conectado são sincronizados."
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -126,7 +159,13 @@ function SignInPage() {
             O link de confirmação ou recuperação expirou ou é inválido. Solicite um novo link.
           </p>
         ) : null}
-        <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <form
+          method="post"
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-5"
+          noValidate
+          aria-busy={!hydrated || form.formState.isSubmitting || resendingConfirmation}
+        >
           {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
           <noscript>Ative o JavaScript para entrar com segurança.</noscript>
           {form.formState.errors.root?.message ? (
@@ -152,6 +191,10 @@ function SignInPage() {
                   <FormControl>
                     <Input
                       {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        setConfirmationFeedback(null);
+                      }}
                       type="email"
                       inputMode="email"
                       autoComplete="email"
@@ -161,6 +204,35 @@ function SignInPage() {
                     />
                   </FormControl>
                   <FormMessage />
+                  <button
+                    type="button"
+                    onClick={onResendConfirmation}
+                    disabled={!hydrated || resendingConfirmation || form.formState.isSubmitting}
+                    className={cn(authLink, "mt-2 inline-flex items-center gap-2 text-fluid-xs")}
+                  >
+                    {resendingConfirmation ? (
+                      <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Mail className="size-4" aria-hidden />
+                    )}
+                    {resendingConfirmation
+                      ? "Solicitando reenvio…"
+                      : "Não recebeu o e-mail? Reenviar confirmação"}
+                  </button>
+                  {confirmationFeedback && (
+                    <p
+                      role={confirmationFeedback.kind === "error" ? "alert" : "status"}
+                      aria-live="polite"
+                      className={cn(
+                        "mt-2 text-sm leading-relaxed",
+                        confirmationFeedback.kind === "error"
+                          ? "text-destructive"
+                          : "text-foreground",
+                      )}
+                    >
+                      {confirmationFeedback.message}
+                    </p>
+                  )}
                 </FormItem>
               )}
             />

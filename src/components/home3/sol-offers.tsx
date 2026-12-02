@@ -71,10 +71,16 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
         </div>
 
         {products.error ? (
-          <div className="sol-card mt-8 p-8 text-center">
+          <div role="alert" className="sol-card mt-8 p-8 text-center">
             <p className="text-sm font-semibold text-foreground">{products.error}</p>
-            <button type="button" onClick={products.refetch} className="sol-pill mt-4 text-sm">
-              Tentar novamente
+            <button
+              type="button"
+              onClick={products.refetch}
+              disabled={products.isFetching}
+              aria-busy={products.isFetching}
+              className="sol-pill mt-4 text-sm"
+            >
+              {products.isFetching ? "Tentando novamente…" : "Tentar novamente"}
             </button>
           </div>
         ) : products.isLoading ? (

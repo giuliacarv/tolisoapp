@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useComingSoon } from "@/hooks/use-coming-soon";
 
 import { SITE_URL } from "@/config/site";
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/contato")({
   head: () => {
     const title = "Contato | EconomizAI";
     const description =
-      "Fale com o EconomizAI sobre ofertas, cupons, créditos, privacidade ou parcerias.";
+      "Prévia demonstrativa do formulário de contato do EconomizAI. Os dados não são enviados nem armazenados.";
 
     return {
       meta: [
@@ -98,6 +99,7 @@ export const Route = createFileRoute("/contato")({
 });
 
 function ContactPage() {
+  const hydrated = useHydrated();
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     mode: "onBlur",
@@ -172,139 +174,160 @@ function ContactPage() {
 
             <div className="sol-card p-6 sm:p-8">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-semibold text-foreground">
-                          Nome
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            autoComplete="name"
-                            placeholder="Seu nome"
-                            maxLength={100}
-                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-semibold text-foreground">
-                          E-mail
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type="email"
-                            inputMode="email"
-                            autoComplete="email"
-                            placeholder="voce@email.com"
-                            maxLength={255}
-                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="subject"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-semibold text-foreground">
-                          Assunto
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="Resumo em uma linha"
-                            maxLength={120}
-                            className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-semibold text-foreground">
-                          Categoria
-                        </FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
+                <form
+                  method="post"
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-5"
+                  noValidate
+                  aria-busy={!hydrated || form.formState.isSubmitting}
+                >
+                  {!hydrated ? (
+                    <p role="status" className="text-sm">
+                      Preparando a validação local…
+                    </p>
+                  ) : null}
+                  <noscript>
+                    Ative o JavaScript para testar a validação. Nenhum dado será enviado.
+                  </noscript>
+                  <fieldset
+                    disabled={!hydrated || form.formState.isSubmitting}
+                    className="space-y-5"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground">
+                            Nome
+                          </FormLabel>
                           <FormControl>
-                            <SelectTrigger className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none">
-                              <SelectValue placeholder="Selecione uma categoria" />
-                            </SelectTrigger>
+                            <Input
+                              {...field}
+                              autoComplete="name"
+                              placeholder="Seu nome"
+                              maxLength={100}
+                              className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                            />
                           </FormControl>
-                          <SelectContent>
-                            {CONTACT_CATEGORIES.map((category) => (
-                              <SelectItem key={category} value={category}>
-                                {category}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-semibold text-foreground">
-                          Mensagem
-                        </FormLabel>
-                        <FormControl>
-                          <Textarea
-                            {...field}
-                            rows={6}
-                            maxLength={1000}
-                            placeholder="Descreva sua dúvida ou o problema encontrado."
-                            className="resize-y rounded-2xl border-border bg-secondary p-4 shadow-none"
-                          />
-                        </FormControl>
-                        <FormDescription className="text-right tabular-nums">
-                          {messageLength}/1000
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground">
+                            E-mail
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="email"
+                              inputMode="email"
+                              autoComplete="email"
+                              placeholder="voce@email.com"
+                              maxLength={255}
+                              className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <div className="flex flex-wrap gap-3">
-                    <button type="submit" className="sol-pill flex-1 text-sm">
-                      <Check className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-                      Testar validação (sem envio)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => form.reset()}
-                      className="sol-pill-ghost text-sm"
-                    >
-                      Limpar
-                    </button>
-                  </div>
+                    <FormField
+                      control={form.control}
+                      name="subject"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground">
+                            Assunto
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              placeholder="Resumo em uma linha"
+                              maxLength={120}
+                              className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground">
+                            Categoria
+                          </FormLabel>
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <FormControl>
+                              <SelectTrigger className="min-h-12 rounded-2xl border-border bg-secondary px-4 shadow-none">
+                                <SelectValue placeholder="Selecione uma categoria" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {CONTACT_CATEGORIES.map((category) => (
+                                <SelectItem key={category} value={category}>
+                                  {category}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="message"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground">
+                            Mensagem
+                          </FormLabel>
+                          <FormControl>
+                            <Textarea
+                              {...field}
+                              rows={6}
+                              maxLength={1000}
+                              placeholder="Descreva sua dúvida ou o problema encontrado."
+                              className="resize-y rounded-2xl border-border bg-secondary p-4 shadow-none"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-right tabular-nums">
+                            {messageLength}/1000
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex flex-wrap gap-3">
+                      <button type="submit" className="sol-pill flex-1 text-sm">
+                        <Check className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+                        {form.formState.isSubmitting
+                          ? "Validando…"
+                          : "Testar validação (sem envio)"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => form.reset()}
+                        className="sol-pill-ghost text-sm"
+                      >
+                        Limpar
+                      </button>
+                    </div>
+                  </fieldset>
                 </form>
               </Form>
             </div>

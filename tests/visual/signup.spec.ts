@@ -63,7 +63,7 @@ for (const outcome of ["confirmation", "network-error"] as const) {
       await expect(page.getByRole("link", { name: "Ir para o login" })).toBeVisible();
       await expect(page.locator("form")).toHaveCount(0);
     } else {
-      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(page.locator("form").getByRole("alert")).toBeVisible();
       await expect(page.getByLabel("Seu nome", { exact: true })).toHaveValue("Ana");
       await expect(submit).toBeEnabled();
     }

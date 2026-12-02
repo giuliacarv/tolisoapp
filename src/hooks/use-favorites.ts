@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { accountKeys, useSavedItems } from "@/hooks/use-account";
 import { setFavorite, clearSavedItems } from "@/services/account-service";
+import { accountErrorMessage } from "@/lib/account-feedback";
 
 const EMPTY_IDS: string[] = [];
 
@@ -22,7 +23,8 @@ export function useFavorites() {
         ? clearSavedItems({ data: { kind: "favorites" } })
         : setFavorite({ data: action }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.saved(userId) }),
-    onError: (error) => toast.error(error.message),
+    onError: (error) =>
+      toast.error(accountErrorMessage(error, "Não foi possível atualizar seus favoritos.")),
   });
   const ids =
     account.isPending || account.isError
@@ -32,7 +34,17 @@ export function useFavorites() {
         : local.ids;
   const idSet = useMemo(() => new Set(ids), [ids]);
   const set = local.set;
+  const loadError = account.error ?? saved.error;
   const clear = () => {
+    if (loadError) {
+      toast.error(
+        accountErrorMessage(
+          loadError,
+          "Não foi possível carregar seus favoritos. Tente novamente.",
+        ),
+      );
+      return;
+    }
     if (userId) mutation.mutate({ clear: true });
     else if (!account.isPending && !account.isError) local.clear();
   };
@@ -42,8 +54,16 @@ export function useFavorites() {
   const toggleFavorite = useCallback(
     (productId: string): boolean => {
       const alreadySaved = idSet.has(productId);
-      if (account.isPending || account.isError || mutation.isPending || (userId && !saved.data))
+      if (account.isError || loadError) {
+        toast.error(
+          accountErrorMessage(
+            loadError,
+            "Não foi possível carregar seus favoritos. Tente novamente.",
+          ),
+        );
         return alreadySaved;
+      }
+      if (account.isPending || mutation.isPending || (userId && !saved.data)) return alreadySaved;
       if (userId) {
         mutation.mutate({ productId, saved: !alreadySaved });
         return !alreadySaved;
@@ -52,15 +72,24 @@ export function useFavorites() {
       set(alreadySaved ? ids.filter((id) => id !== productId) : [productId, ...ids]);
       return !alreadySaved;
     },
-    [ids, idSet, set, account.isPending, account.isError, mutation, userId, saved.data],
+    [ids, idSet, set, account.isPending, account.isError, loadError, mutation, userId, saved.data],
   );
 
   const removeFavorite = useCallback(
     (productId: string) => {
+      if (account.isError || loadError) {
+        toast.error(
+          accountErrorMessage(
+            loadError,
+            "Não foi possível carregar seus favoritos. Tente novamente.",
+          ),
+        );
+        return;
+      }
       if (userId) mutation.mutate({ productId, saved: false });
       else if (!account.isPending && !account.isError) set(ids.filter((id) => id !== productId));
     },
-    [ids, set, userId, mutation, account.isPending, account.isError],
+    [ids, set, userId, mutation, account.isPending, account.isError, loadError],
   );
 
   const refetch = useCallback(() => {
@@ -77,6 +106,7 @@ export function useFavorites() {
     clearFavorites: clear,
     refetch,
     isPending: account.isPending || mutation.isPending || Boolean(userId && saved.isPending),
+    isFetching: account.isFetching || Boolean(userId && saved.isFetching),
     error: account.error ?? saved.error,
     isAccount: Boolean(userId),
   };

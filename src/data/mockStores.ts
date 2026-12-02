@@ -4,7 +4,7 @@
  * ⚠️ Consumir SOMENTE através de `storeService`. Nenhum componente deve
  * importar este arquivo diretamente.
  *
- * TODO(backend): substituir por `select * from stores`.
+ * Fonte de demonstração usada apenas quando o catálogo não está configurado.
  *
  * Observação legal: as artes em `public/images/*.svg` são marcas-texto
  * genéricas criadas para esta demonstração — não são os logotipos oficiais

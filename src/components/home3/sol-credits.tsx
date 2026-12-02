@@ -30,7 +30,7 @@ export function SolCredits() {
             <h2 className="mt-4 text-[clamp(1.9rem,5vw,3.2rem)] text-white">
               Um saldo simples, sem assinatura escondida
             </h2>
-            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white/85">
+            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white">
               Créditos liberam o desconto ou o cupom. Você começa com{" "}
               {formatCreditCount(INITIAL_CREDIT_BALANCE)} nesta demonstração e nada é cobrado nesta
               etapa do projeto.

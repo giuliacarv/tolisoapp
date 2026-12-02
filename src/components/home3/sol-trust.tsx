@@ -22,7 +22,7 @@ const PILLARS = [
   {
     icon: Lock,
     title: "Favoritos sob seu controle",
-    text: "Visitantes salvam favoritos e histórico no dispositivo; com conta conectada, os dados ficam sincronizados.",
+    text: "Visitantes salvam favoritos e histórico neste dispositivo. Com a conta conectada, novos itens sincronizam; o que foi salvo como visitante pode ser importado na Minha conta.",
   },
 ] as const;
 
@@ -63,7 +63,7 @@ export function SolTrust() {
                 {
                   icon: Lock,
                   title: "Favoritos e histórico",
-                  text: "Visitantes salvam localmente neste dispositivo; com conta conectada, perfil, favoritos e histórico ficam sincronizados.",
+                  text: "Visitantes salvam localmente neste dispositivo. Com a conta conectada, perfil, favoritos e novos itens do histórico sincronizam; dados locais podem ser importados na Minha conta.",
                 },
               ]
             : PILLARS

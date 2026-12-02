@@ -182,6 +182,7 @@ export function useCatalog() {
     categoryOptions,
     storeOptions,
     isLoading: productsResource.isLoading,
+    isFetching: productsResource.isFetching,
     error: productsResource.error,
     refetch: productsResource.refetch,
   };
