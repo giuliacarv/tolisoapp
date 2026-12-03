@@ -11,12 +11,12 @@ const PILLARS = [
   },
   {
     icon: Store,
-    title: "Consulta diretamente nas lojas",
+    title: "Pesquise direto nas lojas",
     text: "Os atalhos de pesquisa abrem as páginas públicas da Amazon e do Mercado Livre.",
   },
   {
     icon: Eye,
-    title: "Monetização futura",
+    title: "Links transparentes",
     text: "Os atalhos de pesquisa não são links de afiliados. Integrações comerciais ainda não foram ativadas.",
   },
   {
@@ -33,12 +33,12 @@ export function SolTrust() {
     <SolSection className="bg-secondary/60">
       <Shell>
         <SolHeading
-          eyebrow="Confiança"
-          title="Transparência é parte do produto"
+          eyebrow="NEM TODO DESCONTO MERECE O SEU DINHEIRO"
+          title={live ? "Tem promoção que só é boa pra quem vende." : "Nem tudo que parece promoção está barato."}
           description={
             live
-              ? "A vitrine pública mostra somente ofertas recentemente verificadas e aprovadas no catálogo."
-              : "Esta versão mostra exemplos fictícios e direciona buscas para lojas externas."
+              ? "Preço riscado não é garantia de economia. Confira a data da verificação e as condições antes de comprar."
+              : "Estamos preparando a curadoria do Tô Liso. Por enquanto, confira as condições diretamente nas lojas."
           }
         />
 
@@ -47,7 +47,7 @@ export function SolTrust() {
             ? [
                 {
                   icon: BadgeCheck,
-                  title: "Revisão recente",
+                  title: "Verificação com data e condições.",
                   text: "Apenas ofertas verificadas nos últimos 7 dias aparecem no catálogo público.",
                 },
                 {
@@ -57,7 +57,7 @@ export function SolTrust() {
                 },
                 {
                   icon: Eye,
-                  title: "Fonte identificada",
+                  title: "Loja e origem da oferta",
                   text: "Cada oferta cadastrada contém uma URL de origem e um destino.",
                 },
                 {

@@ -1,22 +1,35 @@
 import { HOW_IT_WORKS_STEPS } from "@/data/how-it-works";
+import { useResource } from "@/hooks/use-async-resource";
+import { productQueries } from "@/services";
+import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 import { Shell, SolHeading, SolSection } from "./shell";
 
 /** Passo a passo em três colunas numeradas com trilho laranja. */
 export function SolSteps() {
+  const products = useResource(productQueries.list({ sort: "discount" }));
+  const ready = hasLiveCatalog() && products.status === "success" && (products.data?.length ?? 0) > 0;
+  const steps = ready ? HOW_IT_WORKS_STEPS.map((step, index) => ({
+    ...step,
+    ...[
+      { title: "A gente garimpa", description: "Procuramos ofertas em diferentes lojas.", highlight: "Confira a data e as condições das ofertas publicadas." },
+      { title: "Você escolhe", description: "Confira os preços, descontos e condições das oportunidades.", highlight: "Consulte o preço e o frete diretamente na loja." },
+      { title: "Seu bolso agradece", description: "Aproveite o que vale a pena diretamente na loja responsável.", highlight: "A compra, o pagamento e a entrega são responsabilidade da loja." },
+    ][index],
+  })) : HOW_IT_WORKS_STEPS;
   return (
     <SolSection id="sol-como-funciona">
       <Shell>
         <SolHeading
           align="center"
           eyebrow="Como funciona"
-          title="Como pesquisar produtos"
-          description="Pesquise, consulte as lojas e compare as condições reais antes de decidir."
+          title={ready ? "Você já trabalhou para ganhar seu dinheiro. Deixa o garimpo com a gente." : "Pesquisar antes de comprar ficou mais simples."}
+          description="Você já trabalhou para ganhar seu dinheiro. Confira as condições antes de decidir se vale a pena comprar."
           className="text-center"
         />
 
         <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {HOW_IT_WORKS_STEPS.map((step, index) => {
+          {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <li

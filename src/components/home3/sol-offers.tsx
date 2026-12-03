@@ -36,12 +36,12 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
     <SolSection id="sol-ofertas" tabIndex={-1}>
       <Shell>
         <SolHeading
-          eyebrow="Curadoria"
-          title={live ? "Ofertas disponíveis" : "Exemplos de produtos"}
+          eyebrow="GARIMPO TÔ LISO"
+          title={live && items.length > 0 ? "Achados que fazem seu dinheiro valer mais." : live ? "Garimpo Tô Liso" : "Conheça a prévia dos achados"}
           description={
             live
-              ? "O catálogo publica somente ofertas verificadas recentemente. Confirme preço e disponibilidade na loja."
-              : "Explore o catálogo de demonstração e pesquise produtos diretamente em lojas conhecidas."
+              ? "Explore as oportunidades publicadas e confira preço e disponibilidade diretamente na loja."
+              : "Estes produtos e preços são exemplos. Consulte as lojas para saber as condições atuais."
           }
           action={
             <Link to="/ofertas" className="sol-pill-ghost text-sm">
@@ -54,7 +54,7 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold text-muted-foreground">
             {products.isLoading
-              ? "Carregando ofertas…"
+              ? "Buscando os achados..."
               : `${items.length} ${live ? "ofertas verificadas" : "produtos demonstrativos"}`}
           </span>
           {hasFilters ? (

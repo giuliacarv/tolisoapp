@@ -34,7 +34,7 @@ function filterFaq(
 
 export const Route = createFileRoute("/ajuda")({
   head: () => {
-    const title = "Central de ajuda | EconomizAI";
+    const title = "Central de ajuda | Tô Liso";
     const description =
       "Respostas sobre conta, créditos demonstrativos, buscas nas lojas, catálogo e privacidade no EconomizAI.";
 
@@ -74,8 +74,8 @@ function HelpCenterPage() {
     <SolPageShell>
       <SolPageHero
         eyebrow="Suporte"
-        title="Central de ajuda"
-        description="Respostas sobre o catálogo demonstrativo, buscas nas lojas e recursos que ainda não estão ativos."
+        title="Como podemos ajudar?"
+        description="Entenda como funcionam as ofertas, os cupons, sua conta e os recursos disponíveis."
       />
 
       <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">

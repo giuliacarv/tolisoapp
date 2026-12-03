@@ -54,7 +54,7 @@ export const Route = createFileRoute("/entrar")({
         : undefined,
   }),
   head: () => {
-    const title = "Entrar | EconomizAI";
+    const title = "Entrar | Tô Liso";
     const description = "Entre na sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {

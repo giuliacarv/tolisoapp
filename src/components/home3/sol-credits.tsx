@@ -28,15 +28,15 @@ export function SolCredits() {
               Créditos
             </span>
             <h2 className="mt-4 text-[clamp(1.9rem,5vw,3.2rem)] text-white">
-              Um saldo simples, sem assinatura escondida
+              Conheça a prévia de créditos
             </h2>
             <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white">
-              Créditos liberam o desconto ou o cupom. Você começa com{" "}
+              Estamos preparando uma forma de recompensar a participação no Clube. O saldo ilustrativo começa com{" "}
               {formatCreditCount(INITIAL_CREDIT_BALANCE)} nesta demonstração e nada é cobrado nesta
               etapa do projeto.
             </p>
             <Link to="/creditos" className="sol-pill-ink mt-7 text-sm">
-              Entender créditos demonstrativos
+              Conhecer a prévia de créditos
             </Link>
           </div>
 

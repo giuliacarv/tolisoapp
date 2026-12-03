@@ -44,7 +44,7 @@ export const Route = createFileRoute("/recuperar-senha")({
         : undefined,
   }),
   head: () => {
-    const title = "Recuperar senha | EconomizAI";
+    const title = "Recuperar senha | Tô Liso";
     const description = "Solicite instruções para redefinir sua senha.";
 
     return {

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
-    meta: [{ title: "Redefinir senha | EconomizAI" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Redefinir senha | Tô Liso" }, { name: "robots", content: "noindex" }],
   }),
   component: ResetPasswordPage,
 });

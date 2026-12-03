@@ -58,12 +58,12 @@ export function SolHeader() {
               <Sparkles className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} aria-hidden />
             </span>
             <span className="text-base font-extrabold tracking-[-0.04em] text-foreground">
-              Economiz<span className="text-primary">AI</span>
+              TÔ <span className="text-primary">LISO.</span>
             </span>
           </Link>
 
           <span className="ml-1 hidden rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground lg:inline-flex">
-            {live ? "Catálogo público" : "Catálogo demonstrativo"}
+            {live ? "Ofertas e achados" : "Pré-lançamento"}
           </span>
 
           <nav

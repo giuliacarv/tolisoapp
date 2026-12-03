@@ -100,7 +100,7 @@ export function SolProductCard({ product, onDetails, onRedeem }: SolProductCardP
             rel={retailerLink.rel}
             className="sol-pill mt-4 w-full text-sm"
           >
-            {retailerLink.isAffiliate ? "Abrir na loja (link comissionado)" : "Abrir na loja"}
+            {retailerLink.isAffiliate ? "Ver oferta na loja (link comissionado)" : "Ver oferta na loja"}
           </a>
         ) : (
           <button

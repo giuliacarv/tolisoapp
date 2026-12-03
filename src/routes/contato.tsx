@@ -74,7 +74,7 @@ type ContactValues = z.infer<typeof contactSchema>;
 
 export const Route = createFileRoute("/contato")({
   head: () => {
-    const title = "Contato | EconomizAI";
+    const title = "Contato | Tô Liso";
     const description =
       "Prévia demonstrativa do formulário de contato do EconomizAI. Os dados não são enviados nem armazenados.";
 
@@ -124,8 +124,8 @@ function ContactPage() {
     <SolPageShell>
       <SolPageHero
         eyebrow="Contato"
-        title="Atendimento ainda indisponível"
-        description="O atendimento ainda não está ativo. Este formulário serve apenas para demonstrar a interface e não envia mensagens."
+        title="Nosso atendimento ainda não está disponível por aqui."
+        description="Enquanto preparamos o canal de atendimento, consulte a Central de ajuda para tirar dúvidas sobre o Tô Liso. O formulário abaixo é apenas uma demonstração e não envia mensagens."
       />
 
       <SolSection className="pt-4" aria-labelledby="formulario-contato">

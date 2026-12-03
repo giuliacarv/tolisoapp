@@ -83,7 +83,7 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/cookies")({
   head: () => {
-    const title = "Política de cookies | EconomizAI";
+    const title = "Política de cookies | Tô Liso";
     const description =
       "Política de cookies provisória do EconomizAI: categorias essenciais, de preferências, de análise e de publicidade/afiliados, com controle das suas escolhas.";
 

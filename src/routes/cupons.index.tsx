@@ -19,7 +19,7 @@ import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon } from "@/types";
 
 import { SITE_URL } from "@/config/site";
-const TITLE = "Cupons | EconomizAI";
+const TITLE = "Cupons de desconto | Tô Liso";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 const RETAILER_PROMOTION_LINKS = [
   { label: "Ver promoções na Amazon", url: "https://www.amazon.com.br/deals" },
@@ -81,10 +81,10 @@ function CouponsPage() {
   return (
     <SolPageShell mainId="cupons">
       <SolPageHero
-        title={live ? "Consulte o catálogo de cupons" : "Exemplos de cupons"}
+        title={live ? "Antes de pagar, procura um cupom." : "Uma prévia dos cupons"}
         description={
           live
-            ? "Confira o status e a validade informados. O catálogo público não libera códigos nem realiza resgates; confirme tudo na loja."
+            ? "Confira as condições dos cupons publicados. Os códigos ainda não estão disponíveis por aqui."
             : "Os cupons desta demonstração são fictícios e não podem ser usados. Consulte a loja para encontrar códigos e condições atuais."
         }
       >
@@ -230,14 +230,14 @@ function CouponsPage() {
                       live
                         ? catalog.isActive
                           ? "Nenhum cupom corresponde a esses filtros"
-                          : "Ainda não há cupons publicados"
+                          : "Ainda não temos cupons publicados nesta seleção."
                         : "Nenhum cupom encontrado"
                     }
                     description={
                       live
                         ? catalog.isActive
                           ? "Tente buscar outra loja ou remover os filtros selecionados."
-                          : "O catálogo está conectado, mas ainda não tem cupons verificados. Os cupons publicados aparecerão aqui."
+                          : "Os cupons verificados aparecerão aqui quando forem publicados."
                         : "Tente buscar outra loja ou remover os filtros selecionados."
                     }
                     onReset={catalog.reset}

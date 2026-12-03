@@ -17,7 +17,7 @@ import { SignUpFields } from "@/components/auth/signup-fields";
 
 export const Route = createFileRoute("/criar-conta")({
   head: () => {
-    const title = "Criar conta | EconomizAI";
+    const title = "Criar conta | Tô Liso";
     const description = "Crie sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {
@@ -83,8 +83,8 @@ function SignUpPage() {
 
   return (
     <AuthShell
-      eyebrow="Comece por aqui"
-      title="Crie sua conta"
+      eyebrow="SEU ESPAÇO NO TÔ LISO"
+      title="Guarde seus achados. Leve com você."
       description="Crie sua conta para sincronizar perfil, favoritos e histórico. Itens salvos como visitante podem ser importados na Minha conta."
       footer={
         <>

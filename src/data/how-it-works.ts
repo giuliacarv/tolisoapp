@@ -21,7 +21,7 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
   {
     id: "descreva",
     icon: MessageSquareText,
-    title: "Diga o que você quer comprar",
+    title: "Busque um produto",
     description:
       "Informe o nome do produto e use as categorias para explorar exemplos do catálogo.",
     highlight: "A pesquisa abre links externos para consultar lojas, sem integração de preços.",
@@ -29,17 +29,17 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
   {
     id: "curadoria",
     icon: Sparkles,
-    title: "Pesquise os preços nas lojas",
+    title: "Confira os preços e condições nas lojas",
     description:
       "Use os atalhos para consultar resultados de pesquisa diretamente na Amazon e no Mercado Livre.",
-    highlight: "O EconomizAI ainda não compara nem verifica preços automaticamente.",
+    highlight: "A pesquisa ainda não compara preços automaticamente.",
   },
   {
     id: "resgate",
     icon: Rocket,
-    title: "Confira antes de comprar",
+    title: "Decida se vale a pena",
     description:
-      "Verifique frete, preço, disponibilidade e condições na loja. A compra ocorre fora do EconomizAI.",
+      "Verifique frete, preço, disponibilidade e condições na loja. A compra acontece diretamente na loja responsável.",
     highlight: "Créditos e cupons ainda são demonstrativos, sem resgate real.",
   },
 ] as const;

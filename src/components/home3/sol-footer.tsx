@@ -55,13 +55,13 @@ export function SolFooter() {
                 />
               </span>
               <span className="text-lg font-extrabold tracking-[-0.04em] text-foreground">
-                Economiz<span className="text-primary">AI</span>
+                TÔ <span className="text-primary">LISO.</span>
               </span>
             </span>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {live
-                ? "Ofertas publicadas após verificação. Confira as condições diretamente na loja."
-                : "Catálogo em demonstração. Pesquise produtos nas lojas antes de tomar sua decisão de compra."}
+                ? "Todo mundo fica liso. Só não precisa pagar caro. Confira as condições diretamente na loja."
+                : "Todo mundo fica liso. Só não precisa pagar caro. Conheça nossa prévia e pesquise produtos diretamente nas lojas."}
             </p>
             <div className="flex min-h-11 items-center">
               <p className="text-xs text-muted-foreground">Redes sociais ainda não estão ativas.</p>
@@ -93,7 +93,7 @@ export function SolFooter() {
 
         <div className="mt-8 flex flex-col gap-2 text-xs text-white sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} EconomizAI.{" "}
+            © {year} Tô Liso.{" "}
             {live
               ? "Preços sujeitos a alterações pelas lojas."
               : "Dados demonstrativos, sem cobrança de créditos."}

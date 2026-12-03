@@ -71,3 +71,13 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - Keep graphify-out/ local; it contains generated graph data and machine-specific cache files and is ignored by Git.
+
+<!-- TOLISO_COPY_GOVERNANCE:BEGIN -->
+## Governança editorial Tô Liso — obrigatória
+
+A identidade verbal e a copy comercial aprovada são protegidas. Antes de alterar UI, SEO, mensagens, notificações, conteúdo ou qualquer texto voltado ao consumidor, leia [docs/brand/01_BRAND_VOICE.md](docs/brand/01_BRAND_VOICE.md), [02_COPYWRITING_MASTER.md](docs/brand/02_COPYWRITING_MASTER.md), [03_ICP_PSICOLOGICO.md](docs/brand/03_ICP_PSICOLOGICO.md), [04_UX_WRITING.md](docs/brand/04_UX_WRITING.md), [05_COPY_GOVERNANCE.md](docs/brand/05_COPY_GOVERNANCE.md), [06_CAMPAIGNS_SWIPE_FILE.md](docs/brand/06_CAMPAIGNS_SWIPE_FILE.md) e [07_CONVERSION_EXPERIMENTS.md](docs/brand/07_CONVERSION_EXPERIMENTS.md).
+
+O índice de superfícies está em [docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md](docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md). Leia o COPY.md e PROMPT.md da página correspondente no dossiê aprovado; enquanto a importação estiver incompleta, consulte o ZIP original. Preserve a redação, hierarquia e CTAs aprovados. O copybook é um banco de hipóteses, não autorização para substituir strings de controle. Não reescreva copy por iniciativa própria em refatorações, bugs, redesigns ou otimizações. Mudança semântica depende de aprovação explícita; registre desvios e evidência.
+
+A verdade operacional prevalece: use variantes aprovadas DEMO/LIVE_EMPTY/LIVE_READY/ERROR/LOADING e gates independentes de ofertas, cupons, créditos, links afiliados, canais, conta e suporte. Nunca invente disponibilidade, prova social, descontos, urgência, parceria ou funcionalidade; não habilite recursos para satisfazer copy. Preserve avisos materiais, acessibilidade, segurança, contratos, privacidade e políticas legais. Não altere negócio, banco ou autenticação em tarefa editorial. Em conflito, preserve comportamento seguro e registre no fluxo canônico. Valide os critérios em [docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md](docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md).
+<!-- TOLISO_COPY_GOVERNANCE:END -->

@@ -75,7 +75,7 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/afiliados")({
   head: () => {
-    const title = "Divulgação de afiliados | EconomizAI";
+    const title = "Links de afiliados e transparência | Tô Liso";
     const description =
       "Nesta versão, buscas públicas nas lojas não são links afiliados e o catálogo ainda não gera comissões por compras.";
 
@@ -103,7 +103,7 @@ function AffiliateDisclosurePage() {
   return (
     <LegalPage
       eyebrow="Transparência"
-      title="Divulgação de afiliados"
+      title="Como o Tô Liso se mantém."
       description="Status atual dos links externos e como eventuais relações comerciais serão identificadas antes de serem ativadas."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}

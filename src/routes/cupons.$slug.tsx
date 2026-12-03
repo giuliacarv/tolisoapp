@@ -76,7 +76,7 @@ const STATUS_META: Record<
 
 export const Route = createFileRoute("/cupons/$slug")({
   head: ({ params }) => {
-    const title = "Detalhes do cupom | EconomizAI";
+    const title = "Detalhes do cupom | Tô Liso";
     const description =
       "Consulte benefício, condições, validade e status de verificação do cupom no EconomizAI.";
 

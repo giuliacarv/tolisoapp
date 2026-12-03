@@ -92,7 +92,7 @@ const FAQ = [
 
 export const Route = createFileRoute("/creditos")({
   head: () => {
-    const title = "Créditos | EconomizAI";
+    const title = "Créditos | Tô Liso";
     const description =
       "Créditos, compras e resgates não estão ativos no EconomizAI. O envio de e-mails de conta ainda precisa ser validado antes da liberação ao público.";
 
@@ -145,9 +145,9 @@ function CreditsHero() {
   return (
     <SolPageHero
       variant="band"
-      eyebrow="Simulação educativa"
-      title="Créditos ainda não estão ativos"
-      description="Esta página ilustra regras planejadas. Nenhum saldo pode ser comprado, debitado ou usado para simular o resgate de ofertas e cupons."
+      eyebrow="PRÉVIA DO CLUBE"
+      title="Conheça a prévia dos créditos."
+      description="Estamos preparando uma forma de recompensar a participação no Clube. Por enquanto, esta página é uma demonstração: não há saldo real, compra ou resgate de créditos."
     >
       <div className="flex flex-wrap items-center gap-3">
         <Link to="/ofertas" className="sol-pill-ink text-sm">
@@ -224,7 +224,7 @@ function CreditsSimulator() {
         <SolHeading
           className="mt-4"
           eyebrow="Simulador"
-          title={<span id="simulador">Veja quantos créditos seriam usados</span>}
+          title={<span id="simulador">Veja como os créditos poderiam funcionar.</span>}
           description="Ferramenta apenas educativa: nenhum saldo é alterado, nenhum resgate é registrado e nenhum dado é salvo."
         />
 
@@ -232,7 +232,7 @@ function CreditsSimulator() {
           {/* Seleção do tipo de resgate */}
           <fieldset className="min-w-0">
             <legend className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              O que você quer simular
+              Escolha o que quer simular
             </legend>
 
             <div className="mt-4 grid gap-3">

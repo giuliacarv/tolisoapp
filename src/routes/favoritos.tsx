@@ -20,9 +20,9 @@ const REDEEM_CONFIRMATION_MESSAGE =
 
 export const Route = createFileRoute("/favoritos")({
   head: () => {
-    const title = "Favoritos | EconomizAI";
+    const title = "Favoritos | Tô Liso";
     const description =
-      "Veja as ofertas que você salvou neste dispositivo e os produtos vistos recentemente no EconomizAI.";
+      "Veja as ofertas que você salvou neste dispositivo e os produtos vistos recentemente no Tô Liso.";
 
     return {
       meta: [
@@ -66,7 +66,7 @@ function FavoritesPage() {
             {isAccount ? "Sua conta" : "Preferência local"}
           </>
         }
-        title="Favoritos"
+        title="Guarda o desejo. Decide na hora certa."
         description={
           isAccount
             ? "Ofertas salvas e sincronizadas com sua conta."
@@ -120,7 +120,7 @@ function FavoritesPage() {
             {favorites.error || accountError ? (
               <div role="alert" className="sol-card p-10 text-center">
                 <p className="font-bold text-foreground">
-                  Não foi possível carregar seus favoritos
+                  Não conseguimos carregar seus favoritos agora.
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {favorites.error ?? accountError?.message}
@@ -173,10 +173,10 @@ function FavoritesEmptyState() {
       </span>
 
       <h2 className="mt-6 text-2xl font-extrabold tracking-[-0.02em] text-foreground">
-        Você ainda não adicionou favoritos
+        Encontrou algo que gostou?
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Salve produtos para encontrá-los mais facilmente depois.
+        Guarde aqui para rever depois.
       </p>
 
       <Link to="/ofertas" className="sol-pill mt-8 text-sm">

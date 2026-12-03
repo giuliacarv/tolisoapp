@@ -23,7 +23,7 @@ import type { Product } from "@/types";
 
 export const Route = createFileRoute("/minha-conta")({
   head: () => ({
-    meta: [{ title: "Minha conta | EconomizAI" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Minha conta | Tô Liso" }, { name: "robots", content: "noindex" }],
   }),
   beforeLoad: async ({ location }) => {
     const account = await getAccount();
@@ -163,7 +163,7 @@ function AccountPage() {
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Minha conta</h1>
             <p className="mt-3 text-muted-foreground">
-              Seu perfil, favoritos e últimos produtos vistos.
+              Seus achados guardados, seu histórico e seu perfil.
             </p>
           </div>
           <button

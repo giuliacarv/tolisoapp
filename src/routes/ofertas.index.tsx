@@ -16,9 +16,9 @@ import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 import { SITE_URL } from "@/config/site";
-const TITLE = "Ofertas e produtos | EconomizAI";
+const TITLE = "Ofertas e pesquisa de produtos | Tô Liso";
 const DESCRIPTION =
-  "Explore o catálogo de produtos do EconomizAI e pesquise preços diretamente nas lojas.";
+  "Encontre oportunidades e pesquise preços diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
 export const Route = createFileRoute("/ofertas/")({
@@ -64,12 +64,12 @@ function CatalogPage() {
   return (
     <SolPageShell mainId="catalogo">
       <SolPageHero
-        eyebrow={live ? "Catálogo público" : "Catálogo de demonstração"}
-        title="Encontre sua próxima oportunidade de economia"
+        eyebrow="GARIMPO TÔ LISO"
+        title={live ? "Quem disse que você precisa pagar preço cheio?" : "Prévia dos achados"}
         description={
           live
-            ? "Consulte produtos publicados e confirme o preço e a disponibilidade na loja."
-            : "Produtos e preços são ilustrativos. Pesquise o item nas lojas para conferir condições reais."
+            ? "Explore ofertas selecionadas, confira as condições e encontre oportunidades de pagar menos pelo que você procura."
+            : "Explore produtos ilustrativos e pesquise diretamente nas lojas. Os preços não são ofertas ativas."
         }
       >
         <CatalogSearch
@@ -241,14 +241,14 @@ function CatalogPage() {
                           live
                             ? catalog.isActive
                               ? "Nenhuma oferta corresponde a esses filtros"
-                              : "Ainda não há ofertas publicadas"
+                              : "Ainda estamos preparando os primeiros achados."
                             : "Nenhuma oferta encontrada"
                         }
                         description={
                           live
                             ? catalog.isActive
                               ? "Tente remover filtros ou buscar outro produto. Você também pode consultar as lojas pelos links abaixo."
-                              : "O catálogo está conectado, mas ainda não recebeu ofertas verificadas. Digite um produto acima para pesquisar diretamente nas lojas."
+                              : "Digite um produto acima para pesquisar diretamente nas lojas."
                             : "Tente remover alguns filtros ou buscar outro produto."
                         }
                         onReset={catalog.reset}

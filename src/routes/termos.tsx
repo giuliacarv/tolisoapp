@@ -109,7 +109,7 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/termos")({
   head: () => {
-    const title = "Termos de uso | EconomizAI";
+    const title = "Termos de uso | Tô Liso";
     const description =
       "Termos de uso provisórios do EconomizAI: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
 

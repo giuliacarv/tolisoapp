@@ -42,7 +42,7 @@ const EXTERNAL_NOTICE =
 
 export const Route = createFileRoute("/ofertas/$slug")({
   head: ({ params }) => {
-    const title = "Detalhes da oferta | EconomizAI";
+    const title = "Detalhes da oferta | Tô Liso";
     const description = hasLiveCatalog()
       ? "Consulte os dados publicados do produto e confirme preço, disponibilidade e condições na loja."
       : "Produto de demonstração: preço e desconto são ilustrativos. Consulte as lojas para conferir condições atuais.";

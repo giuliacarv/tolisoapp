@@ -72,8 +72,9 @@ export function SolDiscovery({
       <Shell>
         <div className="sol-card mx-auto max-w-4xl p-[clamp(1.25rem,3vw,2.5rem)] text-center">
           <h2 className="text-[clamp(1.6rem,4vw,2.6rem)] text-foreground">
-            O que você quer comprar hoje?
+            {live ? "O que você quer comprar pagando menos?" : "O que você quer comprar?"}
           </h2>
+          {live ? <p className="mt-3 text-sm text-muted-foreground">De uma air fryer ao celular que você namora há meses. Comece procurando por aqui.</p> : null}
           <form
             className="mt-6 flex flex-col gap-3 sm:flex-row"
             onSubmit={(event) => {
@@ -92,7 +93,7 @@ export function SolDiscovery({
                 disabled={!hydrated}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder="Buscar produto ou loja"
+                placeholder={live ? "Qual produto você está procurando?" : "Buscar produto ou loja"}
                 className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
               />
             </div>
@@ -125,11 +126,11 @@ export function SolDiscovery({
         <div id="sol-categorias" className="mt-[clamp(3rem,6vw,5rem)] scroll-mt-28">
           <SolHeading
             eyebrow="Categorias"
-            title="Escolha por onde começar"
+            title={live ? "Encontre achados por categoria." : "Explore por categoria"}
             description={
               live
-                ? "Explore as categorias das ofertas publicadas, sujeitas à disponibilidade da loja."
-                : "Explore produtos ilustrativos por categoria. Os preços exibidos não são cotações atuais."
+                ? "Daquele produto que você precisa ao que está há meses na sua lista de desejos. Descubra oportunidades por categoria."
+                : "Produtos ilustrativos para conhecer a experiência. Os preços exibidos não são cotações atuais."
             }
             action={
               <button

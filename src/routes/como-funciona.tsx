@@ -25,7 +25,7 @@ const STEPS = [
     description: "Verifique preço, disponibilidade, frete, validade e condições no site da loja.",
   },
   {
-    title: "Compre fora do EconomizAI",
+    title: "Decida se vale a pena",
     description: "A compra, o pagamento e a entrega acontecem no site ou aplicativo da loja.",
   },
 ];
@@ -49,7 +49,7 @@ const DOES_NOT = [
 
 export const Route = createFileRoute("/como-funciona")({
   head: () => {
-    const title = "Como funciona | EconomizAI";
+    const title = "Como funciona | Tô Liso";
     const description =
       "Veja como pesquisar produtos, consultar lojas externas e confirmar as condições antes da compra.";
 
@@ -89,8 +89,8 @@ function HowHero() {
   return (
     <SolPageHero
       eyebrow="Como funciona"
-      title="Economizar com clareza, do início ao fim"
-      description="Pesquise produtos, consulte as lojas diretamente e confirme as condições antes de comprar."
+      title="Pesquisar antes de comprar ficou mais simples."
+      description="Conheça o Tô Liso e consulte os produtos diretamente nas lojas."
     />
   );
 }
@@ -139,7 +139,7 @@ function AffiliateSection() {
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14">
           <SolHeading
             eyebrow="Transparência"
-            title={<span id="afiliados">Como o EconomizAI se mantém</span>}
+            title={<span id="afiliados">Como o Tô Liso se mantém</span>}
           />
 
           <div className="sol-card p-6 sm:p-8">
@@ -166,7 +166,7 @@ function ScopeSection() {
       <Shell>
         <SolHeading
           eyebrow="Responsabilidades"
-          title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
+          title={<span id="escopo">O que você pode fazer por aqui</span>}
           description="Esta versão ainda não compara preços automaticamente, debita créditos ou libera códigos de cupom. Contas salvam perfil, favoritos e histórico."
         />
 
@@ -192,7 +192,7 @@ function ScopeSection() {
 
           <div className="sol-card border border-dashed border-border p-6 sm:p-8">
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              O que o EconomizAI não faz
+              O que o Tô Liso não faz
             </h3>
             <ul className="mt-5 space-y-3">
               {DOES_NOT.map((item) => (

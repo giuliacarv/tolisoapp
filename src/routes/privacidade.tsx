@@ -137,7 +137,7 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/privacidade")({
   head: () => {
-    const title = "Política de privacidade | EconomizAI";
+    const title = "Política de privacidade | Tô Liso";
     const description =
       "Política provisória do EconomizAI: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
 

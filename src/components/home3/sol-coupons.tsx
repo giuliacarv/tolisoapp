@@ -24,16 +24,16 @@ export function SolCoupons() {
     <SolSection id="sol-cupons" className="bg-secondary/60">
       <Shell>
         <SolHeading
-          eyebrow="Cupons"
-          title={live ? "Cupons publicados" : "Exemplos de cupons"}
+          eyebrow="ANTES DE FINALIZAR O CARRINHO"
+          title={live ? (items.length > 0 ? "O desconto que faltava pode estar em um cupom." : "Cupons") : "Uma prévia dos cupons"}
           description={
             live
-              ? "Consulte cupons recentemente conferidos. A liberação de códigos ainda não foi ativada."
-              : "Esta é uma demonstração visual. Os códigos são fictícios e não podem ser utilizados em lojas."
+              ? "Confira as condições dos cupons publicados. Os códigos ainda não estão disponíveis por aqui."
+              : "Os cupons exibidos são exemplos fictícios e não podem ser usados."
           }
           action={
             <Link to="/cupons" className="sol-pill-ghost text-sm">
-              {live ? "Consultar cupons" : "Explorar cupons de exemplo"}
+              {live ? "Ver cupons e condições" : "Explorar cupons de exemplo"}
               <ArrowUpRight className="h-4 w-4" aria-hidden />
             </Link>
           }
@@ -41,7 +41,7 @@ export function SolCoupons() {
 
         {live && !coupons.isLoading && !coupons.error && items.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-border p-6 text-sm text-muted-foreground">
-            Ainda não existem cupons publicados e verificados.
+            Ainda não temos cupons publicados nesta seleção.
           </p>
         ) : null}
 
