@@ -173,7 +173,7 @@ function DesignSystemPage() {
           <Section title="Superfícies">
             <div className="grid gap-6 lg:grid-cols-3">
               <article className="sol-card sol-card-hover p-6">
-                <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+                <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
                   sol-card
                 </span>
                 <p className="mt-4 text-xl font-extrabold text-foreground">Cartão branco</p>

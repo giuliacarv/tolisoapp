@@ -48,13 +48,14 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const requestUrl = new URL(request.url);
-      const accountFormPage = /^\/(?:entrar|criar-conta|recuperar-senha|redefinir-senha)\/?$/.test(
-        requestUrl.pathname,
-      );
+      const accountFormPage =
+        /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha)\/?$/.test(
+          requestUrl.pathname,
+        );
       // Old native GET submissions must not keep credentials in the rendered URL.
       if (
         accountFormPage &&
-        ["email", "password", "confirmPassword", "fullName", "acceptTerms"].some((key) =>
+        ["email", "token", "password", "confirmPassword", "fullName", "acceptTerms"].some((key) =>
           requestUrl.searchParams.has(key),
         )
       ) {
@@ -86,7 +87,7 @@ export default {
       const normalized = await normalizeCatastrophicSsrResponse(response);
       const pathname = new URL(request.url).pathname;
       if (
-        /^\/(?:minha-conta|entrar|criar-conta|recuperar-senha|redefinir-senha|auth\/callback)(?:\/|$)/.test(
+        /^\/(?:minha-conta|entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|auth\/callback)(?:\/|$)/.test(
           pathname,
         ) ||
         pathname.startsWith("/_serverFn")

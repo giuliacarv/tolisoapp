@@ -8,6 +8,7 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 - Contas: `profiles`, `user_favorites` e `user_recent_views`.
 - RLS habilitada nas sete tabelas. Dados privados exigem identidade e propriedade da linha; visitantes não têm acesso às tabelas privadas.
 - Grants das tabelas privadas revisados: `authenticated` não pode mais executar `TRUNCATE`, criar triggers ou criar referências; cada tabela recebe apenas as operações usadas pelo app. Perfis não podem ser apagados pela API pública.
+- Revisão somente de leitura em 02/12/2026 detectou grants extras `TRUNCATE`, `REFERENCES` e `TRIGGER` para `anon` e `authenticated` nas quatro tabelas públicas do catálogo. RLS continua habilitada, mas não limita `TRUNCATE`; a origem é compatível com os ACLs padrão do projeto. A migration `restrict-catalog-table-privileges.sql` foi preparada localmente e **não foi aplicada**.
 - Histórico recente: inserção/atualização direta foi removida; somente funções controladas podem gravar, com até 12 produtos publicados e ainda válidos. Leitura e exclusão continuam limitadas ao próprio usuário.
 - Referências: duas lojas e seis categorias. Não são ofertas, acordos de afiliação ou parceria declarada.
 - Zero ofertas/cupons reais publicados. Nenhum mock foi importado como oferta real.
@@ -25,6 +26,7 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 | `seed-reference.sql` | Lojas/categorias sem ofertas fictícias |
 | `user-accounts.sql` | Perfil, favoritos, histórico, índices e RLS |
 | `restrict-account-table-privileges.sql` | Remove privilégios de tabela excedentes e restringe operações de perfil |
+| `restrict-catalog-table-privileges.sql` | Remove grants excedentes das tabelas públicas e restringe defaults do papel de migration `postgres` |
 | `import-guest-history.sql` | Importação explícita do histórico local de visitante para a conta |
 | `harden-recent-history-writes.sql` | Migration para limitar gravações do histórico a funções que validam visibilidade e retenção |
 | `fix-recent-history-import-order.sql` | Preserva a ordem e a prioridade do histórico local importado |
@@ -35,6 +37,16 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 As alterações foram aplicadas por migrations no projeto independente. Em outro ambiente, revisar o destino, instalar o catálogo antes das tabelas de conta e conferir a existência da função interna antes de aplicar sua restrição. Aplicar `restrict-account-table-privileges.sql` após `user-accounts.sql` para remover grants padrão excedentes; em seguida aplicar `harden-recent-history-writes.sql` para restringir gravações diretas do histórico. Aplicar `index-catalog-foreign-keys.sql` para indexar as colunas de chaves estrangeiras e acelerar junções e exclusões em cascata. Não substituir políticas públicas para tornar rascunhos ou ofertas expiradas acessíveis.
 
 Aplicar `import-guest-history.sql` depois de `user-accounts.sql`; a função é isolada por usuário, usa `SECURITY DEFINER` com `search_path` vazio e valida a mesma política pública do catálogo antes de importar. A migration `harden-recent-history-writes.sql` aplica essa proteção a instalações já existentes, e `fix-recent-history-import-order.sql` atualiza o espaçamento temporal do histórico local importado.
+
+### Grants públicos e defaults
+
+O SQL remoto de leitura confirmou que `anon` e `authenticated` tinham `SELECT`, `TRUNCATE`, `REFERENCES` e `TRIGGER` nas quatro tabelas do catálogo. A correção revoga os grants de `PUBLIC`, `anon` e `authenticated` nessas tabelas e concede apenas `SELECT` aos dois papéis da API. Também remove os grants padrão do esquema `public` para futuras tabelas criadas por `postgres`.
+
+O ACL padrão do papel gerenciado `supabase_admin` também aparece amplo, mas o papel de sessão `postgres` não é membro dele. Execute novas migrations da aplicação como `postgres` e mantenha grants explícitos para cada objeto.
+
+Em 02/12/2026, um banco descartável PGlite (PostgreSQL 19.0) validou instalação limpa, aplicação sobre o schema anterior e reaplicação da migration. Os dois papéis ficaram com apenas `SELECT` nas quatro tabelas. Uma nova tabela criada por `postgres` não recebeu grants automáticos para esses papéis. As políticas continuaram permitindo apenas lojas e categorias ativas e produtos e cupons publicados e vigentes nos casos ensaiados. A etapa pendente é aplicar ao projeto Supabase autorizado e conferir os grants, as políticas e a leitura REST nesse ambiente.
+
+Referências: [Supabase — verificar e ajustar privilégios de tabelas](https://supabase.com/kb/troubleshooting/database-api-42501-errors), [Supabase — defaults gerenciados por `supabase_admin`](https://supabase.com/kb/troubleshooting/cant-change-the-default-privileges-of-supabase_admin-in-the-public-schema-448af9) e [PostgreSQL — ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html).
 
 ## Integração
 
@@ -58,4 +70,11 @@ E-mail/senha e confirmação estão habilitados. Site URL local: `http://127.0.0
 
 Na implantação, substituir o Site URL pela origem final e adicionar somente o callback dessa origem. O app usa PKCE e cookies processados no servidor. Os templates “Confirm sign up” e “Reset password” estão em português e mantêm `{{ .ConfirmationURL }}`.
 
-O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, usuário/remetente `app1@grupometha.com.br`. O teste local de certificado/TLS passou. **Pendente:** verificar autenticação e entrega de confirmação/recuperação e validar uma sessão real completa. Não guardar credenciais SMTP neste repositório nem enviá-las no chat.
+O SMTP próprio foi salvo e sua ativação foi conferida no painel: `mail.grupometha.com.br:465`, usuário/remetente `app1@grupometha.com.br`. O teste local de certificado/TLS passou. Não guardar credenciais SMTP neste repositório nem enviá-las no chat.
+
+### Homologação reportada e observada — 03/12/2026
+
+- A responsável confirmou que recebe o código de cadastro. A captura anexada mostra o painel `/minha-conta` aberto numa sessão autenticada em `https://economizai-i6yg.netlify.app`. Isso comprova a entrega do código inicial e acesso atual ao painel segundo relato/captura; não comprova reset, novo login, renovação ou logout.
+- A leitura do Netlify encontrou o site e deploy ativos, mas a conexão disponível ao agente é de uma equipe pessoal de um membro, diferente da conta de infraestrutura autorizada `app1@grupometha.com.br`. Nenhuma alteração remota foi feita. Reconectar à conta autorizada antes de mexer em projeto, variáveis ou deploy.
+- A leitura atual do Supabase confirma projeto `ACTIVE_HEALTHY`; produtos, cupons, perfis, favoritos e histórico estão sem linhas. A verificação SQL transacional A/B registrada acima passou com `ROLLBACK`; a prova visual A/B permanece pendente. Não criar produtos de teste no catálogo ativo.
+- Próximas verificações: confirmar/resetar senha com a responsável em conta controlada; testar login, refresh e logout; validar isolamento visual com duas contas. Favoritos e histórico na UI dependem de catálogo verificável ou ambiente isolado com fixtures temporárias.

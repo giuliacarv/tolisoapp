@@ -60,8 +60,8 @@ for (const outcome of ["confirmation", "network-error"] as const) {
     expect(new URL(page.url()).search).toBe("");
     if (outcome === "confirmation") {
       await expect(page.getByRole("heading", { name: "Confira seu e-mail" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Ir para o login" })).toBeVisible();
-      await expect(page.locator("form")).toHaveCount(0);
+      await expect(page.getByLabel("Código de confirmação", { exact: true })).toBeVisible();
+      await expect(page.locator("form")).toHaveCount(1);
     } else {
       await expect(page.locator("form").getByRole("alert")).toBeVisible();
       await expect(page.getByLabel("Seu nome", { exact: true })).toHaveValue("Ana");

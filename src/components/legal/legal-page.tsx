@@ -95,7 +95,7 @@ export function LegalPage({
                       id={`${section.id}-titulo`}
                       className="flex flex-wrap items-center gap-3 text-xl font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-2xl"
                     >
-                      <span className="inline-grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-extrabold tabular-nums text-primary">
+                      <span className="inline-grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-extrabold tabular-nums text-[var(--sol-strong)]">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span>{section.title}</span>

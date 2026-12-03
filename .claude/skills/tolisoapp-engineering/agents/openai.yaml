@@ -1,0 +1,4 @@
+interface:
+  display_name: "TolisoApp Engineering"
+  short_description: "Roteia requisitos, implementação e QA do EconomizAI"
+  default_prompt: "Use $tolisoapp-engineering. Recupere o estado em _bmad-output/README.md e escolha o workflow adequado sem duplicar o PRD ou backlog."

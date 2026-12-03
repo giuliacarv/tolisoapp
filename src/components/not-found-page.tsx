@@ -13,7 +13,7 @@ export function NotFoundPage() {
     <SolPageShell mainClassName="flex items-center">
       <Shell className="py-[clamp(3rem,8vw,6rem)]">
         <div className="sol-card mx-auto max-w-2xl p-8 text-center sm:p-12">
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-primary">
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[var(--sol-strong)]">
             Erro 404
           </span>
 

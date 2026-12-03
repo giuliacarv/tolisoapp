@@ -295,7 +295,7 @@ function ContactPage() {
                           <FormLabel className="text-sm font-semibold text-foreground">
                             Mensagem
                           </FormLabel>
-                          <FormControl>
+                          <FormControl hasDescription>
                             <Textarea
                               {...field}
                               rows={6}

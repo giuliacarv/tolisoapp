@@ -47,3 +47,27 @@ Relatar o que foi executado, passou, falhou e não pôde ser testado. Conferir l
 
 ## Prioridade atual
 (1) Build e navegação estáveis; (2) fonte real de produtos/cupons com validade comprovada; (3) persistência e atualização; (4) contas/créditos somente quando justificáveis.
+
+## Workflow compartilhado
+- Fonte canônica de requisitos, status e backlog: [_bmad-output/README.md](./_bmad-output/README.md). Não mantenha um segundo PRD ou backlog.
+- Retomada: leia o índice, current-state.md e a tarefa ativa em backlog.md; carregue skills específicas só depois de identificar o tipo de trabalho.
+- Use BMAD para produto e decisões; DZHNG para specs e execução verificável; a skill tolisoapp-engineering faz o roteamento.
+- Mudanças significativas ficam na branch/worktree atual e passam pelos gates proporcionais. Nenhum workflow externo autoriza commit automático, push, merge, migration, alteração de dados reais, mudança de conta ou deploy.
+- .agents/skills é a fonte das skills. Claude Code recebe uma cópia verificável em .claude/skills: execute bun run sync:agent-skills após atualizar skills e bun run check:agent-skills antes do handoff.
+- vercel-connect é incompatível com a hospedagem escolhida; use Netlify somente quando a tarefa e a conta autorizada permitirem.
+
+## graphify
+
+Use Graphify autonomously whenever it materially helps with repository work: architecture questions, tracing cross-file data or control flow, unfamiliar subsystems, bugs likely to span files, and impact analysis for shared modules. Do not wait for the user to invoke `$graphify`. A simple, localized change does not need a new graph build. The optional local graph lives in `graphify-out/`.
+
+If no graph exists and a task needs structural or cross-file analysis, build one autonomously with `graphify extract . --code-only` and `graphify cluster-only . --no-label`, then query it. This indexes code and SQL locally without a model pass. Use the installed Graphify skill's full pipeline when the task requires semantic connections across documents or media.
+
+When the user invokes `$graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; they are not a reason to skip a useful Graphify query. If no graph exists, build one for structural work as described above. Skip Graphify only for stale or incorrect graph-output tasks, explicit user direction, or simple localized work that does not benefit from it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- Keep graphify-out/ local; it contains generated graph data and machine-specific cache files and is ignored by Git.

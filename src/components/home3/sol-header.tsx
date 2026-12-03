@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AccountLink } from "@/components/auth/account-link";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -29,12 +29,16 @@ export function SolHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const live = hasLiveCatalog();
 
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuToggleRef.current?.focus();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -77,7 +81,7 @@ export function SolHeader() {
                     className={cn(
                       "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors",
                       active
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-[var(--sol-strong)]"
                         : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                     )}
                   >
@@ -132,7 +136,6 @@ export function SolHeader() {
             {!live ? (
               <Link
                 to="/creditos"
-                aria-label="Entender os créditos demonstrativos"
                 className="hidden min-h-11 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
               >
                 <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
@@ -144,6 +147,7 @@ export function SolHeader() {
             ) : null}
             <AccountLink className="sol-pill-ink hidden text-sm sm:inline-flex" />
             <button
+              ref={menuToggleRef}
               type="button"
               disabled={!hydrated}
               onClick={() => setOpen((prev) => !prev)}
@@ -177,7 +181,9 @@ export function SolHeader() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold transition-colors",
-                    active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-secondary",
+                    active
+                      ? "bg-primary/10 text-[var(--sol-strong)]"
+                      : "text-foreground hover:bg-secondary",
                   )}
                 >
                   {link.label}

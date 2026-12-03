@@ -89,7 +89,7 @@ export function ProductDetailsModal({
                 Oferta verificada
               </span>
             ) : null}
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
               {product.category}
             </span>
           </div>

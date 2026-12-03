@@ -50,3 +50,12 @@ export function safeAccountReturn(value: unknown): string {
     return "/minha-conta";
   }
 }
+
+export const accountCodeSchema = z.object({
+  email: emailSchema,
+  token: z
+    .string()
+    .trim()
+    .regex(/^\d{6,8}$/, "Informe o código de 6 a 8 dígitos recebido por e-mail."),
+});
+export const resetPasswordSchema = accountCodeSchema.extend({ password: passwordSchema });

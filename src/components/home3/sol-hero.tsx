@@ -111,7 +111,7 @@ function HeroProof({ image, store, name, price, old, discount, tilt }: HeroProof
       <img
         src={image}
         alt=""
-        loading="lazy"
+        loading="eager"
         decoding="async"
         className="h-20 w-20 shrink-0 rounded-2xl object-cover"
       />

@@ -295,7 +295,7 @@ function CouponDetailContent({
               <StatusIcon className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
               {statusMeta.label}
             </span>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
               {live ? "Cupom publicado" : "Cupom demonstrativo"}
             </span>
           </div>

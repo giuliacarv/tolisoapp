@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, LoaderCircle, Mail } from "lucide-react";
+import { Check, Mail } from "lucide-react";
 
 import { AuthShell, authButton, authLink } from "@/components/auth/auth-shell";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -10,8 +10,9 @@ import { Form } from "@/components/ui/form";
 import { accountErrorMessage } from "@/lib/account-feedback";
 
 import { SITE_URL } from "@/config/site";
-import { resendSignupConfirmation, signUp } from "@/services/account-service";
+import { signUp } from "@/services/account-service";
 import { registrationFormSchema, type RegistrationFormValues } from "@/domain/account";
+import { ConfirmEmailForm } from "@/components/auth/confirm-email-form";
 import { SignUpFields } from "@/components/auth/signup-fields";
 
 export const Route = createFileRoute("/criar-conta")({
@@ -40,8 +41,6 @@ export const Route = createFileRoute("/criar-conta")({
 function SignUpPage() {
   const hydrated = useHydrated();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
-  const [resending, setResending] = useState(false);
-  const [resendMessage, setResendMessage] = useState("");
 
   const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationFormSchema),
@@ -82,30 +81,6 @@ function SignUpPage() {
     }
   }
 
-  async function onResendConfirmation() {
-    if (!submittedEmail || resending) return;
-    setResending(true);
-    setResendMessage("");
-    try {
-      await resendSignupConfirmation({
-        signal: AbortSignal.timeout(30_000),
-        data: { email: submittedEmail },
-      });
-      setResendMessage(
-        "Solicitação enviada. Se a conta ainda precisa de confirmação, um novo link será enviado. Verifique também o spam.",
-      );
-    } catch (error) {
-      setResendMessage(
-        accountErrorMessage(
-          error,
-          "Não foi possível solicitar o reenvio. Tente novamente mais tarde.",
-        ),
-      );
-    } finally {
-      setResending(false);
-    }
-  }
-
   return (
     <AuthShell
       eyebrow="Comece por aqui"
@@ -121,35 +96,15 @@ function SignUpPage() {
       }
     >
       {submittedEmail ? (
-        <div role="status" className="space-y-4 text-base leading-relaxed">
+        <div className="space-y-4 text-base leading-relaxed">
           <Mail className="size-8 text-primary" aria-hidden />
           <h2 className="text-xl font-bold">Confira seu e-mail</h2>
           <p>
-            Para ativar sua conta, abra o link de confirmação recebido em{" "}
+            Para ativar sua conta, digite o código recebido em{" "}
             <strong className="break-all">{submittedEmail}</strong>.
           </p>
           <p>Confira também o spam. Se já possui conta, entre ou recupere sua senha.</p>
-          <button
-            type="button"
-            onClick={onResendConfirmation}
-            disabled={resending}
-            className={authButton}
-          >
-            {resending ? (
-              <LoaderCircle className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <Mail className="size-4" aria-hidden />
-            )}
-            {resending ? "Solicitando reenvio…" : "Reenviar confirmação"}
-          </button>
-          {resendMessage && (
-            <p role="status" aria-live="polite" className="text-sm leading-relaxed">
-              {resendMessage}
-            </p>
-          )}
-          <Link to="/entrar" className={authButton}>
-            Ir para o login
-          </Link>
+          <ConfirmEmailForm initialEmail={submittedEmail} />
           <button type="button" onClick={() => setSubmittedEmail(null)} className={authLink}>
             Usar outro e-mail
           </button>

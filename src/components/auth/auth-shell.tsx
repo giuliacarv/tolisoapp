@@ -60,7 +60,7 @@ export function AuthShell({
 
             <div className="mt-4 sm:mt-6">
               {eyebrow ? (
-                <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+                <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
                   {eyebrow}
                 </span>
               ) : null}

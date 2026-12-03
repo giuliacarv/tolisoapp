@@ -179,3 +179,12 @@ Prévia local atual: `http://127.0.0.1:8080/entrar`, servida pela cópia de vali
 - `bun run dev` agora inicia o Vite pela API dentro do Bun. No caminho `G:\Meu Drive`, o watcher usa polling a cada segundo e ignora pastas auxiliares; fora desse caminho, permanece com a configuração padrão.
 - A rota `/` respondeu HTTP 200 em 14,3 s na primeira requisição e em 4,3 s após o aquecimento. O comando Vite CLI padrão, antes da correção, deixava as requisições sem resposta nesse workspace.
 - TypeScript, lint, 75 testes unitários e build passaram. A navegação/FAQ visual passou em desktop e mobile (2/2) usando o servidor no próprio `G:`. O servidor de desenvolvimento foi encerrado após a validação.
+
+### Continuidade de Auth no host público — 03/12/2026
+
+- A responsável confirmou que recebe o código de cadastro e que consegue entrar na conta; a captura mostra o painel autenticado no host público. Isso não comprova ainda reset, login após logout, refresh ou logout.
+- Smoke HTTP somente leitura no host retornou 200 nas rotas de conta e confirmou `private, no-store`/`no-referrer` nas respostas privadas. O build ativo não informa o commit de origem.
+- A conexão Netlify do agente mostra uma equipe pessoal de um membro, incompatível com a conta de infraestrutura do app. O site está ativo, porém não foi alterado nem redeployado por essa conexão.
+- Leitura de esquema/contagens do Supabase confirmou `ACTIVE_HEALTHY`, sem produtos/cupons e sem linhas de perfil/favoritos/histórico. A verificação SQL de isolamento A/B com rollback já havia passado; a homologação de duas sessões na UI ainda requer duas contas controladas e, para favoritos/histórico, produtos reais ou ambiente isolado.
+- Não foram realizadas alterações de código, banco, Auth, deploy, commit ou push nesta retomada. TypeScript, lint, Vitest/build e os quatro testes visuais dedicados haviam passado na implementação anterior; os quatro visuais usam respostas simuladas e não comprovam SMTP/Auth real.
+- Próxima dependência: reconectar o Netlify sob `app1@grupometha.com.br`; depois concluir os fluxos de reset, login, refresh e logout com conta controlada. Nenhuma senha/código deve ser enviado no chat.

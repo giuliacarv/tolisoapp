@@ -21,12 +21,176 @@ const SOLARIS_ROUTES = [
   "/design-system",
 ] as const;
 
+const CONTRAST_ROUTES = [
+  "/",
+  "/ofertas",
+  "/entrar",
+  "/termos",
+  "/design-system",
+  "/contato",
+  "/ofertas/fone-bluetooth-anc-pro-5",
+  "/cupons/amazon-10-off-itens-selecionados",
+  "/pagina-inexistente",
+] as const;
+
 /**
  * Garante que todas as páginas da aplicação compartilhem a mesma identidade
  * visual Solaris (sem temas legados, erros de runtime ou overflow horizontal),
  * além de validar interações-chave de busca, ajuda, créditos e contato.
  */
 test.describe("consistência do design system Solaris", () => {
+  test("texto de erro mantém contraste AA em fundo e cartão", async ({ page }) => {
+    await gotoStable(page, "/");
+
+    const contrast = await page.evaluate(() => {
+      const theme = document.querySelector<HTMLElement>(".theme-solaris");
+      if (!theme) throw new Error("Tema Solaris não encontrado");
+
+      const styles = getComputedStyle(theme);
+      const foreground = styles.getPropertyValue("--destructive").trim();
+      const backgrounds = [
+        styles.getPropertyValue("--background").trim(),
+        styles.getPropertyValue("--card").trim(),
+      ];
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) throw new Error("Canvas 2D indisponível para medir cores");
+
+      const luminance = (color: string) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [red, green, blue] = Array.from(context.getImageData(0, 0, 1, 1).data)
+          .slice(0, 3)
+          .map((value) => value / 255)
+          .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      };
+
+      return backgrounds.map((background) => {
+        const foregroundLuminance = luminance(foreground);
+        const backgroundLuminance = luminance(background);
+        return (
+          (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+          (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+        );
+      });
+    });
+
+    expect(contrast[0]).toBeGreaterThanOrEqual(4.5);
+    expect(contrast[1]).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("selos e opções focadas mantêm contraste AA", async ({ page }) => {
+    for (const route of CONTRAST_ROUTES) {
+      await gotoStable(page, route);
+
+      if (route === "/contato") {
+        await page.getByRole("combobox").first().click();
+        await expect(page.locator('[role="option"]:focus')).toHaveCount(1);
+      }
+
+      const contrast = await page.evaluate(() => {
+        const targets = Array.from(
+          document.querySelectorAll<HTMLElement>('[class*="bg-primary/10"]'),
+        ).filter((element) => element.textContent?.trim());
+        const context = document.createElement("canvas").getContext("2d");
+        if (!context) throw new Error("Canvas 2D indisponível para medir cores");
+
+        const rgba = (color: string): [number, number, number, number] => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          const [red, green, blue, alpha] = Array.from(context.getImageData(0, 0, 1, 1).data).map(
+            (value) => value / 255,
+          );
+          return [red, green, blue, alpha];
+        };
+
+        const composite = (
+          foreground: [number, number, number, number],
+          background: [number, number, number, number],
+        ): [number, number, number, number] => {
+          const alpha = foreground[3] + background[3] * (1 - foreground[3]);
+          if (alpha === 0) return [0, 0, 0, 0];
+          return [
+            (foreground[0] * foreground[3] + background[0] * background[3] * (1 - foreground[3])) /
+              alpha,
+            (foreground[1] * foreground[3] + background[1] * background[3] * (1 - foreground[3])) /
+              alpha,
+            (foreground[2] * foreground[3] + background[2] * background[3] * (1 - foreground[3])) /
+              alpha,
+            alpha,
+          ];
+        };
+
+        const luminance = ([red, green, blue]: [number, number, number, number]) => {
+          const linear = [red, green, blue].map((value) =>
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+          );
+          return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+        };
+
+        return targets.map((element) => {
+          const ancestors: HTMLElement[] = [];
+          let current: HTMLElement | null = element;
+          while (current) {
+            ancestors.push(current);
+            if (current === document.documentElement) break;
+            current = current.parentElement;
+          }
+
+          let background = rgba("#fff");
+          for (const ancestor of ancestors.reverse()) {
+            background = composite(rgba(getComputedStyle(ancestor).backgroundColor), background);
+          }
+
+          const foreground = composite(rgba(getComputedStyle(element).color), background);
+          const foregroundLuminance = luminance(foreground);
+          const backgroundLuminance = luminance(background);
+          return {
+            label: element.textContent?.trim() ?? element.tagName,
+            ratio:
+              (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+              (Math.min(foregroundLuminance, backgroundLuminance) + 0.05),
+          };
+        });
+      });
+
+      expect(contrast.length).toBeGreaterThan(0);
+      expect(contrast.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
+    }
+  });
+
+  test("nome acessível do atalho de créditos contém o rótulo visível", async ({ page }) => {
+    await gotoStable(page, "/");
+
+    const menuToggle = page.getByRole("button", { name: "Abrir menu" });
+    if (await menuToggle.isVisible()) await menuToggle.click();
+
+    const creditsLink = page.locator('header a[href="/creditos"]:visible').first();
+    await expect(creditsLink).toHaveText(/Créditos.*demo/i);
+    await expect(creditsLink).toHaveAccessibleName(/Créditos.*demo/i);
+  });
+
+  test("formulários não apontam para descrições ARIA inexistentes", async ({ page }) => {
+    for (const route of ["/contato", "/entrar", "/criar-conta", "/recuperar-senha"]) {
+      await gotoStable(page, route);
+
+      const missingReferences = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("[aria-describedby]")).flatMap(
+          (element) =>
+            (element.getAttribute("aria-describedby") ?? "")
+              .split(/\s+/)
+              .filter(Boolean)
+              .filter((id) => !document.getElementById(id))
+              .map((id) => ({ id, element: element.tagName.toLowerCase() })),
+        ),
+      );
+
+      expect(missingReferences).toEqual([]);
+    }
+  });
+
   for (const route of SOLARIS_ROUTES) {
     test(`${route} renderiza no tema Solaris sem erros nem overflow`, async ({ page }) => {
       const runtimeErrors: string[] = [];

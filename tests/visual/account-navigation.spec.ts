@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { gotoStable } from "./utils/stabilize";
 
 test("área privada sem sessão encaminha para o login e preserva destino", async ({ page }) => {
   const response = await page.request.get("/minha-conta", { maxRedirects: 0 });
@@ -15,11 +16,13 @@ test("callback inválido apresenta uma orientação recuperável", async ({ page
   await expect(page.getByRole("alert").filter({ hasText: "O link de confirmação" })).toBeVisible();
 });
 
-test("redefinição sem sessão orienta solicitar um novo link", async ({ page }) => {
+test("redefinição exige e-mail e código mesmo sem sessão de login", async ({ page }) => {
   await page.goto("/redefinir-senha");
-  await expect(page).toHaveURL(/\/recuperar-senha\?sessionExpired=(?:1|true)/);
-  await expect(page.getByRole("alert")).toContainText("Solicite um novo link");
-  await expect(page.getByRole("button", { name: "Enviar instruções", exact: true })).toBeEnabled();
+  await expect(page).toHaveURL(/\/redefinir-senha$/);
+  await expect(page.getByRole("heading", { name: "Escolha uma nova senha" })).toBeVisible();
+  await expect(page.getByLabel("E-mail", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Código", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvar nova senha", exact: true })).toBeEnabled();
 });
 
 test("home permite acessar conta sem acionar serviços Lovable", async ({ page }) => {
@@ -45,7 +48,33 @@ test("home permite acessar conta sem acionar serviços Lovable", async ({ page }
   expect(runtimeErrors.filter((message) => /Hydration failed/i.test(message))).toEqual([]);
 });
 
-for (const path of ["/entrar", "/recuperar-senha", "/criar-conta"]) {
+test("menu móvel devolve o foco ao botão ao fechar com Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoStable(page, "/");
+
+  const toggle = page.locator('button[aria-controls="sol-mobile-menu"]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeEnabled();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  const menu = page.getByRole("navigation", { name: "Menu principal" });
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "Ofertas" }).focus();
+  await page.keyboard.press("Escape");
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+});
+
+for (const path of [
+  "/entrar",
+  "/recuperar-senha",
+  "/criar-conta",
+  "/confirmar-email",
+  "/redefinir-senha",
+]) {
   test(`formulário ${path} impede envio nativo sem JavaScript`, async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

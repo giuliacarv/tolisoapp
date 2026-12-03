@@ -100,22 +100,32 @@ const FormLabel = React.forwardRef<
 });
 FormLabel.displayName = "FormLabel";
 
-const FormControl = React.forwardRef<
-  React.ElementRef<typeof Slot>,
-  React.ComponentPropsWithoutRef<typeof Slot>
->(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+type FormControlProps = React.ComponentPropsWithoutRef<typeof Slot> & {
+  hasDescription?: boolean;
+};
 
-  return (
-    <Slot
-      ref={ref}
-      id={formItemId}
-      aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
-      aria-invalid={!!error}
-      {...props}
-    />
-  );
-});
+const FormControl = React.forwardRef<React.ElementRef<typeof Slot>, FormControlProps>(
+  ({ hasDescription = false, "aria-describedby": customDescribedBy, ...props }, ref) => {
+    const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+    const describedBy = [
+      hasDescription ? formDescriptionId : undefined,
+      error ? formMessageId : undefined,
+      customDescribedBy,
+    ]
+      .filter((id): id is string => Boolean(id))
+      .join(" ");
+
+    return (
+      <Slot
+        ref={ref}
+        id={formItemId}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={!!error}
+        {...props}
+      />
+    );
+  },
+);
 FormControl.displayName = "FormControl";
 
 const FormDescription = React.forwardRef<

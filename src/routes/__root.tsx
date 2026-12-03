@@ -22,7 +22,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   return (
     <div className="theme-solaris sol-inner-page flex min-h-dvh items-center justify-center bg-background px-4 py-12 text-foreground">
       <div className="sol-card w-full max-w-md p-8 text-center sm:p-10">
-        <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+        <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
           Erro inesperado
         </span>
         <h1 className="mt-4 text-2xl font-extrabold tracking-[-0.02em] text-foreground">

@@ -121,7 +121,7 @@ function SignInPage() {
       setConfirmationFeedback({
         kind: "success",
         message:
-          "Solicitação registrada. Se a conta ainda precisa de confirmação, um novo link será enviado. Confira também o spam.",
+          "Solicitação registrada. Se a conta ainda precisa de confirmação, um novo código será enviado. Confira também o spam.",
       });
     } catch (error) {
       setConfirmationFeedback({
@@ -156,7 +156,7 @@ function SignInPage() {
             role="alert"
             className="mb-5 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
           >
-            O link de confirmação ou recuperação expirou ou é inválido. Solicite um novo link.
+            A confirmação ou recuperação expirou ou é inválida. Solicite um novo código.
           </p>
         ) : null}
         <form
@@ -219,6 +219,9 @@ function SignInPage() {
                       ? "Solicitando reenvio…"
                       : "Não recebeu o e-mail? Reenviar confirmação"}
                   </button>
+                  <Link to="/confirmar-email" className={authLink}>
+                    Já tenho um código de confirmação
+                  </Link>
                   {confirmationFeedback && (
                     <p
                       role={confirmationFeedback.kind === "error" ? "alert" : "status"}

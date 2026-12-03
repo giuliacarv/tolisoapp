@@ -36,7 +36,7 @@ export function RecentlyViewedSection({
     <section aria-labelledby="vistos-recentemente" className={cn("scroll-mt-28", className)}>
       <div className="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-12">
         <div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
             <History className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
             {isAccount ? "Sua conta" : "Histórico local"}
           </span>

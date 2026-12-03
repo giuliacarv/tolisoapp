@@ -1,0 +1,18 @@
+name: Programação do OpenAgent
+category: development
+tags:
+- agentes
+- documentacao
+description: Orienta implementação de software com investigação, mudanças de código
+  e verificação.
+how_it_helps:
+- Orienta implementação de software com investigação, mudanças de código e verificação.
+- Ajuda a aplicar o procedimento documentado pela fonte oficial com os arquivos de
+  apoio do pacote.
+source_url: https://github.com/code-yeongyu/oh-my-openagent/tree/dev/packages/shared-skills/skills/programming
+origin: github:code-yeongyu/oh-my-openagent
+license: Sustainable Use License 1.0
+license_status: restricted
+availability: mirrored
+cover_image: https://opengraph.githubassets.com/1/code-yeongyu/oh-my-openagent
+last_reviewed: '2026-11-24'

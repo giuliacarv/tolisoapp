@@ -4,12 +4,14 @@ import {
   emailSchema,
   loginSchema,
   registrationSchema,
-  passwordSchema,
+  accountCodeSchema,
+  resetPasswordSchema,
   productIdSchema,
   profileSchema,
 } from "@/domain/account";
 import {
   accountClient,
+  temporaryAccountClient,
   accountConfiguration,
   accountCallback,
   requireAccount,
@@ -110,14 +112,37 @@ export const recoverPassword = createServerFn({ method: "POST" })
   });
 
 export const updatePassword = createServerFn({ method: "POST" })
-  .validator(z.object({ password: passwordSchema }))
+  .validator(resetPasswordSchema)
   .handler(async ({ data }) => {
-    const { client } = await requireAccount();
+    const client = temporaryAccountClient();
+    const verified = await client.auth.verifyOtp({
+      email: data.email,
+      token: data.token,
+      type: "recovery",
+    });
+    if (verified.error || !verified.data.session)
+      throw new Error("Código inválido ou expirado. Solicite um novo código de recuperação.");
     const { error } = await client.auth.updateUser({ password: data.password });
     if (error)
       throw new Error(
-        "Não foi possível alterar a senha. Solicite um novo link de recuperação e tente novamente.",
+        "Não foi possível alterar a senha. Solicite um novo código de recuperação e tente novamente.",
       );
+    const logout = await client.auth.signOut({ scope: "global" });
+    if (logout.error)
+      throw new Error(
+        "Senha atualizada. Entre com a nova senha. Não foi possível encerrar as sessões anteriores, solicite ajuda pelo contato do site.",
+      );
+    return { ok: true };
+  });
+
+export const confirmSignup = createServerFn({ method: "POST" })
+  .validator(accountCodeSchema)
+  .handler(async ({ data }) => {
+    const client = temporaryAccountClient();
+    const { data: result, error } = await client.auth.verifyOtp({ ...data, type: "email" });
+    if (error || !result.user?.email_confirmed_at)
+      throw new Error("Código inválido ou expirado. Solicite uma nova confirmação.");
+    await client.auth.signOut({ scope: "local" });
     return { ok: true };
   });
 

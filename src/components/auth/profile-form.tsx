@@ -100,7 +100,7 @@ export function ProfileForm({
           <button type="submit" className="sol-pill" disabled={mutation.isPending}>
             {mutation.isPending ? "Salvando…" : "Salvar perfil"}
           </button>
-          <Link className="sol-pill-ghost" to="/redefinir-senha">
+          <Link className="sol-pill-ghost" to="/recuperar-senha">
             Trocar senha
           </Link>
         </div>

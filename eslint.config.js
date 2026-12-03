@@ -14,6 +14,7 @@ export default tseslint.config(
       ".netlify/**",
       ".repowise/**",
       ".agents/**",
+      ".claude/**",
       "node_modules.full-stage/**",
     ],
   },

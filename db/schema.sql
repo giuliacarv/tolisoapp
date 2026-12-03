@@ -2,6 +2,11 @@
 -- Não contém ofertas fictícias nem credenciais. Aplicar somente ao projeto correto.
 BEGIN;
 
+-- Public tables created by the project migration role must not inherit broad
+-- Data API grants. Callers receive only the permissions explicitly granted below.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL PRIVILEGES ON TABLES FROM PUBLIC, anon, authenticated;
+
 CREATE TABLE IF NOT EXISTS public.stores (
   id text PRIMARY KEY,
   slug text NOT NULL UNIQUE,
@@ -119,9 +124,9 @@ ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
 
-REVOKE INSERT, UPDATE, DELETE
+REVOKE ALL PRIVILEGES
   ON public.stores, public.categories, public.products, public.coupons
-  FROM anon, authenticated;
+  FROM PUBLIC, anon, authenticated;
 GRANT SELECT
   ON public.stores, public.categories, public.products, public.coupons
   TO anon, authenticated;

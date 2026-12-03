@@ -1,0 +1,36 @@
+id: grill-me
+slug: grill-me
+name: Entrevista para Refinar Planos
+category: productivity
+tags:
+- produtividade
+- economia-de-tokens
+description: Aciona a skill grilling para investigar um plano ou decisão por perguntas
+  estruturadas.
+how_it_helps: &id001
+- Ajuda a identificar decisões pendentes antes de executar um plano.
+- Encaminha a entrevista à skill complementar grilling.
+what_it_does: Aciona a skill grilling para investigar um plano ou decisão por perguntas
+  estruturadas.
+differentiator: Ajuda a identificar decisões pendentes antes de executar um plano.
+use_cases: *id001
+source_url: https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me
+origin: github:mattpocock/skills
+license: MIT
+license_status: declared
+availability: mirrored
+status: active
+last_reviewed: '2026-11-24'
+cover_image: https://opengraph.githubassets.com/1/mattpocock/skills
+metadata:
+  subcategory_id: other
+  subcategory_source: manual
+prompt_examples:
+  basic: 'Use grill-me para esta tarefa: [descreva o objetivo].'
+activation:
+  keywords:
+  - grill-me
+  intents:
+  - Preciso usar Entrevista para Refinar Planos
+dependencies:
+- grilling

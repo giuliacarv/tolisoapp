@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/dev-server.ts",
+    "build:local-launcher": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-local-app-launcher.ps1",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
@@ -13,6 +14,8 @@
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "test:visual:report": "playwright show-report",
+    "sync:agent-skills": "node scripts/sync-agent-skills.mjs --sync",
+    "check:agent-skills": "node scripts/sync-agent-skills.mjs --check",
     "catalog:sql": "bun scripts/catalog-sql.ts",
     "catalog:check": "bun scripts/catalog-check.ts"
   },

@@ -1,10 +1,9 @@
 import { accountErrorMessage } from "@/lib/account-feedback";
 import { useState } from "react";
-import { createFileRoute, redirect, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, EyeOff } from "lucide-react";
-import { toast } from "sonner";
-import { getAccount, updatePassword } from "@/services/account-service";
-import { passwordSchema } from "@/domain/account";
+import { updatePassword } from "@/services/account-service";
+import { resetPasswordSchema } from "@/domain/account";
 import { AuthShell, authInput, authButton, authLink } from "@/components/auth/auth-shell";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
@@ -13,20 +12,21 @@ export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
     meta: [{ title: "Redefinir senha | EconomizAI" }, { name: "robots", content: "noindex" }],
   }),
-  beforeLoad: async () => {
-    const account = await getAccount();
-    if (!account.user) throw redirect({ href: "/recuperar-senha?sessionExpired=1" });
-  },
   component: ResetPasswordPage,
 });
 
 function ResetPasswordPage() {
   const hydrated = useHydrated();
+  const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
+  const [done, setDone] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<{
+    email?: string;
+    token?: string;
     password?: string;
     confirmation?: string;
     request?: string;
@@ -35,10 +35,10 @@ function ResetPasswordPage() {
     <AuthShell
       eyebrow="Segurança"
       title="Escolha uma nova senha"
-      description="Use pelo menos 8 caracteres e uma senha exclusiva."
+      description="Informe seu e-mail, o código de recuperação e uma nova senha de pelo menos 8 caracteres."
       footer={
-        <Link to="/minha-conta" className={authLink}>
-          Voltar para minha conta
+        <Link to="/recuperar-senha" className={authLink}>
+          Solicitar novo código
         </Link>
       }
     >
@@ -50,21 +50,34 @@ function ResetPasswordPage() {
         onSubmit={async (event) => {
           event.preventDefault();
           if (pending) return;
-          const parsed = passwordSchema.safeParse(password);
+          const parsed = resetPasswordSchema.safeParse({ email, token, password });
           const nextErrors = {
-            password: parsed.success ? undefined : parsed.error.issues[0]?.message,
+            email: parsed.success
+              ? undefined
+              : parsed.error.issues.find((issue) => issue.path[0] === "email")?.message,
+            token: parsed.success
+              ? undefined
+              : parsed.error.issues.find((issue) => issue.path[0] === "token")?.message,
+            password: parsed.success
+              ? undefined
+              : parsed.error.issues.find((issue) => issue.path[0] === "password")?.message,
             confirmation:
               password !== confirmation || !confirmation
                 ? "Repita a mesma senha nos dois campos."
                 : undefined,
           };
           setErrors(nextErrors);
-          if (nextErrors.password || nextErrors.confirmation) return;
+          if (!parsed.success || nextErrors.confirmation) return;
           setPending(true);
           try {
-            await updatePassword({ data: { password }, signal: AbortSignal.timeout(30000) });
-            toast.success("Senha atualizada.");
-            window.location.assign("/minha-conta");
+            await updatePassword({
+              data: { email, token, password },
+              signal: AbortSignal.timeout(30000),
+            });
+            setPassword("");
+            setConfirmation("");
+            setToken("");
+            setDone(true);
           } catch (error) {
             setErrors({
               request: accountErrorMessage(
@@ -87,7 +100,57 @@ function ResetPasswordPage() {
             {errors.request}
           </p>
         ) : null}
-        <fieldset disabled={!hydrated || pending} className="min-w-0 space-y-5">
+        {done ? (
+          <div role="status">
+            <p>Senha atualizada. Entre com sua nova senha.</p>
+            <Link to="/entrar" className={authLink}>
+              Ir para o login
+            </Link>
+          </div>
+        ) : null}
+        <fieldset disabled={!hydrated || pending || done} className="min-w-0 space-y-5">
+          <div>
+            <label htmlFor="reset-email" className="block text-sm font-semibold text-foreground">
+              E-mail
+            </label>
+            <input
+              id="reset-email"
+              type="email"
+              autoComplete="email"
+              maxLength={255}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className={cn(authInput, "mt-2 w-full border px-3")}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "reset-email-error" : undefined}
+            />
+            {errors.email ? (
+              <p id="reset-email-error" role="alert" className="mt-2 text-sm text-destructive">
+                {errors.email}
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <label htmlFor="reset-code" className="block text-sm font-semibold text-foreground">
+              Código de recuperação
+            </label>
+            <input
+              id="reset-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={8}
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              className={cn(authInput, "mt-2 w-full border px-3")}
+              aria-invalid={Boolean(errors.token)}
+              aria-describedby={errors.token ? "reset-code-error" : undefined}
+            />
+            {errors.token ? (
+              <p id="reset-code-error" role="alert" className="mt-2 text-sm text-destructive">
+                {errors.token}
+              </p>
+            ) : null}
+          </div>
           <div>
             <label htmlFor="new-password" className="block text-sm font-semibold text-foreground">
               Nova senha

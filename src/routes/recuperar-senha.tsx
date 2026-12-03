@@ -97,7 +97,7 @@ function RecoverPasswordPage() {
     <AuthShell
       eyebrow="Recuperar acesso"
       title="Esqueceu sua senha?"
-      description="Informe o e-mail da conta para receber um link de redefinição."
+      description="Informe o e-mail da conta para receber um código de redefinição."
       footer={
         <>
           Lembrou a senha?{" "}
@@ -120,7 +120,7 @@ function RecoverPasswordPage() {
               role="alert"
               className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
             >
-              Sua sessão de recuperação expirou ou não foi iniciada. Solicite um novo link abaixo
+              Sua sessão de recuperação expirou ou não foi iniciada. Solicite um novo código abaixo
               para alterar sua senha.
             </p>
           ) : null}
@@ -132,7 +132,10 @@ function RecoverPasswordPage() {
               className="rounded-2xl border border-saving/30 bg-saving/10 p-4 text-sm font-medium text-foreground"
             >
               Se houver uma conta para esse e-mail, você receberá as instruções. Confira também o
-              spam.
+              spam.{" "}
+              <Link to="/redefinir-senha" className={authLink}>
+                Informar código e nova senha
+              </Link>
             </p>
           ) : null}
           {form.formState.errors.root?.message ? (
@@ -155,7 +158,7 @@ function RecoverPasswordPage() {
                   <FormLabel className="text-fluid-xs font-medium text-foreground">
                     E-mail
                   </FormLabel>
-                  <FormControl>
+                  <FormControl hasDescription>
                     <Input
                       {...field}
                       type="email"

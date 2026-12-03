@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import {
   getCookies,
@@ -33,8 +34,10 @@ export function accountClient() {
     },
     cookies: {
       getAll: () => Object.entries(getCookies()).map(([name, value]) => ({ name, value })),
-      setAll: (cookies) =>
-        cookies.forEach(({ name, value, options }) => setCookie(name, value, options)),
+      setAll: (cookies, headers) => {
+        cookies.forEach(({ name, value, options }) => setCookie(name, value, options));
+        Object.entries(headers).forEach(([name, value]) => setResponseHeader(name, value));
+      },
     },
   });
 }
@@ -57,4 +60,14 @@ export function accountCallback(next = "/minha-conta") {
 export function checkAccountError(error: { message?: string } | null) {
   if (error)
     throw new Error("Não foi possível salvar ou carregar os dados da conta. Tente novamente.");
+}
+
+export function temporaryAccountClient() {
+  const config = accountConfiguration();
+  if (config.kind !== "configured")
+    throw new Error("A conta ainda não está conectada ao Supabase independente.");
+  setResponseHeader("Cache-Control", "private, no-store");
+  return createClient(config.config.base, config.config.key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
 }

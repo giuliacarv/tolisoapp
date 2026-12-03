@@ -158,7 +158,7 @@ function AccountPage() {
       <Shell className="max-w-6xl space-y-8 py-10 sm:py-16">
         <header className="flex flex-wrap items-start justify-between gap-5">
           <div>
-            <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+            <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
               Seu espaço
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Minha conta</h1>

@@ -118,7 +118,7 @@ export function SolPageHero({
       <Shell>
         <div className="max-w-3xl">
           {eyebrow ? (
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
               {eyebrow}
             </span>
           ) : null}
@@ -183,7 +183,7 @@ export function SolHeading({
         )}
       >
         {eyebrow ? (
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
             {eyebrow}
           </span>
         ) : null}
