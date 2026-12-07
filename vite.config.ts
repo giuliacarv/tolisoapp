@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
       : undefined;
 
   return {
+    ...(devPort !== 8080 ? { cacheDir: `node_modules/.vite-${devPort}` } : {}),
     plugins: [
       tailwindcss(),
       tanstackStart({ server: { entry: "server" } }),
@@ -42,6 +43,18 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
       dedupe: ["react", "react-dom"],
+    },
+    environments: {
+      client: {
+        optimizeDeps: {
+          include: [
+            "@tanstack/router-core",
+            "@tanstack/router-core/isServer",
+            "@tanstack/router-core/ssr/client",
+            "seroval",
+          ],
+        },
+      },
     },
     define: {
       "import.meta.env.VITE_SITE_URL": JSON.stringify(env.VITE_SITE_URL || process.env.URL || ""),

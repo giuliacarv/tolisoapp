@@ -42,11 +42,19 @@ export function accountClient() {
   });
 }
 
-export async function requireAccount() {
+export async function requireAccount(options: { allowMfaPending?: boolean } = {}) {
   const client = accountClient();
   // getUser verifies the session with Auth; never authorize from a client-supplied user id.
   const { data, error } = await client.auth.getUser();
   if (error || !data.user) throw new Error("Sua sessão expirou. Entre novamente.");
+  if (!options.allowMfaPending) {
+    const { data: assurance, error: assuranceError } =
+      await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError)
+      throw new Error("Não foi possível validar a segurança da sua sessão. Tente novamente.");
+    if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2")
+      throw new Error("Confirme sua identidade em duas etapas para acessar sua conta.");
+  }
   return { client, user: data.user };
 }
 
@@ -55,6 +63,47 @@ export function accountCallback(next = "/minha-conta") {
   const url = new URL("/auth/callback", origin);
   url.searchParams.set("next", next);
   return url.toString();
+}
+
+export function googleAccountCallback(next: string, source: "signin" | "signup") {
+  const origin = import.meta.env.VITE_SITE_URL || getRequestUrl().origin;
+  const url = new URL("/auth/callback", origin);
+  url.searchParams.set("next", next);
+  url.searchParams.set("oauth", "google");
+  url.searchParams.set("source", source);
+  return url.toString();
+}
+
+const googleOAuthTermsCookie = "toliso_google_oauth_terms";
+const googleOAuthTermsCookieOptions = () => ({
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: getRequestUrl().protocol === "https:",
+  path: "/auth/callback",
+});
+
+export function setGoogleOAuthTermsAcceptance(acceptedAt: string) {
+  setCookie(googleOAuthTermsCookie, acceptedAt, {
+    ...googleOAuthTermsCookieOptions(),
+    maxAge: 10 * 60,
+  });
+}
+
+export function readGoogleOAuthTermsAcceptance() {
+  const value = getCookies()[googleOAuthTermsCookie];
+  if (!value) return null;
+
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp > Date.now() + 60_000) return null;
+  if (Date.now() - timestamp > 10 * 60 * 1000) return null;
+  return new Date(timestamp).toISOString();
+}
+
+export function clearGoogleOAuthTermsAcceptance() {
+  setCookie(googleOAuthTermsCookie, "", {
+    ...googleOAuthTermsCookieOptions(),
+    maxAge: 0,
+  });
 }
 
 export function checkAccountError(error: { message?: string } | null) {
@@ -69,5 +118,23 @@ export function temporaryAccountClient() {
   setResponseHeader("Cache-Control", "private, no-store");
   return createClient(config.config.base, config.config.key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/** Auth administration runs only on the server with the project's private key. */
+export function accountAdminClient() {
+  const config = accountConfiguration();
+  if (config.kind !== "configured")
+    throw new Error("A conta ainda não está conectada ao Supabase independente.");
+
+  const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret)
+    throw new Error(
+      "A exclusão da conta não está configurada. Configure a chave privada no servidor.",
+    );
+
+  setResponseHeader("Cache-Control", "private, no-store");
+  return createClient(config.config.base, secret, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 }

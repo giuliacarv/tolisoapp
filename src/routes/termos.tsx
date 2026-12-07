@@ -11,21 +11,20 @@ const SECTIONS: LegalSection[] = [
     id: "natureza-da-plataforma",
     title: "Natureza da plataforma",
     body: [
-      "Nesta versão, a vitrine contém dados demonstrativos e a busca pode abrir páginas públicas das lojas. O EconomizAI ainda não publica ofertas verificadas, não compara preços automaticamente nem oferece resgate de cupons.",
+      "O Tô Liso ajuda você a pesquisar produtos e consultar páginas públicas das lojas. As informações do catálogo, quando disponíveis, não substituem as condições informadas pela loja.",
       "Não vendemos produtos, não processamos pagamentos, não emitimos notas fiscais e não realizamos entregas. Qualquer compra ocorre no site da loja, sob os termos, preços e condições informados por ela.",
     ],
     bullets: [
       "Não somos loja, intermediador de pagamento nem representante comercial das lojas listadas.",
       "As marcas citadas pertencem aos respectivos titulares e são mencionadas apenas para identificar a origem da oferta.",
-      "Produtos, preços, descontos, créditos e cupons mostrados como exemplos são fictícios e servem apenas para demonstrar a interface.",
+      "As informações sobre produtos, preços, descontos e cupons podem mudar conforme as condições da loja responsável.",
     ],
   },
   {
     id: "uso-dos-creditos",
     title: "Uso dos créditos",
     body: [
-      "O saldo e as regras de créditos exibidos na interface são demonstrativos. Não há compra, saldo real, débito ou resgate ativo nesta versão.",
-      "Os valores abaixo são exemplos de uma experiência planejada. Se o recurso for ativado, as regras serão informadas antes de qualquer uso.",
+      "Créditos, compra de créditos e resgates não estão disponíveis no Tô Liso. Não há saldo de créditos nem débito associado à conta.",
     ],
     bullets: [
       `Exemplo: ${describeProductCreditRule("low").range} custariam ${describeProductCreditRule("low").cost}; ${describeProductCreditRule("high").range}, ${describeProductCreditRule("high").cost}.`,
@@ -51,14 +50,14 @@ const SECTIONS: LegalSection[] = [
     title: "Responsabilidade das lojas",
     body: [
       "A relação de consumo se estabelece entre você e a loja que efetua a venda. Cabe à loja a responsabilidade por cobrança, faturamento, entrega, garantia, troca, devolução, atendimento pós-venda e cumprimento das condições anunciadas.",
-      "O canal de atendimento do EconomizAI ainda não está ativo. Não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
+      "O canal de atendimento do Tô Liso ainda não está ativo. Não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
     ],
   },
   {
     id: "disponibilidade-de-ofertas",
     title: "Disponibilidade de ofertas",
     body: [
-      "Não há ofertas nem cupons publicados no catálogo público nesta versão. Os exemplos da vitrine não são ofertas ativas e não devem ser usados como cotação ou confirmação de validade.",
+      "Ofertas e cupons podem ser consultados quando houver publicação ativa no catálogo. A existência, preço, estoque, frete, prazo e condições são definidos pelas lojas.",
       "Quando houver conteúdo publicado, preços, descontos, estoques, prazos e condições serão definidos pelas lojas e poderão mudar ou terminar a qualquer momento.",
     ],
     bullets: [
@@ -101,7 +100,7 @@ const SECTIONS: LegalSection[] = [
     id: "contato",
     title: "Contato",
     body: [
-      "O formulário da página de contato é uma demonstração: ele valida os campos no navegador, mas não envia mensagens nem solicitações.",
+      "O formulário da página de contato não encaminha mensagens nem solicitações.",
       "Os canais oficiais de atendimento serão publicados quando o serviço estiver ativo.",
     ],
   },
@@ -111,7 +110,7 @@ export const Route = createFileRoute("/termos")({
   head: () => {
     const title = "Termos de uso | Tô Liso";
     const description =
-      "Termos de uso provisórios do EconomizAI: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
+      "Termos de uso provisórios do Tô Liso: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
 
     return {
       meta: [
@@ -138,7 +137,7 @@ function TermsPage() {
     <LegalPage
       eyebrow="Legal"
       title="Termos de uso"
-      description="Como o EconomizAI funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
+      description="Como o Tô Liso funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
     />

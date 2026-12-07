@@ -1,6 +1,6 @@
 # 02 — Copywriting Master | Fonte editorial
 
-> Adoção editorial inicial do dossiê aprovado em 03/12/2026. Esta versão resume o ZIP original; o dossiê integral continua sendo a referência para redação exata por superfície e os 35 pares COPY/PROMPT. Não é PRD nem autorização de funcionalidades.
+**Status:** V1, aprovada como direção na conversa de 03/12/2026. A copy de lançamento é alvo condicionado a capacidades verificadas. O texto efetivamente aplicável é o do estado operacional correspondente.
 
 ## Arquitetura da mensagem
 
@@ -31,30 +31,20 @@
 11. Blog — Não é só sobre ganhar desconto. É sobre parar de perder dinheiro.
 12. Encerramento — Da próxima vez que for comprar alguma coisa, lembra da gente.
 
-A ordem é decisão editorial; no MVP ocultar dobras indisponíveis, sem renumerar a documentação e sem placeholders comerciais em produção. O copybook é banco de campanha, não substitui strings aprovadas.
+A íntegra, CTAs, rótulos, estados e condições estão em [Home](../copywriting/pages/01_home/COPY.md). A ordem é uma decisão editorial; no MVP ocultar dobras indisponíveis, sem renumerar a documentação e sem placeholders comerciais em produção.
+
+## Páginas e textos canônicos
+
+O índice completo está em [Mapa](../copywriting/00_MAPA_DE_IMPLEMENTACAO.md). A pasta `../copywriting/pages/` contém um par COPY/PROMPT por superfície; é a fonte da redação exata por página. Não criar uma segunda lista de strings divergente neste master. O [copybook](06_CAMPAIGNS_SWIPE_FILE.md) é banco de campanha, não substitui as strings aprovadas de interface.
 
 ## Versões e precedência
 
-- DEMO: deixar demonstração visível, sem promessa de oferta, código, crédito ou resgate real. Preferir busca externa honesta.
-- LIVE_EMPTY: integração disponível mas sem itens verificáveis. Não anunciar volume, disponibilidade, desconto ou urgência.
-- LIVE_READY: apenas dados publicados elegíveis; copy da home-alvo com gates individuais. Cupom visível não equivale a código liberado; conta não equivale a créditos.
-- ERROR e LOADING: informar situação, não confundir falha com catálogo vazio.
+- `DEMO`: deixar demonstração visível, sem promessa de oferta, código, crédito ou resgate real. Preferir busca externa honesta.
+- `LIVE_EMPTY`: integração disponível mas sem itens verificáveis. Não anunciar volume, disponibilidade, desconto ou urgência.
+- `LIVE_READY`: apenas dados publicados elegíveis; copy da home-alvo com gates individuais. Cupom visível não equivale a código liberado; conta não equivale a créditos.
+- `ERROR` e `LOADING`: informar situação, não confundir falha com catálogo vazio.
 
 A marca permanece estável em todos os estados. Avisos ficam próximos à ação ou ao dado, não dominam a headline. Se o conteúdo literal aprovado estiver em conflito com uma capacidade, usar variante prevista; caso ausente, bloquear a promessa e propor ajuste para aprovação.
-
-## Pré-lançamento
-
-O CLUBE DE QUEM NÃO GOSTA DE PAGAR CARO
-
-**Antes de pagar caro, passa no Tô Liso.**
-
-Estamos construindo um jeito mais inteligente de encontrar ofertas, descobrir cupons e fazer seu dinheiro valer mais.
-
-Enquanto preparamos nossos próximos achados, aproveite a busca para pesquisar produtos diretamente nas lojas.
-
-CTA: Pesquisar produtos. Aviso: Plataforma em pré-lançamento. Os preços e cupons demonstrativos são ilustrativos.
-
-Catálogo conectado vazio: Ainda estamos preparando os primeiros achados. Enquanto isso, pesquise produtos diretamente nas lojas.
 
 ## SEO e compartilhamento
 
@@ -62,4 +52,4 @@ Título inicial comercial: “Tô Liso | Ofertas, promoções e cupons de descon
 
 ## Funil
 
-Priorizar valor antes do cadastro, ação real antes de gamificação, retenção por utilidade e indicação genuína. Veja [mapa](../copywriting/00_MAPA_DE_IMPLEMENTACAO.md) e [experimentos](07_CONVERSION_EXPERIMENTS.md).
+A estratégia detalhada e o comportamento desejado por etapa estão em [Funil](../copywriting/02_FUNIL_PERSUASAO_CONVERSAO.md), com experimentos em [07](07_CONVERSION_EXPERIMENTS.md). Priorizar valor antes do cadastro, ação real antes de gamificação, retenção por utilidade e indicação genuína.

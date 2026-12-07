@@ -11,8 +11,12 @@ Este diretório é a única fonte de verdade para escopo, inventário, backlog, 
 5. [Matriz de testes](test-matrix.md), [arquitetura](architecture.md) e [checklist de lançamento](release-checklist.md) conforme a tarefa.
 6. [Auditoria](audit-results.md), [decisões](decisions.md), [inventário de skills](skills-inventory.md), [validação do ecossistema](ecosystem-validation.md), [avisos de licenças](third-party-notices/README.md) e [spec ECO-P0-01](specs/ECO-P0-01-catalog/README.md) quando relevantes.
 7. [Plano de cadastro, login e painel do usuário](plano-conta-usuario.md) para a proposta de Auth, homologação e persistência vinculada a ECO-P0-02, ECO-P0-03, ECO-P1-01 e ECO-P1-02.
+8. [Especificação da exclusão autogerenciada de conta](specs/ECO-P0-02-account-deletion.md) para o OTP de confirmação, retenção e verificação.
+9. [Minuta interna de retenção e exclusão](../docs/legal/politica-retencao-e-exclusao-minuta.md), material de apoio não aprovado para publicação; reconciliar com ECO-P0-04.
 
 ## Fonte e atualização
+
+Planejamento de 03/12/2026: [painel administrativo próprio — ECO-P1-04](specs/ECO-P1-04-admin/README.md), com fatias executáveis e [prévia conceitual navegável](specs/ECO-P1-04-admin/visualizations/painel.html). Status: PARCIAL no checkout local; persistência, autorização e homologação de produção seguem pendentes.
 
 - Produto: documentação e código existentes, com requisitos identificados como REQ-* no PRD.
 - Código: branch e worktree reportados em current-state.md; alterações locais existentes são preservadas.
@@ -27,4 +31,4 @@ Leia current-state.md, confirme Git sem limpar a árvore e siga a próxima taref
 
 ## Estado desta consolidação
 
-O projeto é brownfield: React 19, TanStack Start/Router/Query, Vite, Tailwind 4, Bun, Supabase independente, Netlify e Design System Solaris. A configuração e os gates de engenharia desta missão passaram nesta branch; o produto continua bloqueado por fonte comercial e aprovações externas. A árvore segue sem commit ou push.
+O projeto é brownfield: React 19, TanStack Start/Router/Query, Vite, Tailwind 4, Bun, Supabase independente, Netlify e Design System Solaris. A configuração de engenharia, o fluxo de confirmação por código e o planejamento do painel administrativo foram publicados na `main`; o produto continua bloqueado por fonte comercial e aprovações externas.

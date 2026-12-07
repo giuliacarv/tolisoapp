@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 
-/** Saída funcional para a loja sem fingir que os dados demonstrativos são ofertas em vigor. */
+/** Destinos externos associados a uma loja publicada no catálogo. */
 export function RetailerSearchLinks({ term }: { term: string }) {
   const links = getRetailerSearchLinks(term);
   if (!links.length) return null;
@@ -11,7 +11,7 @@ export function RetailerSearchLinks({ term }: { term: string }) {
       <h3 className="text-base font-extrabold text-foreground">Pesquisar produtos nas lojas</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         Os resultados abaixo abrem a busca na loja. Confira preço, disponibilidade e condições antes
-        de comprar. Não são ofertas verificadas pelo EconomizAI nem links de afiliados.
+        de comprar. Não são ofertas verificadas pelo Tô Liso nem links de afiliados.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         {links.map(({ name, url }) => (

@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
+import { SITE_NAME } from "@/config/site";
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
@@ -56,9 +57,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: "Tô Liso" },
+      { name: "author", content: SITE_NAME },
       { name: "robots", content: "index, follow" },
-      { property: "og:site_name", content: "Tô Liso" },
+      { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -68,7 +69,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
       },
       {
         rel: "stylesheet",
@@ -102,6 +103,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdminPage = /^\/admin(?:\/|$)/.test(pathname);
   const accountPage =
     /^\/(?:entrar|criar-conta|recuperar-senha|redefinir-senha|minha-conta)(?:\/|$)/.test(pathname);
 
@@ -113,7 +115,7 @@ function RootComponent() {
       {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
       <Toaster position="top-center" offset="calc(var(--header-h) + 0.75rem)" />
       {/* Banner provisório: controla apenas preferências locais, sem carregar rastreadores. */}
-      <CookieBanner inline={accountPage} />
+      {!isAdminPage ? <CookieBanner inline={accountPage} /> : null}
     </QueryClientProvider>
   );
 }

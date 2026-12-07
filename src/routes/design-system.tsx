@@ -4,9 +4,9 @@ import { Heart, Search, ShoppingBag, Sparkles, Ticket } from "lucide-react";
 import { Shell, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import { SITE_URL } from "@/config/site";
 
-const TITLE = "Design System Solaris | EconomizAI";
+const TITLE = "Design System Solaris | Tô Liso";
 const DESCRIPTION =
-  "Referência viva do design system Solaris do EconomizAI: paleta, tipografia, superfícies, pílulas e tickets.";
+  "Referência viva do design system Solaris do Tô Liso: paleta, tipografia, superfícies, pílulas e tickets.";
 
 export const Route = createFileRoute("/design-system")({
   head: () => ({
@@ -38,51 +38,56 @@ const SWATCHES: readonly SwatchProps[] = [
     name: "Laranja Solaris",
     token: "--primary / --sol",
     className: "bg-primary",
-    usage: "CTAs principais, selos de oferta e destaques",
+    usage: "Ações principais e sinais pontuais de economia",
   },
   {
     name: "Tinta Marinho",
     token: "--foreground / --ink",
     className: "bg-foreground",
-    usage: "Títulos, textos e pílulas secundárias escuras",
+    usage: "Títulos, navegação e superfícies de assinatura",
   },
   {
-    name: "Lavanda",
-    token: "--background / --lav",
+    name: "Papel quente",
+    token: "--background / --paper",
     className: "bg-background border-b border-border",
-    usage: "Fundo base de todas as páginas",
+    usage: "Base ampla para leitura e respiro entre seções",
   },
   {
-    name: "Cartão Branco",
+    name: "Superfície elevada",
     token: "--card",
     className: "bg-card border-b border-border",
-    usage: "Superfícies elevadas sol-card e sol-ticket",
+    usage: "Conteúdo agrupado, formulários e estados interativos",
   },
   {
-    name: "Azul Royal",
+    name: "Azul de interface",
     token: "--accent / --royal",
     className: "bg-accent",
-    usage: "Links de conta e acentos frios",
+    usage: "Links e sinais secundários de navegação",
   },
   {
     name: "Economia",
     token: "--saving",
     className: "bg-saving",
-    usage: "Ganhos e selos de verificação",
+    usage: "Valores economizados e confirmação de estado",
   },
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-14 first:mt-0">
-      <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-foreground">{title}</h2>
-      <div className="mt-6">{children}</div>
+    <section className="mt-20 first:mt-0">
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="h-px w-8 bg-primary" />
+        <h2 className="font-display text-2xl font-bold tracking-[-0.035em] text-foreground">
+          {title}
+        </h2>
+      </div>
+      <div className="mt-7">{children}</div>
     </section>
   );
 }
 
 /**
- * Página de referência do design system "Solaris" (identidade oficial do EconomizAI).
+ * Página de referência do design system "Solaris" (identidade oficial do Tô Liso).
  * Não indexável: serve como documentação visual viva.
  */
 function DesignSystemPage() {
@@ -98,8 +103,9 @@ function DesignSystemPage() {
         title="Solaris"
         description={
           <>
-            Laranja saturado de ação, tinta azul-marinho, fundo lavanda claro, cartões brancos com
-            raio generoso e tipografia geométrica Poppins. Todas as páginas herdam o tema via{" "}
+            Papel quente, tinta azul-marinho e laranja preciso criam contraste sem ruído. A dupla
+            Space Grotesk e DM Sans dá ritmo à leitura; superfícies, bordas e raios variam conforme
+            a função. As páginas herdam o tema via{" "}
             <code className="rounded-lg bg-card px-2 py-0.5 text-xs font-bold text-foreground shadow-soft">
               theme-solaris
             </code>{" "}
@@ -115,14 +121,19 @@ function DesignSystemPage() {
       <SolSection className="pt-4">
         <Shell>
           <Section title="Cores">
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {SWATCHES.map((swatch) => (
-                <li key={swatch.token} className="sol-card overflow-hidden">
-                  <div className={`h-24 w-full ${swatch.className}`} />
-                  <div className="p-5">
-                    <p className="text-base font-extrabold text-foreground">{swatch.name}</p>
-                    <p className="mt-0.5 font-mono text-xs text-primary">{swatch.token}</p>
-                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <li
+                  key={swatch.token}
+                  className="overflow-hidden rounded-2xl border border-border bg-card transition-[transform,box-shadow] duration-300 ease-premium hover:-translate-y-1 hover:shadow-lift"
+                >
+                  <div className={`h-28 w-full ${swatch.className}`} />
+                  <div className="p-5 sm:p-6">
+                    <p className="font-display text-base font-bold tracking-[-0.02em] text-foreground">
+                      {swatch.name}
+                    </p>
+                    <p className="mt-1 font-mono text-xs text-primary">{swatch.token}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                       {swatch.usage}
                     </p>
                   </div>
@@ -132,23 +143,44 @@ function DesignSystemPage() {
           </Section>
 
           <Section title="Tipografia">
-            <div className="sol-card p-6 sm:p-8">
-              <p className="text-[clamp(2rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.04em] text-foreground">
-                Pesquise primeiro.
-              </p>
-              <p className="mt-1 text-[clamp(2rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.04em] text-primary">
-                Compare na loja.
-              </p>
-              <p className="mt-5 max-w-prose text-sm leading-relaxed text-muted-foreground">
-                Poppins ExtraBold (800) para títulos com tracking fechado (<code>-0.035em</code>) e
-                sem serifa; corpo em peso 400–600 com contraste alto sobre fundo lavanda ou cartão
-                branco.
-              </p>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.75fr)]">
+              <article className="relative isolate flex min-h-[19rem] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-ink p-7 text-white sm:p-10">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full border border-white/10"
+                >
+                  <span className="absolute inset-8 rounded-full border border-white/10" />
+                  <span className="absolute inset-16 rounded-full border border-white/10" />
+                </div>
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
+                  Display · Space Grotesk
+                </span>
+                <p className="mt-10 max-w-[14ch] font-display text-[clamp(2.3rem,6vw,5rem)] font-bold leading-[0.98] tracking-[-0.06em]">
+                  Tá barato ou ainda dá pra ficar mais barato?
+                </p>
+                <span className="mt-8 h-1 w-16 rounded-full bg-primary" aria-hidden />
+              </article>
+              <aside className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-8">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    Texto · DM Sans
+                  </span>
+                  <p className="mt-8 text-lg leading-relaxed text-foreground">
+                    Clareza primeiro. O corpo mantém leitura confortável, contraste alto e largura
+                    controlada em telas de todos os tamanhos.
+                  </p>
+                </div>
+                <div className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
+                  <span className="font-mono text-xs text-primary">400–700</span>
+                  <span className="mx-2 text-border">/</span>
+                  pesos de leitura e interface
+                </div>
+              </aside>
             </div>
           </Section>
 
           <Section title="Ações e filtros">
-            <div className="sol-card flex flex-wrap items-center gap-3 p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-6 sm:p-8">
               <button type="button" className="sol-pill text-sm">
                 <ShoppingBag className="size-4" strokeWidth={2.2} aria-hidden />
                 Ação principal
@@ -171,37 +203,48 @@ function DesignSystemPage() {
           </Section>
 
           <Section title="Superfícies">
-            <div className="grid gap-6 lg:grid-cols-3">
-              <article className="sol-card sol-card-hover p-6">
+            <div className="grid gap-4 lg:grid-cols-3">
+              <article className="sol-card sol-card-hover border border-border p-6 sm:p-7">
                 <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
                   sol-card
                 </span>
-                <p className="mt-4 text-xl font-extrabold text-foreground">Cartão branco</p>
+                <p className="mt-5 font-display text-xl font-bold tracking-[-0.03em] text-foreground">
+                  Superfície elevada
+                </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Raio de 2rem, fundo branco puro e sombra difusa azulada. Unidade base de ofertas,
-                  filtros e formulários.
+                  Borda discreta e sombra baixa para agrupar conteúdo sem transformar cada bloco em
+                  um cartão idêntico.
                 </p>
               </article>
 
-              <article className="sol-band rounded-[2rem] p-6 shadow-lift">
+              <article className="sol-band relative isolate overflow-hidden rounded-[1.75rem] p-6 sm:p-7">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -right-8 -top-10 -z-10 size-36 rounded-full border border-white/15"
+                />
                 <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white">
                   sol-band
                 </span>
-                <p className="mt-4 text-xl font-extrabold text-white">Faixa de destaque</p>
+                <p className="mt-5 font-display text-xl font-bold tracking-[-0.03em] text-white">
+                  Faixa de destaque
+                </p>
                 <p className="mt-2 text-sm leading-relaxed text-white/85">
-                  Gradiente laranja de alto contraste usado em banners de campanha, blocos de
-                  créditos e rodapé.
+                  Contraste concentrado em um momento da página, com laranja reservado às ações e
+                  sinais de energia.
                 </p>
               </article>
 
-              <article className="sol-ticket flex flex-col gap-3 p-6">
+              <article className="sol-ticket flex flex-col gap-3 p-6 sm:p-7">
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                   <Ticket className="size-3.5 text-primary" aria-hidden />
                   sol-ticket
                 </span>
-                <p className="text-2xl font-extrabold tracking-[-0.03em] text-primary">15% OFF</p>
+                <p className="font-display text-2xl font-bold tracking-[-0.04em] text-primary">
+                  15% OFF
+                </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Recorte lateral circular alinhado ao fundo lavanda, exclusivo para cupons.
+                  Recorte lateral que diferencia uma peça utilitária sem quebrar a linguagem do
+                  conjunto.
                 </p>
               </article>
             </div>

@@ -17,6 +17,7 @@ const product: LiveProductRow = {
   category_id: "eletronicos",
   original_price: "100.00",
   current_price: "49.99",
+  source_url: "https://www.amazon.com.br/dp/TEST123",
   destination_url: "https://www.amazon.com.br/exemplo",
   affiliate_url: null,
   featured: true,
@@ -42,6 +43,7 @@ const coupon: LiveCouponRow = {
   expires_at: "2026-11-01T20:00:00Z",
   validated_at: "2026-10-22T09:00:00Z",
   terms: "",
+  source_url: "https://www.amazon.com.br/dp/TEST123",
   destination_url: "https://www.amazon.com.br/",
 };
 

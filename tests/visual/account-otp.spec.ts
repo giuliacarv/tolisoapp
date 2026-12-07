@@ -6,12 +6,12 @@ for (const flow of [
     path: "/confirmar-email",
     code: "Código de confirmação",
     submit: "Confirmar e-mail",
-    success: "E-mail confirmado. Agora você pode entrar na sua conta.",
+    success: "E-mail confirmado. Continue para acessar sua conta.",
   },
   {
     path: "/redefinir-senha",
     code: "Código de recuperação",
-    submit: "Salvar nova senha",
+    submit: "Redefinir senha",
     success: "Senha atualizada. Entre com sua nova senha.",
   },
 ]) {
@@ -47,13 +47,11 @@ for (const flow of [
     await page.getByLabel(flow.code, { exact: true }).fill("123456");
     if (flow.path === "/redefinir-senha") {
       await page.getByLabel("Nova senha", { exact: true }).fill("test-only-new-password");
-      await page
-        .getByLabel("Confirmar nova senha", { exact: true })
-        .fill("different-test-password");
+      await page.getByLabel("Repita a nova senha", { exact: true }).fill("different-test-password");
       await submit.click();
       await expect(page.getByText("Repita a mesma senha nos dois campos.")).toBeVisible();
       expect(submissions).toBe(0);
-      await page.getByLabel("Confirmar nova senha", { exact: true }).fill("test-only-new-password");
+      await page.getByLabel("Repita a nova senha", { exact: true }).fill("test-only-new-password");
     }
     await submit.click();
     await expect(page.locator("form").getByRole("alert")).toBeVisible();
@@ -68,7 +66,9 @@ for (const flow of [
     success = true;
     await submit.click();
     await expect(page.getByText(flow.success, { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ir para o login", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("status").getByRole("link", { name: "Entrar", exact: true }),
+    ).toBeVisible();
     expect(submissions).toBe(2);
     if (flow.path === "/redefinir-senha") {
       await expect(page.getByLabel("Nova senha", { exact: true })).toHaveValue("");

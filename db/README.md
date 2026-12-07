@@ -50,6 +50,8 @@ Referências: [Supabase — verificar e ajustar privilégios de tabelas](https:/
 
 ## Integração
 
+Exclusão autogerenciada usa `auth.admin.deleteUser` somente no servidor. Configure a chave privada já usada pelas operações administrativas como `SUPABASE_SECRET_KEY`; nunca exponha essa chave em `VITE_*`. A confirmação por e-mail usa o template Auth **Reauthentication** com `{{ .Token }}` em `auth-templates/reauthentication.html`. Sem a chave privada, a API de exclusão falha de forma segura e não apaga dados.
+
 As variáveis públicas em `.env.local` já apontam para o projeto independente. No host, configurar os mesmos nomes antes do build. Nunca usar service role ou chave secreta no frontend.
 
 ```sh

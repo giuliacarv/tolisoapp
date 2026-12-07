@@ -66,7 +66,7 @@ Conta por chave é uma proposta do MVP, não a autenticação atual: “Guarde s
 ## Dados e acessibilidade
 
 - Valores em BRL e datas localizadas; calcular economia só com referência válida e preço comparável; “R$ {valor} a menos na compra”, nunca “a menos no seu bolso”.
-- Rótulos de erro legíveis por tecnologia assistiva; manter aria-label, aria-live, role=alert, foco e teclado. Não substituir label por placeholder; status não pode depender apenas de cor.
+- Rótulos de erro legíveis por tecnologia assistiva; manter `aria-label`, `aria-live`, `role=alert`, foco e teclado. Não substituir label por placeholder; status não pode depender apenas de cor.
 - Mensagens de sucesso só após confirmação da ação. Texto de CTA corresponde ao destino e não implica compra concluída.
 - Não reusar “verificado” para exemplos, nem “cupom válido” se a checagem não prova uso atual. Não afirmar comparação de todas as lojas.
 - Estados devem estar presentes em mobile e desktop; regras de negócios e mensagens de segurança mantêm significado original.

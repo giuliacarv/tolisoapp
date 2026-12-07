@@ -52,13 +52,15 @@ export function mapLiveProduct(
   storeName: string,
   categoryLabel: string,
 ): Product {
-  const originalPrice = Number(row.original_price);
+  const originalPrice =
+    row.original_price == null ? Number(row.current_price) : Number(row.original_price);
   const currentPrice = Number(row.current_price);
   if (
     !Number.isFinite(originalPrice) ||
     !Number.isFinite(currentPrice) ||
     originalPrice < currentPrice ||
-    currentPrice <= 0
+    currentPrice < 0 ||
+    (currentPrice === 0 && row.price_mode !== "free")
   ) {
     throw new Error(`Valores inválidos para produto ${row.id}`);
   }
@@ -74,7 +76,16 @@ export function mapLiveProduct(
     categoryId: row.category_id,
     originalPrice,
     currentPrice,
-    discountPercentage: calculateDiscountPercentage(originalPrice, currentPrice),
+    reviewUntil:
+      row.review_until ??
+      (row.verified_at
+        ? new Date(Date.parse(row.verified_at) + 7 * 86400000).toISOString()
+        : undefined),
+    priceMode: row.price_mode,
+    productType: row.product_type,
+    freeOfferKind: row.free_offer_kind ?? undefined,
+    discountPercentage:
+      row.price_mode === "free" ? 0 : calculateDiscountPercentage(originalPrice, currentPrice),
     creditsRequired: calculateCreditsRequired(currentPrice),
     destinationUrl: row.destination_url,
     affiliateUrl: row.affiliate_url || undefined,
@@ -99,7 +110,7 @@ export function mapLiveCoupon(row: LiveCouponRow, storeName: string): Coupon {
     title: row.title,
     description: row.description,
     // O banco público não contém códigos: a liberação exigirá backend autenticado.
-    code: "",
+    code: row.code ?? "",
     discountType: row.discount_type,
     discountValue: Number(row.discount_value),
     minimumPurchase: row.minimum_purchase == null ? null : Number(row.minimum_purchase),

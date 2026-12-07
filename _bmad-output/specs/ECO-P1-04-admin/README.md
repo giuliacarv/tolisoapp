@@ -14,6 +14,8 @@ Retome este plano e o estado atual. Comece pela fatia 00, conferindo Git, grants
 - [ ] [05 — Lojas, categorias e fontes](slices/05-taxonomia.md)
 - [ ] [06 — Cupons editoriais](slices/06-cupons.md)
 - [ ] [07 — Homologação e entrega](slices/07-homologacao.md)
+- [ ] [08 — Integrações LLM](slices/08-integracoes-llm.md)
+- [ ] [09 — Cadastro manual e proteção das edições](slices/09-cadastro-manual.md) — implementado localmente; validação e limites em `verification.md`.
 
 ## Resultado que queremos
 
@@ -32,6 +34,7 @@ Entrada `/admin`, separada da área pessoal `/minha-conta`, com a mesma identida
 | Editor | Identificação, imagens, preço e condições, loja/categoria, origem e direitos de uso, validade e revisão. Prévia lateral no desktop; aba própria no celular. |
 | Cupons | Cadastro editorial de condições e validade; não prometer aplicação/teste automático de código. |
 | Lojas e categorias | Organização do catálogo, domínios permitidos e ativação controlada. Exibir impacto antes de desativar. |
+| Integrações LLM | Estado dos provedores reconhecidos, variáveis de servidor necessárias, documentação e teste explícito de conexão. Segredos nunca são editados no navegador. |
 | Imagens | Envio, seleção, descrição alternativa, origem e confirmação de direito de uso. |
 | Atividade | Quem alterou o quê, quando, resultado e motivo de publicação/retirada. Sem credenciais ou dados de consumidores. |
 
@@ -44,6 +47,8 @@ Revisão de publicação: resumo das mudanças, preço, validade, origem e desti
 Responsividade: desktop com sidebar e lista; tablet com navegação recolhida; celular com cartões e editor em uma coluna. Sem barra de ação encobrindo campos ou teclado. Tab, foco visível, Escape, retorno de foco, labels, mensagens associadas e status anunciados. Estados: carregamento, vazio inicial, filtro sem resultado, sessão expirada, acesso negado, falha de conexão, configuração ausente, conflito e sucesso.
 
 Prévia conceitual: [abrir painel navegável](visualizations/painel.html). Dados fictícios identificados; não acessa banco e não salva. É referência de hierarquia e fluxo, não implementação nem captura do app.
+
+Conferência do artefato: [evidências e limites dos checks](verification.md), incluindo capturas de desktop/mobile. Não confundir esses checks com os gates de implementação abaixo.
 
 ## Escopo por entrega
 

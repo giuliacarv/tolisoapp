@@ -1,83 +1,69 @@
-import { BadgeCheck, Eye, Lock, Store } from "lucide-react";
+import { ExternalLink, Tag } from "lucide-react";
 
-import { Shell, SolHeading, SolSection } from "./shell";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
+import { Shell, SolSection } from "./shell";
 
-const PILLARS = [
+const CHECKPOINTS = [
   {
-    icon: BadgeCheck,
-    title: "Vitrine em demonstração",
-    text: "Os preços e descontos exibidos nos exemplos não são acompanhados em tempo real.",
+    icon: Tag,
+    title: "Confira antes de comprar",
+    text: "Preço, disponibilidade, frete, validade e condições podem mudar. Confirme tudo com a loja.",
   },
   {
-    icon: Store,
-    title: "Pesquise direto nas lojas",
-    text: "Os atalhos de pesquisa abrem as páginas públicas da Amazon e do Mercado Livre.",
-  },
-  {
-    icon: Eye,
-    title: "Links transparentes",
-    text: "Os atalhos de pesquisa não são links de afiliados. Integrações comerciais ainda não foram ativadas.",
-  },
-  {
-    icon: Lock,
-    title: "Favoritos sob seu controle",
-    text: "Visitantes salvam favoritos e histórico neste dispositivo. Com a conta conectada, novos itens sincronizam; o que foi salvo como visitante pode ser importado na Minha conta.",
+    icon: ExternalLink,
+    title: "Compra na loja",
+    text: "O pagamento, a entrega, a garantia e o atendimento do pedido ficam com o vendedor.",
   },
 ] as const;
 
-/** Quatro pilares de transparência em cartões brancos. */
 export function SolTrust() {
-  const live = hasLiveCatalog();
   return (
-    <SolSection className="bg-secondary/60">
+    <SolSection
+      aria-labelledby="sol-confianca-heading"
+      className="border-y border-border/75 bg-[#f0ece3]"
+    >
       <Shell>
-        <SolHeading
-          eyebrow="NEM TODO DESCONTO MERECE O SEU DINHEIRO"
-          title={live ? "Tem promoção que só é boa pra quem vende." : "Nem tudo que parece promoção está barato."}
-          description={
-            live
-              ? "Preço riscado não é garantia de economia. Confira a data da verificação e as condições antes de comprar."
-              : "Estamos preparando a curadoria do Tô Liso. Por enquanto, confira as condições diretamente nas lojas."
-          }
-        />
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+          <div className="py-2">
+            <p className="border-l-2 border-primary pl-3 text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
+              Nem todo desconto merece o seu dinheiro
+            </p>
+            <h2
+              id="sol-confianca-heading"
+              className="mt-5 max-w-[16ch] font-display text-balance text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[0.98] tracking-[-0.045em] text-foreground"
+            >
+              Tem promoção que só é boa pra quem vende.
+            </h2>
+            <p className="mt-6 max-w-[48ch] text-base leading-[1.75] text-muted-foreground">
+              Preço riscado não é garantia de economia. Cupom anunciado nem sempre funciona. E uma
+              etiqueta enorme de desconto não significa que você encontrou um bom negócio.
+            </p>
+          </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {(live
-            ? [
-                {
-                  icon: BadgeCheck,
-                  title: "Verificação com data e condições.",
-                  text: "Apenas ofertas verificadas nos últimos 7 dias aparecem no catálogo público.",
-                },
-                {
-                  icon: Store,
-                  title: "Compra na loja",
-                  text: "A compra, o pagamento e a entrega são responsabilidade do vendedor.",
-                },
-                {
-                  icon: Eye,
-                  title: "Loja e origem da oferta",
-                  text: "Cada oferta cadastrada contém uma URL de origem e um destino.",
-                },
-                {
-                  icon: Lock,
-                  title: "Favoritos e histórico",
-                  text: "Visitantes salvam localmente neste dispositivo. Com a conta conectada, perfil, favoritos e novos itens do histórico sincronizam; dados locais podem ser importados na Minha conta.",
-                },
-              ]
-            : PILLARS
-          ).map(({ icon: Icon, title, text }) => (
-            <article key={title} className="sol-card sol-card-hover flex flex-col gap-3 p-6">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-              </span>
-              <h3 className="text-base font-extrabold tracking-[-0.02em] text-foreground">
-                {title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
-            </article>
-          ))}
+          <div className="relative isolate overflow-hidden rounded-[1.5rem] bg-ink p-6 text-white shadow-[0_26px_60px_-44px_rgba(23,27,41,0.7)] sm:p-9">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-24 -top-28 -z-10 size-[22rem] rounded-full border-[2rem] border-white/[0.045]"
+            />
+            <h3 className="max-w-[24ch] font-display text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.8rem]">
+              Seu dinheiro continua sob seu controle.
+            </h3>
+            <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-white/65">
+              Você decide se vale a pena comprar, quando e onde.
+            </p>
+            <ul className="mt-7 divide-y divide-white/12 border-t border-white/12">
+              {CHECKPOINTS.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex items-start gap-4 py-5 last:pb-0">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[0.85rem] bg-primary/15 text-orange-100">
+                    <Icon className="size-4.5" aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-bold text-white">{title}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-white/65">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Shell>
     </SolSection>

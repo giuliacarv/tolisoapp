@@ -13,7 +13,39 @@ test("área privada sem sessão encaminha para o login e preserva destino", asyn
 test("callback inválido apresenta uma orientação recuperável", async ({ page }) => {
   await page.goto("/auth/callback");
   await expect(page).toHaveURL(/\/entrar\?authError=(?:1|true)/);
-  await expect(page.getByRole("alert").filter({ hasText: "O link de confirmação" })).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Solicite um novo código" }),
+  ).toBeVisible();
+});
+
+test("callback de troca de e-mail retorna ao perfil da conta", async ({ page }) => {
+  const response = await page.request.get(
+    "/auth/callback?type=email_change&next=%2Fminha-conta%23perfil",
+    { maxRedirects: 0 },
+  );
+  expect(response.status()).toBe(303);
+  expect(response.headers()["location"]).toBe("/minha-conta#perfil");
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
+
+test("callback não permite redirecionamento para outro domínio", async ({ page }) => {
+  const response = await page.request.get(
+    "/auth/callback?type=email_change&next=https%3A%2F%2Fevil.example%2F",
+    { maxRedirects: 0 },
+  );
+  expect(response.status()).toBe(303);
+  expect(response.headers()["location"]).toBe("/minha-conta");
+});
+
+test("link antigo de recuperação orienta a pedir outro código", async ({ page }) => {
+  await page.goto("/auth/callback?next=%2Fredefinir-senha");
+  await expect(page).toHaveURL(/\/recuperar-senha\?/);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Este link de recuperação não pode ser usado." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Solicitar código de recuperação", exact: true }),
+  ).toBeEnabled();
 });
 
 test("redefinição exige e-mail e código mesmo sem sessão de login", async ({ page }) => {
@@ -22,7 +54,7 @@ test("redefinição exige e-mail e código mesmo sem sessão de login", async ({
   await expect(page.getByRole("heading", { name: "Escolha uma nova senha" })).toBeVisible();
   await expect(page.getByLabel("E-mail", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Código", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Salvar nova senha", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Redefinir senha", exact: true })).toBeEnabled();
 });
 
 test("home permite acessar conta sem acionar serviços Lovable", async ({ page }) => {
@@ -88,10 +120,18 @@ for (const path of [
 }
 
 for (const scenario of [
-  { path: "/entrar", submit: "Entrar", password: true },
-  { path: "/recuperar-senha", submit: "Enviar instruções", password: false },
+  {
+    path: "/entrar",
+    submit: "Entrar",
+    requiresBackendConfiguration: true,
+  },
+  {
+    path: "/recuperar-senha",
+    submit: "Solicitar código de recuperação",
+    requiresBackendConfiguration: false,
+  },
 ]) {
-  test(`${scenario.path} informa campos obrigatórios sem enviar dados e mantém falha de rede visível`, async ({
+  test(`${scenario.path} ${scenario.requiresBackendConfiguration ? "indica a configuração necessária" : "informa campos obrigatórios sem enviar dados e mantém falha de rede visível"}`, async ({
     page,
   }) => {
     let submissions = 0;
@@ -102,16 +142,22 @@ for (const scenario of [
     });
     await page.goto(scenario.path);
     const submit = page.getByRole("button", { name: scenario.submit, exact: true });
+    if (scenario.requiresBackendConfiguration) {
+      await expect(
+        page.getByText("Configure a URL e a chave pública do Supabase para habilitar o login.", {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(submit).toBeDisabled();
+      expect(submissions).toBe(0);
+      return;
+    }
     await expect(submit).toBeEnabled();
-    await page.getByLabel(scenario.password ? "Senha" : "E-mail", { exact: true }).focus();
+    await page.getByLabel("E-mail", { exact: true }).focus();
     await submit.click();
     await expect(page.getByText("Informe seu e-mail.", { exact: true })).toBeVisible();
-    if (scenario.password)
-      await expect(page.getByText("Informe sua senha.", { exact: true })).toBeVisible();
     expect(submissions).toBe(0);
     await page.getByLabel("E-mail", { exact: true }).fill("account-feedback@example.invalid");
-    if (scenario.password)
-      await page.getByLabel("Senha", { exact: true }).fill("test-password-only");
     await submit.click();
     await expect(page.locator("form").getByRole("alert")).toBeVisible();
     expect(submissions).toBe(1);

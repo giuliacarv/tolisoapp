@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const auth = vi.hoisted(() => ({
   verifyOtp: vi.fn(),
   updateUser: vi.fn(),
+  signInWithPassword: vi.fn(),
   signOut: vi.fn(),
 }));
 const clients = vi.hoisted(() => ({ temporary: vi.fn(), require: vi.fn() }));
@@ -33,7 +34,7 @@ vi.mock("../../src/services/account.server", () => ({
   checkAccountError: vi.fn(),
 }));
 
-import { confirmSignup, updatePassword } from "../../src/services/account-service";
+import { changePassword, confirmSignup, updatePassword } from "../../src/services/account-service";
 
 const code = { email: "person@example.invalid", token: "123456" };
 const reset = { ...code, password: "new-test-password" };
@@ -41,6 +42,11 @@ const reset = { ...code, password: "new-test-password" };
 beforeEach(() => {
   vi.resetAllMocks();
   clients.temporary.mockReturnValue({ auth });
+  clients.require.mockResolvedValue({
+    client: { auth },
+    user: { id: "user-1", email: code.email },
+  });
+  auth.signInWithPassword.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
   auth.verifyOtp.mockResolvedValue({
     data: {
       user: { email: code.email, email_confirmed_at: "2026-12-03T12:00:00Z" },
@@ -118,5 +124,50 @@ describe("confirmation and recovery server boundaries", () => {
     await expect(updatePassword({ data: reset })).rejects.toThrow("Senha atualizada");
     expect(auth.updateUser).toHaveBeenCalledWith({ password: reset.password });
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "global" });
+  });
+
+  it("changes an authenticated user's password only after validating the current password", async () => {
+    await expect(
+      changePassword({
+        data: { currentPassword: "current-test-password", password: "new-test-password" },
+      }),
+    ).resolves.toEqual({ ok: true });
+    expect(clients.require).toHaveBeenCalledOnce();
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
+      email: code.email,
+      password: "current-test-password",
+    });
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-test-password" });
+    expect(auth.signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(
+      auth.updateUser.mock.invocationCallOrder[0],
+    );
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("keeps the password unchanged when current-password validation fails", async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { code: "invalid_credentials" },
+    });
+    await expect(
+      changePassword({
+        data: { currentPassword: "wrong-test-password", password: "new-test-password" },
+      }),
+    ).rejects.toThrow("A senha atual não confere.");
+    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("does not change another user's password even when supplied credentials belong to them", async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      data: { user: { id: "different-user" } },
+      error: null,
+    });
+    await expect(
+      changePassword({
+        data: { currentPassword: "current-test-password", password: "new-test-password" },
+      }),
+    ).rejects.toThrow("A senha atual não confere.");
+    expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });

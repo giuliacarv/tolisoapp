@@ -12,7 +12,7 @@ updated: "2026-12-03"
 
 Reaproveitar as telas Solaris, as funções de servidor do TanStack Start e o banco Supabase já montado. Usar **e-mail e senha para entrar**, **código de uso único por e-mail para confirmar o cadastro e recuperar a senha** e **sessão em cookie HttpOnly** para acessar `/minha-conta`. O painel inicial entrega edição de nome, favoritos e até 12 produtos vistos por conta. O código pode ser copiado em um celular e digitado no computador, mesmo se o pedido tiver começado em outro navegador.
 
-Em 03/12/2026, a responsável confirmou o recebimento do código de cadastro e o acesso ao painel autenticado no domínio público. O Netlify tem site/deploy ativo, mas a conexão disponível ao agente pertence a uma equipe pessoal, não à conta do app exigida pelas instruções; nenhuma alteração remota será feita até a reconexão autorizada. O próximo trabalho é concluir recuperação, login/refresh/logout e homologação A/B. As decisões e os estados operacionais continuam no [PRD](prd-mvp.md) e no [backlog](backlog.md).
+Em 03/12/2026, a responsável validou o e-mail e o Netlify e já havia confirmado o acesso ao painel autenticado. O diagnóstico de e-mail registrou também a entrega da mensagem de recuperação. A próxima etapa é concluir a redefinição de senha, entrar com a nova senha, recarregar o painel, sair e testar a interface com duas contas. As decisões e os estados operacionais continuam no [PRD](prd-mvp.md) e no [backlog](backlog.md).
 
 ## Ponto de partida e restrições
 

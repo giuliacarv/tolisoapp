@@ -1,12 +1,12 @@
-/** Cupons públicos: o código completo NÃO está presente na tabela exposta. */
-import { MOCK_COUPONS } from "@/data/mockCoupons";
+import { validatePublicCatalogLinks } from "@/domain/catalog-links";
+/** Cupons públicos: somente itens retornados pelo catálogo conectado. */
 import { getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { DEMO_CREDIT_BALANCE, buildRedemptionPreview } from "@/domain/credits/credit-rules";
 import type { Coupon, CouponStatus, RedemptionPreview } from "@/types";
 
 import { liveCouponRowSchema, liveStoreRowSchema, mapLiveCoupon } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
-import { NotFoundError, ServiceError, ValidationError, resolveMock } from "./service-utils";
+import { NotFoundError, ServiceError, ValidationError } from "./service-utils";
 
 export interface CouponQuery {
   status?: CouponStatus;
@@ -22,7 +22,7 @@ export interface CouponService {
 
 async function loadCoupons(): Promise<Coupon[]> {
   const rows = await fetchPublicRows("coupons", liveCouponRowSchema);
-  if (rows === null) return resolveMock(MOCK_COUPONS);
+  if (rows === null) return [];
   if (rows.length === 0) return [];
 
   const stores = await fetchPublicRows("stores", liveStoreRowSchema);
@@ -31,6 +31,7 @@ async function loadCoupons(): Promise<Coupon[]> {
   return rows.map((row) => {
     const storeName = byId.get(row.store_id);
     if (!storeName) throw new ServiceError(`Loja ausente do cupom ${row.id}`);
+    validatePublicCatalogLinks(row, stores.find((store) => store.id === row.store_id)!);
     return mapLiveCoupon(row, storeName);
   });
 }

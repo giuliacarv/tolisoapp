@@ -11,7 +11,7 @@ const SECTIONS: LegalSection[] = [
     id: "status-atual",
     title: "Situação atual",
     body: [
-      "As buscas externas disponíveis nesta versão abrem páginas públicas das lojas e não são links de afiliado. O catálogo conectado ainda não tem ofertas ou cupons publicados, portanto esta versão não gera comissões por compras.",
+      "Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas. Eles não são links de afiliados.",
       "Esta página descreve como a informação será apresentada caso uma relação comercial seja ativada no futuro.",
     ],
   },
@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
     title: "A loja é responsável pela venda",
     body: [
       "A compra é concluída no site da loja indicada. Cobrança, faturamento, entrega, garantia, troca, devolução e atendimento pós-venda são de responsabilidade exclusiva da loja vendedora.",
-      "O EconomizAI não processa pagamentos, não emite nota fiscal e não pode alterar, cancelar ou reembolsar pedidos.",
+      "O Tô Liso não processa pagamentos, não emite nota fiscal e não pode alterar, cancelar ou reembolsar pedidos.",
     ],
   },
   {
@@ -68,16 +68,16 @@ const SECTIONS: LegalSection[] = [
     id: "contato-afiliados",
     title: "Contato",
     body: [
-      "O formulário de contato está em demonstração e não encaminha mensagens. Não há atendimento por esse canal nesta versão.",
+      "Nosso atendimento ainda não está disponível por aqui. Consulte a Central de ajuda para tirar dúvidas sobre o Tô Liso.",
     ],
   },
 ];
 
 export const Route = createFileRoute("/afiliados")({
   head: () => {
-    const title = "Links de afiliados e transparência | Tô Liso";
+    const title = "Divulgação de afiliados | Tô Liso";
     const description =
-      "Nesta versão, buscas públicas nas lojas não são links afiliados e o catálogo ainda não gera comissões por compras.";
+      "Entenda como funcionam os links de pesquisa e como eventuais relações comerciais serão identificadas.";
 
     return {
       meta: [
@@ -103,8 +103,8 @@ function AffiliateDisclosurePage() {
   return (
     <LegalPage
       eyebrow="Transparência"
-      title="Como o Tô Liso se mantém."
-      description="Status atual dos links externos e como eventuais relações comerciais serão identificadas antes de serem ativadas."
+      title="Divulgação de afiliados"
+      description="Você merece saber como funcionam os links e as relações comerciais do Clube."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
       intro={
@@ -113,8 +113,8 @@ function AffiliateDisclosurePage() {
             <BadgePercent className="size-5" strokeWidth={2.2} aria-hidden />
           </span>
           <p className="text-sm leading-relaxed text-pretty text-foreground">
-            As pesquisas nas lojas nesta versão não são afiliadas. Se uma relação comercial for
-            ativada no futuro, ela será explicada e identificada junto aos links correspondentes.
+            Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links de
+            afiliados.
           </p>
         </div>
       }

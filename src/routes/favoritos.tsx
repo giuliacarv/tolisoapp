@@ -12,17 +12,13 @@ import { productQueries } from "@/services";
 
 import { SITE_URL } from "@/config/site";
 
-/** Aviso obrigatório: os favoritos ainda não pertencem a uma conta. */
-const LOCAL_ONLY_NOTICE = "Seus favoritos estão salvos apenas neste dispositivo.";
-
-const REDEEM_CONFIRMATION_MESSAGE =
-  "O resgate real será ativado após a integração segura com o sistema de contas e créditos.";
+const LOCAL_ONLY_NOTICE = "Seus favoritos ficam neste dispositivo.";
 
 export const Route = createFileRoute("/favoritos")({
   head: () => {
     const title = "Favoritos | Tô Liso";
     const description =
-      "Veja as ofertas que você salvou neste dispositivo e os produtos vistos recentemente no Tô Liso.";
+      "Veja os achados que você salvou e os produtos vistos recentemente no Tô Liso.";
 
     return {
       meta: [
@@ -69,15 +65,15 @@ function FavoritesPage() {
         title="Guarda o desejo. Decide na hora certa."
         description={
           isAccount
-            ? "Ofertas salvas e sincronizadas com sua conta."
-            : "Ofertas salvas neste dispositivo. Entre na sua conta para acessar favoritos sincronizados."
+            ? "Os achados que você guardou ficam aqui para rever quando fizer sentido."
+            : "Os achados que você guardou ficam aqui para rever quando fizer sentido."
         }
       >
         <p className="sol-card flex max-w-2xl items-start gap-3 px-5 py-4 text-xs leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
           <span>
             {isAccount
-              ? "Acesse Minha conta para gerenciar perfil, itens indisponíveis e histórico."
+              ? "Acesse Minha conta para gerenciar seu perfil e seus achados guardados."
               : LOCAL_ONLY_NOTICE}{" "}
             <a
               className="font-bold text-primary underline underline-offset-4"
@@ -94,8 +90,8 @@ function FavoritesPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p role="status" className="text-sm font-semibold text-muted-foreground">
               {count === 0
-                ? "Nenhum produto salvo"
-                : `${count} ${count === 1 ? "produto salvo" : "produtos salvos"}`}
+                ? "Nenhum achado guardado"
+                : `${count} ${count === 1 ? "achado guardado" : "achados guardados"}`}
             </p>
 
             {count > 0 ? (
@@ -143,7 +139,6 @@ function FavoritesPage() {
                 products={products}
                 isLoading={isPending || (favoriteIds.length > 0 && favorites.isLoading)}
                 skeletonCount={Math.min(favoriteIds.length, 4)}
-                onRedeem={modals.openRedeem}
                 onSelect={modals.openDetails}
                 emptyState={<FavoritesEmptyState />}
                 className="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -151,15 +146,11 @@ function FavoritesPage() {
             )}
           </div>
 
-          <RecentlyViewedSection
-            className="mt-16"
-            onRedeem={modals.openRedeem}
-            onSelect={modals.openDetails}
-          />
+          <RecentlyViewedSection className="mt-16" onSelect={modals.openDetails} />
         </Shell>
       </section>
 
-      <ProductModals modals={modals} confirmationMessage={REDEEM_CONFIRMATION_MESSAGE} />
+      <ProductModals modals={modals} />
     </SolPageShell>
   );
 }
@@ -173,14 +164,14 @@ function FavoritesEmptyState() {
       </span>
 
       <h2 className="mt-6 text-2xl font-extrabold tracking-[-0.02em] text-foreground">
-        Encontrou algo que gostou?
+        Encontrou algo que gostou? Guarde aqui para rever depois.
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Guarde aqui para rever depois.
+        Os achados que você guardar ficam aqui para rever quando fizer sentido.
       </p>
 
       <Link to="/ofertas" className="sol-pill mt-8 text-sm">
-        Explorar ofertas
+        Encontrar meu próximo achado
         <ArrowRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
       </Link>
     </div>

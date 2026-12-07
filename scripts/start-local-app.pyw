@@ -60,10 +60,7 @@ def start_server(bun_executable: str, log_file) -> subprocess.Popen:
     environment.update(
         {
             "ECONOMIZAI_DEV_PORT": str(PORT),
-            # O lançador usa o catálogo demonstrativo e não acessa o Supabase.
-            "VITE_SUPABASE_URL": "",
-            "VITE_SUPABASE_PUBLISHABLE_KEY": "",
-            "VITE_SUPABASE_ANON_KEY": "",
+            # Vite loads VITE_* from .env.local; configured Auth can be exercised locally.
         }
     )
     return subprocess.Popen(

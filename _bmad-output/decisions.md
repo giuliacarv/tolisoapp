@@ -25,6 +25,22 @@
 - Origem: resposta explícita do usuário em 02/12/2026.
 - Limite: IA ajuda a localizar candidatos; não comprova permissão, preço, disponibilidade, destino ou validade nem aprova publicação. DEC-012 continua permitindo zero cupons. Fonte específica, evidência de uso e cadência de revisão permanecem pendentes.
 
+### DEC-014 — Painel próprio para gerenciar o catálogo
+
+- Confirmada pelo usuário em 03/12/2026: painel administrativo dentro do próprio EconomizAI, com planejamento profissional. Não adotar Bling/Baserow para esta função nesta proposta.
+- Escopo desta passagem: planejamento e prévia conceitual, sem implementar funcionalidades, aplicar SQL remoto, conceder papel administrativo ou publicar.
+- Propostas técnicas documentadas, ainda sem homologação: rascunhos privados separados da versão pública; owner/editor; publicação transacional com revisão, concorrência e auditoria; identidade Solaris; execução em fatias na spec ECO-P1-04.
+- Mantidos: responsabilidade editorial do usuário, meta aproximada e cupons opcionais (DEC-012/013), fonte comercial ainda pendente. Painel não comprova direitos, preços ou disponibilidade.
+
+### DEC-015 — Exclusão autogerenciada e retenção da conta
+
+- Confirmada pela responsável em 06/12/2026: concluir a gestão de conta do usuário final com exclusão iniciada no painel, reautenticação por código enviado ao e-mail e confirmação explícita.
+- Regra operacional: após confirmação, remover a identidade da conta e os dados ativos vinculados (perfil, favoritos e histórico); apagar neste navegador os dados locais associados ao titular. Não aplicar período genérico adicional de retenção. Em outros navegadores, dados locais permanecem até que sejam apagados ali.
+- Exceções: conservar somente os dados específicos exigidos por obrigação legal/regulatória e pelo período aplicável; cópias técnicas seguem o ciclo configurado pelo provedor. A política continua sujeita a revisão jurídica.
+- Limites: nenhuma conta real será apagada nesta execução; o endpoint precisa da chave privada do Supabase apenas no servidor. Referências que impeçam a exclusão devem falhar sem apagar dados e precisam de tratamento operacional.
+- Atualização operacional em 07/12/2026: aplicado no Supabase o template **Magic link or OTP** com o assunto e o corpo genéricos registrados em `db/auth-templates/magic-link.html`. A copy anterior identificava apenas o painel administrativo, embora o mesmo template também seja usado pelo OTP de exclusão da conta. A versão nova mantém `{{ .Token }}`, remove o link exclusivo de `/admin/login` e foi confirmada após recarregar o Dashboard. Nenhum e-mail de teste foi enviado; a entrega real, o fluxo de exclusão e a revisão jurídica/editorial permanecem pendentes. Para rollback, restaurar o conteúdo anterior registrado no histórico desta decisão e em `db/auth-templates/README.md`.
+
+
 ## Decisões de implementação desta missão
 
 ### DEC-003 — Saída BMAD e backlog canônicos

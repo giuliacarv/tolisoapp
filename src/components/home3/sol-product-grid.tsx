@@ -7,7 +7,6 @@ import { SolProductCard, SolProductSkeleton } from "./sol-product-card";
 
 export interface SolProductGridProps {
   products: Product[];
-  onRedeem: (product: Product) => void;
   onSelect: (product: Product) => void;
   isLoading?: boolean;
   skeletonCount?: number;
@@ -18,7 +17,6 @@ export interface SolProductGridProps {
 /** Grade Solaris de ofertas reutilizada em /ofertas, /favoritos e relacionados. */
 export function SolProductGrid({
   products,
-  onRedeem,
   onSelect,
   isLoading = false,
   skeletonCount = 8,
@@ -57,7 +55,7 @@ export function SolProductGrid({
     <ul className={cn("grid gap-5 sm:grid-cols-2 xl:grid-cols-3", className)}>
       {products.map((product) => (
         <li key={product.id} className="min-w-0">
-          <SolProductCard product={product} onDetails={onSelect} onRedeem={onRedeem} />
+          <SolProductCard product={product} onDetails={onSelect} />
         </li>
       ))}
     </ul>

@@ -19,9 +19,9 @@ export function ConfirmEmailForm({ initialEmail = "" }: { initialEmail?: string 
   if (confirmed) {
     return (
       <div role="status" className="space-y-4">
-        <p className="font-semibold">E-mail confirmado. Agora você pode entrar na sua conta.</p>
+        <p className="font-semibold">E-mail confirmado. Continue para acessar sua conta.</p>
         <Link to="/entrar" className={authButton}>
-          Ir para o login
+          Entrar
         </Link>
       </div>
     );

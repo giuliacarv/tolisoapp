@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 export interface FavoriteButtonProps {
   productId: string;
   productName: string;
+  symbolicFallback?: boolean;
   /** `icon` para uso sobre a imagem do card; `label` para páginas de detalhe. */
   variant?: "icon" | "label";
   className?: string;
@@ -13,11 +14,12 @@ export interface FavoriteButtonProps {
 
 /**
  * Botão de coração para favoritar produtos.
- * Usa a conta autenticada quando disponível e preferências locais para visitantes.
+ * Sincroniza produtos reais da conta e mantém visitantes ou itens simbólicos no dispositivo.
  */
 export function FavoriteButton({
   productId,
   productName,
+  symbolicFallback = false,
   variant = "icon",
   className,
 }: FavoriteButtonProps) {
@@ -37,7 +39,7 @@ export function FavoriteButton({
         // Impede que o clique acione o "stretched link" do card.
         event.preventDefault();
         event.stopPropagation();
-        toggleFavorite(productId);
+        toggleFavorite(productId, symbolicFallback);
       }}
       aria-pressed={active}
       aria-label={label}

@@ -37,12 +37,18 @@ export const queryKeys = {
 export const productQueries = {
   list: (query: ProductQuery = {}) =>
     queryOptions<Product[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.products, "list", query],
       queryFn: () => productService.list(query),
     }),
 
   bySlug: (slug: string) =>
     queryOptions<Product | null>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.products, "slug", slug],
       queryFn: () => productService.findBySlug(slug),
     }),
@@ -53,6 +59,9 @@ export const productQueries = {
    */
   byIds: (ids: readonly string[]) =>
     queryOptions<Product[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.products, "ids", ids],
       queryFn: () =>
         ids.length === 0 ? Promise.resolve(EMPTY_PRODUCTS) : productService.listByIds([...ids]),
@@ -61,6 +70,9 @@ export const productQueries = {
   /** `productId` nulo resolve vazio — evita `enabled:false` e estados ambíguos. */
   related: (productId: string | null, limit = 4) =>
     queryOptions<Product[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.products, "related", productId, limit],
       queryFn: () =>
         productId ? productService.listRelated(productId, limit) : Promise.resolve(EMPTY_PRODUCTS),
@@ -70,6 +82,9 @@ export const productQueries = {
 export const categoryQueries = {
   list: () =>
     queryOptions<Category[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.categories, "list"],
       queryFn: () => categoryService.list(),
     }),
@@ -78,6 +93,9 @@ export const categoryQueries = {
 export const storeQueries = {
   list: (query: StoreQuery = {}) =>
     queryOptions<Store[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.stores, "list", query],
       queryFn: () => storeService.list(query),
     }),
@@ -86,18 +104,27 @@ export const storeQueries = {
 export const couponQueries = {
   list: (query: CouponQuery = {}) =>
     queryOptions<Coupon[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.coupons, "list", query],
       queryFn: () => couponService.list(query),
     }),
 
   bySlug: (slug: string) =>
     queryOptions<Coupon | null>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.coupons, "slug", slug],
       queryFn: () => couponService.findBySlug(slug),
     }),
 
   byStore: (couponId: string | null, limit = 3) =>
     queryOptions<Coupon[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
       queryKey: [...queryKeys.coupons, "store", couponId, limit],
       queryFn: () =>
         couponId ? couponService.listByStore(couponId, limit) : Promise.resolve(EMPTY_COUPONS),

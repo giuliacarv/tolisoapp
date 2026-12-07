@@ -1,58 +1,74 @@
+import { ArrowRight, Search, SlidersHorizontal, Wallet } from "lucide-react";
+
 import { HOW_IT_WORKS_STEPS } from "@/data/how-it-works";
-import { useResource } from "@/hooks/use-async-resource";
-import { productQueries } from "@/services";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 
-import { Shell, SolHeading, SolSection } from "./shell";
+import { Shell, SolSection } from "./shell";
 
-/** Passo a passo em três colunas numeradas com trilho laranja. */
+const presentation = [
+  { title: "Busque um produto", icon: Search, tone: "bg-primary/15 text-orange-100" },
+  { title: "Confira na loja", icon: SlidersHorizontal, tone: "bg-white/10 text-white" },
+  { title: "Seu bolso agradece", icon: Wallet, tone: "bg-primary/15 text-orange-100" },
+] as const;
+
 export function SolSteps() {
-  const products = useResource(productQueries.list({ sort: "discount" }));
-  const ready = hasLiveCatalog() && products.status === "success" && (products.data?.length ?? 0) > 0;
-  const steps = ready ? HOW_IT_WORKS_STEPS.map((step, index) => ({
-    ...step,
-    ...[
-      { title: "A gente garimpa", description: "Procuramos ofertas em diferentes lojas.", highlight: "Confira a data e as condições das ofertas publicadas." },
-      { title: "Você escolhe", description: "Confira os preços, descontos e condições das oportunidades.", highlight: "Consulte o preço e o frete diretamente na loja." },
-      { title: "Seu bolso agradece", description: "Aproveite o que vale a pena diretamente na loja responsável.", highlight: "A compra, o pagamento e a entrega são responsabilidade da loja." },
-    ][index],
-  })) : HOW_IT_WORKS_STEPS;
   return (
-    <SolSection id="sol-como-funciona">
+    <SolSection id="sol-como-funciona" aria-labelledby="sol-como-funciona-heading">
       <Shell>
-        <SolHeading
-          align="center"
-          eyebrow="Como funciona"
-          title={ready ? "Você já trabalhou para ganhar seu dinheiro. Deixa o garimpo com a gente." : "Pesquisar antes de comprar ficou mais simples."}
-          description="Você já trabalhou para ganhar seu dinheiro. Confira as condições antes de decidir se vale a pena comprar."
-          className="text-center"
-        />
-
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <li
-                key={step.id}
-                className="sol-card sol-card-hover relative flex flex-col gap-4 p-7"
+        <div className="relative isolate overflow-hidden rounded-[1.7rem] border border-white/10 bg-ink p-[clamp(1.25rem,4vw,3.5rem)] text-white shadow-[0_26px_60px_-44px_rgba(23,27,41,0.7)]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-28 -top-36 -z-10 size-[28rem] rounded-full border-[2.5rem] border-white/[0.045]"
+          />
+          <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="border-l-2 border-primary pl-3 text-xs font-bold uppercase tracking-[0.2em] text-orange-100">
+                Como funciona
+              </p>
+              <h2
+                id="sol-como-funciona-heading"
+                className="mt-4 max-w-[22ch] font-display text-[clamp(1.8rem,4.1vw,3.6rem)] leading-[1.04] tracking-[-0.04em] text-balance"
               >
-                <span className="absolute -top-5 left-7 grid h-10 w-10 place-items-center rounded-2xl bg-ink text-sm font-extrabold text-white">
-                  {index + 1}
-                </span>
-                <span className="mt-3 grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-                </span>
-                <h3 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
-                  {step.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-                <p className="mt-auto rounded-2xl bg-secondary px-4 py-3 text-xs font-semibold text-foreground">
-                  {step.highlight}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
+                Você já trabalhou para ganhar seu dinheiro.{" "}
+                <span className="text-orange-200">Deixa o garimpo com a gente.</span>
+              </h2>
+            </div>
+            <a href="#sol-search" className="sol-pill w-full text-sm sm:w-auto lg:shrink-0">
+              Encontrar meu próximo achado
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </a>
+          </div>
+
+          <ol className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4">
+            {presentation.map(({ title, icon: Icon, tone }, index) => {
+              const step = HOW_IT_WORKS_STEPS[index];
+              return (
+                <li
+                  key={step.id}
+                  className="group relative flex h-full min-h-[11rem] flex-col overflow-hidden rounded-[1.2rem] border border-white/10 bg-white/[0.045] p-5 transition-colors duration-300 hover:bg-white/[0.075] sm:min-h-[12rem] sm:p-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`grid size-11 place-items-center rounded-[0.85rem] ${tone}`}>
+                      <Icon className="size-5" strokeWidth={1.8} aria-hidden />
+                    </span>
+                    <span className="font-display text-sm font-medium tabular-nums tracking-[0.08em] text-white/40">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="mt-6">
+                    <h3 className="font-display text-xl font-semibold tracking-[-0.025em] text-white">
+                      {title}
+                    </h3>
+                    <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-white/68">
+                      {index === 2
+                        ? "Aproveite o que vale a pena diretamente na loja responsável."
+                        : step.description}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </Shell>
     </SolSection>
   );

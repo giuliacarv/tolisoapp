@@ -13,12 +13,9 @@ import { CATALOG_SORT_OPTIONS, type CatalogSortId } from "@/domain/products/cata
 import { CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
-
 import { SITE_URL } from "@/config/site";
-const TITLE = "Ofertas e pesquisa de produtos | Tô Liso";
-const DESCRIPTION =
-  "Encontre oportunidades e pesquise preços diretamente nas lojas.";
+const TITLE = "Pesquisa de produtos nas lojas | Tô Liso";
+const DESCRIPTION = "Pesquise produtos e consulte preços e condições diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
 export const Route = createFileRoute("/ofertas/")({
@@ -47,7 +44,6 @@ function CatalogPage() {
   const catalog = useCatalog();
   const modals = useProductModals();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const live = hasLiveCatalog();
 
   // Props compartilhadas entre a barra lateral e o drawer: uma única
   // configuração evita que as duas versões divirjam com o tempo.
@@ -65,11 +61,11 @@ function CatalogPage() {
     <SolPageShell mainId="catalogo">
       <SolPageHero
         eyebrow="GARIMPO TÔ LISO"
-        title={live ? "Quem disse que você precisa pagar preço cheio?" : "Prévia dos achados"}
+        title="Quem disse que você precisa pagar preço cheio?"
         description={
-          live
+          catalog.results.length > 0
             ? "Explore ofertas selecionadas, confira as condições e encontre oportunidades de pagar menos pelo que você procura."
-            : "Explore produtos ilustrativos e pesquise diretamente nas lojas. Os preços não são ofertas ativas."
+            : undefined
         }
       >
         <CatalogSearch
@@ -114,17 +110,19 @@ function CatalogPage() {
             <div className="min-w-0">
               {/* Régua de controle: contagem, drawer mobile e ordenação. */}
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-sm font-semibold text-muted-foreground"
-                >
-                  {catalog.isLoading
-                    ? "Carregando ofertas…"
-                    : `${catalog.results.length} ${
-                        catalog.results.length === 1 ? "produto encontrado" : "produtos encontrados"
-                      }`}
-                </p>
+                {catalog.isLoading || catalog.results.length > 0 ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    {catalog.isLoading
+                      ? "Carregando ofertas…"
+                      : `${catalog.results.length} ${
+                          catalog.results.length === 1 ? "oferta encontrada" : "ofertas encontradas"
+                        }`}
+                  </p>
+                ) : null}
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -154,8 +152,9 @@ function CatalogPage() {
                         onClick={() => setDrawerOpen(false)}
                         className="sol-pill mt-8 w-full text-sm"
                       >
-                        Ver {catalog.results.length}{" "}
-                        {catalog.results.length === 1 ? "resultado" : "resultados"}
+                        {catalog.results.length > 0
+                          ? `Ver ${catalog.results.length} ${catalog.results.length === 1 ? "resultado" : "resultados"}`
+                          : "Ver resultados"}
                       </button>
                     </SheetContent>
                   </Sheet>
@@ -227,37 +226,24 @@ function CatalogPage() {
                     {catalog.isFetching ? "Tentando novamente…" : "Tentar novamente"}
                   </button>
                 </div>
-              ) : (
+              ) : catalog.isLoading || catalog.isActive || catalog.visibleProducts.length > 0 ? (
                 <div className="mt-8">
                   <SolProductGrid
                     products={catalog.visibleProducts}
-                    onRedeem={modals.openRedeem}
                     onSelect={modals.openDetails}
                     isLoading={catalog.isLoading}
                     skeletonCount={CATALOG_PAGE_SIZE}
                     emptyState={
                       <SolEmptyState
-                        title={
-                          live
-                            ? catalog.isActive
-                              ? "Nenhuma oferta corresponde a esses filtros"
-                              : "Ainda estamos preparando os primeiros achados."
-                            : "Nenhuma oferta encontrada"
-                        }
-                        description={
-                          live
-                            ? catalog.isActive
-                              ? "Tente remover filtros ou buscar outro produto. Você também pode consultar as lojas pelos links abaixo."
-                              : "Digite um produto acima para pesquisar diretamente nas lojas."
-                            : "Tente remover alguns filtros ou buscar outro produto."
-                        }
+                        title={"Ainda não encontramos esse achado por aqui."}
+                        description="Tente outro termo ou retire os filtros."
                         onReset={catalog.reset}
-                        showReset={!live || catalog.isActive}
+                        showReset={catalog.isActive}
                       />
                     }
                   />
                 </div>
-              )}
+              ) : null}
 
               {catalog.hasMore && !catalog.isLoading && !catalog.error ? (
                 <div className="mt-10 flex justify-center">
@@ -271,11 +257,11 @@ function CatalogPage() {
                 </div>
               ) : null}
 
-              <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-                {live
-                  ? "Preços e disponibilidade podem mudar; confirme os dados e as condições na loja."
-                  : "Produtos, preços e descontos demonstrativos nesta versão inicial."}
-              </p>
+              {catalog.visibleProducts.length > 0 ? (
+                <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
+                  Preços, estoque, frete e condições podem mudar na loja após a última conferência.
+                </p>
+              ) : null}
             </div>
           </div>
         </Shell>

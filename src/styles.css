@@ -5,22 +5,22 @@
 /*
  * Design System Solaris — identidade oficial do EconomizAI.
  *
- * Estética: laranja saturado de ação, tinta azul-marinho, fundo lavanda claro,
- * cartões brancos com raio generoso, pílulas, tickets com recorte lateral e
- * tipografia geométrica Poppins (sem serifas).
+ * Estética: laranja preciso, tinta azul-marinho, papel quente e tipografia
+ * geométrica editorial. Cada superfície tem um papel e um nível de contraste.
  *
  * Todas as cores utilizam formato oklch.
  */
 
 @theme inline {
-  --font-sans: "Poppins", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: "DM Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, sans-serif;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+  --radius-3xl: calc(var(--radius) + 0.75rem);
+  --radius-4xl: calc(var(--radius) + 1rem);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,49 +46,55 @@
   --color-saving: var(--saving);
   --color-discount: var(--discount);
 
-  --shadow-soft:
-    0 1px 2px oklch(0.22 0.055 268 / 0.05), 0 12px 32px -16px oklch(0.22 0.055 268 / 0.2);
-  --shadow-lift:
-    0 2px 6px oklch(0.22 0.055 268 / 0.06), 0 24px 52px -20px oklch(0.22 0.055 268 / 0.22);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.04 260 / 0.04), 0 14px 36px -24px oklch(0.2 0.04 260 / 0.2);
+  --shadow-lift: 0 2px 8px oklch(0.2 0.04 260 / 0.06), 0 24px 52px -30px oklch(0.2 0.04 260 / 0.24);
   --shadow-float:
-    0 8px 18px oklch(0.22 0.055 268 / 0.08), 0 40px 80px -28px oklch(0.22 0.055 268 / 0.26);
+    0 10px 24px -12px oklch(0.2 0.04 260 / 0.12), 0 38px 76px -40px oklch(0.2 0.04 260 / 0.3);
 
-  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-fast: 160ms;
+  --duration-normal: 340ms;
+  --duration-slow: 620ms;
 }
 
 :root,
 .theme-solaris {
   color-scheme: light;
-  --radius: 1.75rem;
+  --radius: 0.875rem;
+  --radius-card: 1.5rem;
+  --radius-control: 0.9rem;
 
   --sol: oklch(0.56 0.19 32); /* laranja de ação com contraste AA */
   --sol-strong: oklch(0.53 0.19 30);
-  --sol-soft: oklch(0.96 0.03 45);
-  --navy: oklch(0.22 0.055 268); /* tinta dos títulos */
-  --lav: oklch(0.968 0.012 285); /* fundo lavanda */
+  --sol-soft: oklch(0.955 0.027 64);
+  --navy: oklch(0.205 0.04 260); /* tinta dos títulos */
+  --lav: oklch(0.955 0.015 285); /* superfície fria reservada a contextos específicos */
+  --paper: oklch(0.982 0.009 82);
+  --paper-soft: oklch(0.955 0.013 80);
   --royal: oklch(0.52 0.21 268); /* azul dos links de conta */
 
-  --background: var(--lav);
+  --background: var(--paper);
   --foreground: var(--navy);
-  --card: oklch(1 0 0);
+  --card: oklch(0.997 0.004 82);
   --card-foreground: var(--navy);
-  --popover: oklch(1 0 0);
+  --popover: var(--card);
   --popover-foreground: var(--navy);
   --primary: var(--sol);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.972 0.008 285);
+  --primary-foreground: oklch(0.99 0.004 82);
+  --secondary: var(--paper-soft);
   --secondary-foreground: var(--navy);
-  --muted: oklch(0.965 0.008 285);
-  --muted-foreground: oklch(0.53 0.025 268);
+  --muted: oklch(0.954 0.009 82);
+  --muted-foreground: oklch(0.49 0.02 260);
   --accent: var(--royal);
   --accent-foreground: oklch(0.99 0 0);
   --destructive: oklch(0.54 0.19 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.925 0.01 285);
-  --input: oklch(0.925 0.01 285);
+  --border: oklch(0.89 0.012 78);
+  --input: oklch(0.855 0.012 78);
   --ring: var(--sol);
 
-  --saving: oklch(0.55 0.13 158);
+  --saving: oklch(0.48 0.12 158);
   --amber: oklch(0.72 0.15 70);
   --discount: var(--sol);
   --ink: var(--navy);
@@ -103,7 +109,7 @@
   --fs-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
   --gutter: clamp(0.875rem, 0.4rem + 2.2vw, 2rem);
 
-  font-family: "Poppins", var(--font-sans);
+  font-family: var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -161,7 +167,7 @@
 
   p,
   li {
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   :focus-visible {
@@ -171,11 +177,11 @@
   }
 }
 
-/* Tipografia Solaris */
+/* Tipografia Solaris: display geométrico e leitura confortável no corpo. */
 .theme-solaris :is(h1, h2, h3, h4) {
-  font-family: "Poppins", var(--font-sans);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
   line-height: 0.98;
   text-transform: none;
 }
@@ -183,6 +189,39 @@
 .theme-solaris :focus-visible {
   outline: 2px solid var(--sol);
   outline-offset: 2px;
+}
+
+.theme-solaris :is(button, input, select, textarea) {
+  font-family: var(--font-sans);
+}
+
+.theme-solaris ::selection {
+  color: var(--navy);
+  background: oklch(0.78 0.11 62 / 0.48);
+}
+
+.theme-solaris [data-sol-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 560ms var(--ease-premium),
+    transform 560ms var(--ease-premium);
+}
+
+.theme-solaris [data-sol-reveal="seen"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 560ms var(--ease-premium),
+    transform 560ms var(--ease-premium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-solaris [data-sol-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Formulários de conta usam superfícies sólidas com contraste reforçado. */
@@ -224,6 +263,160 @@
   letter-spacing: -0.02em;
 }
 
+/* Central de Operações (/admin): tokens de precisão SaaS sem afetar a vitrine pública */
+.theme-solaris.admin-pro {
+  --radius: 0.5rem;
+  --background: var(--paper);
+  --foreground: var(--navy);
+  --card: oklch(0.997 0.004 82);
+  --card-foreground: var(--navy);
+  --popover: oklch(0.997 0.004 82);
+  --popover-foreground: var(--navy);
+  --secondary: var(--paper-soft);
+  --secondary-foreground: var(--navy);
+  --muted: var(--paper-soft);
+  --muted-foreground: oklch(0.47 0.015 265);
+  --border: oklch(0.89 0.012 78);
+  --input: oklch(0.855 0.012 78);
+  --sol-soft: oklch(0.955 0.027 64);
+  --admin-card-shadow:
+    0 1px 2px oklch(0.18 0.02 265 / 0.04), 0 6px 16px -6px oklch(0.18 0.02 265 / 0.06);
+  --admin-card-shadow-hover:
+    0 2px 6px oklch(0.18 0.02 265 / 0.06), 0 12px 24px -8px oklch(0.18 0.02 265 / 0.09);
+  font-family: "Manrope", var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-image: radial-gradient(
+    ellipse 85% 42% at 55% -12%,
+    oklch(0.92 0.035 42 / 0.45),
+    transparent 70%
+  );
+  background-attachment: fixed;
+}
+
+.theme-solaris.admin-pro :is(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+
+.theme-solaris.admin-pro p,
+.theme-solaris.admin-pro li {
+  line-height: 1.5;
+}
+
+.theme-solaris.admin-pro ::selection {
+  background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+  color: var(--foreground);
+}
+
+/* Superfícies elevadas e botões táteis em todas as rotas do /admin */
+.theme-solaris.admin-pro :is(section, article, div).bg-card.border.rounded-xl {
+  box-shadow: var(--admin-card-shadow);
+}
+
+.theme-solaris.admin-pro :is(a, button).bg-primary {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--primary) 100%, white 9%) 0%,
+    var(--primary) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    0 1px 2px oklch(0 0 0 / 0.16),
+    0 6px 14px -4px color-mix(in oklch, var(--primary) 42%, transparent);
+  transition:
+    filter var(--duration-fast) var(--ease-premium),
+    transform var(--duration-fast) var(--ease-premium),
+    box-shadow var(--duration-fast) var(--ease-premium),
+    opacity var(--duration-fast) var(--ease-premium);
+}
+
+.theme-solaris.admin-pro :is(a, button).bg-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.28),
+    0 2px 4px oklch(0 0 0 / 0.2),
+    0 8px 18px -4px color-mix(in oklch, var(--primary) 50%, transparent);
+}
+
+.theme-solaris.admin-pro :is(a, button).bg-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.theme-solaris.admin-pro :is(input, select, textarea) {
+  transition:
+    border-color var(--duration-fast) var(--ease-premium),
+    box-shadow var(--duration-fast) var(--ease-premium),
+    background-color var(--duration-fast) var(--ease-premium);
+}
+
+.theme-solaris.admin-pro :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+/* Scrollbar discreta */
+.theme-solaris.admin-pro * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Modo escuro acessível (WCAG AA/AAA) exclusivo para a Central de Operações (/admin) */
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro,
+.theme-solaris.admin-pro[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.132 0.009 262);
+  --foreground: oklch(0.958 0.006 260);
+  --card: oklch(0.175 0.011 262);
+  --card-foreground: oklch(0.958 0.006 260);
+  --popover: oklch(0.205 0.012 262);
+  --popover-foreground: oklch(0.958 0.006 260);
+  --primary: oklch(0.61 0.19 32);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.228 0.013 262);
+  --secondary-foreground: oklch(0.935 0.008 260);
+  --muted: oklch(0.228 0.013 262);
+  --muted-foreground: oklch(0.735 0.012 260);
+  --accent: oklch(0.72 0.16 260);
+  --accent-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.69 0.19 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.28 0.013 262);
+  --input: oklch(0.35 0.015 262);
+  --ring: oklch(0.74 0.17 36);
+  --sol: oklch(0.66 0.19 34);
+  --sol-strong: oklch(0.78 0.16 38);
+  --sol-soft: oklch(0.24 0.055 34);
+  --saving: oklch(0.74 0.15 158);
+  --amber: oklch(0.79 0.15 75);
+  --discount: oklch(0.74 0.17 36);
+  --ink: oklch(0.958 0.006 260);
+  --focus-ring: oklch(0.76 0.17 36);
+  --focus-halo: oklch(0.132 0.009 262);
+  --admin-card-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.055), 0 1px 2px oklch(0 0 0 / 0.35),
+    0 10px 28px -14px oklch(0 0 0 / 0.55);
+  --admin-card-shadow-hover: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 4px 16px -4px oklch(0 0 0 / 0.6);
+  background-image: radial-gradient(
+    ellipse 80% 42% at 55% -15%,
+    oklch(0.34 0.1 34 / 0.16),
+    transparent 65%
+  );
+}
+
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro :is(input, select, textarea) {
+  background-color: oklch(0.145 0.01 262);
+  color: var(--foreground);
+}
+
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro select option {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
 /* Utilitários fluidos reutilizáveis */
 @utility text-fluid-micro {
   font-size: var(--fs-micro);
@@ -258,38 +451,43 @@
   will-change: transform;
 }
 
-/** Cartão branco com raio muito grande — unidade base do tema Solaris. */
+/** Cartão de papel elevado — raio contido e contorno discreto. */
 @utility sol-card {
-  border-radius: 2rem;
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: var(--radius-card);
   background-color: var(--card);
   box-shadow: var(--shadow-soft);
   transition:
-    transform 0.35s var(--ease-premium),
-    box-shadow 0.35s var(--ease-premium);
+    transform var(--duration-normal) var(--ease-premium),
+    box-shadow var(--duration-normal) var(--ease-premium),
+    border-color var(--duration-normal) var(--ease-premium);
 }
 
 @utility sol-card-hover {
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-float);
+    transform: translateY(-3px);
+    border-color: color-mix(in oklch, var(--sol) 24%, var(--border));
+    box-shadow: var(--shadow-lift);
   }
 }
 
-/** Faixa laranja de alto contraste. */
+/** Superfície de destaque em tinta profunda; o laranja fica para a ação. */
 @utility sol-band {
-  background: linear-gradient(150deg, var(--sol) 0%, var(--sol-strong) 100%);
+  background:
+    radial-gradient(ellipse at 100% 0%, oklch(0.38 0.055 255 / 0.8), transparent 46%),
+    linear-gradient(145deg, oklch(0.205 0.04 260) 0%, oklch(0.155 0.035 260) 100%);
   color: oklch(0.99 0 0);
 }
 
-/** Pílulas de ação. */
+/** Ações retangulares com cantos suaves e resposta curta. */
 @utility sol-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
-  padding-inline: 1.5rem;
-  min-height: 2.875rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1.25rem;
+  min-height: 3rem;
   font-weight: 600;
   background-color: var(--sol);
   color: oklch(0.99 0 0);
@@ -298,8 +496,8 @@
     box-shadow 0.3s var(--ease-premium);
 
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -10px color-mix(in oklch, var(--sol) 62%, transparent);
   }
 }
 
@@ -308,9 +506,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
-  padding-inline: 1.5rem;
-  min-height: 2.875rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1.25rem;
+  min-height: 3rem;
   font-weight: 600;
   background-color: var(--ink);
   color: oklch(0.99 0 0);
@@ -326,9 +524,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
-  padding-inline: 1.25rem;
-  min-height: 2.875rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1.125rem;
+  min-height: 3rem;
   font-weight: 600;
   border: 1px solid var(--border);
   background-color: var(--card);
@@ -373,7 +571,7 @@
 /** Recorte de ticket usado nos cupons. */
 @utility sol-ticket {
   position: relative;
-  border-radius: 1.75rem;
+  border-radius: 1.25rem;
   background-color: var(--card);
   box-shadow: var(--shadow-soft);
 

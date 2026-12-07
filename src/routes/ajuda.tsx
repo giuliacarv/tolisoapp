@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { LifeBuoy, Mail, Search, X } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { LifeBuoy, Search, X } from "lucide-react";
 
 import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import {
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/ajuda")({
   head: () => {
     const title = "Central de ajuda | Tô Liso";
     const description =
-      "Respostas sobre conta, créditos demonstrativos, buscas nas lojas, catálogo e privacidade no EconomizAI.";
+      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o Tô Liso.";
 
     return {
       meta: [
@@ -75,23 +75,23 @@ function HelpCenterPage() {
       <SolPageHero
         eyebrow="Suporte"
         title="Como podemos ajudar?"
-        description="Entenda como funcionam as ofertas, os cupons, sua conta e os recursos disponíveis."
+        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o Tô Liso."
       />
 
       <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">
         <Shell>
           <SolHeading
             eyebrow="Perguntas frequentes"
-            title={<span id="perguntas-frequentes">Encontre sua resposta</span>}
+            title={<span id="perguntas-frequentes">Encontre sua resposta.</span>}
             description="Busque por palavra-chave ou filtre por categoria. A busca acontece localmente, sem enviar nada para servidores."
           />
 
           {/* Busca local */}
-          <div className="sol-card mt-8 max-w-2xl rounded-full p-2">
+          <div className="sol-band mt-8 max-w-2xl rounded-[1.25rem] p-2">
             <label htmlFor="faq-search" className="sr-only">
               Buscar nas perguntas frequentes
             </label>
-            <div className="flex items-center gap-3 rounded-full bg-secondary px-5">
+            <div className="flex items-center gap-3 rounded-[0.875rem] bg-card px-5">
               <Search
                 className="size-5 shrink-0 text-muted-foreground"
                 strokeWidth={2}
@@ -102,7 +102,7 @@ function HelpCenterPage() {
                 type="search"
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
-                placeholder="Ex.: créditos, cupom, entrega"
+                placeholder="Buscar uma dúvida"
                 maxLength={120}
                 className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
               />
@@ -183,20 +183,15 @@ function HelpCenterPage() {
                 <LifeBuoy className="size-6" strokeWidth={2} aria-hidden />
               </span>
               <h3 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-foreground">
-                Nenhuma resposta encontrada
+                Não encontramos uma resposta para essa busca.
               </h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
-                Tente outra palavra-chave. O formulário de contato é demonstrativo e não encaminha
-                mensagens.
+                Tente outro termo ou limpe os filtros para ver todas as perguntas.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button type="button" onClick={clearFilters} className="sol-pill-ghost text-sm">
                   Limpar filtros
                 </button>
-                <Link to="/contato" className="sol-pill text-sm">
-                  <Mail className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-                  Ver formulário de contato
-                </Link>
               </div>
             </div>
           )}
@@ -205,20 +200,18 @@ function HelpCenterPage() {
 
       <SolSection className="pt-0">
         <Shell>
-          <div className="sol-band flex flex-col gap-6 rounded-[2.5rem] p-[clamp(1.75rem,4vw,3rem)] shadow-lift sm:flex-row sm:items-center sm:justify-between">
+          <div className="sol-band flex flex-col gap-6 rounded-[1.75rem] p-[clamp(1.75rem,4vw,3rem)] sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
-                Não encontrou o que precisava?
+                Nosso atendimento ainda não está disponível por aqui.
               </h2>
               <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-white/85">
-                O formulário de contato é apenas uma demonstração e não envia mensagens. Nunca
-                informe senhas ou dados de cartão.
+                Enquanto preparamos o canal de atendimento, consulte as perguntas frequentes.
               </p>
             </div>
-            <Link to="/contato" className="sol-pill-ink shrink-0 text-sm">
-              <Mail className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-              Ir para contato
-            </Link>
+            <a href="#perguntas-frequentes" className="sol-pill-ink shrink-0 text-sm">
+              Ver perguntas frequentes
+            </a>
           </div>
         </Shell>
       </SolSection>

@@ -46,6 +46,8 @@ export interface Category {
 /** Produto publicado na tabela `products` ou item demonstrativo. */
 export interface Product {
   id: string;
+  /** Set only by the existing public fallback; these IDs cannot be saved to the account table. */
+  symbolicFallback?: boolean;
   slug: string;
   name: string;
   description: string;
@@ -62,6 +64,10 @@ export interface Product {
   /** Valores em BRL (number), formatados na UI via `formatBRL`. */
   originalPrice: number;
   currentPrice: number;
+  reviewUntil?: string;
+  priceMode?: "paid" | "free";
+  productType?: "physical" | "digital" | "subscription" | "free";
+  freeOfferKind?: string;
   discountPercentage: number;
   /** URL direta da página do produto na loja, presente no catálogo real. */
   destinationUrl?: string;

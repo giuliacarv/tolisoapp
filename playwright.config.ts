@@ -1,4 +1,7 @@
 import { existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -17,8 +20,14 @@ function resolveChromiumPath(): string | undefined {
   return candidates.find((candidate) => existsSync(candidate));
 }
 
-const BASE_URL = process.env.PW_BASE_URL ?? "http://127.0.0.1:8080";
+// Keep browser tests on a dedicated Vite cache/port, separate from local dev.
+const BASE_URL = process.env.PW_BASE_URL ?? "http://127.0.0.1:8083";
 const chromiumPath = resolveChromiumPath();
+const isolatedAdminStatePath =
+  process.env.PW_LIVE_BACKEND === "1" || process.env.PW_BASE_URL
+    ? null
+    : join(tmpdir(), `toliso-admin-playwright-${process.pid}-${randomUUID()}`, "operations.json");
+const externalTargetIgnores = isolatedAdminStatePath === null ? [/admin-.*\.spec\.ts$/] : [];
 
 export default defineConfig({
   testDir: "./tests/visual",
@@ -47,10 +56,13 @@ export default defineConfig({
     launchOptions: chromiumPath ? { executablePath: chromiumPath } : undefined,
   },
   webServer: {
-    // Snapshot/navigation fixtures use the labeled demo catalog, never production data.
+    // Visual tests keep public backend credentials empty and never inject a mock catalog.
     // Opt in to a live backend explicitly when verifying deployed account integration.
     env: {
+      ADMIN_LOCAL_SANDBOX: "true",
+      ADMIN_AI_ENRICHMENT_ENABLED: "false",
       ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
+      ...(isolatedAdminStatePath ? { TOLISO_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
       ...(process.env.PW_LIVE_BACKEND === "1"
         ? {}
         : {
@@ -61,19 +73,20 @@ export default defineConfig({
     },
     command: "bun run dev",
     url: BASE_URL,
-    reuseExistingServer: true,
+    // Never attach admin write tests to a developer's already-running server/state.
+    reuseExistingServer: isolatedAdminStatePath === null && !process.env.CI,
     timeout: 120_000,
   },
   projects: [
     // Suíte principal de regressão visual (não inclui os extremos).
     {
       name: "desktop",
-      testIgnore: /responsive-extremes\.spec\.ts/,
+      testIgnore: [/responsive-extremes\.spec\.ts/, ...externalTargetIgnores],
       use: { viewport: { width: 1280, height: 900 } },
     },
     {
       name: "mobile",
-      testIgnore: /responsive-extremes\.spec\.ts/,
+      testIgnore: [/responsive-extremes\.spec\.ts/, ...externalTargetIgnores],
       use: { viewport: { width: 390, height: 844 } },
     },
     // Extremos de largura: só os cenários de overflow/responsividade.

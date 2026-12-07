@@ -1,0 +1,9 @@
+# PROMPT — 36 | Revisar Integrações LLM do painel interno
+
+Esta superfície pertence à Central de Operações em `/admin/ia`. Use o texto registrado em `COPY.md` apenas como inventário da implementação atual; ele não está aprovado como copy canônica. Não faça alterações semânticas, nem crie promessas sobre preço, gratuidade, disponibilidade, privacidade ou suporte do provedor sem aprovação explícita e fonte oficial atual.
+
+Leia `AGENTS.md`, o fluxo `_bmad-output/README.md`, o estado e backlog vigentes, os sete arquivos `docs/brand/`, o mapa editorial e os critérios `docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md`. Leia a fatia `ECO-P1-04-admin/slices/08-integracoes-llm.md` antes de alterar a página.
+
+Preserve autorização server-side de owner para salvar/remover configuração, ativar IA e testar provedores; respeite o orçamento e a revisão humana das sugestões. Chaves e URLs customizadas só podem entrar por POST explícito de configuração e nunca devem aparecer em GET/snapshot, resposta de erro ou mensagem. Não faça chamadas a um provedor real nos testes. Respostas de endpoints não devem repassar corpo bruto ou dado secreto. A curadoria comunitária é referência de descoberta; valide os dados operacionais em documentação oficial.
+
+Antes de concluir, verifique estado sem configuração, `AI_PROVIDER` sem correspondência, provedor configurado/desativado, limite diário, formulário de configurar/substituir/remover, autorização owner, sucesso/falha, snapshot indisponível após mutação confirmada (resultado não deve virar falso erro; layout oferece retry), teste de provedores configurados, respostas simuladas e histórico de saúde persistido sem mensagens brutas. Confira links externos, teclado e layout desktop/mobile. Não altere snapshots para mascarar regressões. Registre testes, limites e aprovação editorial em `_bmad-output` sem criar um backlog paralelo. Não publique, faça push, altere contas ou execute migration remota.

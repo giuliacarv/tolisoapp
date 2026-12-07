@@ -1,5 +1,4 @@
-/** Categorias reais com contagem derivada de ofertas publicadas. */
-import { MOCK_CATEGORIES } from "@/data/mockCategories";
+/** Categorias conectadas com contagem derivada de ofertas publicadas. */
 import type { Category } from "@/types";
 
 import {
@@ -8,7 +7,8 @@ import {
   mapLiveCategory,
 } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
-import { NotFoundError, ValidationError, resolveMock } from "./service-utils";
+import { getPublicFallbackCategories } from "./public-catalog-fallback";
+import { NotFoundError, ValidationError } from "./service-utils";
 
 export interface CategoryService {
   list(): Promise<Category[]>;
@@ -18,17 +18,22 @@ export interface CategoryService {
 
 async function loadCategories(): Promise<Category[]> {
   const rows = await fetchPublicRows("categories", liveCategoryRowSchema);
-  if (rows === null) return resolveMock(MOCK_CATEGORIES);
+  if (rows === null || rows.length === 0) return getPublicFallbackCategories();
   const publishedProducts = await fetchPublicRows(
     "products",
     liveProductCategoryRowSchema,
     "category_id",
   );
+  if (publishedProducts === null || publishedProducts.length === 0) {
+    return getPublicFallbackCategories();
+  }
   const counts = new Map<string, number>();
-  for (const product of publishedProducts ?? []) {
+  for (const product of publishedProducts) {
     counts.set(product.category_id, (counts.get(product.category_id) ?? 0) + 1);
   }
-  return rows.map((row) => mapLiveCategory(row, counts.get(row.id) ?? 0));
+  return rows
+    .map((row) => mapLiveCategory(row, counts.get(row.id) ?? 0))
+    .filter((category) => category.offerCount > 0);
 }
 
 export const categoryService: CategoryService = {

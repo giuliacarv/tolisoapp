@@ -1,6 +1,6 @@
 # 06 — Copybook | Swipe file oficial Tô Liso
 
-> Adoção editorial inicial do dossiê aprovado em 03/12/2026. Esta versão resume o ZIP original; o dossiê integral continua sendo a referência para redação exata por superfície e os 35 pares COPY/PROMPT. Não é PRD nem autorização de funcionalidades.
+**Uso:** campanhas, banners, social, conteúdo, notificações autorizadas e hipóteses de teste. Não é permissão de substituir copy canônica. Frases ligadas a recursos reais exigem gate.
 
 ## Assinaturas e conceitos
 
@@ -45,6 +45,35 @@
 | Orgulho | A melhor parte de um achado é contar quanto você pagou. |
 | Formação de hábito | Antes de fechar o carrinho, abre o Tô Liso. |
 
+## Expansão editorial — novas sugestões, não aprovadas individualmente
+
+| Momento | Headline | Complemento |
+|---|---|---|
+| Checkout | O carrinho tá pronto. E o desconto? | Antes de pagar, confira os cupons disponíveis. |
+| Compra planejada | O desejo pode esperar. Seu dinheiro merece uma boa decisão. | Guarde o achado e volte quando fizer sentido. |
+| Curadoria | Desconto bonito no anúncio não paga boleto. | Confira preço, condições e data da checagem. |
+| Comunidade | O grupo da família também merece notícia boa. | Compartilhe o achado com quem precisa dele. |
+| Frete | A promoção termina no preço ou começa no frete? | Confira o total da compra na loja. |
+| Oferta acabou | Esse achado passou. O próximo pode valer a pena. | Explore outras oportunidades. |
+| Antes da compra | O preço cheio merece uma segunda opinião. | Pesquise antes de fechar o carrinho. |
+| Consumo consciente | Se você não precisava, 70% OFF ainda é gasto. | Compre quando fizer sentido. |
+| Digital | Conhecimento bom também merece preço justo. | Explore ofertas de cursos e produtos digitais, se disponíveis. |
+| Pet | Carinho não tem preço. O resto a gente pesquisa. | Explore achados para seu pet, se disponíveis. |
+
+## Modelos para campanhas (propostas condicionais)
+
+**Anúncio de aquisição — catálogo ativo:** “Você já trabalha demais pra pagar caro. O Tô Liso garimpa ofertas e reúne cupons para você conferir antes de comprar. Explore as oportunidades.” CTA: Ver ofertas.
+
+**Anúncio de pré-lançamento:** “Antes de pagar caro, passa no Tô Liso. Estamos preparando nosso clube de economia. Enquanto isso, pesquise produtos diretamente nas lojas.” CTA: Pesquisar produtos.
+
+**Carrossel educativo:** “Preço riscado não é prova de economia.” / “Confira a referência de preço.” / “Leia as condições do cupom.” / “Some o frete.” / “Compre se fizer sentido.” / “Antes de comprar, passa no Tô Liso.”
+
+**Compartilhamento de oferta real:** “Olha esse achado: {produto} por {preço} em {loja}. Conferido em {data}, nas condições {condição}. {link}”. Não incluir desconto calculado sem referência; informar afiliado quando aplicável.
+
+**Comunidade ativa:** “Achado bom demais pra guardar só pra gente. Entre no canal oficial e receba as oportunidades que a equipe compartilhar.” CTA: Entrar no {canal}.
+
+**Notificação (somente canal autorizado e ativo):** “Encontramos uma oferta de {produto} em {loja}. Confira as condições.” Não enviar alertas personalizados se o recurso não existe. Não inventar estoque ou validade.
+
 ## Copybook de CTAs
 
 | Intenção | CTA |
@@ -59,4 +88,4 @@
 | Indicação ativa | Convidar meus amigos |
 | Crédito ativo | Ativar minha Conta Tô Liso / Desbloquear benefício |
 
-Em campanhas, testar uma ideia por peça, manter destino e estado coerentes e registrar resultado. Nunca criar urgência, escassez ou prova social fictícias. Não promover hipótese ao controle sem aprovação.
+Em campanhas, testar uma ideia por peça, manter destino e estado coerentes e registrar resultado. Nunca criar urgência, escassez ou prova social fictícias.

@@ -34,8 +34,8 @@ function ResetPasswordPage() {
   return (
     <AuthShell
       eyebrow="Segurança"
-      title="Escolha uma nova senha"
-      description="Informe seu e-mail, o código de recuperação e uma nova senha de pelo menos 8 caracteres."
+      title="Escolha uma nova senha."
+      description="Informe seu e-mail, o código de recuperação e sua nova senha. Use pelo menos 8 caracteres."
       footer={
         <Link to="/recuperar-senha" className={authLink}>
           Solicitar novo código
@@ -104,7 +104,7 @@ function ResetPasswordPage() {
           <div role="status">
             <p>Senha atualizada. Entre com sua nova senha.</p>
             <Link to="/entrar" className={authLink}>
-              Ir para o login
+              Entrar
             </Link>
           </div>
         ) : null}
@@ -195,7 +195,7 @@ function ResetPasswordPage() {
               htmlFor="confirm-new-password"
               className="block text-sm font-semibold text-foreground"
             >
-              Confirmar nova senha
+              Repita a nova senha
             </label>
             <input
               id="confirm-new-password"
@@ -218,7 +218,7 @@ function ResetPasswordPage() {
           </div>
 
           <button disabled={pending} className={authButton} type="submit">
-            {pending ? "Salvando…" : "Salvar nova senha"}
+            {pending ? "Atualizando senha…" : "Redefinir senha"}
           </button>
         </fieldset>
       </form>

@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AccountLink } from "@/components/auth/account-link";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { Coins, Menu, Search, Sparkles, X } from "lucide-react";
+import { Menu, Search, Sparkles, X } from "lucide-react";
 
 import { handleAnchorClick } from "@/lib/smooth-scroll";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -20,17 +19,13 @@ const LINKS = [
   },
 ] as const;
 
-/**
- * Header flutuante em cápsula branca (Solaris).
- * Paira sobre o conteúdo com margem lateral e raio total.
- */
+/** Navegação Solaris em papel quente, com moldura leve e acentos precisos. */
 export function SolHeader() {
   const hydrated = useHydrated();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const live = hasLiveCatalog();
 
   useEffect(() => {
     if (!open) return;
@@ -50,21 +45,21 @@ export function SolHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 pt-3 sm:pt-5">
+    <header className="relative z-50 pt-3 sm:pt-5">
       <div className="mx-auto w-full max-w-[84rem] px-[clamp(0.75rem,3vw,2.5rem)]">
-        <div className="sol-card flex items-center gap-3 rounded-full px-3 py-2 backdrop-blur-xl sm:px-4">
-          <Link to="/" className="flex min-h-11 items-center gap-2 rounded-full px-2">
-            <span className="grid h-9 w-9 place-items-center rounded-2xl bg-primary">
-              <Sparkles className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} aria-hidden />
+        <div className="flex items-center gap-3 rounded-[1.25rem] border border-border/80 bg-card/95 px-3 py-2 shadow-[0_12px_36px_-30px_var(--navy)] backdrop-blur-xl sm:gap-5 sm:px-4">
+          <Link
+            to="/"
+            aria-label="Tô Liso — início"
+            className="group flex min-h-11 items-center gap-2 rounded-xl px-2"
+          >
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink text-primary transition-transform duration-300 group-hover:rotate-[-6deg]">
+              <Sparkles className="h-4 w-4 text-primary" strokeWidth={2.4} aria-hidden />
             </span>
-            <span className="text-base font-extrabold tracking-[-0.04em] text-foreground">
-              TÔ <span className="text-primary">LISO.</span>
+            <span className="font-display text-base font-bold tracking-[-0.055em] text-foreground">
+              Tô Liso.
             </span>
           </Link>
-
-          <span className="ml-1 hidden rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground lg:inline-flex">
-            {live ? "Ofertas e achados" : "Pré-lançamento"}
-          </span>
 
           <nav
             className="mx-auto hidden items-center gap-1 md:flex"
@@ -79,10 +74,10 @@ export function SolHeader() {
                     to={link.to}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+                      "relative inline-flex min-h-11 items-center px-3 text-[0.84rem] font-semibold transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100",
                       active
-                        ? "bg-primary/10 text-[var(--sol-strong)]"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                        ? "text-[var(--sol-strong)] after:scale-x-100"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {link.label}
@@ -95,7 +90,7 @@ export function SolHeader() {
                     key={link.href}
                     to="/"
                     hash={link.hash}
-                    className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    className="group relative inline-flex min-h-11 items-center px-3 text-[0.84rem] font-semibold text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:scale-x-100"
                   >
                     {link.label}
                   </Link>
@@ -106,7 +101,7 @@ export function SolHeader() {
                   key={link.href}
                   href={link.href}
                   onClick={(event) => handleAnchorClick(event, link.href)}
-                  className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="group relative inline-flex min-h-11 items-center px-3 text-[0.84rem] font-semibold text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:scale-x-100"
                 >
                   {link.label}
                 </a>
@@ -120,7 +115,7 @@ export function SolHeader() {
                 href="#sol-busca"
                 onClick={(event) => handleAnchorClick(event, "#sol-busca")}
                 aria-label="Ir para a busca"
-                className="grid h-11 w-11 place-items-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-border/80 text-foreground transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary/5 hover:text-primary"
               >
                 <Search className="h-4 w-4" strokeWidth={2.2} aria-hidden />
               </a>
@@ -128,24 +123,15 @@ export function SolHeader() {
               <Link
                 to="/ofertas"
                 aria-label="Buscar ofertas"
-                className="grid h-11 w-11 place-items-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-border/80 text-foreground transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary/5 hover:text-primary"
               >
                 <Search className="h-4 w-4" strokeWidth={2.2} aria-hidden />
               </Link>
             )}
-            {!live ? (
-              <Link
-                to="/creditos"
-                className="hidden min-h-11 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-bold text-foreground transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
-              >
-                <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
-                <span>Créditos</span>
-                <span className="text-[0.65rem] font-extrabold uppercase tracking-wide text-muted-foreground">
-                  demo
-                </span>
-              </Link>
-            ) : null}
-            <AccountLink className="sol-pill-ink hidden text-sm sm:inline-flex" />
+            <AccountLink
+              className="sol-pill-ink hidden text-sm sm:inline-flex"
+              authenticatedClassName="sol-pill-ghost hidden text-sm sm:inline-flex"
+            />
             <button
               ref={menuToggleRef}
               type="button"
@@ -154,7 +140,7 @@ export function SolHeader() {
               aria-expanded={open}
               aria-controls="sol-mobile-menu"
               aria-label={open ? "Fechar menu" : "Abrir menu"}
-              className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:hidden"
             >
               {open ? (
                 <X className="h-4 w-4" aria-hidden />
@@ -168,7 +154,10 @@ export function SolHeader() {
         <nav
           id="sol-mobile-menu"
           aria-label="Menu principal"
-          className={cn("sol-card mt-2 overflow-hidden p-2 md:hidden", open ? "block" : "hidden")}
+          className={cn(
+            "mt-2 overflow-hidden rounded-2xl border border-border/80 bg-card/98 p-2 shadow-[0_18px_46px_-34px_var(--navy)] md:hidden",
+            open ? "block" : "hidden",
+          )}
         >
           {LINKS.map((link) => {
             if (!isHome && link.to) {
@@ -180,7 +169,7 @@ export function SolHeader() {
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold transition-colors",
+                    "flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold transition-colors",
                     active
                       ? "bg-primary/10 text-[var(--sol-strong)]"
                       : "text-foreground hover:bg-secondary",
@@ -197,7 +186,7 @@ export function SolHeader() {
                   to="/"
                   hash={link.hash}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                  className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
                   {link.label}
                 </Link>
@@ -211,23 +200,17 @@ export function SolHeader() {
                   setOpen(false);
                   handleAnchorClick(event, link.href);
                 }}
-                className="flex min-h-12 items-center rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
               >
                 {link.label}
               </a>
             );
           })}
-          {!live ? (
-            <Link
-              to="/creditos"
-              onClick={() => setOpen(false)}
-              className="flex min-h-12 items-center gap-2 rounded-2xl px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary sm:hidden"
-            >
-              <Coins className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden />
-              <span>Créditos (demo)</span>
-            </Link>
-          ) : null}
-          <AccountLink onClick={() => setOpen(false)} className="sol-pill mt-2 w-full text-sm" />
+          <AccountLink
+            onClick={() => setOpen(false)}
+            className="sol-pill mt-2 w-full text-sm"
+            authenticatedClassName="sol-pill-ghost mt-2 w-full text-sm"
+          />
         </nav>
       </div>
     </header>

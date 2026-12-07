@@ -1,14 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  Coins,
-  ExternalLink,
-  Handshake,
-  ShoppingBag,
-  Ticket,
-  X,
-} from "lucide-react";
+import { Check, ExternalLink, Handshake, X } from "lucide-react";
 
 import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 
@@ -17,24 +8,24 @@ import { SITE_URL } from "@/config/site";
 /** Etapas disponíveis hoje, da busca à consulta na loja. */
 const STEPS = [
   {
-    title: "Pesquise",
-    description: "Digite um produto e use os links de busca para consultar as lojas.",
+    title: "A gente garimpa.",
+    description: "Procuramos ofertas e cupons em diferentes lojas.",
   },
   {
-    title: "Confira na loja",
-    description: "Verifique preço, disponibilidade, frete, validade e condições no site da loja.",
+    title: "Você escolhe.",
+    description: "Confira os preços, descontos e condições das oportunidades.",
   },
   {
-    title: "Decida se vale a pena",
-    description: "A compra, o pagamento e a entrega acontecem no site ou aplicativo da loja.",
+    title: "Seu bolso agradece.",
+    description: "Aproveite o que vale a pena diretamente na loja responsável.",
   },
 ];
 
 const DOES = [
-  "Mostra exemplos de produtos e cupons",
+  "Ajuda você a pesquisar produtos e lojas",
   "Organiza informações disponíveis no catálogo",
   "Abre buscas públicas nas lojas",
-  "Explica quando dados são demonstrativos",
+  "Orienta você a conferir as condições na loja",
   "Exibe verificações quando há ofertas publicadas",
 ];
 
@@ -43,7 +34,6 @@ const DOES_NOT = [
   "Não processa o pagamento dos produtos",
   "Não realiza entregas",
   "Não fornece garantia dos produtos",
-  "Não compara preços automaticamente nem libera cupons",
   "Não controla alterações realizadas pelas lojas",
 ];
 
@@ -89,8 +79,8 @@ function HowHero() {
   return (
     <SolPageHero
       eyebrow="Como funciona"
-      title="Pesquisar antes de comprar ficou mais simples."
-      description="Conheça o Tô Liso e consulte os produtos diretamente nas lojas."
+      title="A gente garimpa. Você decide."
+      description="Você já trabalhou para ganhar seu dinheiro. Deixa o garimpo com a gente. Reunimos oportunidades para facilitar sua pesquisa e ajudar você a decidir se vale a pena comprar."
     />
   );
 }
@@ -102,23 +92,23 @@ function StepsSection() {
         <SolHeading
           eyebrow="Jornada"
           title={<span id="etapas">Etapas simples, sem letras miúdas</span>}
-          description="Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o EconomizAI organiza e o que fica sob responsabilidade da loja."
+          description="Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o Tô Liso organiza e o que fica sob responsabilidade da loja."
         />
 
         <ol className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li
               key={step.title}
-              className="sol-card sol-card-hover relative flex flex-col gap-4 p-7"
+              className="sol-card sol-card-hover relative flex flex-col gap-4 p-6 sm:p-7"
             >
               <span
                 aria-hidden
-                className="absolute -top-5 left-7 grid h-10 w-10 place-items-center rounded-2xl bg-ink text-sm font-extrabold text-white"
+                className="absolute right-6 top-5 grid size-10 place-items-center rounded-xl bg-secondary text-sm font-bold text-[var(--sol-strong)]"
               >
                 {index + 1}
               </span>
 
-              <h3 className="mt-3 text-lg font-extrabold tracking-[-0.02em] text-foreground">
+              <h3 className="mt-10 text-lg font-bold tracking-[-0.02em] text-foreground">
                 {step.title}
               </h3>
               <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -166,14 +156,14 @@ function ScopeSection() {
       <Shell>
         <SolHeading
           eyebrow="Responsabilidades"
-          title={<span id="escopo">O que você pode fazer por aqui</span>}
-          description="Esta versão ainda não compara preços automaticamente, debita créditos ou libera códigos de cupom. Contas salvam perfil, favoritos e histórico."
+          title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
+          description="A compra, o pagamento, a entrega e o atendimento do pedido acontecem na loja responsável. Confira as regras antes de comprar."
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <div className="sol-card p-6 sm:p-8">
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              O que o EconomizAI faz
+              O que o Tô Liso faz
             </h3>
             <ul className="mt-5 space-y-3">
               {DOES.map((item) => (
@@ -230,33 +220,17 @@ function CtaSection() {
   return (
     <SolSection className="pt-0" aria-labelledby="proximos-passos">
       <Shell>
-        <div className="sol-band rounded-[2.5rem] p-[clamp(1.75rem,4.5vw,3.5rem)] shadow-lift">
+        <div className="sol-band rounded-[1.75rem] p-[clamp(1.75rem,4.5vw,3.5rem)]">
           <h2
             id="proximos-passos"
             className="max-w-2xl text-balance text-[clamp(1.9rem,5vw,3.2rem)] text-white"
           >
-            Pronto para começar?
+            Antes de fechar o carrinho, abre o Tô Liso.
           </h2>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/ofertas" className="sol-pill-ink text-sm">
-              <ShoppingBag className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-              Explorar ofertas
-            </Link>
-            <Link
-              to="/cupons"
-              className="inline-flex min-h-[2.875rem] items-center justify-center gap-2 rounded-full border border-white/35 bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-            >
-              <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-              Ver cupons
-            </Link>
-            <Link
-              to="/creditos"
-              className="inline-flex min-h-[2.875rem] items-center justify-center gap-2 rounded-full border border-white/35 bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-            >
-              <Coins className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-              Entender créditos
-              <ArrowRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+              Encontrar meu próximo achado
             </Link>
           </div>
         </div>

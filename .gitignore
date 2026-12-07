@@ -16,6 +16,7 @@ dist-ssr
 .tanstack/**
 .nitro
 graphify-out/
+.local-admin-data/
 # Environment values are configured locally or in the independent host.
 .env
 *.local

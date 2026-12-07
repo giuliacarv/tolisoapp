@@ -14,13 +14,13 @@ test("busca na home exibe links para consulta nas lojas", async ({ page }) => {
   await expect(offers.getByRole("link", { name: "Buscar no Mercado Livre" })).toBeVisible();
 });
 
-test("detalhes de produto fictício permitem pesquisar preços reais", async ({ page }) => {
+test("catálogo simbólico aparece sem reativar produtos vencidos", async ({ page }) => {
   await gotoStable(page, "/");
-  await page
-    .getByRole("button", { name: /Ver detalhes de/ })
-    .first()
-    .click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("link", { name: "Pesquisar na Amazon" })).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "Pesquisar no Mercado Livre" })).toBeVisible();
+  const productCard = page
+    .getByRole("article")
+    .filter({ hasText: "Fone Bluetooth com cancelamento de ruído ANC Pro 5" });
+  await expect(productCard).toBeVisible();
+  await expect(productCard.getByRole("button", { name: "Oferta expirada" })).toBeDisabled();
+  await expect(page.locator("#sol-categorias button[aria-pressed]")).toHaveCount(6);
+  await expect(page.getByRole("button", { name: /Simular resgate/i })).toHaveCount(0);
 });

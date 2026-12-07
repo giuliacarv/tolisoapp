@@ -1,10 +1,10 @@
-/** Consulta de lojas visíveis. Nunca mistura registros reais e fictícios. */
-import { MOCK_STORES } from "@/data/mockStores";
+/** Consulta de lojas visíveis no catálogo conectado. */
 import type { Store } from "@/types";
 
 import { liveStoreRowSchema, mapLiveStore } from "./live-catalog-mappers";
 import { fetchPublicRows } from "./live-catalog-source";
-import { NotFoundError, ValidationError, resolveMock } from "./service-utils";
+import { getPublicFallbackStores } from "./public-catalog-fallback";
+import { NotFoundError, ValidationError } from "./service-utils";
 
 export interface StoreQuery {
   activeOnly?: boolean;
@@ -17,7 +17,7 @@ export interface StoreService {
 
 async function loadStores(): Promise<Store[]> {
   const rows = await fetchPublicRows("stores", liveStoreRowSchema);
-  return rows === null ? resolveMock(MOCK_STORES) : rows.map(mapLiveStore);
+  return rows === null || rows.length === 0 ? getPublicFallbackStores() : rows.map(mapLiveStore);
 }
 
 export const storeService: StoreService = {

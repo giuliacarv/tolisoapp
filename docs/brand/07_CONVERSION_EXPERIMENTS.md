@@ -2,7 +2,7 @@
 
 ## Objetivo e métrica primária
 
-A home deve gerar descoberta útil, não cadastro obrigatório. Para catálogo real: proporção de sessões elegíveis com clique externo em oferta real (sessões com ≥1 clique elegível / sessões elegíveis), sem confundir clique com venda. Em demo, medir busca externa útil separadamente; não misturar amostras. Para cupons liberados, medir cópia ou resgate confirmado, não “ver detalhes”. Se integração afiliada existir, receita e compras atribuídas são outcomes distintos.
+A home deve gerar descoberta útil, não cadastro obrigatório. Para catálogo real: proporção de sessões elegíveis com clique externo em oferta real (`sessões com ≥1 clique elegível / sessões elegíveis`), sem confundir clique com venda. Em demo, medir busca externa útil separadamente; não misturar amostras. Para cupons liberados, medir cópia ou resgate confirmado, não “ver detalhes”. Se integração afiliada existir, receita e compras atribuídas são outcomes distintos.
 
 ## Plano de testes
 
@@ -19,7 +19,7 @@ A home deve gerar descoberta útil, não cadastro obrigatório. Para catálogo r
 
 ## Instrumentação proposta (mapear ao existente; não instalar trackers sem decisão)
 
-Eventos candidatos: hero_cta_click, search_submitted, search_no_results, offer_view, affiliate_click / retailer_search_click, coupon_view, coupon_copy_success, favorite_added, community_click, account_created, checkin_completed, referral_qualified, reward_redeemed. Usar contratos já existentes quando houver; estes nomes não são ordem de criar schema. Registrar page, variant_id, catalog_mode, capability_state, offer_id ou coupon_id quando apropriado, sem dados pessoais ou segredos. Não chamar busca externa de afiliado. Conversão de loja requer evidência da rede e regras de atribuição.
+Eventos candidatos: `hero_cta_click`, `search_submitted`, `search_no_results`, `offer_view`, `affiliate_click` / `retailer_search_click`, `coupon_view`, `coupon_copy_success`, `favorite_added`, `community_click`, `account_created`, `checkin_completed`, `referral_qualified`, `reward_redeemed`. Usar contratos já existentes quando houver; estes nomes não são ordem de criar schema. Registrar `page`, `variant_id`, `catalog_mode`, `capability_state`, `offer_id` ou `coupon_id` quando apropriado, sem dados pessoais ou segredos. Não chamar busca externa de afiliado. Conversão de loja requer evidência da rede e regras de atribuição.
 
 ## Método
 
