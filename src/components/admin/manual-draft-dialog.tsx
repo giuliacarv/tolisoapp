@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAdminOutlet } from "./admin-context";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { createManualDraft } from "@/services/admin-service";
+import { suggestAffiliateStore } from "@/domain/admin/affiliates";
 import { offerDraftPayloadSchema } from "@/domain/admin/offer-validation";
 import { isSafeHttpsUrl } from "@/domain/catalog-links";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function ManualDraftDialog({
   const [categoryId, setCategoryId] = useState("");
   const [price, setPrice] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
+  const suggestedStore = suggestAffiliateStore(sourceUrl, snapshot.stores);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [invalidField, setInvalidField] = useState<"name" | "price" | "sourceUrl" | null>(null);
@@ -224,6 +226,15 @@ export function ManualDraftDialog({
                 className={fieldClass("sourceUrl")}
               />
             </div>
+            {suggestedStore && suggestedStore.id !== storeId ? (
+              <button
+                type="button"
+                className="text-xs font-semibold text-primary underline"
+                onClick={() => setStoreId(suggestedStore.id)}
+              >
+                Selecionar {suggestedStore.name}
+              </button>
+            ) : null}
           </fieldset>
           {error ? (
             <p id="manual-error" role="alert" className="mt-4 text-sm text-destructive">

@@ -1,3 +1,8 @@
+import {
+  affiliateValidationMessage,
+  prepareAffiliateDraft,
+  verifyAffiliatePublication,
+} from "./affiliate-engine.server";
 import { storePrivateEditorialImage, publishDraftMedia } from "./admin-storage.server";
 import { isSafeHttpsUrl, matchesStoreUrl } from "@/domain/catalog-links";
 import { detectDuplicates } from "@/domain/extraction/duplicate-detector";
@@ -14,6 +19,7 @@ import { randomUUID } from "node:crypto";
 
 import {
   buildSlugFromTitle,
+  createEmptyOfferDraftPayload,
   diagnosePublicVisibility,
   evaluateOfferReadiness,
   hasRequiredReviewChecks,
@@ -757,7 +763,8 @@ export async function promoteCaptureToDraftOp(
     });
     return { kind: "ok", data: draft };
   } catch (error) {
-    return handleAdminError(error);
+    const message = affiliateValidationMessage(error);
+    return message ? { kind: "validation", message } : handleAdminError(error);
   }
 }
 
@@ -776,9 +783,24 @@ export async function createManualDraftOp(
         message: "Informe o nome, um preço válido ou vazio e um link HTTPS válido ou vazio.",
       };
     }
+    const key = input.requestId ? `${operator.userId}:manual:${input.requestId}` : null;
+    const payloadHash = hashPayload(input);
+    const snapshot = await readOperationsState();
+    if (key && snapshot.idempotency[key]) {
+      if (snapshot.idempotency[key].payloadHash !== payloadHash) {
+        throw new AdminConflictError("Identificação de cadastro repetida com conteúdo diferente.");
+      }
+      return {
+        kind: "ok",
+        data: snapshot.idempotency[key].response.draft as unknown as OfferDraftRecord,
+      };
+    }
+    const initial = { ...createEmptyOfferDraftPayload(), ...input.initialPayload };
+    const affiliate =
+      initial.affiliateMode || initial.affiliateUrl
+        ? await prepareAffiliateDraft(undefined, initial, snapshot.stores, false)
+        : {};
     const draft = await mutateOperationsState((state) => {
-      const key = input.requestId ? `${operator.userId}:manual:${input.requestId}` : null;
-      const payloadHash = hashPayload(input);
       if (key && state.idempotency[key]) {
         if (state.idempotency[key].payloadHash !== payloadHash)
           throw new AdminConflictError(
@@ -791,7 +813,7 @@ export async function createManualDraftOp(
         !state.canonicalProducts.some((p) => p.id === input.catalogProductId)
       )
         throw new Error("O produto base não está mais disponível. Recarregue a lista.");
-      const payload = { ...(input.initialPayload ?? {}) };
+      const payload = { ...input.initialPayload, ...affiliate };
       if (input.catalogProductId) {
         const prod = state.canonicalProducts.find((p) => p.id === input.catalogProductId);
         if (prod) {
@@ -821,7 +843,8 @@ export async function createManualDraftOp(
     });
     return { kind: "ok", data: draft };
   } catch (error) {
-    return handleAdminError(error);
+    const message = affiliateValidationMessage(error);
+    return message ? { kind: "validation", message } : handleAdminError(error);
   }
 }
 
@@ -861,6 +884,7 @@ export async function saveOfferDraftOp(input: {
   readonly expectedVersion: number;
   readonly payload: Partial<OfferDraftPayload>;
   readonly observedEditingMs?: number;
+  readonly saveWithoutAffiliateGeneration?: boolean;
   readonly resolvedConflictFields?: readonly string[];
   readonly acceptedAiFields?: readonly string[];
   readonly rejectedAiFields?: readonly string[];
@@ -868,8 +892,22 @@ export async function saveOfferDraftOp(input: {
 }): Promise<AdminActionResult<OfferDraftRecord>> {
   try {
     const operator = await requireAdminOperator("editor");
+    const snapshot = await readOperationsState();
+    const current = snapshot.drafts.find((draft) => draft.id === input.id);
+    const prepared =
+      current?.version === input.expectedVersion
+        ? await prepareAffiliateDraft(
+            current.payload,
+            { ...current.payload, ...input.payload },
+            snapshot.stores,
+            Boolean(input.saveWithoutAffiliateGeneration),
+          )
+        : {};
     const outcome = await mutateOperationsState((state) => {
-      const result = applyDraftUpdateInState(state, operator, input);
+      const result = applyDraftUpdateInState(state, operator, {
+        ...input,
+        payload: { ...input.payload, ...prepared },
+      });
       if (result.kind === "ok") {
         assertNoDuplicateManualOffer(
           state,
@@ -892,7 +930,8 @@ export async function saveOfferDraftOp(input: {
     }
     return { kind: "ok", data: outcome.draft };
   } catch (error) {
-    return handleAdminError(error);
+    const message = affiliateValidationMessage(error);
+    return message ? { kind: "validation", message } : handleAdminError(error);
   }
 }
 
@@ -1177,7 +1216,7 @@ export async function publishOfferDraftOp(input: {
     ) {
       preparedPayload = await publishDraftMedia(mediaDraft.payload, mediaSnapshot.media, operator);
     }
-    const outcome = await mutateOperationsState((state) => {
+    const outcome = await mutateOperationsState(async (state) => {
       const idemKey = `${operator.userId}:publish:${input.requestId}`;
       const payloadHash = hashPayload({
         draftId: input.draftId,
@@ -1211,6 +1250,16 @@ export async function publishOfferDraftOp(input: {
         };
       }
 
+      try {
+        await verifyAffiliatePublication(draft.payload);
+      } catch (error) {
+        return {
+          kind: "validation" as const,
+          message:
+            affiliateValidationMessage(error) ??
+            "Não foi possível verificar a configuração de afiliados.",
+        };
+      }
       assertNoDuplicateManualOffer(state, draft.payload, draft.id, draft.publicId);
 
       const now = new Date();

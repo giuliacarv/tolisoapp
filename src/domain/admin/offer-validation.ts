@@ -1,3 +1,4 @@
+import { affiliateModes, affiliateGenerationSchema } from "./affiliates";
 import { stableStringify } from "@/domain/serialization";
 import { isSafeHttpsUrl, matchesStoreUrl } from "@/domain/catalog-links";
 /**
@@ -105,6 +106,9 @@ export const offerDraftPayloadSchema = z.object({
   destinationUrl: cleanText(2000).default(""),
   affiliateUrl: cleanText(2000).default(""),
   affiliateProgram: cleanText(120).default(""),
+  affiliateOriginalUrl: cleanText(2000).nullable().optional(),
+  affiliateMode: z.enum(affiliateModes).optional(),
+  affiliateGeneration: affiliateGenerationSchema.nullable().optional(),
   externalId: cleanText(120).default(""),
   imageUrl: cleanText(8_000_000).default(""),
   imageAlt: cleanText(240).default(""),
@@ -350,6 +354,16 @@ export function evaluateOfferReadiness(
     "destinationUrl",
     "Informe a URL HTTPS de destino da oferta na loja.",
   );
+  if (p.affiliateMode === "manual" && !p.affiliateUrl) {
+    check(false, "affiliateUrl", "Informe o link oficial ou escolha cadastrar sem monetização.");
+  }
+  if (p.affiliateMode === "automatic" && (!p.affiliateUrl || !p.affiliateGeneration)) {
+    check(
+      false,
+      "affiliateUrl",
+      "Gere o link de afiliado antes de revisar a oferta ou altere a modalidade.",
+    );
+  }
   if (p.affiliateUrl.trim() && !isSafeHttpsUrl(p.affiliateUrl)) {
     blockers.push({
       field: "affiliateUrl",
@@ -496,6 +510,8 @@ export function hasCommercialChanges(
     "couponCodeHint",
     "destinationUrl",
     "affiliateUrl",
+    "affiliateMode",
+    "affiliateOriginalUrl",
     "sourceUrl",
     "imageUrl",
     "imageRightsConfirmed",

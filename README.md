@@ -264,6 +264,8 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+08/12/2026 · Codex · Affiliate Link Engine no editor de ofertas. A Shopee usa a Open API oficial e aguarda teste autorizado. O Mercado Livre tem parametrização para teste administrativo e aceita links oficiais manuais. Consulte o [guia de operação](_bmad-output/specs/ECO-P1-04-admin/affiliate-link-engine.md).
+
 08/12/2026 · Codex · Corrigida em produção a falha de inicialização do
 painel administrativo. A sessão owner abriu o workspace após o deploy; isso
 não comprova a homologação completa de criação, revisão ou publicação.
@@ -281,11 +283,6 @@ incorporado à `main` pelo [PR #5](https://github.com/giuliacarv/tolisoapp/pull/
 08/12/2026 · Codex · Atualizações publicadas na `aprovar`; acesso de escrita
 do Lovable ao projeto removido e verificado. `main` depende da aprovação da
 Giulia pelo PR, sem contratação de GitHub Pro.
-
-| Data       | Agente                                    | O que mudou                                                                                                                   |
-| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 08/12/2026 | Codex                                     | Preparação do fluxo exclusivo `aprovar → main`, regras remotas, hooks locais e modelo de PR.                                  |
-| 08/12/2026 | Sessões anteriores, preservadas por Codex | Consolidação local de administração, conta, catálogo e testes; homologações e snapshots pendentes constam no estado canônico. |
 
 Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 [estado atual](_bmad-output/current-state.md) para os resultados e bloqueios.

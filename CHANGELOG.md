@@ -2,6 +2,12 @@
 
 ## [2026-12-08]
 
+### Affiliate Link Engine
+
+- O editor oferece detecção de marketplace, geração de link, inserção manual e cadastro sem monetização. O salvamento recupera gerações compatíveis e invalida a associação quando a origem muda.
+- A Shopee usa o protocolo oficial da Affiliate Open API. O Mercado Livre mantém os identificadores editáveis e gera URLs em modo de teste enquanto a automação comercial aguarda homologação. Após ativar a integração, a operação pode valer só para novas ofertas ou preparar a atualização de todas ou de uma seleção de ofertas existentes.
+- Configurações, criptografia, limitação de chamadas e diagnóstico usam separação de papéis. A migration aditiva está versionada em `db/admin-affiliates.sql`.
+
 ### 🔧 Correção do runtime administrativo
 
 - Dependência `@tanstack/router-core` declarada diretamente para tornar

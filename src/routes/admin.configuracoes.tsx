@@ -12,6 +12,7 @@ import { AlertCircle, CheckCircle2, Lock, Search, X } from "lucide-react";
 
 import { useAdminOutlet } from "@/components/admin/admin-context";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AffiliateSettingsSection } from "@/components/admin/settings/affiliate-settings-section";
 import { AiSettingsSection } from "@/components/admin/settings/ai-settings-section";
 import { CaptureSettingsSection } from "@/components/admin/settings/capture-settings-section";
 import { CategoriesSettingsSection } from "@/components/admin/settings/categories-settings-section";
@@ -28,6 +29,7 @@ import {
 import { StoresSettingsSection } from "@/components/admin/settings/stores-settings-section";
 import { SystemSecuritySection } from "@/components/admin/settings/system-security-section";
 import { SourceRegistrySettingsSection } from "@/components/admin/settings/source-registry-settings-section";
+import { listMercadoAffiliateTargets } from "@/domain/admin/affiliate-updates";
 import type {
   AdminCategoryRecord,
   AdminStoreRecord,
@@ -484,6 +486,16 @@ function AdminConfiguracoesRoute() {
                 canManage={canManage}
                 busy={busyKey === "workspace-settings"}
                 onSave={persistWorkspaceSettings}
+              />
+            ) : null}
+
+            {activeSection === "afiliados" ? (
+              <AffiliateSettingsSection
+                stores={snapshot.stores}
+                canManage={canManage}
+                onPersistStore={persistStore}
+                mercadoTargets={canManage ? listMercadoAffiliateTargets(snapshot) : []}
+                onRefresh={() => refresh(false)}
               />
             ) : null}
 

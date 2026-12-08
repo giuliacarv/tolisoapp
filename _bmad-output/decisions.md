@@ -111,6 +111,13 @@
 - Evidência: testes unitários de identidade, reutilização com condições distintas e edição do próprio cupom; Playwright desktop/mobile verifica conflito e preservação dos campos.
 
 
+### DEC-018 — Geração de links afiliados no editor existente
+
+- Data: 08/12/2026. O pedido de implementação autoriza esta extensão do formulário manual já existente. As demais modalidades de entrada previstas em DEC-016 continuam sujeitas ao gate específico.
+- A oferta mantém a identidade comercial, a URL original e o vínculo de afiliação. O runtime privado concentra credenciais criptografadas, configuração, diagnósticos e reservas de geração. A revisão humana existente continua obrigatória.
+- Shopee usa a Affiliate Open API oficial e libera o automático depois de um teste bem-sucedido com a configuração atual. O Mercado Livre oferece ensaio administrativo das URLs e mantém a inserção do link oficial como alternativa. A automação comercial exige confirmação do programa, evidência e ativação explícita. Os identificadores passam a valer para novas gerações. Atualizações em cadastros selecionados ou em todos os cadastros preparam rascunhos para revisão.
+- Contrato, fontes e procedimento: [Affiliate Link Engine](specs/ECO-P1-04-admin/affiliate-link-engine.md).
+
 ## Decisões pendentes do responsável
 
 Ver backlog para fonte e evidência de permissão do catálogo, cadência de revisão, conta e domínio, revisão jurídica e proteção contra senhas vazadas. O responsável editorial é o usuário e a meta inicial aproximada de 20 registros totais está registrada em DEC-013.

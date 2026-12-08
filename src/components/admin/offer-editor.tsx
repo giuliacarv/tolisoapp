@@ -7,7 +7,7 @@
  * - Integra prévia privada (SolProductCard), mídia, reaproveitamento e revisão.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -29,6 +29,8 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { getAffiliateOriginalUrl, suggestAffiliateStore } from "@/domain/admin/affiliates";
+import { AffiliateOfferFields } from "./affiliate-offer-fields";
 import { buildSlugFromTitle, evaluateOfferReadiness } from "@/domain/admin/offer-validation";
 import { calculateDeterministicDiscount, formatCentsBRL } from "@/domain/admin/pricing";
 import type {
@@ -65,6 +67,7 @@ interface OfferEditorProps {
     expectedVersion: number;
     payload: Partial<OfferDraftPayload>;
     observedEditingMs?: number;
+    saveWithoutAffiliateGeneration?: boolean;
     resolvedConflictFields?: string[];
     acceptedAiFields?: string[];
     rejectedAiFields?: string[];
@@ -155,6 +158,19 @@ export function OfferEditor({
   const editorFieldsRef = useRef<HTMLFieldSetElement>(null);
   const actionToolbarRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<OfferDraftPayload>(draft.payload);
+  const [affiliateBusy, setAffiliateBusy] = useState(false);
+  const originalUrl = getAffiliateOriginalUrl(form);
+  const suggestedStore = suggestAffiliateStore(originalUrl, stores);
+  const applyGeneratedLink = useCallback((origin: string, storeId: string, url: string) => {
+    setForm((previous) =>
+      getAffiliateOriginalUrl(previous) === origin &&
+      previous.storeId === storeId &&
+      previous.affiliateMode === "automatic"
+        ? { ...previous, affiliateUrl: url, affiliateGeneration: null }
+        : previous,
+    );
+    setDirty(true);
+  }, []);
   const [linkedProductId, setLinkedProductId] = useState<string | null>(draft.catalogProductId);
   const [resolvedConflicts, setResolvedConflicts] = useState<string[]>([]);
   const [acceptedAi, setAcceptedAi] = useState<string[]>([]);
@@ -272,6 +288,18 @@ export function OfferEditor({
   function patchForm(patch: Partial<OfferDraftPayload>) {
     setForm((prev) => {
       const next = { ...prev, ...patch };
+      if (
+        prev.storeId !== next.storeId ||
+        getAffiliateOriginalUrl(prev) !== getAffiliateOriginalUrl(next)
+      ) {
+        next.affiliateUrl = "";
+        next.affiliateGeneration = null;
+        if (prev.affiliateUrl && !prev.affiliateMode) next.affiliateMode = "manual";
+        if (prev.storeId !== next.storeId) {
+          next.affiliateMode = next.affiliateMode === "automatic" ? "manual" : next.affiliateMode;
+          if (prev.storeId) next.affiliateProgram = "";
+        }
+      }
       if (patch.name !== undefined && (!prev.slug || prev.slug === buildSlugFromTitle(prev.name))) {
         next.slug = buildSlugFromTitle(patch.name);
       }
@@ -300,8 +328,8 @@ export function OfferEditor({
     setSaveState("idle");
   }
 
-  async function handleSave(andNext = false) {
-    if (saving.current) return false;
+  async function handleSave(andNext = false, saveWithoutAffiliateGeneration = false) {
+    if (saving.current || affiliateBusy) return false;
     saving.current = true;
     try {
       setSaveState("saving");
@@ -318,6 +346,7 @@ export function OfferEditor({
 
       const result = await onSave({
         expectedVersion: draft.version,
+        saveWithoutAffiliateGeneration,
         payload: payloadToSave,
         observedEditingMs: Math.min(14_400_000, Date.now() - editingStarted.current),
         resolvedConflictFields: resolvedConflicts,
@@ -834,7 +863,7 @@ export function OfferEditor({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="offer-store" className="text-xs font-semibold text-foreground">
-                      Loja responsável *
+                      Origem do produto / Marketplace *
                     </label>
                     <ProvenanceTag source={draft.fieldProvenance.storeId?.source} />
                   </div>
@@ -1283,16 +1312,34 @@ export function OfferEditor({
                   htmlFor="offer-destination-url"
                   className="text-xs font-semibold text-foreground"
                 >
-                  URL de destino na loja (HTTPS) *
+                  URL original do produto (HTTPS) *
                 </label>
                 <input
                   id="offer-destination-url"
                   type="url"
-                  value={form.destinationUrl}
-                  onChange={(e) => patchForm({ destinationUrl: e.target.value })}
+                  value={originalUrl}
+                  onChange={(e) =>
+                    patchForm({
+                      destinationUrl: e.target.value,
+                      affiliateOriginalUrl: null,
+                      sourceUrl:
+                        !form.sourceUrl || form.sourceUrl === form.destinationUrl
+                          ? e.target.value
+                          : form.sourceUrl,
+                    })
+                  }
                   placeholder="https://www.amazon.com.br/dp/..."
                   className={inputClass("destinationUrl")}
                 />
+                {suggestedStore && suggestedStore.id !== form.storeId ? (
+                  <button
+                    type="button"
+                    className="mt-2 text-xs font-semibold text-primary underline"
+                    onClick={() => patchForm({ storeId: suggestedStore.id })}
+                  >
+                    Selecionar {suggestedStore.name}
+                  </button>
+                ) : null}
               </div>
 
               <div className="sm:col-span-2">
@@ -1309,22 +1356,15 @@ export function OfferEditor({
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="offer-affiliate-url"
-                  className="text-xs font-semibold text-foreground"
-                >
-                  Link de afiliado (opcional)
-                </label>
-                <input
-                  id="offer-affiliate-url"
-                  type="url"
-                  value={form.affiliateUrl}
-                  onChange={(e) => patchForm({ affiliateUrl: e.target.value })}
-                  placeholder="https://... (mantém tag/parâmetros)"
-                  className={inputClass("affiliateUrl")}
-                />
-              </div>
+              <AffiliateOfferFields
+                form={form}
+                createdAt={draft.publicId ? null : draft.createdAt}
+                store={storeMap.get(form.storeId)}
+                paused={saveState === "saving"}
+                onChange={patchForm}
+                onGenerate={applyGeneratedLink}
+                onBusy={setAffiliateBusy}
+              />
 
               <div>
                 <label
@@ -1580,7 +1620,7 @@ export function OfferEditor({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={saveState === "saving"}
+              disabled={saveState === "saving" || affiliateBusy}
               onClick={() => void handleSave(false)}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-secondary/70 disabled:opacity-50"
             >
@@ -1588,10 +1628,20 @@ export function OfferEditor({
               Salvar rascunho
             </button>
 
+            {form.affiliateMode === "automatic" && !form.affiliateUrl ? (
+              <button
+                type="button"
+                disabled={saveState === "saving" || affiliateBusy}
+                onClick={() => void handleSave(false, true)}
+                className="min-h-9 rounded-lg border border-border bg-card px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                Salvar rascunho sem gerar link
+              </button>
+            ) : null}
             {hasNextInQueue && onSaveAndNext ? (
               <button
                 type="button"
-                disabled={saveState === "saving"}
+                disabled={saveState === "saving" || affiliateBusy}
                 onClick={() => void handleSave(true)}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-secondary px-4 text-xs font-semibold text-foreground hover:bg-secondary/80 disabled:opacity-50"
               >
@@ -1602,7 +1652,7 @@ export function OfferEditor({
 
             <button
               type="button"
-              disabled={saveState === "saving"}
+              disabled={saveState === "saving" || affiliateBusy}
               onClick={() => void handleOpenReview()}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95 disabled:opacity-50"
             >

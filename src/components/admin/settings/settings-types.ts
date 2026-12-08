@@ -17,6 +17,7 @@ export type SettingsSectionId =
   | "editorial"
   | "lojas"
   | "fontes"
+  | "afiliados"
   | "categorias"
   | "captura"
   | "distribuicao"
@@ -80,6 +81,15 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
     group: "Automação",
     icon: Globe2,
     keywords: ["awin", "mercado livre", "feed", "api", "acesso", "direitos", "evidência"],
+  },
+  {
+    id: "afiliados",
+    label: "Integrações de afiliados",
+    shortLabel: "Afiliados",
+    description: "Configure os provedores e teste a geração de links.",
+    group: "Automação",
+    icon: Globe2,
+    keywords: ["shopee", "mercado livre", "afiliados", "api", "homologação"],
   },
   {
     id: "categorias",

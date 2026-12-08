@@ -166,6 +166,9 @@ export interface OfferDraftPayload {
   destinationUrl: string;
   affiliateUrl: string;
   affiliateProgram: string;
+  affiliateOriginalUrl?: string | null;
+  affiliateMode?: (typeof import("./affiliates").affiliateModes)[number];
+  affiliateGeneration?: import("./affiliates").AffiliateGeneration | null;
   externalId: string;
   /** Imagens e conteúdo */
   imageUrl: string;

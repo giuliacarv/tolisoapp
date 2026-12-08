@@ -24,6 +24,10 @@ O catálogo público usa stores, categories, products e coupons; catálogo vazio
 
 Auth é processada por funções de servidor, PKCE/cookies HttpOnly e callback interno permitido. Segredos não entram em VITE_* nem no Git. A configuração pública local vive em arquivo ignorado, quando disponível.
 
+## Geração de links afiliados
+
+O editor e as configurações do catálogo usam funções TanStack Start protegidas. O registro de provedores valida origens, resolve somente encurtadores reconhecidos e converte pelo protocolo de cada marketplace. A Shopee usa a Affiliate Open API oficial. O Mercado Livre tem parametrização de teste com habilitação comercial controlada por evidência e configuração. O workspace mantém os links na oferta. Uma tabela de runtime com RLS e grants de servidor concentra configuração, auditoria e reservas. Veja o [mapa do motor](specs/ECO-P1-04-admin/affiliate-link-engine.md#arquitetura-e-persistência).
+
 ## Execução e qualidade
 
 Vite constrói cliente e servidor para o adaptador Netlify. scripts/dev-server.ts executa Vite através do Bun; vite.config.ts ativa polling apenas na raiz histórica G:Meu Drive ou mediante ECONOMIZAI_FS_POLLING=1. Esta execução usa C:/Users/Usuário/Documents/ToLiso_Git; o caso de instabilidade do Drive não se reproduziu como condição deste workspace.

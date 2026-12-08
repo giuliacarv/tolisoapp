@@ -46,6 +46,7 @@ Em 03/12/2026, o usuário solicitou planejar um painel administrativo próprio (
 | REQ-ADM-06 | Operação administrativa responsiva e acessível em Solaris, com teste de autorização por API, falhas, concorrência e jornada até a leitura pública. |
 | REQ-ADM-07 | Disponibilizar no `/admin` cinco entradas de produtos afiliados — manual, CSV, URL assistida, feed e API oficial — com capacidades reais por fonte, prévia, proveniência e convergência no mesmo editor/revisão/publicação. A entrada manual deve passar o gate ponta a ponta antes de iniciar a implementação das outras quatro. Extensão planejada em 07/12/2026, não homologada. |
 | REQ-ADM-08 | Importações e sincronizações têm execução persistente, resultado por item, idempotência, retomada, controle de duplicidade/concorrência e preservação de edições humanas; atualização comercial gera proposta revisável sem publicação automática. |
+| REQ-ADM-09 | Gerar e persistir links afiliados por provedor no editor de ofertas. Exigir comprovação antes de habilitar automação, manter alternativa manual e separar parametrização de teste da publicação. |
 
 ## Jornadas
 

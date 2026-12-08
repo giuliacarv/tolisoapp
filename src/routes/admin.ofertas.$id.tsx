@@ -110,6 +110,7 @@ function AdminOfferEditorRoute() {
               id: draft.id,
               expectedVersion: input.expectedVersion,
               observedEditingMs: input.observedEditingMs,
+              saveWithoutAffiliateGeneration: input.saveWithoutAffiliateGeneration,
               payload: input.payload,
               resolvedConflictFields: input.resolvedConflictFields,
               acceptedAiFields: input.acceptedAiFields,

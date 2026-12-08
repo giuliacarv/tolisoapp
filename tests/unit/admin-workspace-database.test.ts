@@ -35,7 +35,7 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
   let db: PGlite;
   beforeAll(async () => {
     db = new PGlite();
-    await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+    await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
       CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       GRANT USAGE ON SCHEMA public TO anon,authenticated,service_role;
@@ -51,6 +51,34 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
   }, 30_000);
   afterAll(async () => {
     await db?.close();
+  });
+
+  it("isola a configuração e as reservas de afiliados do acesso REST de operadores e visitantes", async () => {
+    const migration = await readFile("db/admin-affiliates.sql", "utf8");
+    await db.exec(migration);
+    for (const role of ["anon", "authenticated"]) {
+      await db.exec(`SET ROLE ${role}`);
+      try {
+        await expect(db.query("SELECT data FROM public.admin_affiliate_runtime")).rejects.toThrow(
+          /permission denied/,
+        );
+        await expect(
+          db.query("UPDATE public.admin_affiliate_runtime SET data = '{}'"),
+        ).rejects.toThrow(/permission denied/);
+      } finally {
+        await db.exec("RESET ROLE");
+      }
+    }
+    await db.exec("SET ROLE service_role");
+    try {
+      const update =
+        "UPDATE public.admin_affiliate_runtime SET revision = revision + 1 WHERE revision = 0 RETURNING revision";
+      expect((await db.query(update)).rows).toHaveLength(1);
+      expect((await db.query(update)).rows).toHaveLength(0);
+    } finally {
+      await db.exec("RESET ROLE");
+    }
+    await db.exec(migration);
   });
 
   it("permite ao servidor ler as referências usadas no bootstrap do painel", async () => {
@@ -388,7 +416,7 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
   it("interrompe a migração se a versão normalizada antiga ainda contém operação privada", async () => {
     const isolated = new PGlite();
     try {
-      await isolated.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+      await isolated.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
         CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);
         CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
         GRANT USAGE ON SCHEMA public TO anon,authenticated,service_role;`);

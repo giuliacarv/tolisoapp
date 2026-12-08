@@ -105,6 +105,7 @@ export default defineConfig({
       ADMIN_LOCAL_SANDBOX: "true",
       ADMIN_AI_ENRICHMENT_ENABLED: "false",
       TOLISO_PLAYWRIGHT_ISOLATED: "true",
+      ...(isolatedAdminStatePath ? { TOLISO_MERCADOLIVRE_AUTO_APPROVED: "" } : {}),
       ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
       ...(isolatedAdminStatePath ? { TOLISO_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
       ...(process.env.PW_LIVE_BACKEND === "1"

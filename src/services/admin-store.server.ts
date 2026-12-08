@@ -49,6 +49,7 @@ import type {
 } from "@/domain/admin/types";
 
 export interface LocalOperationsState {
+  affiliateRuntime?: import("./affiliate-runtime.server").AffiliateRuntime;
   schemaVersion: number;
   operatingCosts?: import("@/domain/admin/types").OperatingCostSettings;
   workspaceSettings?: import("@/domain/admin/types").AdminWorkspaceSettings;
@@ -248,6 +249,12 @@ function getLocalStatePath(): string {
     return resolve(process.env.TOLISO_ADMIN_STATE_PATH.trim());
   }
   return resolve(process.cwd(), ".local-admin-data", "operations.json");
+}
+
+export function getLocalAdminRuntimePath(): string | null {
+  return !customStatePathOverride && accountConfiguration().kind !== "missing"
+    ? null
+    : getLocalStatePath();
 }
 
 export function getLocalAiSecretsKeyPath(): string | null {

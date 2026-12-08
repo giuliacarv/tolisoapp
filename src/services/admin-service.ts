@@ -9,6 +9,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { affiliateRequestSchema, affiliateSettingsSchema } from "@/domain/admin/affiliates";
+import {
+  generateAffiliateLinkOp,
+  getAffiliateSettingsOp,
+  saveAffiliateSettingsOp,
+} from "./affiliate-engine.server";
+import { mercadoAffiliateUpdateSchema } from "@/domain/admin/affiliate-updates";
+import { prepareMercadoAffiliateUpdatesOp } from "./affiliate-updates.server";
 import { ADMIN_COUPON_FIELD_LIMITS } from "@/domain/admin/coupons";
 import { offerDraftPayloadSchema } from "@/domain/admin/offer-validation";
 import { adminWorkspaceSettingsSchema } from "@/domain/admin/settings";
@@ -45,6 +53,22 @@ import {
   testAiConnectionOp,
   uploadAdminMediaOp,
 } from "./admin-operations.server";
+
+export const getAffiliateSettings = createServerFn({ method: "GET" }).handler(async () =>
+  getAffiliateSettingsOp(),
+);
+
+export const saveAffiliateSettings = createServerFn({ method: "POST" })
+  .validator(affiliateSettingsSchema)
+  .handler(async ({ data }) => saveAffiliateSettingsOp(data));
+
+export const generateAffiliateLink = createServerFn({ method: "POST" })
+  .validator(affiliateRequestSchema)
+  .handler(async ({ data }) => generateAffiliateLinkOp(data));
+
+export const prepareMercadoAffiliateUpdates = createServerFn({ method: "POST" })
+  .validator(mercadoAffiliateUpdateSchema)
+  .handler(async ({ data }) => prepareMercadoAffiliateUpdatesOp(data));
 
 export const getAdminContext = createServerFn({ method: "GET" }).handler(async () => {
   return getAdminOperatorContext();
@@ -149,6 +173,7 @@ export const saveOfferDraft = createServerFn({ method: "POST" })
       id: z.string().min(1),
       expectedVersion: z.number().int().positive(),
       payload: offerDraftPayloadSchema.partial(),
+      saveWithoutAffiliateGeneration: z.boolean().optional(),
       observedEditingMs: z.number().int().min(0).max(14_400_000).optional(),
       resolvedConflictFields: z.array(z.string()).optional(),
       acceptedAiFields: z.array(z.string()).optional(),

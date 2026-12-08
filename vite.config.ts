@@ -47,7 +47,16 @@ export default defineConfig(({ mode, command }) => {
       react(),
     ],
     resolve: {
-      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+      alias: {
+        ...(isIsolatedVisualTestServer
+          ? {
+              "@/services/shopee-api-transport.server": fileURLToPath(
+                new URL("./tests/visual/utils/shopee-api-fixture.mjs", import.meta.url),
+              ),
+            }
+          : {}),
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+      },
       dedupe: ["react", "react-dom"],
     },
     environments: {

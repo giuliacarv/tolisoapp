@@ -1,5 +1,12 @@
 # Estado atual e retomada
 
+## Affiliate Link Engine — 08/12/2026
+
+- O editor usa as lojas cadastradas, mantém links no rascunho da oferta e permite geração automática, link manual ou cadastro explícito sem monetização. A Shopee usa o protocolo oficial e exige teste de conexão. Mercado Livre possui valores iniciais editáveis e prévia de parametrização privada. O Gestor decide se novos identificadores valem só para novas ofertas, uma seleção ou todas as ofertas anteriores do Mercado Livre. Atualizações de cadastros existentes preparam rascunhos para revisão.
+- A migration aditiva passou em PostgreSQL isolado via PGlite. A checagem somente leitura do Supabase ativo mostrou o workspace e as tabelas de catálogo existentes sem a tabela de runtime de afiliados. A migration, a ativação externa e o deploy não foram executados.
+- TypeScript, build cliente/SSR Netlify, Graphify, espelho de skills e Vitest (45 arquivos, 295 testes) passaram. ESLint passou excluindo apenas `_privado/**`; o comando padrão apontou formatação em um script local desse diretório. O Graphify atualizou o código; o parser SQL opcional está ausente. As jornadas Playwright usam credenciais sintéticas e um transporte exclusivo de teste. Na primeira rodada, antes da correção de isolamento, a API da Shopee rejeitou uma solicitação de teste com credencial sintética. O transporte real passou a falhar fechado no runner.
+- Pendências: teste Shopee com credenciais autorizadas, conferência de destino e evidência comercial. Mercado Livre aguarda referência oficial, autorização para parametrização própria e evidência de atribuição. A ativação permanece bloqueada até confirmação. Consulte [Affiliate Link Engine](specs/ECO-P1-04-admin/affiliate-link-engine.md).
+
 ## Correção e smoke autenticado de `/admin` em produção — 08/12/2026
 
 - O deploy Netlify de produção `6b18253f19f3ecfbe3e7db0f` foi publicado em `https://toliso-economizai.netlify.app`. A `VITE_SITE_URL` de produção foi corrigida para esse domínio; antes apontava para um alias que respondia 404. O auto publishing Netlify permaneceu destravado a pedido da responsável.
