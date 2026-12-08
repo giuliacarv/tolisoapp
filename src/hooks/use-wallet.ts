@@ -79,8 +79,19 @@ export function useWallet() {
     [userId, entries, wallet.balance, set],
   );
 
+  const redemptions = useMemo(
+    () =>
+      entries.flatMap((entry) => {
+        if (!signedIn || !entry.startsWith("redeem:")) return [];
+        const parts = entry.split(":");
+        return [{ itemKey: parts.slice(1, -1).join(":"), cost: Number(parts.at(-1)) }];
+      }),
+    [signedIn, entries],
+  );
+
   return {
     ...wallet,
+    redemptions,
     signedIn,
     isPending: account.isPending,
     claimQuest,
