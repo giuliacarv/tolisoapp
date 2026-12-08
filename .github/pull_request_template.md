@@ -29,4 +29,5 @@ Liste comandos, resultados, falhas e verificações não realizadas.
 - [ ] Nenhum segredo ou dado de cliente
 - [ ] Commits identificados com `Agente:`; autoria anterior preservada
 - [ ] Vínculo Lovable removido; nenhum deploy ou migration implícito
-- [ ] Aprovação e merge reservados à Giulia
+- [ ] Main atual é ancestral da aprovar; melhorias/correções identificadas
+- [ ] Gates do commit exato passaram; merge atende à autorização da Giulia

@@ -8,10 +8,10 @@ substitui as exceções da skill que permitiam branches por agente ou por tarefa
 
 ## 1. Branches (linhas de trabalho)
 
-| Branch    | Papel              | Regra                                                        |
-| --------- | ------------------ | ------------------------------------------------------------ |
-| `main`    | Versão aprovada    | Sem push direto. Somente Giulia conclui a aprovação pelo PR. |
-| `aprovar` | Trabalho e revisão | Branch padrão; recebe os commits dos agentes.                |
+| Branch    | Papel              | Regra                                                                       |
+| --------- | ------------------ | --------------------------------------------------------------------------- |
+| `main`    | Versão incorporada | Sem push direto. Recebe melhorias/correções por PR sob as condições abaixo. |
+| `aprovar` | Trabalho e revisão | Branch padrão; recebe os commits dos agentes.                               |
 
 É proibido criar qualquer outra branch, inclusive `codex/*`, `feature/*`,
 `fix/*`, branches temporárias e branches de sessão na nuvem. Não publicar
@@ -39,6 +39,22 @@ A Giulia autorizou nesta tarefa salvar e publicar as atualizações no GitHub
 pela `aprovar`. Isso não autoriza merge na `main`, deploy, migration, alteração
 de dados reais nem troca de conta. A infraestrutura continua Supabase direto
 e Netlify na equipe pessoal autorizada `giuliajcarva`.
+
+**Autorização posterior de 08/12/2026:** a Giulia autorizou incorporar
+`aprovar` na `main` desde que seja sua versão evoluída, com melhorias ou
+correções. Agentes podem executar esse merge por PR quando a `main` atual
+for ancestral de `aprovar`, o lote tiver melhorias/correções identificadas,
+não houver conflitos e as verificações de qualidade do commit exato passarem.
+Ancestralidade preserva histórico, mas não prova sozinha ausência de regressão;
+os testes e limites conhecidos devem continuar registrados no PR.
+Essa autorização prevalece sobre a proibição anterior de executar o merge;
+não autoriza deploy, migration ou escrita de dados.
+
+`aprovar` nunca deve ficar atrás da `main`. Imediatamente após cada merge,
+faça fetch e fast-forward de `aprovar` para `origin/main`, depois publique
+`aprovar`. As duas podem ficar iguais até a próxima melhoria ou correção.
+Se a `main` não for ancestral, integre-a em `aprovar` por merge normal,
+resolva os conflitos e repita os gates antes de concluir o PR.
 
 Em 08/12/2026, a Giulia informou que não tem e não pretende contratar GitHub
 Pro. O repositório existente permanece público para conservar os bloqueios
@@ -78,7 +94,8 @@ Mantenha um único PR aberto de `aprovar` para `main`. Atualize README
 (Atualizações, até cinco entradas) e CHANGELOG ao preparar o pacote de revisão.
 Use `.github/pull_request_template.md` e título `🚀 Aprovação: <resumo>`.
 Relate origem, efeito, prós, contras, riscos, testes e limites conhecidos.
-Nenhum agente aprova ou conclui o merge; Giulia faz a decisão final.
+Agentes podem concluir o merge sob a autorização condicional da Giulia
+registrada na seção 2; não ignorar conflitos, falhas ou limites materiais.
 Somente merge commit é permitido; `aprovar` não é apagada após a aprovação.
 
 ## 5. Proteções

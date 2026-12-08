@@ -4,6 +4,12 @@
 
 ### 🔧 Versionamento
 
+- Autorização condicional da Giulia para agentes incorporarem melhorias ou
+  correções de `aprovar` em `main` por PR, preservando histórico e exigindo
+  gates aprovados; checagem de ancestralidade adicionada ao workflow.
+- `aprovar` deve conter a `main` atual e ser sincronizada após cada merge;
+  igualdade é permitida até a próxima evolução.
+
 - Repositório público preservado no plano gratuito por decisão da Giulia,
   mantendo os bloqueios remotos sem contratar GitHub Pro.
 - Política exclusiva de branches `main` e `aprovar`; proibidas branches de

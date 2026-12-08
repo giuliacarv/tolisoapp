@@ -229,7 +229,11 @@ Giulia em 08/12/2026, para manter as regras remotas de branches ativas sem
 contratar GitHub Pro. Nunca versione segredos ou dados privados.
 
 Somente `main` e `aprovar` são permitidas. Todo trabalho vai para `aprovar`;
-Giulia revisa o PR (pedido de revisão) antes de incorporar a mudança na `main`.
+O PR (pedido de revisão) incorpora melhorias ou correções na `main` quando
+`aprovar` contém todo o histórico atual de `main`, não há conflitos e os
+gates de qualidade passam, conforme a autorização condicional da Giulia.
+Após o merge, `aprovar` é sincronizada com `main`; podem ficar iguais até
+a próxima evolução. O histórico nunca é reescrito.
 É proibido criar branches por tarefa, agente ou sessão. As branches antigas
 serão preservadas até uma decisão explícita sobre sua remoção.
 

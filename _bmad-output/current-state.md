@@ -1,5 +1,11 @@
 # Estado atual e retomada
 
+## Incorporação condicional de aprovar em main — 08/12/2026
+
+- A Giulia autorizou executar o merge de `aprovar` em `main` desde que `aprovar` seja a versão evoluída, com melhorias ou correções. A regra posterior prevalece sobre a reserva anterior de execução manual. Exige histórico da `main` atual contido em `aprovar`, ausência de conflitos, melhorias/correções identificadas e gates do commit exato aprovados; não autoriza deploy nem banco.
+- Rechecagem do PR #5 em `46726d4`: `origin/main` é ancestral de `origin/aprovar` (0 commits exclusivos de main, 14 de aprovar), PR sem conflitos e ambas as execuções `quality` passaram. Foi adicionada uma checagem de ancestralidade ao workflow e atualizadas as instruções antes de concluir o PR; aguardar os gates do novo commit.
+- Após concluir o merge, sincronizar `aprovar` por fast-forward do merge commit em `origin/main`; as duas branches podem ficar iguais até a próxima melhoria/correção. Não criar outras branches nem reescrever histórico.
+
 ## GitHub publicado e acesso Lovable retirado — 08/12/2026
 
 - A configuração GitHub App `lovable.dev` foi salva em `Only select repositories` com 52 repositórios, sem `giuliacarv/tolisoapp`, após a Giulia pedir para encerrar a seleção atual. O GitHub exibiu confirmação de atualização; a lista de apps instalados no `tolisoapp` foi aberta e não contém mais Lovable. O acesso de escrita/administração dessa instalação ao projeto foi retirado. O repositório é público, portanto seu código continua legível publicamente; não reconectar o aplicativo nem fornecer outro token/chave ao Lovable.
