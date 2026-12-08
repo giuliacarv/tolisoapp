@@ -1,5 +1,13 @@
 # Estado atual e retomada
 
+## Magic link Supabase QA — 08/12/2026
+
+- A responsável aceita magic link no e-mail desde que o retorno ao painel funcione. A rota administrativa já contém callback PKCE; o template padrão do Supabase QA envia link. O dashboard informa que editar templates exige SMTP customizado; nenhum SMTP pago foi configurado.
+- No projeto isolado `qphnnxlrhkjpdvetwtlr`, o envio das 13:14:29 UTC foi seguido por evento Auth `login` às 13:15:32 UTC, com user-agent Chrome em iPhone. Isso mostra que o token/link foi consumido por um cliente, mas não demonstra que o callback local em `127.0.0.1:8118` abriu o painel. Uma abertura posterior encontrou o link de uso único expirado. Um teste cross-browser anterior teve `bad_code_verifier`.
+- O projeto aplicou rate limit a novas solicitações (429 às 13:15:56 e 13:19:54 UTC); não repetir antes da janela. A próxima tentativa deve ser uma única emissão pelo Edge que contém a sessão/PKCE, seguida de abertura imediata da mensagem mais recente no mesmo Edge. Não reutilizar links antigos nem abrir em telefone/outro perfil.
+- A responsável informou que criou `SUPABASE_SECRET_KEY` no Netlify. Depois da primeira leitura sem resultados, a captura enviada mostrou a variável listada no projeto `toliso-economizai`, com ícone de cadeado, todos os escopos e valor comum a todos os contextos. A integração Netlify agora também lista a variável, mas seus metadados retornam `is_secret=false`, em conflito com a UI; não li valor algum nem confirmei qual projeto Supabase originou a chave. Mudanças exigem novo deploy para chegar às funções, e nenhum deploy foi iniciado. `.env.admin-validation.local` segue sem segredo exclusivo QA, mantendo o runner remoto bloqueado; não copiar chave de produção para QA.
+- Sem mudança de código ou configuração remota, SMTP, dados do catálogo, migration, deploy, commit ou push nesta verificação. A homologação do login pelo link e a jornada de revisão/publicação permanecem pendentes.
+
 ## Incorporação condicional de aprovar em main — 08/12/2026
 
 - A Giulia autorizou executar o merge de `aprovar` em `main` desde que `aprovar` seja a versão evoluída, com melhorias ou correções. A regra posterior prevalece sobre a reserva anterior de execução manual. Exige histórico da `main` atual contido em `aprovar`, ausência de conflitos, melhorias/correções identificadas e gates do commit exato aprovados; não autoriza deploy nem banco.

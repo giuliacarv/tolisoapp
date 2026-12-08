@@ -1,5 +1,13 @@
 # Gate do cadastro manual — continuação de 08/12/2026
 
+## Magic link do Supabase QA — tentativa em 08/12/2026
+
+- A responsável aceita link no e-mail se o fluxo concluir no painel. O Supabase QA usa o template padrão de magic link; o dashboard bloqueia edição dos templates sem SMTP customizado. Nenhum serviço SMTP foi configurado ou contratado.
+- Para o projeto isolado `qphnnxlrhkjpdvetwtlr`, o Auth registrou `login` às 13:15:32 UTC com user-agent Chrome/iPhone, aproximadamente um minuto após a mensagem QA de 13:14:29 UTC. O evento indica consumo/verificação do link por um cliente, mas não prova o callback do app local em `127.0.0.1:8118`. A abertura posterior encontrou o link de uso único expirado. Em teste cross-browser anterior, a troca PKCE falhou com `bad_code_verifier`.
+- Novas tentativas às 13:15:56 e 13:19:54 UTC receberam 429 por limite de envio do projeto. Não emitir novamente antes de completar a janela; depois, fazer uma tentativa a partir do Edge com o mesmo armazenamento PKCE e abrir imediatamente o e-mail mais recente nesse mesmo navegador.
+- A responsável informou que criou `SUPABASE_SECRET_KEY` no Netlify. A captura posterior lista a variável no site `toliso-economizai` com cadeado, todos os escopos e valor comum a todos os contextos; a leitura de metadados Netlify também encontra a variável, mas retorna `is_secret=false`, discrepância ainda não resolvida. Nenhum valor foi lido e o projeto Supabase de origem não foi confirmado. Netlify exige novo deploy para aplicar a alteração, não realizado nesta verificação. `.env.admin-validation.local` segue sem segredo QA exclusivo; não usar/copiar chave de produção. Nenhuma chave foi exibida.
+- Sem edição/aplicação de código, template remoto, SMTP, migration, escrita de catálogo, deploy, commit ou push. O login por link e o gate de cadastro manual continuam **NÃO PASSOU** até a conclusão da jornada real.
+
 ## Rechecagem de isolamento Supabase — 08/12/2026
 
 - A URL em .env.local pertence ao projeto principal rgheplnxfngudbezgykg; a URL em .env.admin-validation.local pertence ao QA qphnnxlrhkjpdvetwtlr. Um servidor local aberto inicialmente na porta 8099 usou .env.local e os logs Auth do projeto principal registraram quatro POST /otp HTTP 200 (11:12:41, 11:18:41, 11:19:44 e 11:24:56 UTC). Não foi possível confirmar entrega, nenhum link foi aberto e nenhuma gravação comercial foi feita. O servidor foi encerrado.
