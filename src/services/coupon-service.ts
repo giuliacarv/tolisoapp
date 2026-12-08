@@ -21,6 +21,9 @@ export interface CouponService {
 }
 
 async function loadCoupons(): Promise<Coupon[]> {
+  if (import.meta.env.DEV && import.meta.env.VITE_DESIGN_PREVIEW === "true") {
+    return (await import("./design-preview")).previewCoupons;
+  }
   const rows = await fetchPublicRows("coupons", liveCouponRowSchema);
   if (rows === null) return [];
   if (rows.length === 0) return [];
