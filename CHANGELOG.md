@@ -2,6 +2,17 @@
 
 ## [2026-12-08]
 
+### 🔧 Correção do runtime administrativo
+
+- Dependência `@tanstack/router-core` declarada diretamente para tornar
+  explícito o runtime usado pelo empacotamento SSR no Netlify.
+- Deploy de produção `6b18253f19f3ecfbe3e7db0f` validado com login owner e
+  abertura do workspace administrativo. A jornada de publicação de ofertas
+  segue sem homologação remota.
+- Validações: build, TypeScript e lint passaram; 203/208 testes visuais
+  passaram, com uma falha transitória do painel aprovada em repetição isolada
+  e quatro diferenças de homepage/snapshot mantidas sem atualizar baselines.
+
 ### ✨ Navegação e tema — lote preservado
 
 - Navegação global, busca integrada ao catálogo, gaveta de itens salvos,
