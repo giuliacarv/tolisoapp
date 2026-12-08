@@ -4,7 +4,7 @@ import { gotoStable } from "./utils/stabilize";
 test("busca na home exibe links para consulta nas lojas", async ({ page }) => {
   await gotoStable(page, "/");
   await page.getByRole("textbox", { name: "Buscar ofertas" }).fill("fone bluetooth");
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.locator("#sol-busca").getByRole("button", { name: "Buscar", exact: true }).click();
 
   const offers = page.locator("#sol-ofertas");
   await expect(offers).toBeFocused();
@@ -19,7 +19,7 @@ test("busca sem correspondência oculta cards e texto de ausência", async ({ pa
   await page
     .getByRole("textbox", { name: "Buscar ofertas" })
     .fill("busca-sem-correspondencia-toliso");
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.locator("#sol-busca").getByRole("button", { name: "Buscar", exact: true }).click();
 
   const offers = page.locator("#sol-ofertas");
   await expect(offers).toBeFocused();
@@ -34,8 +34,9 @@ test("catálogo sem correspondências mantém busca nas lojas sem estado de aus�
 }) => {
   await gotoStable(page, "/ofertas");
   const term = "busca-sem-correspondencia-toliso";
-  await page.getByRole("searchbox", { name: /Busque por produto/ }).fill(term);
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  const catalogSearch = page.getByRole("search", { name: "Buscar no catálogo de ofertas" });
+  await catalogSearch.getByRole("searchbox", { name: /Busque por produto/ }).fill(term);
+  await catalogSearch.getByRole("button", { name: "Buscar", exact: true }).click();
 
   await expect(page.getByText("Pesquisar nas lojas", { exact: true })).toBeVisible();
   await expect(

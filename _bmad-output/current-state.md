@@ -1,5 +1,11 @@
 # Estado atual e retomada
 
+## Sincronização solicitada do checkout — 08/12/2026
+
+- As alterações locais de navegação, testes e documentação foram reunidas em um commit separado do Affiliate Link Engine. As exclusões locais de `.lovable/` acompanham a retirada do vínculo já documentada.
+- A prévia do catálogo em `catalog-preview.local` continua disponível no desenvolvimento normal. O servidor de testes isolado usa as fontes dos próprios testes.
+- O `brandbook` público preserva o índice das fontes. As cópias de imagens de terceiros e seus manifestos ficam no acervo local enquanto a autorização de redistribuição está sem comprovação.
+
 ## Affiliate Link Engine — 08/12/2026
 
 - O editor usa as lojas cadastradas, mantém links no rascunho da oferta e permite geração automática, link manual ou cadastro explícito sem monetização. A Shopee usa o protocolo oficial e exige teste de conexão. Mercado Livre possui valores iniciais editáveis e prévia de parametrização privada. O Gestor decide se novos identificadores valem só para novas ofertas, uma seleção ou todas as ofertas anteriores do Mercado Livre. Atualizações de cadastros existentes preparam rascunhos para revisão.
@@ -645,3 +651,12 @@ Em 03/12/2026, com autorização da responsável, o corpo de **Reset password** 
 - A crítica independente inicialmente encontrou o conflito visual da marca d’água em telas estreitas. Após a correção, a crítica final não reportou defeitos visuais concretos; `receipts.mjs` validou o relatório. Foram atualizadas capturas desktop, tablet, mobile, drawer e largura extrema, com crops 2x e diff para confirmar que os ajustes chegaram ao render.
 - `tests/visual/account-dashboard-fixture.spec.ts` passou 2/2 em desktop/mobile. A suíte visual global isolada passou 208/208, cobrindo 280 px e 1920 px. TypeScript, ESLint, Prettier focado, build client/SSR Netlify, Graphify e `git diff --check` passaram. Vitest global ficou em 42/43 arquivos e 274/275 testes; a falha única é fora do painel, em `tests/unit/admin-login-auth.test.ts`, por URL de callback esperada obsoleta. `tests/unit/account-dashboard.test.ts` passou 8/8.
 - Esta evidência valida a composição dos componentes reais com dados sintéticos; não comprova sessão autenticada ou persistência Supabase. Não houve alteração de copy aprovada, produto/dado comercial, migration, escrita remota, commit, push ou deploy nesta revalidação.
+
+## Navegação global Solaris — TOLISO-UI-02 — 08/12/2026
+
+- O root fornece um único `GlobalHeader` em páginas públicas/Auth e inclui a área da conta; `/admin/*` permanece no shell administrativo. `SolPageShell`, `Homepage3View` e `AuthShell` não duplicam o header, e a marca repetida do painel da conta foi removida. A sessão protegida de `/minha-conta` não foi visualizada nesta validação.
+- A busca global encaminha `q` para `/ofertas`; categorias vêm de `categoryQueries.list()`. A gaveta usa `useFavorites()` e `productQueries.byIds()`, remove itens pela mesma fonte e mantém destinos/CTAs sujeitos às regras atuais de validade. Cupons guardados permanecem locais à conta via `useAccountTools()`; nenhuma interface pública de cupom ou resgate foi criada.
+- A navegação móvel apresenta Início, Ofertas, Cupons, Favoritos e Conta, com safe area e controles de busca/menu. Rotas ausentes (Lojas, Blog, Comunidade) e funções sem fonte operacional (alertas, resgate, créditos, autocomplete/histórico) não foram adicionadas. Não houve alteração em copy, produtos, preços, lojas, validade ou URLs comerciais.
+- `bunx tsc --noEmit`, build cliente/SSR Netlify e ESLint direcionado aos arquivos alterados passaram. `bun run lint` global falhou apenas nas 18 violações Prettier de `_privado/check-home-cards.mjs`. Vitest passou 277/278; a falha única do teste admin usa URL callback fixa diferente do `VITE_SITE_URL` do processo.
+- `bun run test:visual` completo passou 193/222 antes do alinhamento dos seletores de testes que passaram a encontrar a busca global; os dois screenshots extremos diferiram pelos novos controles globais. Depois da inspeção visual, só os snapshots 280 px e 1920 px foram atualizados. Os 36 testes diretamente afetados passaram em desktop/mobile; os 2 testes de snapshot também passaram. A suíte completa não foi reexecutada.
+- O teste global de navegação passou para header único nas rotas públicas/Auth, isolamento do admin, busca, menu de categorias, favoritos, overflow nos breakpoints, compactação e Escape/foco no mobile. `graphify update .` passou. Sem escrita Supabase, migration, commit, push ou deploy.

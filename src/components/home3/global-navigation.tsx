@@ -173,7 +173,7 @@ export function GlobalHeader() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMobileMenuOpen(false);
-        mobileMenuTriggerRef.current?.focus();
+        window.requestAnimationFrame(() => mobileMenuTriggerRef.current?.focus());
       }
     }
 
@@ -192,8 +192,9 @@ export function GlobalHeader() {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         setCategoryMenuOpen(false);
-        categoryTriggerRef.current?.focus();
+        window.requestAnimationFrame(() => categoryTriggerRef.current?.focus());
       }
     }
 
@@ -204,6 +205,10 @@ export function GlobalHeader() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [categoryMenuOpen]);
+
+  function closeCategoryMenu() {
+    setCategoryMenuOpen(false);
+  }
 
   return (
     <header
@@ -235,7 +240,6 @@ export function GlobalHeader() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-0">
             <button
-              ref={mobileMenuTriggerRef}
               type="button"
               onClick={() => {
                 setMobileSearchOpen((open) => !open);
@@ -261,6 +265,7 @@ export function GlobalHeader() {
             />
 
             <button
+              ref={mobileMenuTriggerRef}
               type="button"
               disabled={!hydrated}
               onClick={() => {
@@ -320,6 +325,7 @@ export function GlobalHeader() {
             <button
               ref={categoryTriggerRef}
               type="button"
+              disabled={!hydrated}
               aria-expanded={categoryMenuOpen}
               aria-controls="global-category-menu"
               onClick={() => setCategoryMenuOpen((open) => !open)}
@@ -346,7 +352,7 @@ export function GlobalHeader() {
                 <h2 className="mb-3 px-3 font-display text-base font-bold text-foreground">
                   Categorias
                 </h2>
-                <CategoryNavigationContent onSelect={() => setCategoryMenuOpen(false)} />
+                <CategoryNavigationContent onSelect={closeCategoryMenu} />
               </div>
             ) : null}
           </div>
@@ -392,7 +398,12 @@ export function GlobalHeader() {
               />
             </button>
             {mobileCategoriesOpen ? (
-              <div id="global-mobile-categories" className="border-l border-border py-1 pl-2">
+              <div
+                id="global-mobile-categories"
+                role="region"
+                aria-label="Categorias"
+                className="border-l border-border py-1 pl-2"
+              >
                 <CategoryNavigationContent
                   onSelect={() => {
                     setMobileCategoriesOpen(false);

@@ -212,7 +212,7 @@ Atualização de 08/12: a conferência de origem revelou que .env.local aponta p
 ### TOLISO-UI-02 — Navegação pública global
 
 - Requisito: unificar header, busca, atalhos de favoritos e navegação móvel no root visual do app; disponibilizar a mesma navegação na área autenticada sem alterar Auth ou layout administrativo.
-- Status: EM IMPLEMENTAÇÃO LOCAL em 08/12/2026. Auditoria confirmou fontes existentes para favoritos (`useFavorites`), cupons salvos por conta (`useAccountTools`), busca de produtos (`useCatalog`) e catálogo de categorias. Não existe fonte operacional para notificações ou resgates.
+- Status: IMPLEMENTADA LOCAL em 08/12/2026. Auditoria confirmou fontes existentes para favoritos (`useFavorites`), cupons salvos por conta (`useAccountTools`), busca de produtos (`useCatalog`) e catálogo de categorias. Não existe fonte operacional para notificações ou resgates. Gates e limitações estão registrados em `current-state.md` e no spec.
 - Limites: buscar apenas produtos/lojas via filtros existentes de `/ofertas`; não criar autocomplete/histórico ou busca agrupada sem fonte real. O drawer reflete favoritos existentes e cupons já salvos, sem nova base. Navegação móvel usa Favoritos em vez de Resgates, que não é operacional. Ocultar destinos sem rota, e manter `/admin` isolado.
 - Aceite: header único em páginas elegíveis e `/minha-conta`; Home, ofertas, cupons, categorias e conta navegam para destinos existentes; contador/drawer refletem favoritos da fonte atual; abas de cupons leem o estado local da conta; itens expirados são identificados; busca global aplica filtros reais; sidebar local da conta permanece; mobile sem sobreposição em 360/390/768/1024/1440/1920 px.
 - Spec: `specs/TOLISO-UI-02-global-navigation/README.md`.

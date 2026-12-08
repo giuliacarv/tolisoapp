@@ -34,6 +34,23 @@ export async function fetchPublicRows<T>(
   schema: { parse(input: unknown): T },
   select = "*",
 ): Promise<T[] | null> {
+  if (
+    import.meta.env.DEV &&
+    import.meta.env.VITE_CATALOG_LOCAL_PREVIEW_ENABLED === true &&
+    typeof window !== "undefined" &&
+    window.location.hostname === "127.0.0.1"
+  ) {
+    const previews = import.meta.glob<Partial<Record<CatalogTable, unknown[]>>>(
+      "/catalog-preview.local/preview.json",
+      { import: "default" },
+    );
+    const loadPreview = previews["/catalog-preview.local/preview.json"];
+    if (loadPreview) {
+      const rows = (await loadPreview())[table];
+      if (rows) return rows.map((row) => schema.parse(row));
+    }
+  }
+
   const resolution = getPublicDatabaseConfig();
   if (resolution.kind === "missing") return null;
   if (resolution.kind === "incomplete") {

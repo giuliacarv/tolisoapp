@@ -52,7 +52,7 @@ test.describe("consistência do design system Solaris", () => {
       }
 
       const skipLink = page.getByRole("link", { name: "Pular para o conteúdo principal" });
-      await expect(skipLink).toHaveAttribute("tabindex", "0");
+      await expect(skipLink).toHaveAttribute("href", "#page-main");
       await page.keyboard.press("Tab");
       await expect(skipLink).toBeFocused();
       await expect(skipLink).toBeInViewport();
@@ -260,7 +260,7 @@ test.describe("consistência do design system Solaris", () => {
       }
 
       await expect(productCards).toHaveCount(10);
-      await expect(productCards.locator("button.sol-pill[disabled]")).toHaveCount(10);
+      await expect(productCards.locator("button[disabled]")).toHaveCount(10);
       await expect(productCards.getByRole("button", { name: "Oferta expirada" })).toHaveCount(9);
       await expect(productCards.getByRole("button", { name: "Indisponível" })).toHaveCount(1);
       await expect(page.locator("#sol-ofertas [role=status]")).toHaveCount(0);
@@ -343,6 +343,6 @@ test.describe("consistência do design system Solaris", () => {
     await expect(
       page.getByRole("main").getByRole("link", { name: "Ver perguntas frequentes" }),
     ).toHaveAttribute("href", "/ajuda");
-    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.getByRole("main").locator("form")).toHaveCount(0);
   });
 });

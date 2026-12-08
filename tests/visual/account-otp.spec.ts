@@ -64,7 +64,7 @@ for (const flow of [
       await mfaCode.fill("654321");
     }
     await submit.click();
-    await expect(page.locator("form").getByRole("alert")).toBeVisible();
+    await expect(page.locator("main form").getByRole("alert")).toBeVisible();
     await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(
       "otp-test@example.invalid",
     );

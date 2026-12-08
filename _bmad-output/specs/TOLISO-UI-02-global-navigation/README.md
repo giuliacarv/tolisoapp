@@ -20,7 +20,7 @@ Unificar a navegação do produto no root visual do TanStack Router e manter a s
 
 1. O root renderiza um único header nas páginas visuais elegíveis, antes do `Outlet`, e a barra inferior apenas no mobile. Layouts de página deixam de renderizar outro header. `/admin/*` continua inalterado.
 2. Não há faixa de campanha: nenhuma comunicação atual com estado/validade ativos foi identificada. O header fica sticky e reduz sua altura depois do scroll.
-3. A busca aceita `q` e filtros por categoria em `/ofertas`, preservando catálogo, loading, erro e filtros existentes. Não exibe autocomplete, histórico, lojas/cupom agrupados ou sugestões estáticas sem uma fonte real.
+3. A busca global envia `q` para `/ofertas`, que preserva catálogo, loading, erro e filtros existentes. O menu de categorias consulta o catálogo e envia o rótulo existente pelo mesmo filtro textual. Não exibe autocomplete, histórico, lojas/cupons agrupados ou sugestões estáticas sem uma fonte real.
 4. “Achados guardados” é uma gaveta sobre `useFavorites()`. Remoção chama a mesma ação existente; produtos sem validade/indisponíveis não recebem CTA de loja. O detalhe existente continua responsável pelo fluxo de afiliados. Não se calcula economia potencial.
 5. A aba de cupons, quando há sessão, usa `useAccountTools()` e `couponQueries.list()`. Não mostra código de cupom nem simula resgate.
 6. O header não exibe alertas, carrinho de checkout, créditos ou resgates. A quarta ação móvel é Favoritos, que aponta para `/favoritos`; destinos ausentes como Blog e Comunidade não são criados.
@@ -29,15 +29,26 @@ Unificar a navegação do produto no root visual do TanStack Router e manter a s
 
 ## Critérios de aceite
 
-- [ ] Um único header em páginas públicas, Auth e `/minha-conta`; nenhuma alteração visual em `/admin`.
-- [ ] Busca global encaminha o termo para o filtro real de `/ofertas`.
-- [ ] Contador e gaveta derivam da fonte existente de favoritos; cupons salvos usam o hook existente.
-- [ ] Sem CTA de resgate, saldo, alerta, oferta ou preço inventado.
-- [ ] Categoria, favoritos e busca têm estados acessíveis; drawer fecha com Escape e devolve o foco.
-- [ ] Barra móvel respeita safe area, acesso por teclado e conteúdo sem sobreposição nas larguras listadas.
-- [ ] TypeScript, lint, Vitest, build e suíte visual aplicável executados; Graphify atualizado.
-- [ ] Arquitetura global registrada em `_bmad-output/architecture.md` e evidências em `current-state.md`.
+- [x] Header único nas rotas públicas/Auth verificadas e ausência do header público em `/admin/login`; o root cobre `/minha-conta`, que redireciona sem sessão.
+- [x] Busca global encaminha o termo para o filtro real de `/ofertas`; categoria abre links carregados do catálogo.
+- [x] Contador e gaveta derivam da fonte existente de favoritos; cupons salvos usam o hook existente.
+- [x] Sem CTA de resgate, saldo, alerta ou disponibilidade inventados; itens expirados/indisponíveis não ganham CTA de loja.
+- [x] Categoria, favoritos e busca têm controles acessíveis; menu móvel fecha com Escape e devolve o foco.
+- [x] Barra móvel respeita safe area e não gera overflow em 360/390/768/1024/1440/1920 px; checks extremos também passaram em 280/1920 px.
+- [ ] Todos os gates globais passaram. TypeScript e build passaram; lint global e Vitest têm falhas preexistentes documentadas. A suíte visual completa teve 193/222 antes de corrigir seletores antigos; 36 testes direcionados e 2 checks de screenshot passaram após os ajustes. Graphify foi atualizado.
+- [x] Arquitetura global registrada em `_bmad-output/architecture.md` e evidências em `current-state.md`.
 
 ## Status
 
-EM IMPLEMENTAÇÃO. A auditoria foi concluída antes da primeira edição. Próximo passo: unificar o header no root, conectar busca/favoritos pelas fontes acima e validar visualmente sem autenticação real nem escrita remota.
+IMPLEMENTADA LOCAL em 08/12/2026. Header, busca, categorias, favoritos, navegação móvel e integração dos shells foram unificados sem sessão autenticada ou escrita remota. Não há rotas para Lojas, Blog e Comunidade, nem fonte operacional para alertas, resgates ou busca agrupada; esses itens foram omitidos.
+
+## Validação local — 08/12/2026
+
+- `bunx tsc --noEmit`: passou.
+- `bun run build`: passou para cliente e servidor Netlify; aviso informativo `PLUGIN_TIMINGS`.
+- ESLint direcionado aos arquivos alterados: passou. `bun run lint` global falhou somente por 18 violações Prettier no arquivo existente `_privado/check-home-cards.mjs`, fora do escopo.
+- `bunx vitest run`: 43/44 arquivos e 277/278 testes passaram. A falha em `tests/unit/admin-login-auth.test.ts` espera uma URL `economizai-i6yg.netlify.app` fixada, mas o processo configurado usa `http://127.0.0.1:8099`; não foi alterada.
+- Primeira execução de `bun run test:visual`: 193/222 passaram; as falhas eram escopo dos formulários/buscas após a adição do formulário global, uma expectativa redundante de `tabindex`, seletor de status expirado e duas baselines impactadas pelo novo header.
+- Após ajustar os seletores aos formulários de `main` e revisar os diffs: testes afetados passaram 36/36 em desktop/mobile. Os snapshots `home-xs-280.png` e `home-wide-1920.png` foram atualizados após inspeção visual. Não foi repetida a suíte completa após esses ajustes.
+- Teste do header global no lote visual: rotas públicas/Auth, busca, categorias, favoritos, overflow e compactação passaram; menu Escape móvel passou com foco restaurado. `/minha-conta` autenticado não foi exercitado porque depende de sessão controlada.
+- `graphify update .`: passou. Nenhuma dependência, copy comercial, dado de produto, migration ou registro remoto mudou.

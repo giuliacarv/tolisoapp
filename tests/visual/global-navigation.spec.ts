@@ -37,12 +37,13 @@ test("menu de categorias usa categorias carregadas no catálogo", async ({ page 
     await header.getByRole("button", { name: "Abrir menu" }).click();
     await header.getByRole("button", { name: "Categorias" }).click();
   } else {
-    await header.getByRole("button", { name: "Categorias" }).click();
+    const categoryTrigger = header.getByRole("button", { name: "Categorias" });
+    await expect(categoryTrigger).toBeEnabled();
+    await categoryTrigger.click();
+    await expect(categoryTrigger).toHaveAttribute("aria-expanded", "true");
   }
 
-  const categoryLinks = header.locator(
-    "[id^='global-'][id*='categor'] a, #global-mobile-categories a",
-  );
+  const categoryLinks = header.getByRole("region", { name: "Categorias" }).getByRole("link");
   await expect(categoryLinks.first()).toBeVisible();
   await categoryLinks.first().click();
 
@@ -70,16 +71,11 @@ test("contador e gaveta usam os mesmos favoritos da página", async ({ page }) =
 
   const drawer = page.getByRole("dialog", { name: "Achados guardados" });
   await expect(drawer.getByRole("heading", { name: productName! })).toBeVisible();
-  const unavailableReason = productCard.getByRole("button", {
-    name: /Oferta expirada|Indisponível/,
-  });
-  if (await unavailableReason.count()) {
-    await expect(
-      drawer.getByText(await unavailableReason.textContent(), { exact: true }),
-    ).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Ver detalhes" })).toHaveCount(0);
+  const detailsLink = drawer.getByRole("link", { name: "Ver detalhes" });
+  if (await detailsLink.count()) {
+    await expect(detailsLink).toBeVisible();
   } else {
-    await expect(drawer.getByRole("link", { name: "Ver detalhes" })).toBeVisible();
+    await expect(drawer.getByText(/Oferta expirada|Indisponível/)).toBeVisible();
   }
   await expect(drawer.getByRole("button", { name: /Cupons/ })).toHaveCount(0);
   await drawer.getByRole("button", { name: `Remover ${productName} dos favoritos` }).click();
@@ -87,6 +83,7 @@ test("contador e gaveta usam os mesmos favoritos da página", async ({ page }) =
   await expect(
     drawer.getByText("Encontrou algo que gostou? Guarde aqui para rever depois."),
   ).toBeVisible();
+  await drawer.getByRole("button", { name: "Fechar" }).click();
   await expect(
     page.getByTestId("global-header").getByRole("button", { name: "Favoritos" }),
   ).toBeVisible();

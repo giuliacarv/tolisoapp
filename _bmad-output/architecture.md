@@ -24,6 +24,15 @@ O catálogo público usa stores, categories, products e coupons; catálogo vazio
 
 Auth é processada por funções de servidor, PKCE/cookies HttpOnly e callback interno permitido. Segredos não entram em VITE_* nem no Git. A configuração pública local vive em arquivo ignorado, quando disponível.
 
+## Navegação global Solaris — TOLISO-UI-02
+
+- `src/routes/__root.tsx` compõe `GlobalHeader` antes do conteúdo e `MobileSiteNavigation` no mobile para páginas públicas, Auth e área da conta. Rotas `/admin/*` mantêm o shell administrativo e ficam fora da navegação pública. Skip link, preferências globais, tema e notificações continuam no root.
+- `src/components/home3/global-navigation.tsx` reaproveita a identidade Solaris, `AccountLink`, `useFavorites`, categorias de `categoryQueries.list()` e navegação para as rotas existentes. O header fica sticky e reduz a altura após rolagem; não mostra faixa sem campanha ativa.
+- A busca global envia `q` para `/ofertas`; a página inicializa e sincroniza esse termo com os filtros existentes do catálogo. Sugestões, histórico e busca agrupada não foram adicionados sem fonte operacional.
+- `SavedItemsDrawer` usa `useFavorites()` e `productQueries.byIds()`. A remoção atualiza a fonte original; disponibilidade é verificada pelas regras de produto. Somente itens elegíveis recebem acesso ao detalhe e ao fluxo de loja já existente. Cupons guardados ficam limitados ao estado local da conta via `useAccountTools()` e `couponQueries.list()`.
+- A barra inferior usa destinos operacionais existentes — Início, Ofertas, Cupons, Favoritos e Conta — e reserva safe area. Resgates, créditos, alertas, checkout e links sem rota não são apresentados como recursos ativos.
+- Os shells Solaris e Auth não montam outro header; a navegação local da conta permanece. A marca repetida no painel da conta foi removida. A validação visual da rota protegida ainda depende de uma sessão autenticada controlada.
+
 ## Geração de links afiliados
 
 O editor e as configurações do catálogo usam funções TanStack Start protegidas. O registro de provedores valida origens, resolve somente encurtadores reconhecidos e converte pelo protocolo de cada marketplace. A Shopee usa a Affiliate Open API oficial. O Mercado Livre tem parametrização de teste com habilitação comercial controlada por evidência e configuração. O workspace mantém os links na oferta. Uma tabela de runtime com RLS e grants de servidor concentra configuração, auditoria e reservas. Veja o [mapa do motor](specs/ECO-P1-04-admin/affiliate-link-engine.md#arquitetura-e-persistência).

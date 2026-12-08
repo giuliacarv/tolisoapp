@@ -111,9 +111,10 @@ for (const path of [
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(path);
-    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    const accountForm = page.locator("main form");
+    await expect(accountForm).toHaveAttribute("method", "post");
     await expect(page.getByLabel("E-mail", { exact: true })).toBeDisabled();
-    await expect(page.locator('form button[type="submit"]')).toBeDisabled();
+    await expect(accountForm.locator('button[type="submit"]')).toBeDisabled();
     await expect(page.locator("noscript")).toContainText("JavaScript", { useInnerText: true });
     await context.close();
   });
@@ -159,7 +160,7 @@ for (const scenario of [
     expect(submissions).toBe(0);
     await page.getByLabel("E-mail", { exact: true }).fill("account-feedback@example.invalid");
     await submit.click();
-    await expect(page.locator("form").getByRole("alert")).toBeVisible();
+    await expect(page.locator("main form").getByRole("alert")).toBeVisible();
     expect(submissions).toBe(1);
     await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(
       "account-feedback@example.invalid",

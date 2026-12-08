@@ -73,6 +73,9 @@ export default defineConfig(({ mode, command }) => {
     },
     define: {
       "import.meta.env.VITE_SITE_URL": JSON.stringify(env.VITE_SITE_URL || process.env.URL || ""),
+      "import.meta.env.VITE_CATALOG_LOCAL_PREVIEW_ENABLED": JSON.stringify(
+        command === "serve" && !isIsolatedVisualTestServer,
+      ),
     },
     server: {
       host: "127.0.0.1",
