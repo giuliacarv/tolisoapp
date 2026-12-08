@@ -1,5 +1,5 @@
 import { useQuery, type DataTag, type UseQueryOptions } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { toUserMessage } from "@/services";
 
@@ -18,6 +18,20 @@ export interface AsyncResource<T> {
   error: string | null;
   /** Reexecuta a consulta (usado pelo botão "Tentar novamente"). */
   refetch: () => void;
+}
+
+const noSubscription = () => () => {};
+
+/**
+ * `false` no servidor e durante a hidratação. O servidor renderiza "carregando";
+ * se o cache já tiver dados quando um trecho hidratar, as duas árvores divergem.
+ */
+function useHydrated() {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
 }
 
 /** Considera vazio: null, undefined e arrays sem itens. */
@@ -49,6 +63,7 @@ export function useResource<T>(
   },
 ): AsyncResource<T> {
   const query = useQuery(options);
+  const hydrated = useHydrated();
   const queryKey = JSON.stringify(options.queryKey);
 
   const refetch = useCallback(() => {
@@ -61,15 +76,17 @@ export function useResource<T>(
     console.error("[useResource]", queryKey, query.error);
   }, [query.error, queryKey]);
 
-  const data = (query.data ?? null) as T | null;
+  const isPending = !hydrated || query.isPending;
+  const isError = hydrated && query.isError;
+  const data = (hydrated ? (query.data ?? null) : null) as T | null;
 
   return {
     data,
-    status: query.isError ? "error" : query.isPending ? "loading" : "success",
-    isLoading: query.isPending,
+    status: isError ? "error" : isPending ? "loading" : "success",
+    isLoading: isPending,
     isFetching: query.isFetching,
-    isEmpty: query.isSuccess && isEmptyResult(query.data),
-    error: query.isError ? toUserMessage(query.error) : null,
+    isEmpty: hydrated && query.isSuccess && isEmptyResult(query.data),
+    error: isError ? toUserMessage(query.error) : null,
     refetch,
   };
 }
