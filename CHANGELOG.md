@@ -4,6 +4,9 @@
 
 ### 📝 Republicação das evidências de QA
 
+- Exemplo de ambiente QA documenta `ADMIN_SECRETS_ENCRYPTION_KEY` vazia,
+  sem chave preenchida e sem alterar o ambiente remoto.
+
 - Registros de magic links, troca PKCE, limites de envio e configuração
   Netlify atualizados pelas sessões de homologação e preservados para revisão.
 - Nenhum código, segredo, dado comercial ou configuração remota alterado

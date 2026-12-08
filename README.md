@@ -266,6 +266,7 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 08/12/2026 · Codex · Republicação das evidências de Auth QA: magic links,
 limites de envio e pendências de configuração. Lote somente documental;
+o exemplo QA também documenta uma variável de criptografia vazia, sem segredo.
 homologação administrativa permanece pendente. O lote anterior foi
 incorporado à `main` pelo [PR #5](https://github.com/giuliacarv/tolisoapp/pull/5).
 

@@ -2,6 +2,8 @@
 
 ## Republicação documental de QA — 08/12/2026
 
+- O PR #6 foi incorporado em `a6b6fe8`, com ambas as execuções quality aprovadas; `main` e `aprovar` foram sincronizadas. Durante a entrega surgiu um complemento em `.env.admin-validation.example`, adicionando somente `ADMIN_SECRETS_ENCRYPTION_KEY=` vazia e comentários. O complemento será publicado pelo mesmo fluxo, sem copiar chaves reais ou alterar ambientes remotos; resultado do lote fica no PR correspondente.
+
 - A Giulia solicitou republicar as atualizações. O novo lote contém somente cinco documentos canônicos de Auth QA/homologação, com 27 linhas adicionadas, além da atualização de README/CHANGELOG para entrega. Sem alteração do aplicativo ou de configuração remota nesta tarefa.
 - O lote anterior foi incorporado pelo PR #5 e `main`/`aprovar` foram sincronizadas em `9a9e78d`, substituindo as esperas históricas registradas abaixo. Esta nova evolução documental mantém toda a `main`; sua incorporação segue a autorização condicional da Giulia, por PR e com gates do commit exato aprovados. O resultado e os checks ficam vinculados ao PR no GitHub, sem declarar homologação do app.
 - Verificação local do novo lote não encontrou os padrões procurados de segredos nem arquivos acima de 50 MB; diff check passou. Nenhuma migration, emissão de OTP, mudança de conta, escrita de catálogo ou deploy foi executado nesta tarefa de republicação. Pendências de QA são as documentadas pelos ensaios abaixo.
