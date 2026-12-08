@@ -69,7 +69,7 @@ beforeEach(() => {
   adminFrom.mockReturnValue(operatorLookup);
   operatorLookup.select.mockReturnValue(operatorLookup);
   operatorLookup.eq.mockReturnValue(operatorLookup);
-  operatorLookup.maybeSingle.mockResolvedValue({ data: null, error: { code: "PGRST205" } });
+  operatorLookup.maybeSingle.mockResolvedValue({ data: null, error: null });
   challengeAuth.signInWithOtp.mockResolvedValue({
     data: { user: null, session: null },
     error: null,
@@ -188,16 +188,19 @@ describe("account deletion service", () => {
     expect(deleteUser).not.toHaveBeenCalled();
   });
 
-  it("fails closed when administrative access cannot be checked", async () => {
-    operatorLookup.maybeSingle.mockResolvedValue({ data: null, error: { code: "42501" } });
+  it.each(["42501", "PGRST205"])(
+    "fails closed when administrative access cannot be checked (%s)",
+    async (code) => {
+      operatorLookup.maybeSingle.mockResolvedValue({ data: null, error: { code } });
 
-    await expect(
-      deleteAccount({ data: { token: "123456", confirmation: "EXCLUIR MINHA CONTA" } }),
-    ).rejects.toThrow(/não foi possível confirmar.*acesso administrativo/i);
+      await expect(
+        deleteAccount({ data: { token: "123456", confirmation: "EXCLUIR MINHA CONTA" } }),
+      ).rejects.toThrow(/não foi possível confirmar.*acesso administrativo/i);
 
-    expect(challengeAuth.verifyOtp).not.toHaveBeenCalled();
-    expect(deleteUser).not.toHaveBeenCalled();
-  });
+      expect(challengeAuth.verifyOtp).not.toHaveBeenCalled();
+      expect(deleteUser).not.toHaveBeenCalled();
+    },
+  );
 
   it("keeps the session when linked data prevents deletion", async () => {
     deleteUser.mockResolvedValue({ data: { user: null }, error: { code: "23503" } });

@@ -17,7 +17,12 @@ import {
   evaluateOfferReadiness,
   hasRequiredReviewChecks,
 } from "@/domain/admin/offer-validation";
-import { createCouponValidationSnapshot, hasCurrentCouponValidation } from "@/domain/admin/coupons";
+import {
+  createCouponValidationSnapshot,
+  hasCurrentCouponValidation,
+  hasSameCouponCommercialIdentity,
+  normalizeCouponCode,
+} from "@/domain/admin/coupons";
 import { adminWorkspaceSettingsSchema, normalizeWorkspaceSettings } from "@/domain/admin/settings";
 import type {
   AdminActionResult,
@@ -41,6 +46,7 @@ import { parseCaptureInput, parseSinglePagePaste } from "@/domain/extraction/tex
 import { classifyAndCanonicalizeUrl } from "@/domain/extraction/url-classifier";
 import {
   clearRuntimeAiHealthForProvider,
+  estimateAiCallReservationUsd,
   getAiEnrichmentStatus,
   getRuntimeAiHealthSnapshot,
   sanitizeAiProviderHealthRecord,
@@ -58,6 +64,8 @@ import {
   validateProviderApiKeyInput,
   validateProviderBaseUrlInput,
   validateProviderModelInput,
+  validateAiProviderPricingInput,
+  type AiProviderPricingMode,
   type AiRuntimeConfigOverrides,
   type PersistedAiProviderConfig,
 } from "@/services/extraction/ai-secrets.server";
@@ -722,6 +730,12 @@ export async function createManualDraftOp(
 ): Promise<AdminActionResult<OfferDraftRecord>> {
   try {
     const operator = await requireAdminOperator("editor");
+    if (!input.catalogProductId && !input.initialPayload?.name?.trim()) {
+      return {
+        kind: "validation",
+        message: "Informe o nome, um preço válido ou vazio e um link HTTPS válido ou vazio.",
+      };
+    }
     const draft = await mutateOperationsState((state) => {
       const key = input.requestId ? `${operator.userId}:manual:${input.requestId}` : null;
       const payloadHash = hashPayload(input);
@@ -741,7 +755,7 @@ export async function createManualDraftOp(
       if (input.catalogProductId) {
         const prod = state.canonicalProducts.find((p) => p.id === input.catalogProductId);
         if (prod) {
-          payload.name = payload.name || prod.canonicalName;
+          payload.name = payload.name?.trim() ? payload.name : prod.canonicalName;
           payload.brand = payload.brand || prod.brand;
           payload.model = payload.model || prod.model;
           payload.productType = payload.productType || prod.productType;
@@ -1358,6 +1372,7 @@ export async function quickUpdateOfferPriceOp(input: {
 }
 
 export async function saveAdminCouponOp(input: {
+  readonly requestId?: string;
   readonly id?: string;
   readonly expectedVersion?: number;
   readonly expectedPublicVersion?: number;
@@ -1380,9 +1395,25 @@ export async function saveAdminCouponOp(input: {
   try {
     const requiredRole = input.status === "published" ? "owner" : "editor";
     const operator = await requireAdminOperator(requiredRole);
+    const isCreate = !input.id?.trim();
+    const requestId = input.requestId?.trim();
+    if (isCreate && (!requestId || requestId.length < 8 || requestId.length > 120)) {
+      return {
+        kind: "validation",
+        message: "Atualize o formulário antes de criar o cupom e tente novamente.",
+      };
+    }
+    const idempotencyKey = isCreate ? `${operator.userId}:coupon:create:${requestId}` : null;
+    const idempotencyPayloadHash = hashPayload({ ...input, requestId });
 
     if (!input.title.trim() || !input.storeId.trim()) {
       return { kind: "validation", message: "Informe título e loja do cupom." };
+    }
+    if (!input.isAutomaticOffer && !input.code.trim()) {
+      return {
+        kind: "validation",
+        message: "Informe o código promocional ou marque como benefício automático sem código.",
+      };
     }
     if (
       (input.discountType === "percentage" || input.discountType === "fixed") &&
@@ -1403,18 +1434,66 @@ export async function saveAdminCouponOp(input: {
       }
     }
 
-    const coupon = await mutateOperationsState((state) => {
+    const outcome = await mutateOperationsState((state) => {
+      state.idempotency ??= {};
+      if (idempotencyKey) {
+        const previous = state.idempotency[idempotencyKey];
+        if (previous) {
+          if (previous.payloadHash !== idempotencyPayloadHash) {
+            appendAuditEvent(state, operator, {
+              entityType: "coupon",
+              entityId: "creation-request",
+              action: "coupon_create_conflict",
+              reason: "requestId reutilizado com conteúdo divergente; nenhum cupom novo criado.",
+            });
+            return {
+              kind: "conflict" as const,
+              message:
+                "Esta solicitação já foi usada com outro conteúdo. Recarregue os cupons e confira se o cadastro anterior foi salvo.",
+            };
+          }
+          appendAuditEvent(state, operator, {
+            entityType: "coupon",
+            entityId: "creation-request",
+            action: "coupon_create_replayed",
+            reason: "Retentativa idempotente; resposta original devolvida.",
+          });
+          return {
+            kind: "saved" as const,
+            coupon: previous.response.coupon as unknown as AdminCouponRecord,
+          };
+        }
+      }
+
       const nowIso = new Date().toISOString();
       const existingIdx = input.id ? state.coupons.findIndex((c) => c.id === input.id) : -1;
       const live = existingIdx !== -1 ? state.coupons[existingIdx] : null;
       const pendingIndex = state.couponDrafts?.findIndex((c) => c.id === input.id) ?? -1;
       const existing = pendingIndex >= 0 ? state.couponDrafts![pendingIndex] : live;
-      if (existing && input.expectedVersion !== existing.publicVersion)
-        throw new AdminConflictError(
-          "O cupom mudou em outra sessão. Reabra o cadastro antes de salvar.",
-        );
-      if (live?.status === "published" && input.expectedPublicVersion !== live.publicVersion)
-        throw new AdminConflictError("A versão pública do cupom mudou. Recarregue para comparar.");
+      if (existing && input.expectedVersion !== existing.publicVersion) {
+        appendAuditEvent(state, operator, {
+          entityType: "coupon",
+          entityId: "draft-version",
+          action: "coupon_edit_conflict",
+          reason: "Conflito de versão do rascunho; edição existente preservada.",
+        });
+        return {
+          kind: "conflict" as const,
+          message: "O cupom mudou em outra sessão. Reabra o cadastro antes de salvar.",
+        };
+      }
+      if (live?.status === "published" && input.expectedPublicVersion !== live.publicVersion) {
+        appendAuditEvent(state, operator, {
+          entityType: "coupon",
+          entityId: "public-version",
+          action: "coupon_public_version_conflict",
+          reason: "Conflito de versão pública; publicação existente preservada.",
+        });
+        return {
+          kind: "conflict" as const,
+          message: "A versão pública do cupom mudou. Recarregue para comparar.",
+        };
+      }
       if (
         input.status === "published" &&
         (!input.markValidatedNow || !input.permissionReference?.trim())
@@ -1469,7 +1548,7 @@ export async function saveAdminCouponOp(input: {
         storeId: input.storeId,
         title: input.title.trim(),
         description: input.description.trim(),
-        code: input.isAutomaticOffer ? "" : input.code.trim().toUpperCase(),
+        code: input.isAutomaticOffer ? "" : normalizeCouponCode(input.code),
         isAutomaticOffer: input.isAutomaticOffer,
         discountType: input.discountType,
         discountValue:
@@ -1499,6 +1578,17 @@ export async function saveAdminCouponOp(input: {
       if (record.status === "published" && !hasCurrentCouponValidation(record))
         throw new Error("Confira novamente as condições desta versão antes de publicar o cupom.");
 
+      const hasDuplicateIdentity = [...state.coupons, ...(state.couponDrafts ?? [])].some(
+        (coupon) => coupon.id !== record.id && hasSameCouponCommercialIdentity(coupon, record),
+      );
+      if (hasDuplicateIdentity) {
+        return {
+          kind: "conflict" as const,
+          message:
+            "Já existe um cupom com a mesma loja, código, validade e condições. Reabra o cadastro existente para editar em vez de criar outro.",
+        };
+      }
+
       if (live?.status === "published" && record.status === "draft") {
         state.couponDrafts ??= [];
         if (pendingIndex >= 0) state.couponDrafts[pendingIndex] = record;
@@ -1516,10 +1606,18 @@ export async function saveAdminCouponOp(input: {
         reason: `Status: ${record.status}${input.markValidatedNow ? " · conferido manualmente" : ""}`,
         publicVersion: record.publicVersion,
       });
-      return record;
+      if (idempotencyKey) {
+        state.idempotency[idempotencyKey] = {
+          payloadHash: idempotencyPayloadHash,
+          response: { coupon: record },
+          createdAt: nowIso,
+        };
+      }
+      return { kind: "saved" as const, coupon: record };
     });
 
-    return { kind: "ok", data: coupon };
+    if (outcome.kind === "conflict") throw new AdminConflictError(outcome.message);
+    return { kind: "ok", data: outcome.coupon };
   } catch (error) {
     return handleAdminError(error);
   }
@@ -1651,11 +1749,20 @@ export async function testAiConnectionOp(
       };
     }
     const targetTier = targetEntry?.tier ?? status.tier;
-    if (
-      !(await reserveAiCall(
-        targetTier === "local" ? 0 : Number(process.env.ADMIN_AI_CALL_RESERVE_USD || "0.02"),
-      ))
-    )
+    const maximumCostUsd = estimateAiCallReservationUsd(
+      targetTier,
+      targetEntry.defaultModel,
+      128,
+      32,
+      targetEntry,
+    );
+    if (maximumCostUsd === null) {
+      return {
+        kind: "validation",
+        message: "Configure as tarifas do modelo na página de integrações antes de testar.",
+      };
+    }
+    if (!(await reserveAiCall(maximumCostUsd)))
       return {
         kind: "validation",
         message: "IA desativada ou orçamento insuficiente para o teste de conexão.",
@@ -1687,6 +1794,9 @@ export async function saveAiProviderConfigOp(input: {
   readonly apiKey?: string;
   readonly baseUrl?: string;
   readonly model?: string;
+  readonly pricingMode?: AiProviderPricingMode;
+  readonly inputPricePerMillionUsd?: string;
+  readonly outputPricePerMillionUsd?: string;
   readonly setAsActive?: boolean;
 }): Promise<
   AdminActionResult<{
@@ -1730,8 +1840,37 @@ export async function saveAiProviderConfigOp(input: {
     const currentOverrides = await loadAiRuntimeOverrides(currentSnapshot);
     const currentStatus = getAiEnrichmentStatus(currentOverrides);
     const existingCatalogEntry = currentStatus.catalog.find((p) => p.id === input.providerId);
+    const effectiveModel = modelCheck.value || existingCatalogEntry?.defaultModel || "";
+    const pricingMode =
+      input.pricingMode ??
+      existingPanel?.pricingMode ??
+      (existingCatalogEntry?.tier === "paid" ? "paid" : "free");
+    const canReuseExistingPrices = existingPanel?.model === effectiveModel;
+    const pricingCheck = validateAiProviderPricingInput({
+      providerId: input.providerId,
+      model: effectiveModel,
+      pricingMode,
+      inputPricePerMillionUsd:
+        input.inputPricePerMillionUsd ??
+        (canReuseExistingPrices && existingPanel?.inputPricePerMillionUsd !== undefined
+          ? String(existingPanel.inputPricePerMillionUsd)
+          : ""),
+      outputPricePerMillionUsd:
+        input.outputPricePerMillionUsd ??
+        (canReuseExistingPrices && existingPanel?.outputPricePerMillionUsd !== undefined
+          ? String(existingPanel.outputPricePerMillionUsd)
+          : ""),
+    });
+    if (!pricingCheck.ok) {
+      return { kind: "validation", message: pricingCheck.message };
+    }
 
-    if (!isUrlProvider && !validatedApiKey && !existingPanel?.encryptedApiKey) {
+    if (
+      !isUrlProvider &&
+      !validatedApiKey &&
+      !existingPanel?.encryptedApiKey &&
+      !existingCatalogEntry?.configured
+    ) {
       return {
         kind: "validation",
         message: "Informe uma chave de API válida para salvar este provedor.",
@@ -1764,7 +1903,10 @@ export async function saveAiProviderConfigOp(input: {
     const nextEntry: PersistedAiProviderConfig = {
       encryptedApiKey,
       encryptedBaseUrl,
-      model: modelCheck.value || null,
+      model: effectiveModel || null,
+      pricingMode: pricingCheck.pricingMode,
+      inputPricePerMillionUsd: pricingCheck.inputPricePerMillionUsd,
+      outputPricePerMillionUsd: pricingCheck.outputPricePerMillionUsd,
       updatedAt: nowIso,
     };
 
@@ -1790,6 +1932,7 @@ export async function saveAiProviderConfigOp(input: {
         validatedApiKey ? "chave atualizada" : null,
         validatedBaseUrl ? "endpoint atualizado" : null,
         modelCheck.value ? `modelo=${modelCheck.value}` : "modelo padrão",
+        `custo=${pricingCheck.pricingMode ?? "local"}`,
         input.setAsActive ? "selecionado como provedor ativo" : null,
       ].filter(Boolean);
       appendAuditEvent(state, operator, {
@@ -1903,6 +2046,20 @@ export async function saveAiGlobalSettingsOp(input: {
       };
     }
 
+    const activePricing = previewStatus.catalog.find(
+      (provider) => provider.id === previewStatus.provider,
+    );
+    if (
+      input.enabled === true &&
+      previewStatus.tier === "paid" &&
+      !activePricing?.pricingConfigured
+    ) {
+      return {
+        kind: "validation",
+        message: "Informe as tarifas oficiais do modelo pago antes de ativar o enriquecimento.",
+      };
+    }
+
     const updatedState = await mutateOperationsState((state) => {
       state.aiConfig = {
         ...(state.aiConfig ?? {}),
@@ -1991,6 +2148,34 @@ export async function saveWorkspaceSettingsOp(
 
     const validated = parsed.data;
     const outcome = await mutateOperationsState((state) => {
+      const currentSourceRegistry = normalizeWorkspaceSettings(
+        state.workspaceSettings,
+      ).sourceRegistry;
+      const knownConnections = new Map(
+        currentSourceRegistry.sources.flatMap((source) =>
+          source.capabilities.map((entry) => [
+            source.sourceId + "|" + entry.capability,
+            entry.connection,
+          ]),
+        ),
+      );
+      const connectionChangedByClient = validated.sourceRegistry.sources.some((source) =>
+        source.capabilities.some((entry) => {
+          const key = source.sourceId + "|" + entry.capability;
+          const previousConnection = knownConnections.get(key);
+          return previousConnection === undefined
+            ? entry.connection !== "not_tested"
+            : entry.connection !== previousConnection;
+        }),
+      );
+      if (connectionChangedByClient) {
+        return {
+          kind: "validation" as const,
+          message:
+            "O resultado de conexão só pode ser alterado por um teste executado no servidor.",
+        };
+      }
+
       if (
         validated.editorial.defaultStoreId &&
         !state.stores.some((store) => store.id === validated.editorial.defaultStoreId)

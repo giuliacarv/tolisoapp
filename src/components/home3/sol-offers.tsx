@@ -108,19 +108,6 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
               <SolProductSkeleton key={`sol-skeleton-${index}`} />
             ))}
           </div>
-        ) : items.length === 0 && hasFilters ? (
-          <div className="sol-card mt-8 p-10 text-center">
-            <p className="text-lg font-extrabold text-foreground">
-              Não encontramos ofertas para essa busca.
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Tente outro termo ou limpe os filtros. Você também pode pesquisar diretamente nas
-              lojas.
-            </p>
-            <button type="button" onClick={onClearFilters} className="sol-pill mt-5 text-sm">
-              Limpar busca e filtros
-            </button>
-          </div>
         ) : items.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((product) => (

@@ -251,6 +251,56 @@ describe("Ciclo operacional completo (captura -> rascunho -> revisão -> publica
     rmSync(tempDir, { recursive: true, force: true });
   });
 
+  it("reutiliza o mesmo rascunho em replay concorrente e rejeita conteúdo diferente na mesma chave", async () => {
+    const request = {
+      requestId: "manual-replay-001",
+      initialPayload: { name: "Rascunho manual de teste" },
+    };
+
+    const [created, replayed] = await Promise.all([
+      createManualDraftOp(request),
+      createManualDraftOp(request),
+    ]);
+
+    expect(created.kind).toBe("ok");
+    expect(replayed.kind).toBe("ok");
+    if (created.kind !== "ok" || replayed.kind !== "ok") return;
+    expect(replayed.data.id).toBe(created.data.id);
+
+    const conflictingReplay = await createManualDraftOp({
+      ...request,
+      initialPayload: { name: "Conteúdo diferente" },
+    });
+    expect(conflictingReplay.kind).toBe("conflict");
+
+    const state = await readOperationsState();
+    expect(state.drafts).toHaveLength(1);
+    expect(state.drafts[0].id).toBe(created.data.id);
+    expect(state.drafts[0].payload.name).toBe("Rascunho manual de teste");
+  });
+
+  it("cria IDs distintos para dois cadastros manuais consecutivos", async () => {
+    const first = await createManualDraftOp({
+      requestId: "manual-consecutive-001",
+      initialPayload: { name: "Primeiro rascunho" },
+    });
+    const second = await createManualDraftOp({
+      requestId: "manual-consecutive-002",
+      initialPayload: { name: "Segundo rascunho" },
+    });
+
+    expect(first.kind).toBe("ok");
+    expect(second.kind).toBe("ok");
+    if (first.kind !== "ok" || second.kind !== "ok") return;
+    expect(second.data.id).not.toBe(first.data.id);
+
+    const state = await readOperationsState();
+    expect(state.drafts).toHaveLength(2);
+    expect(state.drafts.map((draft) => draft.id).sort()).toEqual(
+      [first.data.id, second.data.id].sort(),
+    );
+  });
+
   it("executa a jornada completa preservando concorrência, idempotência, revisão vinculada à versão e auditoria", async () => {
     // 1. Captura em lote (1 URL com HTML mockado + 1 texto promocional)
     const mockHtml = `<html><head><script type="application/ld+json">${JSON.stringify({
@@ -393,6 +443,7 @@ describe("Ciclo operacional completo (captura -> rascunho -> revisão -> publica
     expect(paused.kind).toBe("ok");
 
     const coupon = await saveAdminCouponOp({
+      requestId: "00000000-0000-4000-8000-000000000003",
       storeId: "str_amazon",
       title: "R$ 20 OFF em periféricos",
       description: "Válido para itens selecionados.",

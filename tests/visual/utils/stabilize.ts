@@ -22,6 +22,10 @@ const DETERMINISTIC_CSS = `
   }
 `;
 
+const PAGE_LOAD_WAIT_TIMEOUT_MS = 2_000;
+const NETWORK_IDLE_WAIT_TIMEOUT_MS = 2_000;
+const FONT_READY_TIMEOUT_MS = 5_000;
+
 /** Elementos voláteis que não devem influenciar a comparação de pixels. */
 export function volatileRegions(page: Page): Locator[] {
   return [
@@ -43,8 +47,8 @@ export function volatileRegions(page: Page): Locator[] {
 async function gotoResilient(page: Page, path: string): Promise<void> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await page.waitForLoadState("load").catch(() => {});
+      await page.goto(path, { waitUntil: "domcontentloaded", timeout: 15_000 });
+      await page.waitForLoadState("load", { timeout: PAGE_LOAD_WAIT_TIMEOUT_MS }).catch(() => {});
       // Sonda barata: se o contexto sobreviver a isto, os scripts pesados
       // abaixo também sobrevivem.
       await page.waitForTimeout(250);
@@ -54,6 +58,15 @@ async function gotoResilient(page: Page, path: string): Promise<void> {
       if (attempt === 1) throw error;
     }
   }
+}
+
+/**
+ * Navega para interações sem aguardar fontes ou atividade de rede irrelevantes.
+ * As asserções do teste aguardam o conteúdo/controle específico da rota.
+ */
+export async function gotoInteractive(page: Page, path: string): Promise<void> {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoResilient(page, path);
 }
 
 export async function gotoStable(page: Page, path: string): Promise<void> {
@@ -76,9 +89,11 @@ export async function gotoStable(page: Page, path: string): Promise<void> {
   });
 
   await gotoResilient(page, path);
-  await page.waitForLoadState("networkidle").catch(() => {
-    // HMR pode impedir networkidle; nesse caso a estabilização continua.
-  });
+  await page
+    .waitForLoadState("networkidle", { timeout: NETWORK_IDLE_WAIT_TIMEOUT_MS })
+    .catch(() => {
+      // HMR pode impedir networkidle; nesse caso a estabilização continua.
+    });
   // Espera o `load`: em cold start o Vite pode disparar um reload de
   // otimização de dependências, destruindo o contexto durante os scripts
   // de estabilização abaixo.
@@ -130,6 +145,16 @@ export async function gotoStable(page: Page, path: string): Promise<void> {
       ),
     );
   });
+
+  // Fontes externas podem terminar depois do evento `load`; aguarde a troca de
+  // fallback sem deixar uma rede lenta consumir o timeout inteiro do teste.
+  await page.evaluate(async (timeoutMs) => {
+    if (document.fonts.status === "loaded") return;
+    await Promise.race([
+      document.fonts.ready,
+      new Promise<void>((resolve) => window.setTimeout(resolve, timeoutMs)),
+    ]);
+  }, FONT_READY_TIMEOUT_MS);
 
   // Congela qualquer animação ainda ativa via Web Animations API. O CSS acima
   // cobre a maioria dos casos, mas marquees recriados após hidratação podem

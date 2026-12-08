@@ -1,5 +1,7 @@
 # Auditoria e matriz de estados | 03/12/2026
 
+> Registro histórico. A decisão editorial de 04/12/2026, consolidada em `02_COPYWRITING_MASTER.md` e `04_QA_E_CRITERIOS_DE_ACEITE.md`, substitui os estados DEMO/LIVE_EMPTY e avisos de ausência para a vitrine pública de produtos. As variantes abaixo documentam a auditoria anterior e não são instruções vigentes para a interface.
+
 ## Evidência e limites
 
 Fonte: branch `main` consultada via GitHub (rotas/componentes listados no mapa); documentação fornecida: Harness 01, Visão estratégica 02, Legado 03 (histórico, não regras vigentes), Arquitetura 05, Admin 06, MVP V1 e Upgrades. A revisão anterior da conversa é base editorial aprovada. Deploy Netlify não confirmado; não presumir que seu bundle corresponde à main. Nenhum teste de operação real foi executado nesta entrega.

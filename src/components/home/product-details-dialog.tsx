@@ -23,6 +23,7 @@ export interface ProductDetailsModalProps {
   product: Product | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  returnFocusTo: HTMLElement | null;
 }
 
 /**
@@ -31,7 +32,12 @@ export interface ProductDetailsModalProps {
  * Acessibilidade (Escape, foco preso, bloqueio de rolagem de fundo) vem do
  * Radix Dialog; no mobile o conteúdo vira bottom-sheet com scroll interno.
  */
-export function ProductDetailsModal({ product, open, onOpenChange }: ProductDetailsModalProps) {
+export function ProductDetailsModal({
+  product,
+  open,
+  onOpenChange,
+  returnFocusTo,
+}: ProductDetailsModalProps) {
   if (!product) return null;
 
   const unavailable = getProductUnavailableReason(product);
@@ -40,7 +46,14 @@ export function ProductDetailsModal({ product, open, onOpenChange }: ProductDeta
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={SOL_DIALOG_CONTENT_WIDE}>
+      <DialogContent
+        className={SOL_DIALOG_CONTENT_WIDE}
+        onCloseAutoFocus={(event) => {
+          if (!returnFocusTo?.isConnected) return;
+          event.preventDefault();
+          returnFocusTo.focus({ preventScroll: true });
+        }}
+      >
         {/* Imagem com aspect-ratio fixo: sem salto de layout ao abrir. */}
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-secondary">
           <img

@@ -25,7 +25,8 @@ export function Homepage3View() {
     <div className="theme-solaris min-h-dvh bg-background text-foreground">
       <a
         href="#sol-conteudo"
-        className="sr-only rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100]"
+        tabIndex={0}
+        className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
       >
         Pular para o conteúdo principal
       </a>

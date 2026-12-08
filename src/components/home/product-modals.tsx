@@ -19,7 +19,7 @@ export interface ProductModalsProps {
  * Modal compartilhado de detalhes do produto, com saída direta para a loja.
  */
 export function ProductModals({ modals }: ProductModalsProps) {
-  const { selected, detailsOpen, setDetailsOpen } = modals;
+  const { selected, detailsOpen, detailsTrigger, setDetailsOpen } = modals;
 
   // Mantém o diálogo montado após a primeira abertura para preservar o fade do Radix.
   const everOpened = useRef(false);
@@ -28,7 +28,12 @@ export function ProductModals({ modals }: ProductModalsProps) {
   return (
     <Suspense fallback={null}>
       {everOpened.current ? (
-        <ProductDetailsModal product={selected} open={detailsOpen} onOpenChange={setDetailsOpen} />
+        <ProductDetailsModal
+          product={selected}
+          open={detailsOpen}
+          onOpenChange={setDetailsOpen}
+          returnFocusTo={detailsTrigger}
+        />
       ) : null}
     </Suspense>
   );

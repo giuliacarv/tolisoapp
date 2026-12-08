@@ -16,12 +16,15 @@ Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos 
 - Substitua header e estados, preserve URL de filtros, ordenação, contagem e paginação se existentes.
 - Ajuste cards compartilhados em coordenação com a superfície global; mantenha modais e links externos reais.
 - Não exiba ordenação por desconto fictício como oportunidade comercial, nem promessa de preço mais baixo universal.
+- Siga a decisão editorial de 04/12/2026: use somente o fallback visual de produtos já existentes quando aplicável, sem DEMO/LIVE_EMPTY, pré-lançamento ou aviso de ausência. Não crie/altere registros nem trate fallback como prova de preço, disponibilidade, parceria ou condição real.
+- Quando busca/filtros não tiverem correspondência, oculte grade, mensagem e contagem; preserve busca, filtros e limpeza. Mantenha erro com retry e loading acessível.
 
-Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings exatas, interpolação validada e regras já existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não force a versão LIVE_READY em demo. Se a dependência não estiver disponível ou a rota nova não tiver aprovação de escopo, não implemente o recurso; registre bloqueio e prepare somente documentação. Não substituir políticas legais nem habilitar flags. Preserve design system e identidade visual vigente.
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não crie uma nova jornada ou capacidade para viabilizar copy; registre bloqueios. Não substitua políticas legais nem habilite flags. Preserve design system e identidade visual vigente.
 
 ## Critérios de aceite
 
-- [ ] Busca, filtros e ordenação mantêm resultado correto; estados vazios, erro e loading distintos.
-- [ ] CTA abre destino correto; preço e economia condicionados; demo não parece oferta ativa.
+- [ ] Busca, filtros e ordenação mantêm resultado correto; erro e loading continuam distintos e acessíveis.
+- [ ] Sem resultados: ocultar grade, mensagem e contagem; manter busca, filtros e ação de limpar.
+- [ ] Fallback público usa somente produtos existentes, sem rótulos/avisos de demonstração ou alegações comerciais não comprovadas.
 
 Execute validações proporcionais conforme scripts vigentes: typecheck, lint, testes, build e visual quando possível; reporte PASS/FAIL/NOT RUN e evidência de estados. Entregue arquivos alterados, diff editorial, gates confirmados, limitações, desvios e rollback. Não altere snapshots para esconder regressões. Não reescreva outras páginas fora desta tarefa.

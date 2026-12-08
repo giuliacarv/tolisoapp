@@ -7,7 +7,7 @@ Use este documento como gate. Cada item precisa de evidência registrada; pendê
 - [ ] Escopo REQ-* e critérios do PRD confirmados pelo responsável.
 - [ ] Fonte, autorização, preço, validade, disponibilidade, loja e destino conferidos para cada item.
 - [x] Cupons são opcionais no lançamento (DEC-012).
-- [ ] Estados vazios e funcionalidades demonstrativas estão claros.
+- [ ] Fallback visual usa somente os produtos simbólicos já existentes e aparece sem rótulo/aviso de demonstração ou ausência; erros e loading continuam distintos; cupons, créditos e demais capacidades refletem o estado operacional. Fallback não é evidência comercial.
 - [ ] Nenhuma afirmação de crédito, pagamento, resgate, IA, comparação ou parceria sem operação comprovada.
 
 ## Contas e privacidade
@@ -20,7 +20,8 @@ Use este documento como gate. Cada item precisa de evidência registrada; pendê
 
 ## Hospedagem
 
-- [ ] Projeto Netlify ligado à conta autorizada app1@grupometha.com.br.
+- [x] Equipe Netlify `giuliajcarva` autorizada; o site `toliso-economizai` tem deploy de produção `ready` (07/12/2026).
+- [ ] Confirmar domínio/site canônico e vínculo do deploy ao commit/branch exato desta release.
 - [ ] Domínio, HTTPS, URL pública, variáveis de ambiente e callbacks Supabase revisados sem imprimir valores.
 - [ ] Build SSR e headers de sessão/cache verificados na origem final.
 - [ ] Smoke tests de rotas, catálogo, Auth e contas aprovados.

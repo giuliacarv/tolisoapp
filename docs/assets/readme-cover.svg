@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">Tô Liso</title>
+  <desc id="desc">Capa em tons creme, grafite e dourado, com a assinatura: Todo mundo fica liso. Só não precisa pagar caro.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#24231f" opacity="0.08"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="330" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="330" fill="#fbf7ee"/>
+    <rect x="800" width="400" height="330" fill="url(#dots)"/>
+    <path d="M864 0h336v330H752Z" fill="#f4b942" opacity="0.12"/>
+    <circle cx="1054" cy="165" r="192" fill="none" stroke="#e8d9ba"/>
+    <circle cx="1054" cy="165" r="144" fill="none" stroke="#e8d9ba"/>
+    <circle cx="1054" cy="165" r="94" fill="#f4b942"/>
+    <g transform="translate(1008 120) rotate(-12 46 45)">
+      <rect x="2" y="12" width="88" height="72" rx="14" fill="#24231f"/>
+      <path d="M25 20V11a19 19 0 0 1 38 0v9" fill="none" stroke="#24231f" stroke-width="7" stroke-linecap="round"/>
+      <path d="m29 49 12 12 24-26" fill="none" stroke="#f4b942" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="52" y="42" width="36" height="4" rx="2" fill="#d99b22"/>
+    <text x="102" y="48" fill="#655b48" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="3">CLUBE TÔ LISO</text>
+    <text x="48" y="155" fill="#24231f" font-family="Arial, Helvetica, sans-serif" font-size="94" font-weight="900" letter-spacing="-5">TÔ LISO<tspan fill="#d99b22">.</tspan></text>
+    <text x="53" y="216" fill="#24231f" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">Todo mundo fica liso.</text>
+    <text x="53" y="254" fill="#655b48" font-family="Arial, Helvetica, sans-serif" font-size="26">Só não precisa pagar caro.</text>
+    <path d="M53 289h650" stroke="#e5dac7"/>
+    <circle cx="725" cy="289" r="4" fill="#d99b22"/>
+  </g>
+</svg>

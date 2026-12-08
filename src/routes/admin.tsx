@@ -38,7 +38,7 @@ export const Route = createFileRoute("/admin")({
 function AdminLayoutRoute() {
   const { adminOperator: initialOperator } = Route.useRouteContext();
   const { theme } = useAdminTheme();
-  const { ctx, workspace } = useAdminWorkspace();
+  const { ctx, workspace } = useAdminWorkspace(initialOperator);
   const invalidate = useAdminInvalidator();
   const switchPersona = useSwitchLocalPersona();
   const signOut = useAdminSignOut();

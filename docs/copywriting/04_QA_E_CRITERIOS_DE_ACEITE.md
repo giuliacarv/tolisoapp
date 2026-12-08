@@ -14,6 +14,7 @@
 | Fallback simbólico de produtos | Na ausência de backend ou após consulta bem-sucedida sem produtos, somente o conjunto de produtos simbólicos já existente pode preencher a vitrine pública; sem rótulo DEMO/LIVE_EMPTY, aviso de pré-lançamento ou ausência. Não criar/alterar registro, preço, desconto, data, loja ou URL. Esses itens não comprovam preço, disponibilidade, parceria ou condição comercial real |
 | Catálogo vazio após filtros | Estrutura e busca preservadas; grade, mensagem e contagem sem resultados ocultas; sem DEMO, LIVE_EMPTY ou aviso de ausência |
 | Catálogo real | Dados do backend com referência válida, loja, data e condições; CTA correto. Não misturar o fallback simbólico com registros reais quando a fonte está ativa e fornece itens |
+| Lista de cupons sem itens elegíveis | Não renderizar cupons simbólicos, grade vazia, mensagem de ausência ou contagem; manter busca/filtros e atalhos reais às lojas. Loading e erro permanecem distintos |
 | LOADING | Skeleton e status acessível; sem estado vazio prematuro |
 | ERROR | Retry e erro; não substitui silenciosamente por dados simbólicos |
 | Cupom sem código | Não aparece botão copiar/resgatar; condições e link se disponíveis |

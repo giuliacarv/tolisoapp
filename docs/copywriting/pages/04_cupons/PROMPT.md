@@ -15,12 +15,14 @@ Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos 
 
 - Preserve filtros, busca, ordenação e regras de status de cupom; aplique gate independente de catálogo e código liberado.
 - Revisar cartões e links externos, não liberar código mascarado nem alterar regras de resgate.
+- Não exiba cupons simbólicos nem estados públicos DEMO/LIVE_EMPTY, pré-lançamento ou ausência. Sem itens elegíveis, oculte grade, mensagem e contagem e mantenha os atalhos externos reais das lojas; erro e loading continuam distintos.
 
-Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings exatas, interpolação validada e regras já existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não force a versão LIVE_READY em demo. Se a dependência não estiver disponível ou a rota nova não tiver aprovação de escopo, não implemente o recurso; registre bloqueio e prepare somente documentação. Não substituir políticas legais nem habilitar flags. Preserve design system e identidade visual vigente.
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não crie capacidade para viabilizar copy, alterar regras de resgate ou substituir políticas legais; registre bloqueios e preserve o design system.
 
 ## Critérios de aceite
 
-- [ ] Cupons sem código não têm CTA de copiar ou resgatar; expirados claramente marcados; demo inequívoca.
-- [ ] Busca, filtros, links e estados continuam funcionando.
+- [ ] Cupons sem código não têm CTA de copiar ou resgatar; expirados claramente marcados; dados simbólicos não aparecem.
+- [ ] Busca, filtros e atalhos externos funcionam; sem itens elegíveis, grade/mensagem/contagem ficam ocultas.
+- [ ] Erro e loading continuam distintos e acessíveis.
 
 Execute validações proporcionais conforme scripts vigentes: typecheck, lint, testes, build e visual quando possível; reporte PASS/FAIL/NOT RUN e evidência de estados. Entregue arquivos alterados, diff editorial, gates confirmados, limitações, desvios e rollback. Não altere snapshots para esconder regressões. Não reescreva outras páginas fora desta tarefa.

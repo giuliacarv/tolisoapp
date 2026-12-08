@@ -3,6 +3,7 @@ import {
   BarChart3,
   Cpu,
   FileSliders,
+  Globe2,
   Inbox,
   Send,
   ShieldCheck,
@@ -15,6 +16,7 @@ export type SettingsSectionId =
   | "geral"
   | "editorial"
   | "lojas"
+  | "fontes"
   | "categorias"
   | "captura"
   | "distribuicao"
@@ -69,6 +71,15 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
     group: "Catálogo",
     icon: Store,
     keywords: ["loja", "domínio", "afiliado", "frete", "autorização", "extração", "parceiro"],
+  },
+  {
+    id: "fontes",
+    label: "Acesso a fontes",
+    shortLabel: "Fontes",
+    description: "Registre capacidades e evidências antes de integrar uma fonte.",
+    group: "Automação",
+    icon: Globe2,
+    keywords: ["awin", "mercado livre", "feed", "api", "acesso", "direitos", "evidência"],
   },
   {
     id: "categorias",

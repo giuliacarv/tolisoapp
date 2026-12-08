@@ -11,9 +11,7 @@ export type ActiveAccountSectionId =
   | "perfil"
   | "privacidade";
 
-export type PlannedAccountSectionId = "clube" | "indicacoes";
-
-export type AccountSectionId = ActiveAccountSectionId | PlannedAccountSectionId;
+export type AccountSectionId = ActiveAccountSectionId;
 
 export type SavedSortOrder = "recent" | "lowest_price" | "highest_discount";
 
@@ -30,7 +28,7 @@ export const ACCOUNT_SECTIONS: readonly AccountSectionDefinition[] = [
     id: "visao-geral",
     label: "Visão geral",
     shortLabel: "Início",
-    description: "Resumo do seu espaço, atalhos rápidos e próximos recursos do Clube.",
+    description: "Seu perfil, seus achados guardados e os produtos que você viu recentemente.",
     status: "active",
   },
   {
@@ -82,28 +80,10 @@ export const ACCOUNT_SECTIONS: readonly AccountSectionDefinition[] = [
     description: "Suas preferências de cookies neste dispositivo e documentos legais.",
     status: "active",
   },
-  {
-    id: "clube",
-    label: "Carteira e check-in",
-    shortLabel: "Carteira",
-    description: "Acompanhe créditos, check-in e benefícios quando o Clube estiver ativo.",
-    status: "planned",
-  },
-  {
-    id: "indicacoes",
-    label: "Indicações",
-    shortLabel: "Indicações",
-    description: "Compartilhe o Tô Liso agora e acompanhe o futuro programa de convites.",
-    status: "planned",
-  },
 ] as const;
 
 export const ACTIVE_ACCOUNT_SECTIONS = ACCOUNT_SECTIONS.filter(
   (section) => section.status === "active",
-);
-
-export const PLANNED_ACCOUNT_SECTIONS = ACCOUNT_SECTIONS.filter(
-  (section) => section.status === "planned",
 );
 
 const VALID_SECTION_IDS = new Set<string>(ACCOUNT_SECTIONS.map((section) => section.id));

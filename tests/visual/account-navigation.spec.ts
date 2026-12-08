@@ -53,7 +53,7 @@ test("redefinição exige e-mail e código mesmo sem sessão de login", async ({
   await expect(page).toHaveURL(/\/redefinir-senha$/);
   await expect(page.getByRole("heading", { name: "Escolha uma nova senha" })).toBeVisible();
   await expect(page.getByLabel("E-mail", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Código", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Código de recuperação", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Redefinir senha", exact: true })).toBeEnabled();
 });
 

@@ -6,14 +6,14 @@
  * Design System Solaris — identidade oficial do EconomizAI.
  *
  * Estética: laranja preciso, tinta azul-marinho, papel quente e tipografia
- * geométrica editorial. Cada superfície tem um papel e um nível de contraste.
+ * humana e clara. Cada superfície tem um papel e um nível de contraste.
  *
  * Todas as cores utilizam formato oklch.
  */
 
 @theme inline {
   --font-sans: "DM Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, sans-serif;
+  --font-display: "Manrope", "DM Sans", ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
@@ -177,12 +177,12 @@
   }
 }
 
-/* Tipografia Solaris: display geométrico e leitura confortável no corpo. */
+/* Tipografia Solaris: títulos Manrope e texto DM Sans, com leitura confortável. */
 .theme-solaris :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   text-transform: none;
 }
 
@@ -410,6 +410,15 @@
 :root[data-admin-theme="dark"] .theme-solaris.admin-pro :is(input, select, textarea) {
   background-color: oklch(0.145 0.01 262);
   color: var(--foreground);
+}
+
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro [data-ai-toggle="true"] {
+  color: #fff;
+}
+
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro [data-ai-primary-action="true"] {
+  background-color: oklch(0.53 0.19 32);
+  color: #fff;
 }
 
 :root[data-admin-theme="dark"] .theme-solaris.admin-pro select option {

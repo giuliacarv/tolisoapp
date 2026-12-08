@@ -10,15 +10,14 @@
 ## Header
 **Marca:** TÔ LISO. (texto acessível: Tô Liso — início).  
 **Navegação:** Ofertas · Cupons · Categorias · Lojas · Como funciona · Comunidade · Manual do Liso (somente rotas/âncoras existentes e habilitadas).  
-**Conta:** Entrar / Minha conta; Favoritos; Créditos (somente recurso real ou “Prévia de créditos” se necessário preservar acesso).  
+**Conta:** Entrar / Minha conta; Favoritos; Créditos somente quando o sistema transacional real estiver ativo; sem link para saldo ou prévia simbólica.
 **Busca:** Buscar produto ou loja.  
-**Demo:** Prévia do Tô Liso. Não usar “Catálogo público” como slogan.
+**Catálogo público:** usar a identidade aprovada e os produtos simbólicos existentes apenas como fallback visual; sem rótulos DEMO/LIVE_EMPTY, pré-lançamento ou ausência e sem alegações comerciais não comprovadas.
 
 ## Footer
 **Marca:** TÔ LISO.  
 **Texto comercial:** O clube de quem não gosta de pagar caro. Garimpamos ofertas e oportunidades para ajudar você a comprar melhor.  
 **Assinatura:** Todo mundo fica liso. Só não precisa pagar caro.
-**Demo:** Antes de pagar caro, passa no Tô Liso. Estamos preparando nossos achados; por enquanto, pesquise diretamente nas lojas.
 **Navegar:** Ofertas · Cupons · Como funciona · Favoritos (links reais).  
 **Clube:** Sobre nós · Manual do Liso · Comunidade · Créditos (se habilitados).  
 **Suporte:** Central de ajuda · Contato (rotular disponibilidade).  
@@ -27,10 +26,10 @@
 **Disclosure real:** Quando aplicável, podemos receber comissão por compras elegíveis feitas pelos nossos links, sem custo adicional para você. Se não há afiliados: “Nesta etapa, as buscas nas lojas não usam links de afiliados.” Não inventar rede social; ocultar ícones sem URL oficial.
 
 ## Cards e modais
-Usar contratos de ofertas e cupons nos respectivos COPYs e biblioteca UX. Modal de saída (se existente): “Você está indo para {loja}.” · “Confira preço, frete, estoque e condições na loja.” · Continuar para a loja / Voltar. Mostrar disclosure se afiliado. Resgate demo: “Simular resgate” + “Nenhum crédito real será debitado.” Nunca usar confirmação de compra para clique externo.
+Usar contratos de ofertas e cupons nos respectivos COPYs e biblioteca UX. Modal de saída (se existente): “Você está indo para {loja}.” · “Confira preço, frete, estoque e condições na loja.” · Continuar para a loja / Voltar. Mostrar disclosure se afiliado. Não exibir simulação de crédito ou resgate; nunca usar confirmação de compra para clique externo.
 
 ## Ticker, pesquisa externa e estados
-Ticker real: “Lojas com ofertas publicadas”; demo: “Exemplos de lojas para pesquisa”. Não chamar de parceiros sem confirmação. Atalhos: “Pesquisar diretamente nas lojas” · “Ver resultados em {loja}”.  
+Ticker: “Lojas com ofertas publicadas” somente com publicação verificável; ocultar na ausência e não chamar lojas de parceiras sem confirmação. O fallback de produtos não comprova publicação. Atalhos: “Pesquisar diretamente nas lojas” · “Ver resultados em {loja}”.
 **404:** Esse achado saiu do mapa. · “Não encontramos a página que você procura.” · Voltar ao início / Ver ofertas (se disponíveis).  
 **Erro global:** Algo não carregou como deveria. · Tentar novamente / Voltar ao início.  
 **Acessibilidade:** Pular para o conteúdo principal · Abrir menu · Fechar menu · Buscar · Mostrar/ocultar senha conforme ação. Não trocar rótulo funcional por piada.

@@ -486,7 +486,7 @@ export function AccountListsInterestsSection({
           </div>
         )}
 
-        {interestCategoryIds.length > 0 ? (
+        {interestCategoryIds.length > 0 && matchingInterestProducts.length > 0 ? (
           <div className="mt-6 border-t border-border pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-extrabold text-foreground">
@@ -500,41 +500,35 @@ export function AccountListsInterestsSection({
               </Link>
             </div>
 
-            {matchingInterestProducts.length === 0 ? (
-              <p className="mt-3 text-xs text-muted-foreground">
-                Ainda não há ofertas publicadas nessas categorias no catálogo atual.
-              </p>
-            ) : (
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {matchingInterestProducts.map((product) => (
-                  <li key={product.id}>
-                    <Link
-                      to="/ofertas/$slug"
-                      params={{ slug: product.slug }}
-                      className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/40 p-3 transition-colors hover:border-primary/40 hover:bg-secondary/70"
-                    >
-                      <img
-                        src={product.image}
-                        alt=""
-                        width={52}
-                        height={52}
-                        className="size-13 shrink-0 rounded-xl bg-card object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                          {product.category} · {product.store}
-                        </p>
-                        <p className="truncate text-sm font-bold text-foreground">{product.name}</p>
-                        <p className="text-xs font-extrabold text-[var(--sol-strong)]">
-                          {productPriceLabel(product)}
-                        </p>
-                      </div>
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {matchingInterestProducts.map((product) => (
+                <li key={product.id}>
+                  <Link
+                    to="/ofertas/$slug"
+                    params={{ slug: product.slug }}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/40 p-3 transition-colors hover:border-primary/40 hover:bg-secondary/70"
+                  >
+                    <img
+                      src={product.image}
+                      alt=""
+                      width={52}
+                      height={52}
+                      className="size-13 shrink-0 rounded-xl bg-card object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                        {product.category} · {product.store}
+                      </p>
+                      <p className="truncate text-sm font-bold text-foreground">{product.name}</p>
+                      <p className="text-xs font-extrabold text-[var(--sol-strong)]">
+                        {productPriceLabel(product)}
+                      </p>
+                    </div>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
       </section>

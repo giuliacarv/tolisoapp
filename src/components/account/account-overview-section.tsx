@@ -5,35 +5,16 @@ import {
   CheckCircle2,
   Clock,
   Download,
-  FolderHeart,
   Heart,
-  HelpCircle,
-  KeyRound,
-  Share2,
-  ShieldCheck,
-  Sparkles,
-  Ticket,
-  UserRound,
-  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 
 import { productPriceLabel } from "@/domain/products/price-label";
-import {
-  PLANNED_ACCOUNT_SECTIONS,
-  type AccountSectionId,
-  type PlannedAccountSectionId,
-} from "@/domain/account-dashboard";
+import { type AccountSectionId } from "@/domain/account-dashboard";
 import { RECENTLY_VIEWED_LIMIT } from "@/lib/local-preferences";
 import type { Product } from "@/types";
 
-const PLANNED_ICONS: Record<PlannedAccountSectionId, typeof Wallet> = {
-  clube: Wallet,
-  indicacoes: Share2,
-};
-
 export interface AccountOverviewSectionProps {
-  readonly email: string;
-  readonly fullName: string;
   readonly favoriteIds: readonly string[];
   readonly recentIds: readonly string[];
   readonly productsById: ReadonlyMap<string, Product>;
@@ -48,13 +29,10 @@ export interface AccountOverviewSectionProps {
 }
 
 /**
- * Visão geral do painel do cliente: exibe apenas métricas reais da conta e das
- * ferramentas ativas no navegador, prévia dos achados, atalhos úteis e módulos
- * ainda em planejamento.
+ * Visão geral do painel do cliente: exibe métricas da conta, ferramentas ativas
+ * no navegador e prévias dos achados.
  */
 export function AccountOverviewSection({
-  email,
-  fullName,
   favoriteIds,
   recentIds,
   productsById,
@@ -74,7 +52,7 @@ export function AccountOverviewSection({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Destaque real quando alguma meta de preço já foi atingida no catálogo */}
       {reachedTargetsCount > 0 ? (
         <div
@@ -108,18 +86,50 @@ export function AccountOverviewSection({
         </div>
       ) : null}
 
+      {totalLocalPending > 0 ? (
+        <section className="sol-card flex flex-col gap-4 border-primary/20 bg-primary/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
+              <Download className="size-5" strokeWidth={2.1} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-extrabold text-foreground">
+                Traga para sua conta os achados guardados neste navegador.
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {[
+                  localPendingFavorites > 0
+                    ? `${localPendingFavorites} ${localPendingFavorites === 1 ? "favorito" : "favoritos"}`
+                    : null,
+                  localPendingRecent > 0
+                    ? `${localPendingRecent} ${localPendingRecent === 1 ? "item de histórico" : "itens de histórico"}`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate(localPendingFavorites > 0 ? "favoritos" : "historico")}
+            className="sol-pill shrink-0 text-xs sm:text-sm"
+          >
+            Revisar importação
+            <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </section>
+      ) : null}
+
       {/* Cartões de resumo com dados reais */}
       <section
         aria-label="Resumo da sua conta"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.15fr_1fr_1.15fr_1fr]"
+        className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-3"
       >
-        <article className="sol-card flex flex-col justify-between border-t-2 border-t-primary bg-primary/[0.025] p-5">
-          <div className="flex items-start justify-between gap-3">
+        <article className="sol-card flex min-h-[11rem] flex-col justify-between border-t-2 border-t-primary bg-primary/[0.025] p-4 sm:min-h-[12rem] sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
               <Heart className="size-5" strokeWidth={2.2} aria-hidden />
-            </span>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-[0.7rem] font-bold text-foreground">
-              Sincronizado
             </span>
           </div>
           <div className="mt-4">
@@ -138,13 +148,10 @@ export function AccountOverviewSection({
           </button>
         </article>
 
-        <article className="sol-card flex flex-col justify-between border-t-2 border-t-ink p-5">
+        <article className="sol-card flex min-h-[11rem] flex-col justify-between border-t-2 border-t-primary p-4 sm:min-h-[12rem] sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
               <Clock className="size-5" strokeWidth={2.2} aria-hidden />
-            </span>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-[0.7rem] font-bold tabular-nums text-foreground">
-              Máx. {RECENTLY_VIEWED_LIMIT}
             </span>
           </div>
           <div className="mt-4">
@@ -175,8 +182,8 @@ export function AccountOverviewSection({
           </button>
         </article>
 
-        <article className="sol-card flex flex-col justify-between border-t-2 border-t-saving p-5">
-          <div className="flex items-start justify-between gap-3">
+        <article className="sol-card flex min-h-[11rem] flex-col justify-between border-t-2 border-t-primary p-4 min-[360px]:col-span-2 sm:min-h-[12rem] sm:p-5 lg:col-span-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
               <Bell className="size-5" strokeWidth={2.2} aria-hidden />
             </span>
@@ -186,9 +193,19 @@ export function AccountOverviewSection({
           </div>
           <div className="mt-4">
             <p className="text-xs font-semibold text-muted-foreground">Metas e organização</p>
-            <p className="mt-1 text-xl font-extrabold tracking-tight text-foreground">
-              {priceTargetsCount} {priceTargetsCount === 1 ? "meta" : "metas"} · {customListsCount}{" "}
-              {customListsCount === 1 ? "lista" : "listas"}
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-foreground">
+                {priceTargetsCount}
+                <span className="ml-1 text-xs font-semibold text-muted-foreground">
+                  {priceTargetsCount === 1 ? "meta" : "metas"}
+                </span>
+              </span>
+              <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-foreground">
+                {customListsCount}
+                <span className="ml-1 text-xs font-semibold text-muted-foreground">
+                  {customListsCount === 1 ? "lista" : "listas"}
+                </span>
+              </span>
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {savedCouponsCount > 0
@@ -205,117 +222,17 @@ export function AccountOverviewSection({
             <ArrowRight className="size-3.5" aria-hidden />
           </button>
         </article>
-
-        <article className="sol-card flex flex-col justify-between border-t-2 border-t-border p-5">
-          <div className="flex items-start justify-between gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
-              {totalLocalPending > 0 ? (
-                <Download className="size-5" strokeWidth={2.2} aria-hidden />
-              ) : (
-                <UserRound className="size-5" strokeWidth={2.2} aria-hidden />
-              )}
-            </span>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-[0.7rem] font-bold text-foreground">
-              {totalLocalPending > 0 ? "Importação" : "Perfil"}
-            </span>
-          </div>
-          <div className="mt-4 min-w-0">
-            <p className="text-xs font-semibold text-muted-foreground">
-              {totalLocalPending > 0 ? "Neste dispositivo" : "Titular"}
-            </p>
-            <p className="mt-1 truncate text-lg font-extrabold tracking-tight text-foreground">
-              {totalLocalPending > 0
-                ? `${totalLocalPending} ${totalLocalPending === 1 ? "item local" : "itens locais"}`
-                : fullName || "Complete seu nome"}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {totalLocalPending > 0 ? "Prontos para importar para sua conta." : email}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate(
-                totalLocalPending > 0
-                  ? localPendingFavorites > 0
-                    ? "favoritos"
-                    : "historico"
-                  : "perfil",
-              )
-            }
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full text-xs font-bold text-[var(--sol-strong)] hover:underline"
-          >
-            {totalLocalPending > 0 ? "Revisar importação" : "Editar perfil"}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </button>
-        </article>
-      </section>
-
-      {/* Atalhos rápidos funcionais */}
-      <section aria-labelledby="quick-actions-heading" className="sol-card p-5 sm:p-6">
-        <h2 id="quick-actions-heading" className="text-lg font-extrabold text-foreground">
-          Atalhos rápidos
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Ações prontas para usar agora na sua conta e no Tô Liso.
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <Link to="/ofertas" className="sol-pill text-xs sm:text-sm">
-            Explorar ofertas
-            <ArrowRight className="size-4 shrink-0" aria-hidden />
-          </Link>
-          <button
-            type="button"
-            onClick={() => onNavigate("alertas")}
-            className="sol-pill-ghost text-xs sm:text-sm"
-          >
-            <Bell className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Metas de preço
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("listas")}
-            className="sol-pill-ghost text-xs sm:text-sm"
-          >
-            <FolderHeart className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Minhas listas
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("cupons")}
-            className="sol-pill-ghost text-xs sm:text-sm"
-          >
-            <Ticket className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Cupons salvos
-          </button>
-          <Link to="/recuperar-senha" className="sol-pill-ghost text-xs sm:text-sm">
-            <KeyRound className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Trocar senha
-          </Link>
-          <button
-            type="button"
-            onClick={() => onNavigate("privacidade")}
-            className="sol-pill-ghost text-xs sm:text-sm"
-          >
-            <ShieldCheck className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Cookies e privacidade
-          </button>
-          <Link to="/ajuda" className="sol-pill-ghost text-xs sm:text-sm">
-            <HelpCircle className="size-4 shrink-0 text-[var(--sol-strong)]" aria-hidden />
-            Central de ajuda
-          </Link>
-        </div>
       </section>
 
       {/* Prévia lado a lado de Favoritos + Histórico */}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <OverviewProductPreviewCard
           headingId="overview-favorites-heading"
           title="Seus achados guardados."
           subtitle="Itens salvos na sua conta para decidir na hora certa."
           ids={favoriteIds.slice(0, 3)}
           totalCount={favoriteIds.length}
+          emptyIcon={Heart}
           productsById={productsById}
           loading={productsLoading}
           emptyText="Encontrou algo que gostou? Guarde aqui para rever depois."
@@ -329,6 +246,7 @@ export function AccountOverviewSection({
           subtitle="Aquele achado que você viu e quase deixou escapar."
           ids={recentIds.slice(0, 3)}
           totalCount={recentIds.length}
+          emptyIcon={Clock}
           productsById={productsById}
           loading={productsLoading}
           emptyText="Você ainda não viu nenhum achado por aqui."
@@ -336,59 +254,6 @@ export function AccountOverviewSection({
           onViewAll={() => onNavigate("historico")}
         />
       </div>
-
-      {/* Módulos ainda dependentes de backend dedicado */}
-      <section aria-labelledby="roadmap-heading" className="sol-card p-5 sm:p-7">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
-          <Sparkles className="size-3.5" strokeWidth={2.2} aria-hidden />
-          Em breve no Clube
-        </span>
-        <h2 id="roadmap-heading" className="mt-3 text-xl font-extrabold text-foreground">
-          Recursos que aguardam ativação no servidor
-        </h2>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Carteira de créditos e indicações premiadas dependem de regras e validação no servidor;
-          nenhum saldo é contabilizado ou cobrado no momento.
-        </p>
-
-        <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
-          {PLANNED_ACCOUNT_SECTIONS.map((section) => {
-            const Icon = PLANNED_ICONS[section.id as PlannedAccountSectionId];
-            return (
-              <article
-                key={section.id}
-                className="flex flex-col justify-between rounded-[1.5rem] border border-dashed border-border bg-secondary/45 p-4 transition-colors hover:border-primary/45 hover:bg-secondary/75"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="grid size-10 place-items-center rounded-2xl bg-card text-[var(--sol-strong)] shadow-xs">
-                      <Icon className="size-4" strokeWidth={2.2} aria-hidden />
-                    </span>
-                    <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                      Em breve
-                    </span>
-                  </div>
-                  <h3 className="mt-3.5 text-base font-extrabold text-foreground">
-                    {section.label}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {section.description}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate(section.id)}
-                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full text-xs font-bold text-[var(--sol-strong)] hover:underline"
-                >
-                  Abrir seção
-                  <ArrowRight className="size-3.5" aria-hidden />
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }
@@ -397,6 +262,7 @@ function OverviewProductPreviewCard({
   headingId,
   title,
   subtitle,
+  emptyIcon: EmptyIcon,
   ids,
   totalCount,
   productsById,
@@ -408,6 +274,7 @@ function OverviewProductPreviewCard({
   readonly headingId: string;
   readonly title: string;
   readonly subtitle: string;
+  readonly emptyIcon: LucideIcon;
   readonly ids: readonly string[];
   readonly totalCount: number;
   readonly productsById: ReadonlyMap<string, Product>;
@@ -425,14 +292,15 @@ function OverviewProductPreviewCard({
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
         </div>
-        <button
-          type="button"
-          onClick={onViewAll}
-          className="sol-pill-ghost shrink-0 px-3.5 text-xs"
-        >
-          {ctaLabel}
-          {totalCount > 0 ? ` (${totalCount})` : ""}
-        </button>
+        {totalCount > 0 ? (
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="sol-pill-ghost shrink-0 px-3.5 text-xs"
+          >
+            {ctaLabel} ({totalCount})
+          </button>
+        ) : null}
       </div>
 
       {loading && ids.length > 0 ? (
@@ -449,12 +317,12 @@ function OverviewProductPreviewCard({
           ))}
         </div>
       ) : ids.length === 0 ? (
-        <div className="mt-5 flex flex-1 flex-col items-start justify-center rounded-[1.5rem] bg-secondary/60 p-5">
-          <p className="text-sm text-muted-foreground">{emptyText}</p>
-          <Link
-            to="/ofertas"
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-[var(--sol-strong)] underline underline-offset-4"
-          >
+        <div className="mt-4 flex min-h-36 flex-col justify-center rounded-[1.35rem] border border-dashed border-border bg-secondary/35 p-4 sm:min-h-40 sm:p-5">
+          <span className="mb-3 grid size-10 place-items-center rounded-2xl bg-primary/10 text-[var(--sol-strong)]">
+            <EmptyIcon className="size-5" strokeWidth={2.1} aria-hidden />
+          </span>
+          <p className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">{emptyText}</p>
+          <Link to="/ofertas" className="sol-pill-ghost mt-3 min-h-10 self-start px-3 text-xs">
             Explorar ofertas
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>

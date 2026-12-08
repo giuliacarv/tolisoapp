@@ -40,7 +40,6 @@ async function assertAccountCanBeDeleted(
   }
 
   let operatorFound = false;
-  let lookupErrorCode: string | null = null;
   try {
     const { data, error } = await admin
       .from("catalog_operators")
@@ -48,19 +47,14 @@ async function assertAccountCanBeDeleted(
       .eq("user_id", user.id)
       .eq("active", true)
       .maybeSingle();
+    if (error) throw error;
     operatorFound = Boolean(data);
-    lookupErrorCode = error?.code ?? null;
   } catch {
     throw new Error(
       "Não foi possível confirmar se esta conta tem acesso administrativo. A exclusão não foi realizada.",
     );
   }
 
-  if (lookupErrorCode && lookupErrorCode !== "PGRST205") {
-    throw new Error(
-      "Não foi possível confirmar se esta conta tem acesso administrativo. A exclusão não foi realizada.",
-    );
-  }
   if (operatorFound) {
     throw new Error(
       "Esta conta tem acesso administrativo e não pode ser excluída por este fluxo. Transfira o acesso administrativo antes de encerrá-la.",
@@ -330,6 +324,20 @@ export const updatePassword = createServerFn({ method: "POST" })
     });
     if (verified.error || !verified.data.session)
       throw new Error("Código inválido ou expirado. Solicite um novo código de recuperação.");
+    const mfa = await readMfaRequirement(client);
+    if (mfa.required) {
+      if (!data.mfaCode) {
+        try {
+          await client.auth.signOut({ scope: "local" });
+        } catch {
+          // This recovery session is temporary and is discarded with the request.
+        }
+        return { ok: false as const, reason: "mfa_required" as const };
+      }
+      if (!mfa.factorId)
+        throw new Error("Não foi possível localizar o segundo fator necessário para esta conta.");
+      await completeMfaChallenge(client, mfa.factorId, data.mfaCode);
+    }
     const { error } = await client.auth.updateUser({ password: data.password });
     if (error)
       throw new Error(
@@ -346,7 +354,7 @@ export const updatePassword = createServerFn({ method: "POST" })
 export const changePassword = createServerFn({ method: "POST" })
   .validator(changePasswordSchema)
   .handler(async ({ data }) => {
-    const { user } = await requireAccount();
+    const { client, user } = await requireAccount();
     if (!user.email) throw new Error("Não foi possível validar sua senha atual.");
 
     // Verify the current password in a temporary client so the browser session stays private.
@@ -361,7 +369,9 @@ export const changePassword = createServerFn({ method: "POST" })
         throw new Error("A senha atual não confere. Confira e tente novamente.");
       }
 
-      const { error } = await verificationClient.auth.updateUser({ password: data.password });
+      // Keep the password update on the authenticated request session. requireAccount() has
+      // already enforced AAL2 for MFA users; the temporary password-check session is AAL1.
+      const { error } = await client.auth.updateUser({ password: data.password });
       if (error?.code === "weak_password") {
         throw new Error("A nova senha não atende aos requisitos da conta. Escolha outra.");
       }

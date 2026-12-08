@@ -4,6 +4,8 @@
  * Contratos puros e serializáveis compartilhados entre domínio, servidor e UI.
  */
 
+import type { AdminSourceRegistrySettings } from "./source-registry";
+
 export type OperatorRole = "owner" | "editor";
 
 export type AdminEnvironmentMode = "supabase" | "local-sandbox";
@@ -437,6 +439,7 @@ export interface AdminWorkspaceSettings {
   readonly editorial: AdminEditorialSettings;
   readonly capture: AdminCaptureSettings;
   readonly distribution: AdminDistributionSettings;
+  readonly sourceRegistry: AdminSourceRegistrySettings;
 }
 
 export interface AdminMediaSummary {

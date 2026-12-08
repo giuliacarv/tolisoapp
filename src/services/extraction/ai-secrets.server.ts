@@ -19,10 +19,15 @@ import { dirname } from "node:path";
 import type { AiProviderId } from "./ai-enrichment.server";
 import { isPrivateOrReservedIp } from "./url-security.server";
 
+export type AiProviderPricingMode = "free" | "paid";
+
 export interface PersistedAiProviderConfig {
   readonly encryptedApiKey?: string | null;
   readonly encryptedBaseUrl?: string | null;
   readonly model?: string | null;
+  readonly pricingMode?: AiProviderPricingMode | null;
+  readonly inputPricePerMillionUsd?: number | null;
+  readonly outputPricePerMillionUsd?: number | null;
   readonly updatedAt: string;
 }
 
@@ -37,6 +42,9 @@ export interface AiProviderRuntimeOverride {
   readonly apiKey?: string | null;
   readonly baseUrl?: string | null;
   readonly model?: string | null;
+  readonly pricingMode?: AiProviderPricingMode | null;
+  readonly inputPricePerMillionUsd?: number | null;
+  readonly outputPricePerMillionUsd?: number | null;
   readonly updatedAt?: string | null;
 }
 
@@ -49,6 +57,90 @@ export interface AiRuntimeConfigOverrides {
 const ENCRYPTED_PREFIX = "enc:v1:";
 const HKDF_SALT = Buffer.from("toliso-admin-ai-secrets-v1", "utf8");
 const HKDF_INFO = Buffer.from("aes-256-gcm", "utf8");
+const MAX_AI_PRICE_PER_MILLION_USD = 1_000_000;
+
+function parseAiPrice(value: unknown): number | null {
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= MAX_AI_PRICE_PER_MILLION_USD
+    ? value
+    : null;
+}
+
+export function validateAiProviderPricingInput(input: {
+  readonly providerId: AiProviderId;
+  readonly model: string;
+  readonly pricingMode: string;
+  readonly inputPricePerMillionUsd: string;
+  readonly outputPricePerMillionUsd: string;
+}):
+  | {
+      readonly ok: true;
+      readonly pricingMode: AiProviderPricingMode | null;
+      readonly inputPricePerMillionUsd: number | null;
+      readonly outputPricePerMillionUsd: number | null;
+    }
+  | { readonly ok: false; readonly message: string } {
+  if (input.providerId === "ollama") {
+    return {
+      ok: true,
+      pricingMode: null,
+      inputPricePerMillionUsd: null,
+      outputPricePerMillionUsd: null,
+    };
+  }
+
+  if (input.pricingMode !== "free" && input.pricingMode !== "paid") {
+    return { ok: false, message: "Informe se o modelo usa faixa gratuita ou cobrança por uso." };
+  }
+
+  if (input.pricingMode === "free") {
+    const model = input.model.trim().toLowerCase();
+    if (
+      input.providerId === "openrouter" &&
+      model !== "openrouter/free" &&
+      !model.endsWith(":free")
+    ) {
+      return {
+        ok: false,
+        message:
+          "Para classificar OpenRouter como gratuito, use openrouter/free ou um modelo :free.",
+      };
+    }
+    return {
+      ok: true,
+      pricingMode: "free",
+      inputPricePerMillionUsd: 0,
+      outputPricePerMillionUsd: 0,
+    };
+  }
+
+  const parseInput = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!/^(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) return null;
+    const value = Number(trimmed);
+    return Number.isFinite(value) && value >= 0 && value <= MAX_AI_PRICE_PER_MILLION_USD
+      ? value
+      : null;
+  };
+  const inputPrice = parseInput(input.inputPricePerMillionUsd);
+  const outputPrice = parseInput(input.outputPricePerMillionUsd);
+  if (inputPrice === null || outputPrice === null || (inputPrice === 0 && outputPrice === 0)) {
+    return {
+      ok: false,
+      message:
+        "Informe tarifas válidas de entrada e saída por milhão de tokens, consultadas na fonte oficial do provedor.",
+    };
+  }
+
+  return {
+    ok: true,
+    pricingMode: "paid",
+    inputPricePerMillionUsd: inputPrice,
+    outputPricePerMillionUsd: outputPrice,
+  };
+}
 
 function readEnvTrimmed(key: string): string | undefined {
   if (typeof process === "undefined" || !process.env) return undefined;
@@ -163,12 +255,26 @@ export async function resolveAiRuntimeOverrides(
     const apiKey = await decryptAiSecret(entry.encryptedApiKey, localKeyFilePath);
     const baseUrl = await decryptAiSecret(entry.encryptedBaseUrl, localKeyFilePath);
     const model = entry.model?.trim() ? entry.model.trim() : null;
+    const pricingMode =
+      entry.pricingMode === "free" || entry.pricingMode === "paid" ? entry.pricingMode : null;
+    const inputPricePerMillionUsd = parseAiPrice(entry.inputPricePerMillionUsd);
+    const outputPricePerMillionUsd = parseAiPrice(entry.outputPricePerMillionUsd);
 
-    if (apiKey || baseUrl || model) {
+    if (
+      apiKey ||
+      baseUrl ||
+      model ||
+      pricingMode ||
+      inputPricePerMillionUsd !== null ||
+      outputPricePerMillionUsd !== null
+    ) {
       resolvedProviders[providerId] = {
         apiKey,
         baseUrl,
         model,
+        pricingMode,
+        inputPricePerMillionUsd,
+        outputPricePerMillionUsd,
         updatedAt: entry.updatedAt ?? null,
       };
     }

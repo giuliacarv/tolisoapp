@@ -93,6 +93,24 @@
 - Motivo: a primeira rodada visual encontrou o SSR promovendo essas imagens a eager enquanto o cliente as rebaixava a lazy, gerando mismatch de hidratação.
 - Verificação: 34 testes visuais direcionados passaram após a alteração, sem repetir o aviso; snapshots ficaram intactos.
 
+### DEC-016 — Planejar cinco métodos de entrada afiliada no admin
+
+- Data: 07/12/2026. Pedido explícito: planejamento de manual, CSV, URL assistida, feed e API pelo `/admin`; o usuário pediu priorizar duas opções mais fáceis de conseguir acesso.
+- Decisão de escopo: todas as entradas usam o editor/revisão/publicação existentes. Lotes precisam de prévia, resultado persistente por item e retomada; sincronização propõe atualização sem sobrescrever edição humana ou publicar automaticamente. Preservar dados/IDs exige evolução aditiva do banco, ensaiada antes de qualquer aplicação autorizada.
+- Recomendação técnica provisória: provar primeiro Awin e Mercado Livre. Awin admite sites de ofertas e documenta feeds; Mercado Livre já tem suporte parcial e geração oficial de links. Isso não comprova que sejam universalmente os dois de aprovação mais fácil, nem acesso a feed/API ou permissão do nosso canal. Endpoint e capacidades só são fixados após prova de acesso; alternativas Amazon/Shopee seguem condicionais.
+- Plano: [ECO-P1-04/product-intake](specs/ECO-P1-04-admin/product-intake/README.md). Requisitos REQ-ADM-07/08; item ECO-P1-04 no único backlog. Não cria outro PRD, painel ou backend.
+- Autorização desta passagem: documentação e pesquisa. Sem código de aplicação, contas, aceitação de termos, credenciais, migrations, dados reais, commit, push ou deploy. Estimativas são preliminares, sem promessa de aprovação/prazo externo.
+- Aditamento a pedido do usuário: os métodos 2–5 (URL, CSV, feed e API) ficam pausados até o método 1 (manual) funcionar integralmente. A fatia 00 também aguarda o gate para não iniciar conectores antes da base manual aprovada. Os seis critérios objetivos e a evidência requerida estão no plano; somente após registrar o gate como aprovado em `verification.md` e `current-state.md` retoma-se a sequência. Esta atualização não autoriza implementação.
+
+### DEC-017 — Identidade comercial para evitar cupons duplicados
+
+- Regra local implementada: dois cupons com código são a mesma identidade comercial quando loja, código normalizado (NFKC, sem espaços, maiúsculas), tipo/valor do desconto, pedido mínimo, instante de validade e termos normalizados coincidem. Títulos, descrições e URLs não alteram a identidade.
+- Resultado: criação ou edição que colida com outro cupom/rascunho retorna conflito, preserva o cadastro atual e os campos do formulário. A mesma loja pode reutilizar o código se mudar desconto, pedido mínimo, validade ou termos. Benefícios automáticos sem código não entram nesta regra.
+- Limite do modelo: cupons sem segmentação por produto não conseguem representar campanhas idênticas destinadas a grupos de produtos distintos; se esse campo surgir, reavaliar a identidade. A regra não comprova validade do cupom no checkout.
+- Segurança operacional: conflitos de duplicidade não criam evento novo na trilha append-only. A retenção formal ainda não foi definida; nenhuma migration, escrita remota ou publicação foi feita nesta etapa.
+- Evidência: testes unitários de identidade, reutilização com condições distintas e edição do próprio cupom; Playwright desktop/mobile verifica conflito e preservação dos campos.
+
+
 ## Decisões pendentes do responsável
 
 Ver backlog para fonte e evidência de permissão do catálogo, cadência de revisão, conta e domínio, revisão jurídica e proteção contra senhas vazadas. O responsável editorial é o usuário e a meta inicial aproximada de 20 registros totais está registrada em DEC-013.

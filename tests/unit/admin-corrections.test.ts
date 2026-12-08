@@ -148,6 +148,7 @@ describe("Regressões da auditoria administrativa", () => {
 
       const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
       const couponInput = {
+        requestId: "00000000-0000-4000-8000-000000000004",
         storeId: "str_amazon",
         title: "Cupom de teste",
         description: "Validação isolada",
@@ -267,7 +268,9 @@ describe("Regressões da auditoria administrativa", () => {
     const directory = await mkdtemp(join(tmpdir(), "toliso-review-checks-"));
     try {
       setLocalStatePathForTests(join(directory, "state.json"));
-      const created = await createManualDraftOp({});
+      const created = await createManualDraftOp({
+        initialPayload: { name: "Rascunho para revisão do cupom" },
+      });
       expect(created.kind, created.kind === "ok" ? "" : created.message).toBe("ok");
       if (created.kind !== "ok") throw Error("create");
       const saved = await saveOfferDraftOp({

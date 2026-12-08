@@ -68,7 +68,7 @@ Foi feita uma consulta somente de leitura ao projeto Supabase configurado, sem a
 - As três políticas limitam leitura ao user_id autenticado; perfil permite inserir/atualizar a própria linha; favoritos permitem inserir/apagar a própria linha; histórico permite apagar a própria linha e registrar novas visualizações pelo procedimento autorizado.
 - Grants observados não dão acesso às tabelas privadas para anon; atualização direta de favoritos/histórico também não está liberada.
 - As quatro tabelas públicas de catálogo possuem políticas de leitura restritas a lojas/categorias ativas e produtos/cupons publicados, disponíveis, atuais e relacionados a referências ativas.
-- As tabelas catalog_* e a tabela catalog_operators ainda não aparecem nas migrations aplicadas ao projeto. As políticas administrativas locais não devem ser apresentadas como proteção já implantada.
+- Em 07/12/2026, as migrations do workspace administrativo foram aplicadas ao projeto Supabase; `catalog_operators` existe, mas está sem operadores. A policy administrativa permite a leitura apenas da própria linha ativa e as RPCs de workspace ficam restritas ao servidor. Isso não comprova que um owner foi provisionado, que o host está configurado ou que o fluxo foi homologado.
 
 Conclusão: as políticas RLS atuais para contas e catálogo atendem ao isolamento observado; não foi criada uma política duplicada. A política RLS administrativa deve ser revisada e validada no projeto de desenvolvimento antes de uma futura implantação do schema administrativo.
 
@@ -80,7 +80,7 @@ Preencher e validar todos estes itens antes de substituir o conteúdo público d
 - Canal oficial para solicitações de titulares e pessoa/equipe responsável pelo atendimento. Não publicar o e-mail interno da conta de infraestrutura como contato sem autorização.
 - Avaliar e documentar a obrigação de indicar encarregado. A regra geral do art. 41 da LGPD prevê a indicação e a divulgação de seus dados de contato; a Resolução CD/ANPD nº 2/2022 dispensa determinados agentes de pequeno porte, que ainda devem disponibilizar canal de comunicação aos titulares. Não presumir que a entidade se enquadra nessa dispensa sem verificar os requisitos e riscos da operação. Se a indicação for exigida ou adotada, confirmar nome e contato para publicação.
 - Confirmar a base legal e as exceções de conservação por categoria de dados; o pedido de encerramento da conta, por si só, não define o tratamento de todos os registros associados.
-- Revisar a redação atual de `/privacidade`: ela descreve a retenção de registros de acesso como obrigação geral do Marco Civil; o art. 15 depende do enquadramento legal do provedor. Não manter a afirmação definitiva sem essa confirmação.
+- A redação local de `/privacidade` foi corrigida em 07/12/2026 para condicionar os seis meses do art. 15 aos critérios legais do provedor de aplicações e esclarecer que o prazo não se estende automaticamente a todos os logs. O enquadramento do serviço e os registros efetivamente mantidos seguem sem confirmação; obter validação jurídica antes de aprovar ou publicar a política.
 - Lista final dos dados e provedores efetivamente usados em produção.
 - Prazo e procedimento de retenção para logs de Supabase e Netlify, backups, restaurações e eventos de segurança.
 - Validação jurídica do enquadramento no Marco Civil e das bases legais por finalidade.
@@ -95,7 +95,7 @@ Até esses itens serem confirmados, a página pública deve continuar identifica
 - [Lei nº 12.965/2014 — Marco Civil da Internet, Planalto](https://planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm)
 - [Direitos dos titulares, ANPD](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares)
 - [Resolução CD/ANPD nº 2/2022 — agentes de tratamento de pequeno porte, ANPD](https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022)
-- [Resolução CD/ANPD nº 18/2024 — atuação do encarregado, ANPD](https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/)
+- [Resolução CD/ANPD nº 18/2024 — publicação no Diário Oficial da União](https://www.in.gov.br/en/web/dou/-/resolucao-cd/anpd-n-18-de-16-de-julho-de-2024-572632074) · [índice oficial de regulamentações da ANPD](https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/)
 - [Supabase Auth: reauthenticate](https://supabase.com/docs/reference/javascript/auth-reauthenticate)
 - [Supabase Auth: password security](https://supabase.com/docs/guides/auth/password-security)
 - [Supabase Auth: managing user data](https://supabase.com/docs/guides/auth/managing-user-data)

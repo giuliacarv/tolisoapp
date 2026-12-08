@@ -1,5 +1,7 @@
 # Painel administrativo do EconomizAI
 
+Atualização de escopo em 07/12/2026: [plano dos cinco métodos de cadastro afiliado](product-intake/README.md). O painel já tem implementação local parcial, conforme `verification.md` e backlog; os parágrafos iniciais de 03/12 abaixo são históricos. Para a nova extensão, retomar `product-intake/README.md` e sua fatia 00, reaproveitando manual/captura/editor. Não recomeçar a fundação do painel por este texto histórico. Nenhuma nova implementação nesta passagem.
+
 Planejamento em 03/12/2026. Status: ESPECIFICADO; não implementado ou homologado. Solicitação: painel próprio, profissional, dentro do app para gerenciar o catálogo. Dono do trabalho: [ECO-P1-04](../../backlog.md#eco-p1-04--painel-administrativo-do-catálogo). Requisitos de base: REQ-CAT-01/02/03, REQ-OPS-01, REQ-ACC-01 e REQ-REL-01; extensão REQ-ADM-01/06 no PRD canônico.
 
 ## Next Agent Prompt

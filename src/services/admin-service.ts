@@ -9,6 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { ADMIN_COUPON_FIELD_LIMITS } from "@/domain/admin/coupons";
 import { offerDraftPayloadSchema } from "@/domain/admin/offer-validation";
 import { adminWorkspaceSettingsSchema } from "@/domain/admin/settings";
 import {
@@ -238,21 +239,22 @@ export const saveAdminCoupon = createServerFn({ method: "POST" })
   .validator(
     z.object({
       id: z.string().optional(),
+      requestId: z.string().trim().min(8).max(120).optional(),
       expectedVersion: z.number().int().positive().optional(),
       expectedPublicVersion: z.number().int().positive().optional(),
-      permissionReference: z.string().max(1000).optional(),
+      permissionReference: z.string().max(ADMIN_COUPON_FIELD_LIMITS.permissionReference).optional(),
       storeId: z.string().min(1),
-      title: z.string().min(1).max(240),
-      description: z.string().max(1000).default(""),
-      code: z.string().max(80).default(""),
+      title: z.string().min(1).max(ADMIN_COUPON_FIELD_LIMITS.title),
+      description: z.string().max(ADMIN_COUPON_FIELD_LIMITS.description).default(""),
+      code: z.string().max(ADMIN_COUPON_FIELD_LIMITS.code).default(""),
       isAutomaticOffer: z.boolean().default(false),
       discountType: z.enum(["percentage", "fixed", "shipping", "special"]),
       discountValue: z.number().finite().nonnegative().default(0),
       minimumPurchase: z.number().finite().nonnegative().nullable().default(null),
-      expiresAt: z.string().max(64),
-      terms: z.string().max(4000).default(""),
-      destinationUrl: z.string().max(2000).default(""),
-      sourceUrl: z.string().max(2000).default(""),
+      expiresAt: z.string().max(ADMIN_COUPON_FIELD_LIMITS.expiresAt),
+      terms: z.string().max(ADMIN_COUPON_FIELD_LIMITS.terms).default(""),
+      destinationUrl: z.string().max(ADMIN_COUPON_FIELD_LIMITS.destinationUrl).default(""),
+      sourceUrl: z.string().max(ADMIN_COUPON_FIELD_LIMITS.sourceUrl).default(""),
       status: z.enum(["draft", "published", "paused", "archived"]).optional(),
       markValidatedNow: z.boolean().optional(),
     }),
@@ -342,6 +344,9 @@ export const saveAiProviderConfig = createServerFn({ method: "POST" })
       apiKey: z.string().max(600).optional(),
       baseUrl: z.string().max(600).optional(),
       model: z.string().max(140).optional(),
+      pricingMode: z.enum(["free", "paid"]).optional(),
+      inputPricePerMillionUsd: z.string().max(32).optional(),
+      outputPricePerMillionUsd: z.string().max(32).optional(),
       setAsActive: z.boolean().optional(),
     }),
   )

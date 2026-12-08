@@ -64,22 +64,22 @@ function isUrlBasedProvider(id: AiProviderId): boolean {
 }
 
 function providerTier(
-  id: string,
   tier: string,
+  pricingConfigured: boolean,
 ): {
   readonly label: string;
   readonly className: string;
 } {
-  if (id === "ollama") {
+  if (tier === "local") {
     return { label: "Local", className: "bg-accent/12 text-accent" };
   }
-  if (id === "custom") {
-    return { label: "Custo depende do endpoint", className: "bg-amber/20 text-foreground" };
+  if (tier === "paid" && !pricingConfigured) {
+    return { label: "Tarifa pendente", className: "bg-amber/20 text-foreground" };
   }
   if (tier === "paid") {
     return { label: "Pago", className: "bg-secondary text-foreground" };
   }
-  return { label: "Faixa gratuita disponível", className: "bg-saving/12 text-saving" };
+  return { label: "Faixa gratuita disponível", className: "bg-saving/12 text-foreground" };
 }
 
 function formatCheckedAt(iso: string): string {
@@ -107,11 +107,14 @@ interface ProviderEditorState {
   readonly apiKey: string;
   readonly baseUrl: string;
   readonly model: string;
+  readonly pricingMode: "free" | "paid";
+  readonly inputPricePerMillionUsd: string;
+  readonly outputPricePerMillionUsd: string;
   readonly setAsActive: boolean;
   readonly showApiKey: boolean;
   readonly confirmingClear: boolean;
   readonly fieldError: {
-    readonly field: "apiKey" | "baseUrl" | "model" | "form";
+    readonly field: "apiKey" | "baseUrl" | "model" | "pricing" | "form";
     readonly message: string;
   } | null;
 }
@@ -127,6 +130,9 @@ function AdminAiIntegrationsRoute() {
     apiKey: "",
     baseUrl: "",
     model: "",
+    pricingMode: "free",
+    inputPricePerMillionUsd: "",
+    outputPricePerMillionUsd: "",
     setAsActive: false,
     showApiKey: false,
     confirmingClear: false,
@@ -144,6 +150,11 @@ function AdminAiIntegrationsRoute() {
     ? "Nenhum provedor ativo"
     : aiStatus.providerLabel;
   const activeHealth = aiStatus.provider ? aiHealth[aiStatus.provider] : undefined;
+  const activeProviderPricing = aiStatus.catalog.find(
+    (provider) => provider.id === aiStatus.provider,
+  );
+  const activePricingMissing =
+    aiStatus.tier === "paid" && !activeProviderPricing?.pricingConfigured;
   const callsLimitReached =
     aiStatus.maxCallsPerDay > 0 && aiUsageToday.callsToday >= aiStatus.maxCallsPerDay;
   const budgetLimitReached =
@@ -173,7 +184,7 @@ function AdminAiIntegrationsRoute() {
     : !aiStatus.enabled || dailyLimitReached
       ? "bg-amber/20 text-foreground"
       : activeHealth?.ok === true
-        ? "bg-saving/12 text-saving"
+        ? "bg-saving/12 text-foreground"
         : activeHealth?.ok === false
           ? "bg-destructive/12 text-destructive"
           : "bg-amber/20 text-foreground";
@@ -192,37 +203,44 @@ function AdminAiIntegrationsRoute() {
           detail:
             "Nenhum provedor configurado. Insira uma API key diretamente em um dos cartões abaixo ou defina variáveis de ambiente no servidor.",
         }
-    : !aiStatus.enabled
+    : activePricingMissing
       ? {
           tone: "warning" as const,
-          headline: "Provedor encontrado, mas desligado",
+          headline: "Tarifa do modelo pendente",
           detail:
-            'As credenciais estão presentes no servidor, porém o enriquecimento por IA ainda está desligado. Clique em "Ativar IA no app" ou defina ADMIN_AI_ENRICHMENT_ENABLED=true.',
+            "Informe os preços de entrada e saída por milhão de tokens, consultados na documentação oficial, antes de habilitar chamadas pagas.",
         }
-      : dailyLimitReached
+      : !aiStatus.enabled
         ? {
             tone: "warning" as const,
-            headline: "Pausada pelo limite diário local",
-            detail: `Uso registrado hoje: ${aiUsageToday.callsToday} de ${aiStatus.maxCallsPerDay} chamadas (US$ ${aiUsageToday.estimatedCostUsdToday.toFixed(4)} de US$ ${aiStatus.dailyBudgetUsd.toFixed(2)}).`,
+            headline: "Provedor encontrado, mas desligado",
+            detail:
+              'As credenciais estão presentes no servidor, porém o enriquecimento por IA ainda está desligado. Clique em "Ativar IA no app" ou defina ADMIN_AI_ENRICHMENT_ENABLED=true.',
           }
-        : activeHealth?.ok === true
+        : dailyLimitReached
           ? {
-              tone: "ok" as const,
-              headline: "LLM respondendo normalmente",
-              detail: `${activeHealth.message} Última verificação em ${formatCheckedAt(activeHealth.checkedAt)} (${healthSourceLabel(activeHealth.source)}).`,
+              tone: "warning" as const,
+              headline: "Pausada pelo limite diário local",
+              detail: `Uso registrado hoje: ${aiUsageToday.callsToday} de ${aiStatus.maxCallsPerDay} chamadas (US$ ${aiUsageToday.estimatedCostUsdToday.toFixed(4)} de US$ ${aiStatus.dailyBudgetUsd.toFixed(2)}).`,
             }
-          : activeHealth?.ok === false
+          : activeHealth?.ok === true
             ? {
-                tone: "error" as const,
-                headline: "LLM não está respondendo",
-                detail: `${activeHealth.message} Última tentativa em ${formatCheckedAt(activeHealth.checkedAt)} (${healthSourceLabel(activeHealth.source)}).`,
+                tone: "ok" as const,
+                headline: "LLM respondendo normalmente",
+                detail: `${activeHealth.message} Última verificação em ${formatCheckedAt(activeHealth.checkedAt)} (${healthSourceLabel(activeHealth.source)}).`,
               }
-            : {
-                tone: "pending" as const,
-                headline: "Pronta para uso, mas ainda não verificada",
-                detail:
-                  "A configuração do provedor está ativa no servidor, mas ainda não há teste ou chamada registrada. Execute o teste abaixo para confirmar se a LLM está respondendo.",
-              };
+            : activeHealth?.ok === false
+              ? {
+                  tone: "error" as const,
+                  headline: "LLM não está respondendo",
+                  detail: `${activeHealth.message} Última tentativa em ${formatCheckedAt(activeHealth.checkedAt)} (${healthSourceLabel(activeHealth.source)}).`,
+                }
+              : {
+                  tone: "pending" as const,
+                  headline: "Pronta para uso, mas ainda não verificada",
+                  detail:
+                    "A configuração do provedor está ativa no servidor, mas ainda não há teste ou chamada registrada. Execute o teste abaixo para confirmar se a LLM está respondendo.",
+                };
 
   const testing = testingProvider !== null;
   const mutating = savingGlobal || savingProviderId !== null || clearingProviderId !== null;
@@ -243,9 +261,9 @@ function AdminAiIntegrationsRoute() {
       providers: aiStatus.catalog.filter((provider) => provider.id === "custom"),
     },
     {
-      title: "Provedores pagos",
+      title: "Modelos pagos ou com tarifa pendente",
       description:
-        "Revise cobrança, limites e política de dados na documentação oficial antes de habilitar.",
+        "Confirme plano, tarifa, limites e política de dados na documentação oficial antes de habilitar.",
       providers: aiStatus.catalog.filter(
         (provider) => provider.tier === "paid" && provider.id !== "custom",
       ),
@@ -271,6 +289,11 @@ function AdminAiIntegrationsRoute() {
       apiKey: "",
       baseUrl: "",
       model: provider.hasPanelConfig ? provider.defaultModel : "",
+      pricingMode: provider.tier === "paid" ? "paid" : "free",
+      inputPricePerMillionUsd:
+        provider.inputPricePerMillionUsd !== null ? String(provider.inputPricePerMillionUsd) : "",
+      outputPricePerMillionUsd:
+        provider.outputPricePerMillionUsd !== null ? String(provider.outputPricePerMillionUsd) : "",
       setAsActive: aiStatus.activeProviderPreference === provider.id,
       showApiKey: false,
       confirmingClear: false,
@@ -284,6 +307,9 @@ function AdminAiIntegrationsRoute() {
       apiKey: "",
       baseUrl: "",
       model: "",
+      pricingMode: "free",
+      inputPricePerMillionUsd: "",
+      outputPricePerMillionUsd: "",
       setAsActive: false,
       showApiKey: false,
       confirmingClear: false,
@@ -349,7 +375,7 @@ function AdminAiIntegrationsRoute() {
     const trimmedUrl = editorState.baseUrl.trim();
     const trimmedModel = editorState.model.trim();
 
-    if (!urlBased && !trimmedKey && !provider.hasPanelConfig) {
+    if (!urlBased && !trimmedKey && !provider.hasPanelApiKey && !provider.configured) {
       setEditorState((prev) => ({
         ...prev,
         fieldError: {
@@ -371,7 +397,7 @@ function AdminAiIntegrationsRoute() {
       return;
     }
 
-    if (urlBased && !trimmedUrl && !provider.hasPanelConfig && !provider.configured) {
+    if (urlBased && !trimmedUrl && !provider.hasPanelBaseUrl && !provider.configured) {
       setEditorState((prev) => ({
         ...prev,
         fieldError: {
@@ -380,6 +406,29 @@ function AdminAiIntegrationsRoute() {
             provider.id === "ollama"
               ? "Informe a URL local do Ollama / LM Studio (ex.: http://127.0.0.1:11434/v1)."
               : "Informe a URL base HTTPS do endpoint compatível com OpenAI.",
+        },
+      }));
+      return;
+    }
+
+    if (
+      provider.id !== "ollama" &&
+      editorState.pricingMode === "paid" &&
+      (!editorState.inputPricePerMillionUsd.trim() ||
+        !editorState.outputPricePerMillionUsd.trim() ||
+        !Number.isFinite(Number(editorState.inputPricePerMillionUsd)) ||
+        !Number.isFinite(Number(editorState.outputPricePerMillionUsd)) ||
+        Number(editorState.inputPricePerMillionUsd) < 0 ||
+        Number(editorState.outputPricePerMillionUsd) < 0 ||
+        (Number(editorState.inputPricePerMillionUsd) === 0 &&
+          Number(editorState.outputPricePerMillionUsd) === 0))
+    ) {
+      setEditorState((prev) => ({
+        ...prev,
+        fieldError: {
+          field: "pricing",
+          message:
+            "Informe tarifas válidas de entrada e saída para este modelo, conforme a fonte oficial.",
         },
       }));
       return;
@@ -396,6 +445,13 @@ function AdminAiIntegrationsRoute() {
           ...(trimmedKey ? { apiKey: trimmedKey } : {}),
           ...(urlBased && trimmedUrl ? { baseUrl: trimmedUrl } : {}),
           model: trimmedModel,
+          ...(provider.id !== "ollama"
+            ? {
+                pricingMode: editorState.pricingMode,
+                inputPricePerMillionUsd: editorState.inputPricePerMillionUsd,
+                outputPricePerMillionUsd: editorState.outputPricePerMillionUsd,
+              }
+            : {}),
           setAsActive: editorState.setAsActive,
         },
       });
@@ -587,16 +643,20 @@ function AdminAiIntegrationsRoute() {
                 <button
                   type="button"
                   disabled={
-                    mutating || testing || (!aiStatus.available && !aiStatus.enabledPreference)
+                    mutating ||
+                    testing ||
+                    (!aiStatus.available && !aiStatus.enabledPreference) ||
+                    (!aiStatus.enabledPreference && activePricingMissing)
                   }
                   onClick={() =>
                     void handleGlobalSettingsChange({ enabled: !aiStatus.enabledPreference })
                   }
+                  data-ai-toggle="true"
                   className={cn(
                     "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                     aiStatus.enabledPreference
                       ? "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15"
-                      : "border-saving/40 bg-saving/12 text-saving hover:bg-saving/20",
+                      : "border-saving/40 bg-saving/12 text-foreground hover:bg-saving/20",
                   )}
                 >
                   {savingGlobal ? (
@@ -620,8 +680,15 @@ function AdminAiIntegrationsRoute() {
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
               <button
                 type="button"
-                disabled={testing || mutating || !aiStatus.enabled || !operator.canManageSettings}
+                disabled={
+                  testing ||
+                  mutating ||
+                  !aiStatus.enabled ||
+                  activePricingMissing ||
+                  !operator.canManageSettings
+                }
                 onClick={() => void handleTestConnection()}
+                data-ai-primary-action="true"
                 className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {testingProvider === "active" ? (
@@ -732,7 +799,7 @@ function AdminAiIntegrationsRoute() {
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {group.providers.map((provider) => {
                   const selected = aiStatus.provider === provider.id;
-                  const tier = providerTier(provider.id, provider.tier);
+                  const tier = providerTier(provider.tier, provider.pricingConfigured);
                   const health = aiHealth[provider.id];
                   const isTestingThis = testingProvider === provider.id;
                   const isEditingThis = editingProviderId === provider.id;
@@ -753,10 +820,10 @@ function AdminAiIntegrationsRoute() {
                   const editButtonLabel = isEditingThis
                     ? "Fechar edição"
                     : urlBased
-                      ? provider.hasPanelConfig
+                      ? provider.hasPanelBaseUrl
                         ? "Alterar conexão"
                         : "Configurar conexão"
-                      : provider.hasPanelConfig
+                      : provider.hasPanelApiKey
                         ? "Alterar API key"
                         : provider.configured
                           ? "Substituir API key"
@@ -766,6 +833,9 @@ function AdminAiIntegrationsRoute() {
                   const apiKeyInputId = `provider-api-key-${provider.id}`;
                   const baseUrlInputId = `provider-base-url-${provider.id}`;
                   const modelInputId = `provider-model-${provider.id}`;
+                  const pricingModeInputId = `provider-pricing-mode-${provider.id}`;
+                  const inputRateInputId = `provider-input-rate-${provider.id}`;
+                  const outputRateInputId = `provider-output-rate-${provider.id}`;
                   const errorMessageId = `provider-error-${provider.id}`;
 
                   return (
@@ -873,6 +943,16 @@ function AdminAiIntegrationsRoute() {
                               </dd>
                             </div>
                           ) : null}
+                          {provider.tier === "paid" ? (
+                            <div className="mt-2 border-t border-border pt-2 text-xs">
+                              <dt className="text-muted-foreground">Tarifa por milhão de tokens</dt>
+                              <dd className="mt-1 font-mono font-semibold text-foreground">
+                                {provider.pricingConfigured
+                                  ? `Entrada US$ ${provider.inputPricePerMillionUsd?.toFixed(6)} · saída US$ ${provider.outputPricePerMillionUsd?.toFixed(6)}`
+                                  : "Pendente para este modelo"}
+                              </dd>
+                            </div>
+                          ) : null}
                         </dl>
 
                         {isEditingThis && operator.canManageSettings ? (
@@ -958,7 +1038,7 @@ function AdminAiIntegrationsRoute() {
                                       : undefined
                                   }
                                   placeholder={
-                                    provider.hasPanelConfig
+                                    provider.hasPanelApiKey
                                       ? "Digite uma nova chave para substituir"
                                       : "Cole a API key do provedor"
                                   }
@@ -984,7 +1064,7 @@ function AdminAiIntegrationsRoute() {
                                   )}
                                 </button>
                               </div>
-                              {provider.hasPanelConfig ? (
+                              {provider.hasPanelApiKey ? (
                                 <p className="mt-1 text-[0.7rem] text-muted-foreground">
                                   Chave já salva com criptografia no servidor. Deixe em branco para
                                   manter a chave atual.
@@ -1005,14 +1085,25 @@ function AdminAiIntegrationsRoute() {
                                 autoComplete="off"
                                 spellCheck={false}
                                 value={editorState.model}
-                                onChange={(event) =>
+                                onChange={(event) => {
+                                  const model = event.target.value;
+                                  const changedModel = model.trim() !== provider.defaultModel;
                                   setEditorState((prev) => ({
                                     ...prev,
-                                    model: event.target.value,
+                                    model,
+                                    ...(changedModel
+                                      ? {
+                                          inputPricePerMillionUsd: "",
+                                          outputPricePerMillionUsd: "",
+                                        }
+                                      : {}),
                                     fieldError:
-                                      prev.fieldError?.field === "model" ? null : prev.fieldError,
-                                  }))
-                                }
+                                      prev.fieldError?.field === "model" ||
+                                      prev.fieldError?.field === "pricing"
+                                        ? null
+                                        : prev.fieldError,
+                                  }));
+                                }}
                                 aria-invalid={editorState.fieldError?.field === "model"}
                                 aria-describedby={
                                   editorState.fieldError?.field === "model"
@@ -1023,6 +1114,112 @@ function AdminAiIntegrationsRoute() {
                                 className="mt-1 min-h-9 w-full rounded-lg border border-input bg-card px-2.5 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                               />
                             </div>
+
+                            {provider.id !== "ollama" ? (
+                              <div className="space-y-3 rounded-lg border border-border bg-card p-2.5">
+                                <div>
+                                  <label
+                                    htmlFor={pricingModeInputId}
+                                    className="block text-xs font-semibold text-foreground"
+                                  >
+                                    Cobrança do modelo
+                                  </label>
+                                  <select
+                                    id={pricingModeInputId}
+                                    value={editorState.pricingMode}
+                                    onChange={(event) =>
+                                      setEditorState((prev) => ({
+                                        ...prev,
+                                        pricingMode: event.target.value as "free" | "paid",
+                                        fieldError:
+                                          prev.fieldError?.field === "pricing"
+                                            ? null
+                                            : prev.fieldError,
+                                      }))
+                                    }
+                                    className="mt-1 min-h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                  >
+                                    <option value="free">Faixa gratuita</option>
+                                    <option value="paid">Pago por uso</option>
+                                  </select>
+                                </div>
+                                {editorState.pricingMode === "paid" ? (
+                                  <div className="grid gap-2 sm:grid-cols-2">
+                                    <div>
+                                      <label
+                                        htmlFor={inputRateInputId}
+                                        className="block text-xs font-semibold text-foreground"
+                                      >
+                                        Entrada · US$ por 1 milhão de tokens
+                                      </label>
+                                      <input
+                                        id={inputRateInputId}
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        inputMode="decimal"
+                                        value={editorState.inputPricePerMillionUsd}
+                                        onChange={(event) =>
+                                          setEditorState((prev) => ({
+                                            ...prev,
+                                            inputPricePerMillionUsd: event.target.value,
+                                            fieldError:
+                                              prev.fieldError?.field === "pricing"
+                                                ? null
+                                                : prev.fieldError,
+                                          }))
+                                        }
+                                        aria-invalid={editorState.fieldError?.field === "pricing"}
+                                        aria-describedby={
+                                          editorState.fieldError?.field === "pricing"
+                                            ? errorMessageId
+                                            : undefined
+                                        }
+                                        className="mt-1 min-h-9 w-full rounded-lg border border-input bg-background px-2.5 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label
+                                        htmlFor={outputRateInputId}
+                                        className="block text-xs font-semibold text-foreground"
+                                      >
+                                        Saída · US$ por 1 milhão de tokens
+                                      </label>
+                                      <input
+                                        id={outputRateInputId}
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        inputMode="decimal"
+                                        value={editorState.outputPricePerMillionUsd}
+                                        onChange={(event) =>
+                                          setEditorState((prev) => ({
+                                            ...prev,
+                                            outputPricePerMillionUsd: event.target.value,
+                                            fieldError:
+                                              prev.fieldError?.field === "pricing"
+                                                ? null
+                                                : prev.fieldError,
+                                          }))
+                                        }
+                                        aria-invalid={editorState.fieldError?.field === "pricing"}
+                                        aria-describedby={
+                                          editorState.fieldError?.field === "pricing"
+                                            ? errorMessageId
+                                            : undefined
+                                        }
+                                        className="mt-1 min-h-9 w-full rounded-lg border border-input bg-background px-2.5 font-mono text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                      />
+                                    </div>
+                                  </div>
+                                ) : null}
+                                <p className="text-[0.7rem] leading-relaxed text-muted-foreground">
+                                  Confira a tarifa e a franquia na documentação oficial. A reserva
+                                  local estima o custo da chamada e não limita a cobrança feita pelo
+                                  provedor.
+                                </p>
+                              </div>
+                            ) : null}
 
                             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
                               <input
@@ -1053,6 +1250,7 @@ function AdminAiIntegrationsRoute() {
                               <button
                                 type="submit"
                                 disabled={isSavingThis || isClearingThis}
+                                data-ai-primary-action="true"
                                 className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-60"
                               >
                                 {isSavingThis ? (
@@ -1114,6 +1312,7 @@ function AdminAiIntegrationsRoute() {
                             disabled={mutating || testing}
                             aria-expanded={isEditingThis}
                             aria-controls={formId}
+                            data-ai-primary-action={!isEditingThis ? "true" : undefined}
                             onClick={() => openProviderEditor(provider)}
                             className={cn(
                               "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
@@ -1145,7 +1344,7 @@ function AdminAiIntegrationsRoute() {
                           href={provider.docsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-primary hover:bg-secondary/70"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-accent hover:bg-secondary/70"
                         >
                           Documentação do provedor
                           <ExternalLink className="size-3.5" aria-hidden />
@@ -1185,7 +1384,7 @@ function AdminAiIntegrationsRoute() {
             href="https://github.com/ShaikhWarsi/free-ai-tools"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-8 items-center gap-1 font-semibold text-primary hover:underline"
+            className="inline-flex min-h-8 items-center gap-1 font-semibold text-accent hover:underline"
           >
             Abrir repositório de referência
             <ArrowUpRight className="size-3.5" aria-hidden />

@@ -32,6 +32,20 @@ const ROUTES = [
 const OVERFLOW_TOLERANCE = 1;
 
 /**
+ * A home depende de sessão e consultas do catálogo que concluem depois da
+ * hidratação. Só capture quando a interface saiu dos estados pendentes.
+ */
+async function waitForHomeReadiness(page: import("@playwright/test").Page) {
+  await expect(page.locator("#sol-search")).toBeEnabled();
+  await expect(page.locator("#sol-categorias button[aria-pressed]").first()).toBeVisible();
+  await expect(page.locator("#sol-ofertas article").first()).toBeVisible();
+  await expect(page.locator('#sol-ofertas [role="status"][aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('#sol-ofertas [role="alert"]')).toHaveCount(0);
+  await expect(page.locator('#sol-cupons [role="status"][aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('#sol-cupons [role="alert"]')).toHaveCount(0);
+}
+
+/**
  * Lista os elementos que ultrapassam a largura da viewport.
  *
  * Retorna um diagnóstico legível (tag, classes e largura) em vez de um simples
@@ -87,6 +101,7 @@ test.describe("regressão responsiva nos extremos", () => {
 
   test("home permanece visualmente estável no extremo", async ({ page }, testInfo) => {
     await gotoStable(page, "/");
+    await waitForHomeReadiness(page);
 
     await expect(page).toHaveScreenshot(`home-${testInfo.project.name}.png`, {
       fullPage: true,

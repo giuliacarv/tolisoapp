@@ -104,7 +104,7 @@ function DesignSystemPage() {
         description={
           <>
             Papel quente, tinta azul-marinho e laranja preciso criam contraste sem ruído. A dupla
-            Space Grotesk e DM Sans dá ritmo à leitura; superfícies, bordas e raios variam conforme
+            Manrope e DM Sans dão ritmo à leitura; superfícies, bordas e raios variam conforme
             a função. As páginas herdam o tema via{" "}
             <code className="rounded-lg bg-card px-2 py-0.5 text-xs font-bold text-foreground shadow-soft">
               theme-solaris
@@ -153,9 +153,9 @@ function DesignSystemPage() {
                   <span className="absolute inset-16 rounded-full border border-white/10" />
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
-                  Display · Space Grotesk
+                  Display · Manrope
                 </span>
-                <p className="mt-10 max-w-[14ch] font-display text-[clamp(2.3rem,6vw,5rem)] font-bold leading-[0.98] tracking-[-0.06em]">
+                <p className="mt-10 max-w-[14ch] font-display text-[clamp(2.3rem,6vw,5rem)] font-semibold leading-[1.04] tracking-[-0.025em]">
                   Tá barato ou ainda dá pra ficar mais barato?
                 </p>
                 <span className="mt-8 h-1 w-16 rounded-full bg-primary" aria-hidden />

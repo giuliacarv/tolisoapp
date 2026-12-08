@@ -8,6 +8,11 @@
 import { z } from "zod";
 
 import { isSafeHttpsUrl } from "@/domain/catalog-links";
+import { SOURCE_CAPABILITY_PROOF_FIELDS } from "./ingestion";
+import {
+  adminSourceRegistrySettingsSchema,
+  createDefaultSourceRegistrySettings,
+} from "./source-registry";
 import type {
   AdminCategoryRecord,
   AdminOperatorContext,
@@ -51,6 +56,7 @@ export function createDefaultWorkspaceSettings(): AdminWorkspaceSettings {
       whatsappFooterNote: DEFAULT_WHATSAPP_FOOTER_NOTE,
       instagramCtaLine: DEFAULT_INSTAGRAM_CTA_LINE,
     },
+    sourceRegistry: createDefaultSourceRegistrySettings(),
   };
 }
 
@@ -135,6 +141,7 @@ export const adminWorkspaceSettingsSchema = z.object({
     whatsappFooterNote: z.string().trim().max(240),
     instagramCtaLine: z.string().trim().max(240),
   }),
+  sourceRegistry: adminSourceRegistrySettingsSchema,
 });
 
 /**
@@ -146,6 +153,16 @@ export function normalizeWorkspaceSettings(
 ): AdminWorkspaceSettings {
   const defaults = createDefaultWorkspaceSettings();
   if (!raw || typeof raw !== "object") return defaults;
+  let sourceRegistry = defaults.sourceRegistry;
+  if (raw.sourceRegistry !== undefined) {
+    const sourceRegistryResult = adminSourceRegistrySettingsSchema.safeParse(raw.sourceRegistry);
+    if (!sourceRegistryResult.success) {
+      throw new Error(
+        "O registro de fontes está inválido. Os dados foram preservados e nenhuma configuração foi substituída.",
+      );
+    }
+    sourceRegistry = sourceRegistryResult.data;
+  }
 
   const merged = {
     editorial: {
@@ -163,6 +180,7 @@ export function normalizeWorkspaceSettings(
         ? raw.distribution.defaultHashtags
         : defaults.distribution.defaultHashtags,
     },
+    sourceRegistry,
   };
 
   const parsed = adminWorkspaceSettingsSchema.safeParse(merged);
@@ -189,7 +207,27 @@ export function buildSanitizedConfigExport(input: {
     exportedAt: input.exportedAt ?? new Date().toISOString(),
     environmentMode: input.mode,
     note: "Exportação administrativa sanitizada (sem segredos, chaves de API ou dados de consumidores).",
-    workspaceSettings: input.workspaceSettings,
+    workspaceSettings: {
+      ...input.workspaceSettings,
+      sourceRegistry: {
+        sources: input.workspaceSettings.sourceRegistry.sources.map((source) => ({
+          sourceId: source.sourceId,
+          capabilities: source.capabilities.map((capability) => ({
+            capability: capability.capability,
+            connection: capability.connection,
+            proofs: Object.fromEntries(
+              SOURCE_CAPABILITY_PROOF_FIELDS.map((field) => [
+                field,
+                {
+                  status: capability.proofs[field].status,
+                  evidenceReferenceRecorded: "evidenceReference" in capability.proofs[field],
+                },
+              ]),
+            ),
+          })),
+        })),
+      },
+    },
     operatingCosts: input.operatingCosts,
     aiRuntime: {
       enabled: input.aiEnabled,

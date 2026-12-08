@@ -24,4 +24,6 @@ Mapeie textos atuais → novos textos → estado/capacidade → componente. Use 
 
 Exceção de escopo autorizada pela responsável em 06/12/2026: registrar na política a exclusão autogerenciada de conta implementada nesta entrega e sua regra de retenção, conforme `_bmad-output/decisions.md`. Não ampliar as demais cláusulas; manter a nota de revisão jurídica pendente.
 
+Exceção adicional autorizada em 07/12/2026: na cláusula de retenção, substituir somente a afirmação geral sobre registros de acesso pela redação condicional do art. 15 do Marco Civil registrada em `COPY.md`. Não concluir o enquadramento do serviço nem estender o prazo a todos os logs; manter pendente a revisão jurídica.
+
 Execute validações proporcionais conforme scripts vigentes: typecheck, lint, testes, build e visual quando possível; reporte PASS/FAIL/NOT RUN e evidência de estados. Entregue arquivos alterados, diff editorial, gates confirmados, limitações, desvios e rollback. Não altere snapshots para esconder regressões. Não reescreva outras páginas fora desta tarefa.

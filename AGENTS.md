@@ -12,7 +12,7 @@
 # EconomizAI | Regras para agentes de desenvolvimento
 
 ## Infraestrutura vigente
-Por decisão explícita do usuário em 01/12/2026, não usar Lovable: Cloud, ferramentas, banco, autenticação, hospedagem, telemetria ou plugins. O bloco acima é histórico e não autoriza uso ou sincronização. Usar Supabase direto e Netlify, sob as contas do app (`app1@grupometha.com.br`). Não fazer push para uma branch com sync antigo sem desligar o vínculo.
+Por decisão explícita do usuário em 01/12/2026, não usar Lovable: Cloud, ferramentas, banco, autenticação, hospedagem, telemetria ou plugins. O bloco acima é histórico e não autoriza uso ou sincronização. Usar Supabase direto. A conta Netlify autorizada para este projeto é a equipe pessoal `giuliajcarva` (login `giuliajcarva@gmail.com`); não usar `app1@grupometha.com.br` para Netlify. Não usar outras contas sem autorização. Não fazer push para uma branch com sync antigo sem desligar o vínculo.
 
 ## Objetivo
 Entregar jornadas comerciais verificáveis, sem apresentar mocks de cupons ou créditos como recursos reais. Por decisão explícita da responsável em 04/12/2026, os produtos simbólicos já existentes podem ser usados como fallback visual também na interface pública, sem avisos de demonstração ou de ausência de ofertas. Não invente nem altere produtos, preços, descontos, validade, lojas ou URLs; mantenha identificáveis no código e nos testes como dados simbólicos, sem tratá-los como fonte comercial real. Antes de editar, ler o README e o módulo afetado.

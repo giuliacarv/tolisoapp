@@ -2,13 +2,13 @@
 
 Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na organização **App ToLiso**. Conta de infraestrutura indicada pelo usuário: `app1@grupometha.com.br`. Nenhum recurso do Lovable deve ser usado.
 
-## Estado implantado em 02/12/2026
+## Estado implantado (atualizado em 07/12/2026)
 
 - Catálogo: `stores`, `categories`, `products` e `coupons`.
 - Contas: `profiles`, `user_favorites` e `user_recent_views`.
-- RLS habilitada nas sete tabelas. Dados privados exigem identidade e propriedade da linha; visitantes não têm acesso às tabelas privadas.
+- RLS habilitada nas sete tabelas de catálogo/conta; após as migrations administrativas, também em `catalog_operators` e `admin_private.workspace`. Dados privados exigem identidade e propriedade da linha; visitantes não têm acesso às tabelas privadas.
 - Grants das tabelas privadas revisados: `authenticated` não pode mais executar `TRUNCATE`, criar triggers ou criar referências; cada tabela recebe apenas as operações usadas pelo app. Perfis não podem ser apagados pela API pública.
-- Revisão somente de leitura em 02/12/2026 detectou grants extras `TRUNCATE`, `REFERENCES` e `TRIGGER` para `anon` e `authenticated` nas quatro tabelas públicas do catálogo. RLS continua habilitada, mas não limita `TRUNCATE`; a origem é compatível com os ACLs padrão do projeto. A migration `restrict-catalog-table-privileges.sql` foi preparada localmente e **não foi aplicada**.
+- Revisão somente de leitura em 02/12/2026 detectou grants extras `TRUNCATE`, `REFERENCES` e `TRIGGER` para `anon` e `authenticated` nas quatro tabelas públicas do catálogo. Em 07/12/2026, `restrict-catalog-table-privileges.sql` foi aplicada como migration `restrict_catalog_table_privileges_20261207`. A verificação posterior confirmou somente `SELECT` para ambos os papéis nessas quatro tabelas e nenhum grant padrão para `anon`/`authenticated` em futuras tabelas criadas por `postgres` no schema `public`.
 - Histórico recente: inserção/atualização direta foi removida; somente funções controladas podem gravar, com até 12 produtos publicados e ainda válidos. Leitura e exclusão continuam limitadas ao próprio usuário.
 - Referências: duas lojas e seis categorias. Não são ofertas, acordos de afiliação ou parceria declarada.
 - Zero ofertas/cupons reais publicados. Nenhum mock foi importado como oferta real.
@@ -33,6 +33,9 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 | `restrict-internal-trigger.sql` | Restrição de EXECUTE da função interna de RLS presente neste projeto |
 | `verify-user-isolation.sql` | Teste transacional com rollback integral |
 | `catalog-manifest.example.json` | Exemplo de entrada para preparar SQL editorial local |
+| `admin-workspace.sql` | RPCs server-only, operador administrativo, workspace privado e projeção editorial transacional |
+| `admin-workspace-reference-read.sql` | Permite ao `service_role` ler as quatro referências reais durante o bootstrap do workspace |
+| `admin-storage.sql` | Buckets privado editorial e público para imagens já aprovadas |
 
 As alterações foram aplicadas por migrations no projeto independente. Em outro ambiente, revisar o destino, instalar o catálogo antes das tabelas de conta e conferir a existência da função interna antes de aplicar sua restrição. Aplicar `restrict-account-table-privileges.sql` após `user-accounts.sql` para remover grants padrão excedentes; em seguida aplicar `harden-recent-history-writes.sql` para restringir gravações diretas do histórico. Aplicar `index-catalog-foreign-keys.sql` para indexar as colunas de chaves estrangeiras e acelerar junções e exclusões em cascata. Não substituir políticas públicas para tornar rascunhos ou ofertas expiradas acessíveis.
 
@@ -44,13 +47,21 @@ O SQL remoto de leitura confirmou que `anon` e `authenticated` tinham `SELECT`, 
 
 O ACL padrão do papel gerenciado `supabase_admin` também aparece amplo, mas o papel de sessão `postgres` não é membro dele. Execute novas migrations da aplicação como `postgres` e mantenha grants explícitos para cada objeto.
 
-Em 02/12/2026, um banco descartável PGlite (PostgreSQL 19.0) validou instalação limpa, aplicação sobre o schema anterior e reaplicação da migration. Os dois papéis ficaram com apenas `SELECT` nas quatro tabelas. Uma nova tabela criada por `postgres` não recebeu grants automáticos para esses papéis. As políticas continuaram permitindo apenas lojas e categorias ativas e produtos e cupons publicados e vigentes nos casos ensaiados. A etapa pendente é aplicar ao projeto Supabase autorizado e conferir os grants, as políticas e a leitura REST nesse ambiente.
+Em 02/12/2026, um banco descartável PGlite (PostgreSQL 19.0) validou instalação limpa, aplicação sobre o schema anterior e reaplicação da migration. Os dois papéis ficaram com apenas `SELECT` nas quatro tabelas. Uma nova tabela criada por `postgres` não recebeu grants automáticos para esses papéis. As políticas continuaram permitindo apenas lojas e categorias ativas e produtos e cupons publicados e vigentes nos casos ensaiados. Em 07/12/2026, a migration foi aplicada ao projeto Supabase independente; grants, ACL padrão e policies foram conferidos em leitura. `bun run catalog:check` confirmou a leitura REST pública das tabelas esperadas, com produtos/cupons vazios e sem escrita.
 
 Referências: [Supabase — verificar e ajustar privilégios de tabelas](https://supabase.com/kb/troubleshooting/database-api-42501-errors), [Supabase — defaults gerenciados por `supabase_admin`](https://supabase.com/kb/troubleshooting/cant-change-the-default-privileges-of-supabase_admin-in-the-public-schema-448af9) e [PostgreSQL — ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html).
 
+### Painel administrativo — aplicado em 07/12/2026
+
+`admin-workspace.sql` foi aplicado como migration `toliso_admin_workspace_20261207`; `admin-storage.sql`, como `toliso_admin_storage_20261207`. A leitura posterior confirmou `catalog_operators` e `admin_private.workspace` vazias, RPCs acessíveis somente a `service_role`, leitura da própria linha ativa em `catalog_operators` e os buckets `catalog-editorial` (privado) e `catalog-published` (público), com limite de 5 MiB e MIME JPEG/PNG/WebP. Nenhum operador, produto, cupom ou objeto de mídia foi criado.
+
+Diagnóstico e correção em 07/12/2026: `/admin` falhava no primeiro bootstrap porque `loadRemoteOperationsState` consulta `stores`, `categories`, `products` e `coupons` com o cliente de servidor, mas o papel `service_role` não tinha `SELECT` nessas tabelas. O teste PGlite reproduziu `permission denied for table stores`. A migration aditiva `admin-workspace-reference-read.sql` foi aplicada ao Supabase ativo como `admin_workspace_reference_read_20261207`. A consulta read-only confirmou `SELECT` para `service_role` nas quatro tabelas, grants anteriores de `anon`/`authenticated` mantidos e RLS habilitada. Nenhuma linha foi alterada.
+
+A migration não provisiona o owner nem configura `SUPABASE_SECRET_KEY` no host. O dev server local carrega essa variável, sem prefixo `VITE_`, de `.env.local` somente no processo servidor. Neste checkout, a chave foi configurada no arquivo ignorado e a sessão owner carregou `/admin` após reiniciar o servidor. A publicação e o teste de gravação/revisão/retirada ainda dependem da conta Netlify autorizada e de um operador controlado. O bucket público destina-se a imagens de ofertas publicadas; ainda não contém objetos.
+
 ## Integração
 
-Exclusão autogerenciada usa `auth.admin.deleteUser` somente no servidor. Configure a chave privada já usada pelas operações administrativas como `SUPABASE_SECRET_KEY`; nunca exponha essa chave em `VITE_*`. A confirmação por e-mail usa o template Auth **Reauthentication** com `{{ .Token }}` em `auth-templates/reauthentication.html`. Sem a chave privada, a API de exclusão falha de forma segura e não apaga dados.
+Exclusão autogerenciada usa `auth.admin.deleteUser` somente no servidor. Configure a chave privada já usada pelas operações administrativas como `SUPABASE_SECRET_KEY`; nunca exponha essa chave em `VITE_*`. A confirmação por e-mail usa OTP de login no template Auth **Magic link or OTP**, com `{{ .Token }}` em `auth-templates/magic-link.html`. Sem a chave privada, a API de exclusão falha de forma segura e não apaga dados.
 
 As variáveis públicas em `.env.local` já apontam para o projeto independente. No host, configurar os mesmos nomes antes do build. Nunca usar service role ou chave secreta no frontend.
 

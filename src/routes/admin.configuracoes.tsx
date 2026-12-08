@@ -27,6 +27,7 @@ import {
 } from "@/components/admin/settings/settings-types";
 import { StoresSettingsSection } from "@/components/admin/settings/stores-settings-section";
 import { SystemSecuritySection } from "@/components/admin/settings/system-security-section";
+import { SourceRegistrySettingsSection } from "@/components/admin/settings/source-registry-settings-section";
 import type {
   AdminCategoryRecord,
   AdminStoreRecord,
@@ -471,6 +472,15 @@ function AdminConfiguracoesRoute() {
                 stores={snapshot.stores}
                 aiEnabled={snapshot.aiStatus.enabled}
                 aiProviderLabel={snapshot.aiStatus.providerLabel}
+                canManage={canManage}
+                busy={busyKey === "workspace-settings"}
+                onSave={persistWorkspaceSettings}
+              />
+            ) : null}
+
+            {activeSection === "fontes" ? (
+              <SourceRegistrySettingsSection
+                settings={snapshot.workspaceSettings}
                 canManage={canManage}
                 busy={busyKey === "workspace-settings"}
                 onSave={persistWorkspaceSettings}

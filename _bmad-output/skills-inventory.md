@@ -27,7 +27,7 @@ Skills já presentes nesta árvore antes da missão foram mantidas, sem atualiza
 | GStack | Não instalado | Redundância com review, QA e navegador já cobertos por skills locais e Playwright; adicionaria toolchain/browser sem necessidade confirmada. |
 | Playwright CLI | Não instalado | O projeto já tem `@playwright/test`, Playwright configurado e `webapp-testing`; o CLI separado não acrescenta um gate necessário. |
 | Impeccable | Não instalado | Não há defeito visual novo comprovado que justifique ampliar a superfície de redesign; Solaris e os checks visuais existentes continuam donos. |
-| OpenAI Netlify Deploy | Não instalado | Nenhuma publicação foi autorizada, a conta Netlify ligada não é a indicada pelo projeto e a skill é irrelevante para este setup local. |
+| OpenAI Netlify Deploy | Não instalado | A equipe Netlify autorizada e o site foram encontrados; a integração disponível expõe consultas, sem ação de deploy, e a CLI não está instalada. A skill separada não é necessária para desenvolvimento local. |
 | Variantes DZHNG com `goal`, Codex específico ou refactor amplo | Não instaladas | Dependem de harness específico, duplicam skills selecionadas ou ampliam escopo além de uma mudança revisável. BMAD cobre elicitação e planejamento. |
 
 Nenhuma decisão de ferramenta instala browser, modelo, extensão, permissão de escrita ou integração remota. A missão não habilita commit, push, deploy, migração ou loop sem limite.
