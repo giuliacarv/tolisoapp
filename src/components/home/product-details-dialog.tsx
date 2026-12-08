@@ -1,3 +1,5 @@
+import { Cost } from "@/components/brand/parts";
+import { useRedeem } from "@/components/brand/redeem-context";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, ExternalLink, Store as StoreIcon } from "lucide-react";
 
@@ -38,6 +40,7 @@ export function ProductDetailsModal({
   onOpenChange,
   returnFocusTo,
 }: ProductDetailsModalProps) {
+  const { redeemProduct } = useRedeem();
   if (!product) return null;
 
   const unavailable = getProductUnavailableReason(product);
@@ -126,17 +129,16 @@ export function ProductDetailsModal({
 
         <DialogFooter className="flex-wrap gap-2 sm:gap-3">
           {!unavailable && retailerLink ? (
-            <a
-              href={retailerLink.href}
-              target="_blank"
-              rel={retailerLink.rel}
-              className="sol-pill w-full text-sm sm:w-auto"
+            <button
+              type="button"
+              className="sol-pill w-full gap-2 text-sm sm:w-auto"
+              onClick={() => {
+                onOpenChange(false);
+                redeemProduct(product);
+              }}
             >
-              {retailerLink.isAffiliate
-                ? "Abrir oferta na loja (link comissionado)"
-                : "Abrir oferta na loja"}
-              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
-            </a>
+              Resgatar oferta <Cost value={product.creditsRequired} />
+            </button>
           ) : null}
           {searchLinks.map(({ name, url }, index) => (
             <a

@@ -1,3 +1,6 @@
+import { CouponCard } from "@/components/brand/coupon-card";
+import { Cost } from "@/components/brand/parts";
+import { useRedeem } from "@/components/brand/redeem-context";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -13,7 +16,6 @@ import {
 } from "lucide-react";
 
 import { Shell, SolHeading, SolPageShell } from "@/components/home3/shell";
-import { SolCouponCard, SolCouponCardSkeleton } from "@/components/home3/sol-coupon-card";
 import { formatDiscountLabel, getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { useResource } from "@/hooks/use-async-resource";
 import { formatBRL, formatDateBR } from "@/lib/format";
@@ -25,7 +27,7 @@ import { SITE_URL } from "@/config/site";
 
 const CHANGE_NOTICE =
   "Cupons podem ser alterados ou encerrados pelas lojas sem aviso prévio. Consulte as condições antes de concluir sua compra.";
-const CODE_NOTICE = "O código ainda não está disponível por aqui. Confira as condições na loja.";
+const CODE_NOTICE = "O código aparece quando você resgata o cupom.";
 
 const DISCOUNT_TYPE_LABEL: Record<Coupon["discountType"], string> = {
   percentage: "Percentual",
@@ -219,6 +221,7 @@ function CouponDetailContent({ coupon, siblings, siblingsLoading }: CouponDetail
   const StatusIcon = statusMeta.icon;
   const isExpired = status === "expired";
   const eligibleItems = coupon.eligibleItems ?? [];
+  const { redeemCoupon } = useRedeem();
 
   const discountAmount =
     coupon.discountType === "percentage"
@@ -319,14 +322,14 @@ function CouponDetailContent({ coupon, siblings, siblingsLoading }: CouponDetail
 
             <div
               className="mt-5 flex items-center gap-2 rounded-2xl border border-dashed border-border bg-secondary px-4 py-3.5"
-              aria-label="Código do cupom não disponível"
+              aria-label="Código oculto até o resgate"
             >
               <Ticket className="size-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
               <span className="truncate font-mono text-sm font-bold tracking-[0.14em] text-foreground">
-                Código não disponível
+                Código oculto
               </span>
               <span className="ml-auto shrink-0 text-[0.7rem] font-semibold text-muted-foreground">
-                Confira na loja
+                Resgate para ver
               </span>
             </div>
 
@@ -360,23 +363,13 @@ function CouponDetailContent({ coupon, siblings, siblingsLoading }: CouponDetail
               >
                 Cupom expirado
               </button>
-            ) : coupon.destinationUrl ? (
-              <a
-                href={coupon.destinationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sol-pill mt-6 w-full text-sm"
-              >
-                <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-                Consultar na loja
-              </a>
             ) : (
               <button
                 type="button"
-                disabled
-                className="sol-pill-ghost mt-6 w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground"
+                className="sol-pill mt-6 w-full gap-2 text-sm"
+                onClick={() => redeemCoupon(coupon)}
               >
-                Link da loja indisponível
+                Resgatar cupom <Cost value={coupon.creditsRequired} />
               </button>
             )}
 
@@ -398,9 +391,13 @@ function CouponDetailContent({ coupon, siblings, siblingsLoading }: CouponDetail
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {siblingsLoading
               ? Array.from({ length: 3 }).map((_, index) => (
-                  <SolCouponCardSkeleton key={`sibling-skeleton-${index}`} />
+                  <div
+                    key={`sibling-skeleton-${index}`}
+                    aria-hidden
+                    className="h-[280px] animate-pulse rounded-3xl bg-[var(--tint)]"
+                  />
                 ))
-              : siblings.map((item) => <SolCouponCard key={item.id} coupon={item} />)}
+              : siblings.map((item) => <CouponCard key={item.id} coupon={item} />)}
           </div>
         </section>
       ) : null}

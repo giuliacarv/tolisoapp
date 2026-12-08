@@ -2,16 +2,17 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
+import { brand } from "@/components/brand/assets";
+import { CouponCard } from "@/components/brand/coupon-card";
 import { CouponFiltersPanel } from "@/components/coupons/coupon-filters-panel";
 import { CouponSearch } from "@/components/coupons/coupon-search";
-import { Shell, SolPageHero, SolPageShell } from "@/components/home3/shell";
-import {
-  SolCouponCard,
-  SolCouponCardSkeleton,
-  SolCouponDisclaimer,
-} from "@/components/home3/sol-coupon-card";
+import { Shell, SolPageShell } from "@/components/home3/shell";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { COUPON_SORT_OPTIONS, type CouponSortId } from "@/domain/coupons/coupon-filters";
+import {
+  COUPON_SORT_OPTIONS,
+  DISCOUNT_TYPE_OPTIONS,
+  type CouponSortId,
+} from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
 
 import { SITE_URL } from "@/config/site";
@@ -66,23 +67,73 @@ function CouponsPage() {
 
   return (
     <SolPageShell mainId="cupons">
-      <SolPageHero
-        eyebrow="ANTES DE FINALIZAR O CARRINHO"
-        title="Antes de pagar, procura um cupom."
-        description="Já sabe o que vai comprar? Encontre cupons por loja e confira as condições para pagar menos."
-      >
-        <CouponSearch
-          value={catalog.filters.term}
-          onSearch={(term) => catalog.patch({ term })}
-          className="max-w-2xl"
-        />
-      </SolPageHero>
+      <section className="tl pb-1 pt-3 lg:pt-1">
+        <Shell className="!px-3 lg:!px-[var(--gutter)]">
+          <div className="relative overflow-hidden rounded-[30px] bg-[var(--candy)] px-5 py-6 text-[var(--on-candy)] lg:rounded-[40px] lg:px-12 lg:py-10">
+            <img
+              src={brand.cupom}
+              alt=""
+              className="absolute -right-10 top-12 w-[140px] rotate-[6deg] lg:right-16 lg:w-[300px]"
+            />
+            <h1 className="disp relative m-0 max-w-[9ch] text-[40px] leading-[0.9] lg:max-w-[12ch] lg:text-[72px]">
+              Antes de pagar, procura um cupom.
+            </h1>
+            <p className="relative m-0 mt-3 max-w-[26ch] text-[15px] lg:max-w-[44ch] lg:text-[19px]">
+              Cupons por loja. O código aparece quando você resgata.
+            </p>
+            <CouponSearch
+              value={catalog.filters.term}
+              onSearch={(term) => catalog.patch({ term })}
+              className="relative mt-4 max-w-2xl"
+            />
+          </div>
 
-      <section className="pb-[clamp(3.5rem,7vw,6rem)] pt-4">
-        <Shell>
+          <div className="mt-4 flex flex-col gap-3 lg:hidden">
+            {catalog.storeOptions.length > 0 ? (
+              <div role="group" aria-label="Lojas" className="flex gap-2 overflow-x-auto">
+                {catalog.storeOptions.map((store) => (
+                  <button
+                    key={store.id}
+                    type="button"
+                    className="slogo !min-h-11 shrink-0 cursor-pointer aria-pressed:!bg-[var(--ink)] aria-pressed:!text-[var(--surface)]"
+                    aria-pressed={catalog.filters.storeIds.includes(store.id)}
+                    onClick={() => catalog.toggle("storeIds", store.id)}
+                  >
+                    {store.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <div role="group" aria-label="Tipo de benefício" className="flex gap-2 overflow-x-auto">
+              <button
+                type="button"
+                className="tl-chip !min-h-11 shrink-0"
+                aria-pressed={catalog.filters.discountTypes.length === 0}
+                onClick={() => catalog.patch({ discountTypes: [] })}
+              >
+                Todos
+              </button>
+              {DISCOUNT_TYPE_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="tl-chip !min-h-11 shrink-0"
+                  aria-pressed={catalog.filters.discountTypes.includes(option.id)}
+                  onClick={() => catalog.toggle("discountTypes", option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Shell>
+      </section>
+
+      <section className="tl band-white on-white mt-3 pb-12 pt-3 lg:mt-8 lg:pt-10">
+        <Shell className="!px-3 lg:!px-[var(--gutter)]">
           <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
             <aside aria-label="Filtros de cupons" className="hidden lg:block">
-              <div className="sol-card sticky top-28 p-6">
+              <div className="sticky top-28 rounded-[28px] bg-[var(--tint)] p-6">
                 <CouponFiltersPanel {...panelProps} />
               </div>
             </aside>
@@ -108,7 +159,7 @@ function CouponsPage() {
                   </p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
                     <SheetTrigger asChild>
                       <button type="button" className="sol-chip gap-2 text-xs lg:hidden">
@@ -146,7 +197,7 @@ function CouponsPage() {
                   <div className="flex items-center gap-2">
                     <label
                       htmlFor="ordenar-cupons"
-                      className="text-xs font-semibold text-muted-foreground"
+                      className="sr-only text-xs font-semibold text-muted-foreground lg:not-sr-only"
                     >
                       Ordenar por
                     </label>
@@ -154,7 +205,7 @@ function CouponsPage() {
                       id="ordenar-cupons"
                       value={catalog.sort}
                       onChange={(event) => catalog.setSort(event.target.value as CouponSortId)}
-                      className="h-11 min-h-11 max-w-full rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-soft transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="h-11 min-h-11 max-w-full rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-soft transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
                       {COUPON_SORT_OPTIONS.map((option) => (
                         <option key={option.id} value={option.id}>
@@ -211,9 +262,12 @@ function CouponsPage() {
                   </button>
                 </div>
               ) : catalog.isLoading ? (
-                <div className="mt-8 grid gap-6 sm:grid-cols-2">
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <SolCouponCardSkeleton key={`coupon-skeleton-${index}`} />
+                <div aria-hidden className="mt-4 grid gap-3 sm:grid-cols-2 lg:gap-4">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <div
+                      key={`coupon-skeleton-${index}`}
+                      className="h-[280px] animate-pulse rounded-3xl bg-[var(--tint)]"
+                    />
                   ))}
                 </div>
               ) : total === 0 ? (
@@ -242,18 +296,18 @@ function CouponsPage() {
                   </p>
                 </div>
               ) : (
-                <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+                <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2 lg:gap-4">
                   {catalog.results.map((coupon) => (
                     <li key={coupon.id} className="min-w-0">
-                      <SolCouponCard coupon={coupon} />
+                      <CouponCard coupon={coupon} />
                     </li>
                   ))}
                 </ul>
               )}
 
-              <div className="mt-10">
-                <SolCouponDisclaimer />
-              </div>
+              <p className="m-0 mt-5 px-1 text-[13px] text-muted-foreground">
+                Confira as regras, a validade e o valor mínimo antes de finalizar a compra.
+              </p>
             </div>
           </div>
         </Shell>
