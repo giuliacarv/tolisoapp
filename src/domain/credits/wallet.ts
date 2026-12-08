@@ -80,4 +80,28 @@ export function planRedemption({
   return { status: "ok", entry: redemptionEntry(itemKey, cost) };
 }
 
+/** Resgate de vários itens de uma vez: ou o saldo cobre todos, ou nenhum é cobrado. */
+export function planBulkRedemption({
+  entries,
+  balance,
+  items,
+}: {
+  entries: readonly string[];
+  balance: number;
+  items: readonly { itemKey: string; cost: number }[];
+}) {
+  const pending = items.filter(
+    ({ itemKey }) => !entries.some((entry) => entry.startsWith(redemptionPrefix(itemKey))),
+  );
+  const total = pending.reduce((sum, item) => sum + item.cost, 0);
+  if (balance < total) {
+    return { status: "insufficient" as const, total, missing: total - balance };
+  }
+  return {
+    status: "ok" as const,
+    total,
+    entries: pending.map((item) => redemptionEntry(item.itemKey, item.cost)),
+  };
+}
+
 export { questEntry };

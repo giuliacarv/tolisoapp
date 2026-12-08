@@ -2,7 +2,13 @@ import { useCallback, useMemo } from "react";
 
 import { CREDIT_QUEST_REWARDS } from "@/config/business-rules";
 import { INSTAGRAM_URL, WHATSAPP_GROUP_URL } from "@/config/site";
-import { buildWallet, planRedemption, questEntry, type QuestId } from "@/domain/credits/wallet";
+import {
+  buildWallet,
+  planBulkRedemption,
+  planRedemption,
+  questEntry,
+  type QuestId,
+} from "@/domain/credits/wallet";
 import { useAccount } from "@/hooks/use-account";
 import { useLocalIdList } from "@/hooks/use-local-id-list";
 import { accountWalletKey } from "@/lib/local-preferences";
@@ -58,6 +64,21 @@ export function useWallet() {
     [userId, entries, wallet.balance, set],
   );
 
+  const previewAll = useCallback(
+    (items: readonly { itemKey: string; cost: number }[]) =>
+      planBulkRedemption({ entries, balance: wallet.balance, items }),
+    [entries, wallet.balance],
+  );
+
+  const redeemAll = useCallback(
+    (items: readonly { itemKey: string; cost: number }[]) => {
+      const plan = planBulkRedemption({ entries, balance: wallet.balance, items });
+      if (userId && plan.status === "ok") set([...entries, ...plan.entries]);
+      return plan;
+    },
+    [userId, entries, wallet.balance, set],
+  );
+
   return {
     ...wallet,
     signedIn,
@@ -65,5 +86,7 @@ export function useWallet() {
     claimQuest,
     preview,
     redeem,
+    previewAll,
+    redeemAll,
   };
 }

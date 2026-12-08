@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildWallet, planRedemption, redemptionEntry } from "@/domain/credits/wallet";
+import {
+  buildWallet,
+  planBulkRedemption,
+  planRedemption,
+  redemptionEntry,
+} from "@/domain/credits/wallet";
 
 const quests = [
   { id: "signup", reward: 5, available: true },
@@ -65,6 +70,29 @@ describe("carteira de créditos", () => {
     expect(planRedemption({ entries: [], balance: 3, itemKey: "coupon:y", cost: 3 })).toEqual({
       status: "ok",
       entry: "redeem:coupon:y:3",
+    });
+  });
+});
+
+describe("planBulkRedemption", () => {
+  const items = [
+    { itemKey: "product:a", cost: 1 },
+    { itemKey: "coupon:b", cost: 3 },
+  ];
+
+  it("cobra só o que ainda não foi resgatado", () => {
+    expect(planBulkRedemption({ entries: ["redeem:product:a:1"], balance: 3, items })).toEqual({
+      status: "ok",
+      total: 3,
+      entries: ["redeem:coupon:b:3"],
+    });
+  });
+
+  it("não resgata nada quando o saldo não cobre o conjunto", () => {
+    expect(planBulkRedemption({ entries: [], balance: 2, items })).toEqual({
+      status: "insufficient",
+      total: 4,
+      missing: 2,
     });
   });
 });
