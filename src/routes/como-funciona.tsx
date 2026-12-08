@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ExternalLink, Handshake, X } from "lucide-react";
+import { Check, Tag, X } from "lucide-react";
 
-import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
+import { brand } from "@/components/brand/assets";
+
+import { SolPageShell } from "@/components/home3/shell";
 
 import { SITE_URL } from "@/config/site";
 
@@ -10,14 +12,17 @@ const STEPS = [
   {
     title: "A gente garimpa.",
     description: "Procuramos ofertas e cupons em diferentes lojas.",
+    who: "Tô Liso",
   },
   {
     title: "Você escolhe.",
     description: "Confira os preços, descontos e condições das oportunidades.",
+    who: "Você",
   },
   {
     title: "Seu bolso agradece.",
     description: "Aproveite o que vale a pena diretamente na loja responsável.",
+    who: "A loja",
   },
 ];
 
@@ -63,178 +68,170 @@ export const Route = createFileRoute("/como-funciona")({
   component: HowItWorksPage,
 });
 
+const WRAP = "mx-auto w-full max-w-[1280px] px-4 lg:px-20";
+const H2 = "disp m-0 text-[32px] leading-[0.95] lg:text-[48px]";
+const EYEBROW = "m-0 mb-3 text-sm font-semibold text-[var(--brand)]";
+const LEAD = "m-0 mt-4 max-w-[60ch] text-[15px] text-[var(--ink-soft)] lg:text-[17px]";
+
 function HowItWorksPage() {
   return (
     <SolPageShell>
-      <HowHero />
-      <StepsSection />
-      <AffiliateSection />
-      <ScopeSection />
-      <CtaSection />
+      <div className="tl flex flex-col gap-14 pb-4 pt-6 lg:gap-24 lg:pt-14">
+        <HowHero />
+        <StepsSection />
+        <ScopeSection />
+        <CtaSection />
+      </div>
     </SolPageShell>
   );
 }
 
 function HowHero() {
   return (
-    <SolPageHero
-      eyebrow="Como funciona"
-      title="A gente garimpa. Você decide."
-      description="Você já trabalhou para ganhar seu dinheiro. Deixa o garimpo com a gente. Reunimos oportunidades para facilitar sua pesquisa e ajudar você a decidir se vale a pena comprar."
-    />
+    <header className={`${WRAP} flex items-center justify-between gap-8`}>
+      <div>
+        <p className={EYEBROW}>Como funciona</p>
+        <h1 className="disp m-0 max-w-[9ch] text-[52px] leading-[0.9] lg:text-[104px]">
+          A gente garimpa. Você decide.
+        </h1>
+        <p className="m-0 mt-5 max-w-[46ch] text-base lg:text-[21px]">
+          Você já trabalhou para ganhar seu dinheiro. Deixa o garimpo com a gente. Reunimos
+          oportunidades para facilitar sua pesquisa e ajudar você a decidir se vale a pena comprar.
+        </p>
+      </div>
+      <img src={brand.bateia} alt="" className="hidden w-[280px] md:block" />
+    </header>
   );
 }
 
 function StepsSection() {
   return (
-    <SolSection className="pt-4" aria-labelledby="etapas">
-      <Shell>
-        <SolHeading
-          eyebrow="Jornada"
-          title={<span id="etapas">Etapas simples, sem letras miúdas</span>}
-          description="Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o Tô Liso organiza e o que fica sob responsabilidade da loja."
-        />
-
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              className="sol-card sol-card-hover relative flex flex-col gap-4 p-6 sm:p-7"
+    <section className={WRAP} aria-labelledby="etapas">
+      <p className={EYEBROW}>Jornada</p>
+      <h2 id="etapas" className={H2}>
+        Etapas simples, sem letras miúdas
+      </h2>
+      <p className={LEAD}>
+        Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o Tô Liso organiza
+        e o que fica sob responsabilidade da loja.
+      </p>
+      <ol className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-3 lg:gap-6">
+        {STEPS.map((step, index) => (
+          <li
+            key={step.title}
+            className="flex flex-col gap-4 rounded-[28px] bg-[var(--surface)] p-7"
+          >
+            <span
+              aria-hidden
+              className="disp grid size-[72px] place-items-center rounded-full border-[5px] border-[var(--pop-deep)] bg-[var(--pop)] text-4xl"
             >
-              <span
-                aria-hidden
-                className="absolute right-6 top-5 grid size-10 place-items-center rounded-xl bg-secondary text-sm font-bold text-[var(--sol-strong)]"
-              >
-                {index + 1}
-              </span>
-
-              <h3 className="mt-10 text-lg font-bold tracking-[-0.02em] text-foreground">
-                {step.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
-                {step.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Shell>
-    </SolSection>
+              {index + 1}
+            </span>
+            <h3 className="disp m-0 text-[26px] leading-none">{step.title}</h3>
+            <p className="m-0 flex-1 text-[15px] text-[var(--ink-soft)]">{step.description}</p>
+            <p className="m-0 border-t border-[var(--line)] pt-4 text-[13px] font-bold">
+              Quem faz: <span className="text-[var(--brand)]">{step.who}</span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
-function AffiliateSection() {
+function ScopeList({
+  title,
+  items,
+  negative,
+}: {
+  title: string;
+  items: string[];
+  negative?: boolean;
+}) {
+  const Icon = negative ? X : Check;
   return (
-    <SolSection className="bg-secondary/60" aria-labelledby="afiliados">
-      <Shell>
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14">
-          <SolHeading
-            eyebrow="Transparência"
-            title={<span id="afiliados">Como o Tô Liso se mantém</span>}
-          />
-
-          <div className="sol-card p-6 sm:p-8">
-            <span
+    <div
+      className={
+        negative
+          ? "rounded-[28px] bg-[var(--ink)] p-7 text-[var(--surface)]"
+          : "rounded-[28px] bg-[var(--surface)] p-7"
+      }
+    >
+      <h3 className="disp m-0 text-2xl">{title}</h3>
+      <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+        {items.map((item) => (
+          <li key={item} className="flex items-start gap-3 text-[15px]">
+            <Icon
+              className={`mt-0.5 size-5 shrink-0 ${negative ? "text-[var(--pop)]" : "text-[var(--brand)]"}`}
               aria-hidden
-              className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"
-            >
-              <Handshake className="size-5" strokeWidth={2.2} />
-            </span>
-            <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
-              Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links
-              de afiliado. Qualquer relação comercial futura será identificada antes do clique.
-            </p>
-          </div>
-        </div>
-      </Shell>
-    </SolSection>
+            />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 function ScopeSection() {
   return (
-    <SolSection aria-labelledby="escopo">
-      <Shell>
-        <SolHeading
-          eyebrow="Responsabilidades"
-          title={<span id="escopo">O que está e o que não está no nosso escopo</span>}
-          description="A compra, o pagamento, a entrega e o atendimento do pedido acontecem na loja responsável. Confira as regras antes de comprar."
-        />
+    <section className={WRAP} aria-labelledby="escopo">
+      <p className={EYEBROW}>Responsabilidades</p>
+      <h2 id="escopo" className={`${H2} max-w-[18ch]`}>
+        O que está e o que não está no nosso escopo
+      </h2>
+      <p className={LEAD}>
+        A compra, o pagamento, a entrega e o atendimento do pedido acontecem na loja responsável.
+        Confira as regras antes de comprar.
+      </p>
+      <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <ScopeList title="O que o Tô Liso faz" items={DOES} />
+        <ScopeList title="O que o Tô Liso não faz" items={DOES_NOT} negative />
+      </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="sol-card p-6 sm:p-8">
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              O que o Tô Liso faz
-            </h3>
-            <ul className="mt-5 space-y-3">
-              {DOES.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
-                  <span
-                    aria-hidden
-                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-saving/15 text-saving"
-                  >
-                    <Check className="size-3.5" strokeWidth={2.5} />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="sol-card border border-dashed border-border p-6 sm:p-8">
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              O que o Tô Liso não faz
-            </h3>
-            <ul className="mt-5 space-y-3">
-              {DOES_NOT.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <span
-                    aria-hidden
-                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                  >
-                    <X className="size-3.5" strokeWidth={2.5} />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="mt-6 flex flex-col gap-4 rounded-[28px] bg-[var(--tint)] p-7 sm:flex-row sm:items-center">
+        <Tag className="size-7 shrink-0" aria-hidden />
+        <div>
+          <h3 className="m-0 text-lg font-bold">Como o Tô Liso se mantém</h3>
+          <p className="m-0 mt-1 text-sm">
+            Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links de
+            afiliado. Qualquer relação comercial futura será identificada antes do clique.
+          </p>
         </div>
+        <Link to="/afiliados" className="tl-btn tl-btn--ghost shrink-0 sm:ml-auto">
+          Divulgação de afiliados
+        </Link>
+      </div>
 
-        <p className="mt-6 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
-          <ExternalLink
-            className="mt-0.5 size-4 shrink-0 text-primary"
-            strokeWidth={2}
-            aria-hidden
-          />
-          <span>
-            Os resultados externos podem mudar. Confirme preço, disponibilidade, frete e regras no
-            site da loja.
-          </span>
-        </p>
-      </Shell>
-    </SolSection>
+      <p className="m-0 mt-6 text-xs text-[var(--ink-soft)]">
+        Os resultados externos podem mudar. Confirme preço, disponibilidade, frete e regras no site
+        da loja.
+      </p>
+    </section>
   );
 }
 
 function CtaSection() {
   return (
-    <SolSection className="pt-0" aria-labelledby="proximos-passos">
-      <Shell>
-        <div className="sol-band rounded-[1.75rem] p-[clamp(1.75rem,4.5vw,3.5rem)]">
+    <section className="px-3" aria-labelledby="proximos-passos">
+      <div className="relative overflow-hidden rounded-[40px] bg-[var(--sky)] py-12 lg:py-20">
+        <div className={WRAP}>
           <h2
             id="proximos-passos"
-            className="max-w-2xl text-balance text-[clamp(1.9rem,5vw,3.2rem)] text-white"
+            className="disp m-0 max-w-[12ch] text-[40px] leading-[0.92] lg:text-[72px]"
           >
             Antes de fechar o carrinho, abre o Tô Liso.
           </h2>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/ofertas" className="sol-pill-ink text-sm">
-              Encontrar meu próximo achado
-            </Link>
-          </div>
+          <Link to="/ofertas" className="tl-btn tl-btn--pop mt-7">
+            Encontrar meu próximo achado
+          </Link>
         </div>
-      </Shell>
-    </SolSection>
+        <img
+          src={brand.lisoAchado}
+          alt=""
+          className="absolute -bottom-6 right-20 hidden size-72 lg:block"
+        />
+      </div>
+    </section>
   );
 }
