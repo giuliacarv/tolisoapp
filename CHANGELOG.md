@@ -1,0 +1,30 @@
+# Histórico de alterações
+
+## [2026-12-08]
+
+### 🔧 Versionamento
+
+- Política exclusiva de branches `main` e `aprovar`; proibidas branches de
+  agentes, tarefas, sessões ou novos worktrees com branches adicionais.
+- Regras remotas configuradas para impedir criação/atualização de branches
+  extras, exigir PR na `main` e preservar histórico das branches permitidas.
+- Hooks locais de commit/push, padrões de proteção de segredos, modelo de PR
+  e verificação contínua na `aprovar` preparados.
+- Branches antigas preservadas; publicação do lote depende da retirada do
+  acesso antigo do Lovable e da confirmação das configurações finais.
+
+### ✨ Lote anterior preservado para revisão
+
+- Atualizações locais de administração, autorização, RPCs autenticadas,
+  proteção contra duplicidade e runner de homologação isolada.
+- Refinamentos existentes de conta, favoritos, catálogo, interface e testes.
+- Documentação canônica e evidências das sessões anteriores preservadas.
+
+### ⚠️ Limites do lote
+
+- A suíte visual global não foi reexecutada nesta tarefa de versionamento:
+  outro runner está usando o checkout. Dois snapshots já estavam modificados
+  antes desta tarefa e continuam sem aprovação de baseline.
+- Cadastro remoto, fluxos autenticados e publicação de produção não estão
+  homologados por este registro. Não houve deploy, migration nem escrita
+  comercial nesta tarefa. Status detalhado em `_bmad-output/current-state.md`.

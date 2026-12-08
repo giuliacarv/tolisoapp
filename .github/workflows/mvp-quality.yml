@@ -1,6 +1,9 @@
 name: MVP quality gate
 
 on:
+  push:
+    branches:
+      - aprovar
   pull_request:
     branches:
       - main
@@ -9,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mvp-quality-${{ github.event.pull_request.number }}
+  group: mvp-quality-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -17,6 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Validate approval flow
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: test "$HEAD_BRANCH" = aprovar
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Bun

@@ -60,7 +60,7 @@ homologação de dados, autenticação e hospedagem no ambiente final.
 | Catálogo                        | Serviços tipados e leitura do Supabase.                                                             | Sem fonte configurada ou após uma consulta bem-sucedida com zero produtos, usa somente o conjunto simbólico existente. Erros continuam visíveis, com nova tentativa. |
 | Favoritos e histórico           | Persistência local para visitantes e integração privada por conta.                                  | Produtos simbólicos ficam no navegador, separados por usuário; não sincronizam entre dispositivos.                                                                   |
 | Conta                           | E-mail/senha, confirmação por código, recuperação, OAuth Google, perfil e ferramentas de segurança. | Entrega de e-mail, provedor Google e jornadas reais ainda dependem de configuração e homologação.                                                                    |
-| Administração                   | Login, captura, editor, revisão, mídia, cupons e distribuição.                                      | RPCs de workspace e permissões estão aplicadas; o código ainda precisa ser publicado e a jornada autenticada homologada.                                            |
+| Administração                   | Login, captura, editor, revisão, mídia, cupons e distribuição.                                      | RPCs de workspace e permissões estão aplicadas; o código ainda precisa ser publicado e a jornada autenticada homologada.                                             |
 | IA administrativa               | Enriquecimento opcional com configuração no servidor e controle de orçamento.                       | Depende de ativação e credenciais; não representa comparação automática de preços ou IA pública operacional.                                                         |
 | Créditos, pagamentos e resgates | Fora da operação pública atual.                                                                     | Sem saldo, débito ou benefício transacional real. Cupons simbólicos também ficam fora da superfície pública.                                                         |
 
@@ -103,11 +103,11 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_SITE_URL=
 ```
 
-| Variável                        | Finalidade                                                                                               |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL`             | URL do projeto Supabase independente.                                                                    |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública do projeto. `VITE_SUPABASE_ANON_KEY` é a alternativa legada.                               |
-| `VITE_SITE_URL`                 | Origem pública, sem barra final. No build Netlify, `URL` é a alternativa automática.                     |
+| Variável                        | Finalidade                                                                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`             | URL do projeto Supabase independente.                                                                                                                                  |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública do projeto. `VITE_SUPABASE_ANON_KEY` é a alternativa legada.                                                                                             |
+| `VITE_SITE_URL`                 | Origem pública, sem barra final. No build Netlify, `URL` é a alternativa automática.                                                                                   |
 | `SUPABASE_SECRET_KEY`           | Chave privada do servidor para operações Auth admin e mídia privada; o workspace de `/admin` usa RPCs vinculadas à sessão autenticada. No dev local, use `.env.local`. |
 
 Variáveis `VITE_*` entram no bundle do navegador. Nunca coloque nelas chaves secretas,
@@ -222,6 +222,48 @@ Há pendências de acesso à conta de hospedagem autorizada e de homologação n
 Siga o [checklist de lançamento](_bmad-output/release-checklist.md) e o estado canônico antes
 de alterar infraestrutura ou publicar uma versão.
 
+## 🔀 Fluxo de revisão
+
+Somente `main` e `aprovar` são permitidas. Todo trabalho vai para `aprovar`;
+Giulia revisa o PR (pedido de revisão) antes de incorporar a mudança na `main`.
+É proibido criar branches por tarefa, agente ou sessão. As branches antigas
+serão preservadas até uma decisão explícita sobre sua remoção.
+
+```mermaid
+flowchart LR
+    A["Agente trabalha"] --> B["aprovar"]
+    B --> C["Giulia revisa o PR"]
+    C --> D["main aprovada"]
+    classDef agente fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
+    classDef revisao fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef pessoa fill:#FCE7F3,stroke:#DB2777,color:#831843
+    classDef aprovado fill:#D1FAE5,stroke:#059669,color:#064E3B
+    class A agente
+    class B revisao
+    class C pessoa
+    class D aprovado
+```
+
+Ative as proteções locais em cada clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Pró: histórico e revisão ficam centralizados. Contra: edições simultâneas na
+`aprovar` exigem coordenação. As regras completas e os limites das proteções
+estão em [RULES_GITHUB.md](RULES_GITHUB.md).
+
+## 🗞️ Atualizações
+
+| Data       | Agente                                    | O que mudou                                                                                                                   |
+| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 08/12/2026 | Codex                                     | Preparação do fluxo exclusivo `aprovar → main`, regras remotas, hooks locais e modelo de PR.                                  |
+| 08/12/2026 | Sessões anteriores, preservadas por Codex | Consolidação local de administração, conta, catálogo e testes; homologações e snapshots pendentes constam no estado canônico. |
+
+Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
+[estado atual](_bmad-output/current-state.md) para os resultados e bloqueios.
+
 ## Documentação
 
 | Quero…                                | Começar por…                                                                                                     |
@@ -236,7 +278,7 @@ de alterar infraestrutura ou publicar uma versão.
 
 ### Como contribuir
 
-Leia as instruções do projeto, trabalhe em uma branch e abra um PR com a mudança, a validação
+Leia [RULES_GITHUB.md](RULES_GITHUB.md), trabalhe somente na `aprovar` e abra um PR para `main` com a mudança, a validação
 executada e os limites conhecidos. Use o backlog existente para requisitos e decisões;
 preserve a copy aprovada e os dados comerciais. Não atualize snapshots para esconder regressões.
 

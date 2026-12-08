@@ -1,5 +1,15 @@
 # Estado atual e retomada
 
+## Governança GitHub — 08/12/2026
+
+- Pedido explícito da Giulia: publicar as atualizações e permitir somente `main` e `aprovar`. Criada `aprovar` localmente sobre o HEAD existente, sem perder histórico; lote preexistente preservado no checkpoint `8472040`. Não criar outras branches nem publicar as antigas. Ver `RULES_GITHUB.md`.
+- GitHub `giuliacarv/tolisoapp`: regras ativas `toliso-only-main-aprovar` (29009346), `toliso-main-human-review` (29009347), `toliso-aprovar-preserve-history` (29009348). Bloqueiam criação/atualização de branches extras, exigem PR na `main` e impedem exclusão/force push nas branches permitidas; nenhuma exceção de bypass configurada.
+- API de regras efetivas confirmou criação/atualização bloqueadas para nome não permitido, PR obrigatório na `main` e proteção de histórico nas duas branches. Configuração remota permite somente merge commit, sem squash/rebase nem exclusão automática após merge. Hooks locais passaram nos cinco cenários (envio permitido, `main`, outra branch, exclusão e reescrita); pre-commit em `aprovar` PASS. Graphify atualizou sem mudança de topologia, com aviso de parser SQL ausente; Prettier focado e diff check PASS. `_privado/` foi criado e está ignorado.
+- Publicação ainda pendente: Lovable consta entre os apps com acesso ao repositório. Remoção via API retornou HTTP 403; a configuração pelo GitHub exige confirmação de identidade por e-mail. Não houve push ou merge. `main` permanece intocada. A branch padrão remota ainda será alterada para `aprovar` após criar a referência remota com segurança.
+- Repositório permanece público enquanto a responsável decide a divergência com a skill que pede privado. As regras de branches em repositórios privados dependem de GitHub Pro ou superior; não remover proteções para satisfazer a configuração de visibilidade.
+- Validação desta tarefa: TypeScript PASS, lint PASS, build client/SSR Netlify PASS (aviso de tempo de plugins), espelho das 57 skills PASS. Vitest inicial: 274/275; uma expectativa de callback divergiu da URL local. Repetição com `VITE_SITE_URL=https://economizai-i6yg.netlify.app` definida somente no processo: 43 arquivos/275 testes PASS (`--maxWorkers=2 --testTimeout=60000 --hookTimeout=60000`). Nenhuma alteração de código foi feita para mascarar essa divergência.
+- Alterações adicionais da sessão de conta apareceram durante o trabalho e serão preservadas separadamente. Não iniciar a suíte visual global com outro runner usando o checkout; snapshots anteriores seguem sem aprovação. Nenhuma homologação remota, escrita de banco ou publicação de produção decorre deste lote.
+
 ## Revalidação posterior do cadastro manual — 08/12/2026
 
 - Corrigida a autorização que atribuía `owner` sem operador ativo. Criar, salvar e publicar agora rejeitam URL/identificador duplicado preservando o formulário; testes admin focados passaram 29/29.
