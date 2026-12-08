@@ -48,7 +48,7 @@ Revalidação incremental do checkout: TypeScript, lint, Vitest (42 arquivos/270
 
 Planejamento de 03/12/2026: [painel administrativo próprio — ECO-P1-04](specs/ECO-P1-04-admin/README.md), com fatias executáveis e [prévia conceitual navegável](specs/ECO-P1-04-admin/visualizations/painel.html). Status: PARCIAL no checkout local; persistência, autorização e homologação de produção seguem pendentes.
 
-- Produto: documentação e código existentes, com requisitos identificados como REQ-* no PRD.
+- Produto: documentação e código existentes, com requisitos identificados como REQ-\* no PRD.
 - Código: branch e worktree reportados em current-state.md; alterações locais existentes são preservadas.
 - Dados comerciais e segurança: evidências remotas de somente leitura; não presumir que contagem administrativa prove acesso público.
 - Status: VALIDADA exige prova; IMPLEMENTADA significa código sem jornada suficiente; PARCIAL, SIMULADA, AUSENTE, COM DEFEITO, BLOQUEADA e FORA DO MVP seguem o vocabulário do inventário.

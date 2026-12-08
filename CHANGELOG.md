@@ -2,6 +2,14 @@
 
 ## [2026-12-08]
 
+### 📝 Republicação das evidências de QA
+
+- Registros de magic links, troca PKCE, limites de envio e configuração
+  Netlify atualizados pelas sessões de homologação e preservados para revisão.
+- Nenhum código, segredo, dado comercial ou configuração remota alterado
+  nesta republicação. Login real e gate administrativo continuam pendentes;
+  publicar esses registros não comprova a conclusão das jornadas.
+
 ### 🔧 Versionamento
 
 - Autorização condicional da Giulia para agentes incorporarem melhorias ou

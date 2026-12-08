@@ -258,10 +258,13 @@ Atualização de 08/12: a conferência de origem revelou que .env.local aponta p
 Não há P0 local reproduzível identificado nesta auditoria. Não realizar correção de app sem defeito comprovado; trabalhar apenas em itens locais de engenharia já autorizados.
 
 ### Evidência adicional ECO-P0-02 — 03/12/2026
+
 Entrega real localizada no spam e conversa movida para caixa de entrada, com aviso de classificação futura do Gmail. Conta afetada confirmada segundo leitura de auth.users. Template remoto sem código corrigido e Site URL pública salva. Ciclo completo permanece PARCIAL: login, refresh, logout e recuperação ainda não comprovados. Detalhes em db/auth-templates/README.md.
 
 ### Atualização ECO-P0-02/ECO-P0-03 — 03/12/2026
+
 A responsável confirmou recebimento do código de cadastro e compartilhou captura do painel autenticado no site público. Smoke HTTP somente leitura encontrou as rotas de conta disponíveis e `private, no-store`; Supabase está `ACTIVE_HEALTHY`. O site Netlify está ativo, mas a conexão consultada pelo agente pertence a equipe pessoal individual, incompatível com a conta app exigida. O deploy não foi alterado. Próximo bloqueio operacional: reconectar à conta `app1@grupometha.com.br`; em seguida homologar reset/login/refresh/logout e fluxo A/B. O catálogo e as tabelas de conta estão vazios, portanto favoritos/histórico de UI não devem receber fixtures no ambiente ativo.
 
 ### ECO-P0-02 — Evidência antispam adicional em 03/12/2026
+
 SPF/DKIM/DMARC PASS; PTR/A e TLS conferem. Teste novo de recuperação entregue em INBOX na caixa controlada após retirada do spam. Message-ID ausente na origem em três amostras, suprido pelo Gmail; ajuste exige acesso à origem/submissão SMTP. Diagnóstico e solicitação ao suporte (não enviada): db/auth-templates/smtp-delivery-diagnostic.md. Reputação global e segunda caixa/provedor não verificados. Não classificar como solução global de spam.
