@@ -40,14 +40,17 @@ const EMPTY_PRODUCTS: readonly Product[] = [];
  * Toda a regra de filtragem vive em `@/domain/products/catalog-filters`; aqui
  * cuidamos apenas do estado de interface.
  */
-export function useCatalog() {
+export function useCatalog(initialFilters: Partial<CatalogFilters> = {}) {
   const productsResource = useResource(productQueries.list());
   const categoriesResource = useResource(categoryQueries.list());
   const storesResource = useResource(storeQueries.list({ activeOnly: true }));
 
   const products = productsResource.data ?? EMPTY_PRODUCTS;
 
-  const [filters, setFilters] = useState<CatalogFilters>(EMPTY_CATALOG_FILTERS);
+  const [filters, setFilters] = useState<CatalogFilters>(() => ({
+    ...EMPTY_CATALOG_FILTERS,
+    ...initialFilters,
+  }));
   const [sort, setSort] = useState<CatalogSortId>("relevance");
   const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
 

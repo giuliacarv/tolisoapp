@@ -14,7 +14,7 @@ export function SolCoupons() {
   if (!coupons.isLoading && !coupons.error && items.length === 0) return null;
 
   return (
-    <SolSection id="sol-cupons" className="border-y border-border/75 bg-[#eee8dc]">
+    <SolSection id="sol-cupons" className="border-y border-border/75 bg-secondary">
       <Shell>
         <SolHeading
           eyebrow="Antes de finalizar o carrinho"
@@ -55,7 +55,7 @@ export function SolCoupons() {
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {items.map((coupon) => (
-              <SolCouponCard key={coupon.id} coupon={coupon} />
+              <SolCouponCard key={coupon.id} coupon={coupon} homePremium />
             ))}
           </div>
         )}

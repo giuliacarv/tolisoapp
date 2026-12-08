@@ -1,5 +1,12 @@
 # Estado atual e retomada
 
+## Cadastro de chave LLM no QA local — 08/12/2026
+
+- O erro da captura foi reproduzido no ambiente QA local (`127.0.0.1:8118`): a chave enviada pelo formulário só é persistida após `encryptAiSecret`, mas o runtime não tinha `ADMIN_SECRETS_ENCRYPTION_KEY` nem `SUPABASE_SECRET_KEY`. O código falha fechado corretamente.
+- Foi gerada uma chave aleatória exclusiva de 256 bits e gravada somente em `.env.admin-validation.local`, arquivo ignorado pelo Git. O exemplo `.env.admin-validation.example` agora documenta a variável. O servidor QA foi reiniciado usando esse arquivo, com chaves privadas de produção explicitamente vazias.
+- Verificação: cifrar/decifrar um valor sintético passou; `GET /admin/ia` respondeu HTTP 200 após o redirecionamento esperado sem sessão. Nenhuma chave real de provedor foi reenviada, nenhuma chamada LLM ou escrita Supabase foi feita. A chave precisa permanecer estável neste ambiente para descriptografar configurações futuras.
+- Limite separado: o runner remoto de homologação continua bloqueado pela ausência da chave privada exclusiva do projeto QA; não usar nem copiar a chave de produção. Este ajuste não alterou Netlify ou produção.
+
 ## Republicação documental de QA — 08/12/2026
 
 - O PR #6 foi incorporado em `a6b6fe8`, com ambas as execuções quality aprovadas; `main` e `aprovar` foram sincronizadas. Durante a entrega surgiu um complemento em `.env.admin-validation.example`, adicionando somente `ADMIN_SECRETS_ENCRYPTION_KEY=` vazia e comentários. O complemento será publicado pelo mesmo fluxo, sem copiar chaves reais ou alterar ambientes remotos; resultado do lote fica no PR correspondente.

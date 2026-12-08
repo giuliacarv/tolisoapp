@@ -98,12 +98,16 @@
   --amber: oklch(0.72 0.15 70);
   --discount: var(--sol);
   --ink: var(--navy);
+  --ink-foreground: oklch(0.99 0 0);
+  --category-ink: var(--navy);
 
   --focus-ring: var(--sol);
   --focus-halo: var(--card);
 
   /* Escala fluida e dimensões globais */
   --header-h: clamp(3.5rem, 3.1rem + 1.6vw, 4.5rem);
+  --site-header-height: 4rem;
+  --site-mobile-nav-height: 4.5rem;
   --fs-micro: clamp(0.625rem, 0.6rem + 0.12vw, 0.6875rem);
   --fs-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
   --fs-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
@@ -112,6 +116,68 @@
   font-family: var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  :root,
+  .theme-solaris {
+    --site-mobile-nav-height: 0rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root,
+  .theme-solaris {
+    --site-header-height: 7rem;
+  }
+}
+
+:root[data-site-theme="dark"],
+:root[data-site-theme="dark"] .theme-solaris:not(.admin-pro) {
+  color-scheme: dark;
+  --sol: oklch(0.68 0.18 35);
+  --sol-strong: oklch(0.78 0.15 40);
+  --sol-soft: oklch(0.24 0.055 34);
+  --navy: oklch(0.95 0.008 260);
+  --lav: oklch(0.22 0.018 285);
+  --paper: oklch(0.145 0.012 260);
+  --paper-soft: oklch(0.205 0.014 260);
+  --royal: oklch(0.76 0.13 265);
+  --background: var(--paper);
+  --foreground: var(--navy);
+  --card: oklch(0.19 0.014 260);
+  --card-foreground: var(--navy);
+  --popover: oklch(0.22 0.016 260);
+  --popover-foreground: var(--navy);
+  --primary: var(--sol);
+  --primary-foreground: oklch(0.16 0.025 30);
+  --secondary: var(--paper-soft);
+  --secondary-foreground: var(--navy);
+  --muted: oklch(0.22 0.014 260);
+  --muted-foreground: oklch(0.74 0.014 260);
+  --accent: var(--royal);
+  --accent-foreground: oklch(0.16 0.02 260);
+  --destructive: oklch(0.7 0.17 27);
+  --destructive-foreground: oklch(0.16 0.02 27);
+  --border: oklch(0.32 0.014 260);
+  --input: oklch(0.38 0.015 260);
+  --ring: var(--sol);
+  --saving: oklch(0.78 0.14 158);
+  --amber: oklch(0.8 0.14 75);
+  --discount: var(--sol);
+  --ink: oklch(0.2 0.035 260);
+  --ink-foreground: oklch(0.16 0.02 260);
+  --category-ink: oklch(0.2 0.035 260);
+  --focus-ring: var(--sol);
+  --focus-halo: var(--card);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.18), 0 14px 36px -24px oklch(0 0 0 / 0.55);
+  --shadow-lift: 0 2px 8px oklch(0 0 0 / 0.24), 0 24px 52px -30px oklch(0 0 0 / 0.65);
+  --shadow-float: 0 10px 24px -12px oklch(0 0 0 / 0.4), 0 38px 76px -40px oklch(0 0 0 / 0.7);
+}
+
+.theme-solaris [class*="text-[oklch(0.38_0.12_158)]"],
+.theme-solaris [class*="text-[oklch(0.36_0.12_158)]"] {
+  color: var(--saving);
 }
 
 @layer base {
@@ -233,6 +299,14 @@
   --input: oklch(0.65 0.018 268);
   --border: oklch(0.88 0.015 268);
   --destructive: oklch(0.47 0.18 27);
+}
+
+:root[data-site-theme="dark"] .theme-solaris.auth-page {
+  --focus-ring: var(--sol);
+  --muted-foreground: oklch(0.74 0.014 260);
+  --input: oklch(0.38 0.015 260);
+  --border: oklch(0.32 0.014 260);
+  --destructive: oklch(0.7 0.17 27);
 }
 
 .auth-page h1 {
@@ -499,7 +573,7 @@
   min-height: 3rem;
   font-weight: 600;
   background-color: var(--sol);
-  color: oklch(0.99 0 0);
+  color: var(--primary-foreground);
   transition:
     transform 0.3s var(--ease-premium),
     box-shadow 0.3s var(--ease-premium);
@@ -520,7 +594,7 @@
   min-height: 3rem;
   font-weight: 600;
   background-color: var(--ink);
-  color: oklch(0.99 0 0);
+  color: var(--ink-foreground);
   transition: transform 0.3s var(--ease-premium);
 
   &:hover {

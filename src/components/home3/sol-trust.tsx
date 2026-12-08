@@ -19,7 +19,7 @@ export function SolTrust() {
   return (
     <SolSection
       aria-labelledby="sol-confianca-heading"
-      className="border-y border-border/75 bg-[#f0ece3]"
+      className="border-y border-border/75 bg-secondary"
     >
       <Shell>
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
