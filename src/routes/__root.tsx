@@ -134,7 +134,7 @@ function RootComponent() {
             <div
               id="page-main"
               tabIndex={-1}
-              className="min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] pb-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] md:pb-0"
+              className="min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] pb-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] lg:pb-0"
             >
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />

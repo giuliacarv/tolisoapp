@@ -3,6 +3,7 @@ import cupom from "@/assets/brand/cupom.svg";
 import lisoAchado from "@/assets/brand/liso-achado.svg";
 import lisoAchadoNeg from "@/assets/brand/liso-achado-neg.svg";
 import lisoDesconfiado from "@/assets/brand/liso-desconfiado.svg";
+import lisoDesconfiadoNeg from "@/assets/brand/liso-desconfiado-neg.svg";
 import lisoDormindo from "@/assets/brand/liso-dormindo.svg";
 import lisoSacou from "@/assets/brand/liso-sacou.svg";
 import lisoSacouNeg from "@/assets/brand/liso-sacou-neg.svg";
@@ -23,6 +24,7 @@ export const brand = {
   lisoAchado,
   lisoAchadoNeg,
   lisoDesconfiado,
+  lisoDesconfiadoNeg,
   lisoDormindo,
   lisoSacou,
   lisoSacouNeg,

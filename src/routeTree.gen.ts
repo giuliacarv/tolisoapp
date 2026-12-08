@@ -26,6 +26,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AfiliadosRouteImport } from './routes/afiliados'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -131,6 +132,11 @@ const ConfirmarEmailRoute = ConfirmarEmailRouteImport.update({
 const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
   id: '/como-funciona',
   path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriasRoute = CategoriasRouteImport.update({
+  id: '/categorias',
+  path: '/categorias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AjudaRoute = AjudaRouteImport.update({
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
+  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -283,6 +290,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
+  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -324,6 +332,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
+  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -366,6 +375,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/afiliados'
     | '/ajuda'
+    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/'
     | '/afiliados'
     | '/ajuda'
+    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/afiliados'
     | '/ajuda'
+    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -486,6 +498,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AfiliadosRoute: typeof AfiliadosRoute
   AjudaRoute: typeof AjudaRoute
+  CategoriasRoute: typeof CategoriasRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
   ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   ContatoRoute: typeof ContatoRoute
@@ -631,6 +644,13 @@ declare module '@tanstack/react-router' {
       path: '/como-funciona'
       fullPath: '/como-funciona'
       preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categorias': {
+      id: '/categorias'
+      path: '/categorias'
+      fullPath: '/categorias'
+      preLoaderRoute: typeof CategoriasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ajuda': {
@@ -816,6 +836,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AfiliadosRoute: AfiliadosRoute,
   AjudaRoute: AjudaRoute,
+  CategoriasRoute: CategoriasRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
   ConfirmarEmailRoute: ConfirmarEmailRoute,
   ContatoRoute: ContatoRoute,
