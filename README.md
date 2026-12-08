@@ -260,6 +260,10 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+08/12/2026 · Codex · Atualizações publicadas na `aprovar`; acesso de escrita
+do Lovable ao projeto removido e verificado. `main` depende da aprovação da
+Giulia pelo PR, sem contratação de GitHub Pro.
+
 | Data       | Agente                                    | O que mudou                                                                                                                   |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | 08/12/2026 | Codex                                     | Preparação do fluxo exclusivo `aprovar → main`, regras remotas, hooks locais e modelo de PR.                                  |

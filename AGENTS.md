@@ -15,6 +15,11 @@
 
 ## Infraestrutura vigente
 
+Em 08/12/2026, o acesso de escrita do GitHub App `lovable.dev` ao
+`giuliacarv/tolisoapp` foi removido: a instalação passou para repositórios
+selecionados, sem este projeto. A lista de apps do repositório foi conferida
+sem Lovable; não reconectar. O bloco Lovable acima permanece apenas histórico.
+
 Por decisão explícita do usuário em 01/12/2026, não usar Lovable: Cloud, ferramentas, banco, autenticação, hospedagem, telemetria ou plugins. O bloco acima é histórico e não autoriza uso ou sincronização. Usar Supabase direto. A conta Netlify autorizada para este projeto é a equipe pessoal `giuliajcarva` (login `giuliajcarva@gmail.com`); não usar `app1@grupometha.com.br` para Netlify. Não usar outras contas sem autorização. Não fazer push para uma branch com sync antigo sem desligar o vínculo.
 
 ## Objetivo

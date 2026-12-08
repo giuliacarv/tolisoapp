@@ -12,8 +12,12 @@
   extras, exigir PR na `main` e preservar histórico das branches permitidas.
 - Hooks locais de commit/push, padrões de proteção de segredos, modelo de PR
   e verificação contínua na `aprovar` preparados.
-- Branches antigas preservadas; publicação do lote depende da retirada do
-  acesso antigo do Lovable e da confirmação das configurações finais.
+- Acesso de escrita do Lovable ao `tolisoapp` retirado e verificado no GitHub.
+  A instalação foi salva com 52 outros repositórios selecionados, conforme
+  orientação da Giulia de encerrar a seleção. Novos repositórios não ganham
+  acesso automático; este projeto permanece fora da seleção.
+- Lote publicado em `aprovar`; `main` remota preservada para aprovação humana.
+  Branches antigas preservadas e bloqueadas para novas atualizações.
 
 ### ✨ Lote anterior preservado para revisão
 
