@@ -49,7 +49,7 @@ export default {
     try {
       const requestUrl = new URL(request.url);
       const accountFormPage =
-        /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha)\/?$/.test(
+        /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|admin\/login)\/?$/.test(
           requestUrl.pathname,
         );
       // Old native GET submissions must not keep credentials in the rendered URL.
@@ -87,7 +87,7 @@ export default {
       const normalized = await normalizeCatastrophicSsrResponse(response);
       const pathname = new URL(request.url).pathname;
       if (
-        /^\/(?:minha-conta|entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|auth\/callback)(?:\/|$)/.test(
+        /^\/(?:admin|minha-conta|entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|auth\/callback)(?:\/|$)/.test(
           pathname,
         ) ||
         pathname.startsWith("/_serverFn")

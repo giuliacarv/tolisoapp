@@ -19,6 +19,7 @@ function ResetPasswordPage() {
   const hydrated = useHydrated();
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [done, setDone] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -27,6 +28,7 @@ function ResetPasswordPage() {
   const [errors, setErrors] = useState<{
     email?: string;
     token?: string;
+    mfaCode?: string;
     password?: string;
     confirmation?: string;
     request?: string;
@@ -34,8 +36,8 @@ function ResetPasswordPage() {
   return (
     <AuthShell
       eyebrow="Segurança"
-      title="Escolha uma nova senha"
-      description="Informe seu e-mail, o código de recuperação e uma nova senha de pelo menos 8 caracteres."
+      title="Escolha uma nova senha."
+      description="Informe seu e-mail, o código de recuperação e sua nova senha. Use pelo menos 8 caracteres."
       footer={
         <Link to="/recuperar-senha" className={authLink}>
           Solicitar novo código
@@ -50,7 +52,12 @@ function ResetPasswordPage() {
         onSubmit={async (event) => {
           event.preventDefault();
           if (pending) return;
-          const parsed = resetPasswordSchema.safeParse({ email, token, password });
+          const parsed = resetPasswordSchema.safeParse({
+            email,
+            token,
+            password,
+            mfaCode: mfaCode.trim() || undefined,
+          });
           const nextErrors = {
             email: parsed.success
               ? undefined
@@ -58,6 +65,9 @@ function ResetPasswordPage() {
             token: parsed.success
               ? undefined
               : parsed.error.issues.find((issue) => issue.path[0] === "token")?.message,
+            mfaCode: parsed.success
+              ? undefined
+              : parsed.error.issues.find((issue) => issue.path[0] === "mfaCode")?.message,
             password: parsed.success
               ? undefined
               : parsed.error.issues.find((issue) => issue.path[0] === "password")?.message,
@@ -70,21 +80,40 @@ function ResetPasswordPage() {
           if (!parsed.success || nextErrors.confirmation) return;
           setPending(true);
           try {
-            await updatePassword({
-              data: { email, token, password },
+            const result = await updatePassword({
+              data: parsed.data,
               signal: AbortSignal.timeout(30000),
             });
+            if (result.ok === false && result.reason === "mfa_required") {
+              setToken("");
+              setErrors({
+                token: "Solicite um novo código de recuperação para concluir.",
+                mfaCode: "Informe o código do autenticador da sua conta.",
+              });
+              return;
+            }
             setPassword("");
             setConfirmation("");
             setToken("");
+            setMfaCode("");
             setDone(true);
           } catch (error) {
-            setErrors({
-              request: accountErrorMessage(
-                error,
-                "Não foi possível alterar a senha. Tente novamente.",
-              ),
-            });
+            const message = accountErrorMessage(
+              error,
+              "Não foi possível alterar a senha. Tente novamente.",
+            );
+            if (message === "Código de verificação inválido ou expirado.") {
+              setToken("");
+              setErrors({
+                token: "Solicite um novo código de recuperação para concluir.",
+                mfaCode: "Código do autenticador inválido ou expirado.",
+              });
+            } else if (message.startsWith("Código inválido ou expirado.")) {
+              setToken("");
+              setErrors({ token: message });
+            } else {
+              setErrors({ request: message });
+            }
           } finally {
             setPending(false);
           }
@@ -104,7 +133,7 @@ function ResetPasswordPage() {
           <div role="status">
             <p>Senha atualizada. Entre com sua nova senha.</p>
             <Link to="/entrar" className={authLink}>
-              Ir para o login
+              Entrar
             </Link>
           </div>
         ) : null}
@@ -152,6 +181,27 @@ function ResetPasswordPage() {
             ) : null}
           </div>
           <div>
+            <label htmlFor="reset-mfa-code" className="block text-sm font-semibold text-foreground">
+              Código do autenticador (se sua conta usar verificação em duas etapas)
+            </label>
+            <input
+              id="reset-mfa-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={mfaCode}
+              onChange={(event) => setMfaCode(event.target.value)}
+              className={cn(authInput, "mt-2 w-full border px-3")}
+              aria-invalid={Boolean(errors.mfaCode)}
+              aria-describedby={errors.mfaCode ? "reset-mfa-code-error" : undefined}
+            />
+            {errors.mfaCode ? (
+              <p id="reset-mfa-code-error" role="alert" className="mt-2 text-sm text-destructive">
+                {errors.mfaCode}
+              </p>
+            ) : null}
+          </div>
+          <div>
             <label htmlFor="new-password" className="block text-sm font-semibold text-foreground">
               Nova senha
             </label>
@@ -195,7 +245,7 @@ function ResetPasswordPage() {
               htmlFor="confirm-new-password"
               className="block text-sm font-semibold text-foreground"
             >
-              Confirmar nova senha
+              Repita a nova senha
             </label>
             <input
               id="confirm-new-password"
@@ -218,7 +268,7 @@ function ResetPasswordPage() {
           </div>
 
           <button disabled={pending} className={authButton} type="submit">
-            {pending ? "Salvando…" : "Salvar nova senha"}
+            {pending ? "Atualizando senha…" : "Redefinir senha"}
           </button>
         </fieldset>
       </form>

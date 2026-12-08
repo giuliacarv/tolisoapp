@@ -6,42 +6,33 @@ import { useRegisterRecentlyViewed } from "@/hooks/use-recently-viewed";
 export interface ProductModalsState {
   selected: Product | null;
   detailsOpen: boolean;
-  redeemOpen: boolean;
+  detailsTrigger: HTMLElement | null;
   setDetailsOpen: (open: boolean) => void;
-  setRedeemOpen: (open: boolean) => void;
-  /** Abre o modal de detalhes (sem custo de créditos). */
-  openDetails: (product: Product) => void;
-  /** Abre a confirmação de resgate. */
-  openRedeem: (product: Product) => void;
+  /** Abre o modal de detalhes do produto. */
+  openDetails: (product: Product, trigger?: HTMLElement) => void;
 }
 
 /**
- * Centraliza a seleção de produto e a abertura dos dois modais.
+ * Centraliza a seleção de produto e a abertura dos detalhes.
  * Compartilhado pelas seções de destaque e de descoberta (evita duplicação).
  */
 export function useProductModals(): ProductModalsState {
   const [selected, setSelected] = useState<Product | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [redeemOpen, setRedeemOpen] = useState(false);
+  const [detailsTrigger, setDetailsTrigger] = useState<HTMLElement | null>(null);
   useRegisterRecentlyViewed(detailsOpen ? selected?.id : undefined);
 
-  const openDetails = useCallback((product: Product) => {
+  const openDetails = useCallback((product: Product, trigger?: HTMLElement) => {
     setSelected(product);
+    setDetailsTrigger(trigger ?? null);
     setDetailsOpen(true);
-  }, []);
-
-  const openRedeem = useCallback((product: Product) => {
-    setSelected(product);
-    setRedeemOpen(true);
   }, []);
 
   return {
     selected,
     detailsOpen,
-    redeemOpen,
+    detailsTrigger,
     setDetailsOpen,
-    setRedeemOpen,
     openDetails,
-    openRedeem,
   };
 }

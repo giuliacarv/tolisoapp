@@ -4,10 +4,10 @@ test("cadastro aponta os requisitos ausentes e aceita o clique no texto dos term
   page,
 }) => {
   await page.goto("/criar-conta");
-  const submit = page.getByRole("button", { name: "Criar conta", exact: true });
+  const submit = page.getByRole("button", { name: "Criar minha conta", exact: true });
   await expect(submit).toBeEnabled();
   const termsText = page.getByText(
-    "Li e aceito os termos de uso e a política de privacidade do EconomizAI.",
+    "Li e aceito os termos de uso e a política de privacidade do Tô Liso.",
     { exact: true },
   );
   await termsText.click();
@@ -22,7 +22,7 @@ test("cadastro aponta os requisitos ausentes e aceita o clique no texto dos term
     page.getByText("É necessário aceitar os termos para continuar.", { exact: true }),
   ).toBeVisible();
   await page
-    .getByText("Li e aceito os termos de uso e a política de privacidade do EconomizAI.", {
+    .getByText("Li e aceito os termos de uso e a política de privacidade do Tô Liso.", {
       exact: true,
     })
     .click();
@@ -35,7 +35,7 @@ for (const outcome of ["confirmation", "network-error"] as const) {
     page,
   }) => {
     await page.goto("/criar-conta");
-    const submit = page.getByRole("button", { name: "Criar conta", exact: true });
+    const submit = page.getByRole("button", { name: "Criar minha conta", exact: true });
     await expect(submit).toBeEnabled();
     await page.getByLabel("Seu nome", { exact: true }).fill("Ana");
     await page.getByLabel("E-mail", { exact: true }).fill("signup-test@example.invalid");

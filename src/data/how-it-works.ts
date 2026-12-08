@@ -1,45 +1,35 @@
-import { MessageSquareText, Rocket, Sparkles } from "lucide-react";
+import { ExternalLink, Search, Store } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-/**
- * Etapa do fluxo "Como funciona".
- *
- * Mantida em um módulo de dados para que o componente de apresentação não
- * precise ser alterado quando o conteúdo editorial mudar.
- */
 export interface HowItWorksStep {
-  /** Identificador estável — usado em ids de ARIA e chaves de lista. */
   id: string;
   icon: LucideIcon;
   title: string;
   description: string;
-  /** Detalhe curto revelado no hover/foco da etapa. */
   highlight: string;
 }
 
 export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
   {
-    id: "descreva",
-    icon: MessageSquareText,
+    id: "buscar",
+    icon: Search,
     title: "Busque um produto",
-    description:
-      "Informe o nome do produto e use as categorias para explorar exemplos do catálogo.",
-    highlight: "A pesquisa abre links externos para consultar lojas, sem integração de preços.",
+    description: "Digite o que você está procurando.",
+    highlight: "A busca pública não exige cadastro.",
   },
   {
-    id: "curadoria",
-    icon: Sparkles,
-    title: "Confira os preços e condições nas lojas",
+    id: "conferir",
+    icon: ExternalLink,
+    title: "Confira na loja",
     description:
-      "Use os atalhos para consultar resultados de pesquisa diretamente na Amazon e no Mercado Livre.",
-    highlight: "A pesquisa ainda não compara preços automaticamente.",
+      "Verifique preço, frete, disponibilidade, validade e condições diretamente com a loja.",
+    highlight: "Os valores e o estoque podem mudar.",
   },
   {
-    id: "resgate",
-    icon: Rocket,
-    title: "Decida se vale a pena",
-    description:
-      "Verifique frete, preço, disponibilidade e condições na loja. A compra acontece diretamente na loja responsável.",
-    highlight: "Créditos e cupons ainda são demonstrativos, sem resgate real.",
+    id: "decidir",
+    icon: Store,
+    title: "Decida na loja",
+    description: "A compra é concluída no site ou aplicativo da loja responsável.",
+    highlight: "Pagamento, entrega e garantia são tratados pela loja.",
   },
-] as const;
+];

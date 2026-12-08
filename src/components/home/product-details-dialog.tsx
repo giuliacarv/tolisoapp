@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, Coins, ExternalLink, Store as StoreIcon } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ExternalLink, Store as StoreIcon } from "lucide-react";
 
 import {
   Dialog,
@@ -9,11 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBRL, formatCreditsLabel } from "@/lib/format";
+import { formatBRL } from "@/lib/format";
 import { getProductUnavailableReason } from "@/domain/products/product-rules";
 import { getProductRetailerLink } from "@/lib/catalog-links";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -24,14 +23,12 @@ export interface ProductDetailsModalProps {
   product: Product | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Encaminha para o fluxo de resgate (modal de créditos). */
-  onRedeem?: (product: Product) => void;
+  returnFocusTo: HTMLElement | null;
 }
 
 /**
  * Modal de detalhes da oferta, aberto ao clicar no card.
- * No modo demonstrativo, a ação de resgate é simulada; com catálogo real,
- * o botão de saída abre o destino configurado para a loja.
+ * A ação de saída abre o destino configurado para a loja.
  * Acessibilidade (Escape, foco preso, bloqueio de rolagem de fundo) vem do
  * Radix Dialog; no mobile o conteúdo vira bottom-sheet com scroll interno.
  */
@@ -39,24 +36,24 @@ export function ProductDetailsModal({
   product,
   open,
   onOpenChange,
-  onRedeem,
+  returnFocusTo,
 }: ProductDetailsModalProps) {
   if (!product) return null;
 
   const unavailable = getProductUnavailableReason(product);
-  const live = hasLiveCatalog();
   const retailerLink = getProductRetailerLink(product);
   const searchLinks = getRetailerSearchLinks(product.name);
 
-  function handleRedeem() {
-    if (!product) return;
-    onOpenChange(false);
-    onRedeem?.(product);
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={SOL_DIALOG_CONTENT_WIDE}>
+      <DialogContent
+        className={SOL_DIALOG_CONTENT_WIDE}
+        onCloseAutoFocus={(event) => {
+          if (!returnFocusTo?.isConnected) return;
+          event.preventDefault();
+          returnFocusTo.focus({ preventScroll: true });
+        }}
+      >
         {/* Imagem com aspect-ratio fixo: sem salto de layout ao abrir. */}
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-secondary">
           <img
@@ -83,7 +80,7 @@ export function ProductDetailsModal({
               />
               {product.store}
             </span>
-            {product.verified && !unavailable && live ? (
+            {product.verified && !unavailable ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
                 <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
                 Oferta verificada
@@ -109,12 +106,6 @@ export function ProductDetailsModal({
           <span className="text-2xl font-extrabold tracking-[-0.03em] text-foreground">
             {formatBRL(product.currentPrice)}
           </span>
-          {!live ? (
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-foreground shadow-soft">
-              <Coins className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
-              {formatCreditsLabel(product.creditsRequired)}
-            </span>
-          ) : null}
         </div>
 
         {/* Acesso à página dedicada: mantém o modal como resumo. */}
@@ -129,13 +120,12 @@ export function ProductDetailsModal({
         </Link>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {live
-            ? "Valor informado na verificação da oferta. Confira preço, frete e estoque na loja."
-            : "Todos os preços e descontos deste exemplo são fictícios. Use a pesquisa nas lojas para consultar produtos reais."}
+          O preço pode ter mudado desde a última conferência. Confira frete, estoque e condições na
+          loja. A compra, o pagamento e a entrega acontecem na loja responsável.
         </p>
 
         <DialogFooter className="flex-wrap gap-2 sm:gap-3">
-          {live && !unavailable && retailerLink ? (
+          {!unavailable && retailerLink ? (
             <a
               href={retailerLink.href}
               target="_blank"
@@ -147,15 +137,6 @@ export function ProductDetailsModal({
                 : "Abrir oferta na loja"}
               <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
             </a>
-          ) : null}
-          {!live && !unavailable && onRedeem ? (
-            <button
-              type="button"
-              onClick={handleRedeem}
-              className="sol-pill-ghost w-full text-sm sm:w-auto"
-            >
-              Simular resgate
-            </button>
           ) : null}
           {searchLinks.map(({ name, url }, index) => (
             <a

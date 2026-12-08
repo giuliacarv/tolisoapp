@@ -1,6 +1,6 @@
 # 02 — Copywriting Master | Fonte editorial
 
-> Adoção editorial inicial do dossiê aprovado em 03/12/2026. Esta versão resume o ZIP original; o dossiê integral continua sendo a referência para redação exata por superfície e os 35 pares COPY/PROMPT. Não é PRD nem autorização de funcionalidades.
+**Status:** V1, aprovada como direção na conversa de 03/12/2026. A copy de lançamento é alvo condicionado a capacidades verificadas. O texto efetivamente aplicável é o do estado operacional correspondente.
 
 ## Arquitetura da mensagem
 
@@ -31,35 +31,25 @@
 11. Blog — Não é só sobre ganhar desconto. É sobre parar de perder dinheiro.
 12. Encerramento — Da próxima vez que for comprar alguma coisa, lembra da gente.
 
-A ordem é decisão editorial; no MVP ocultar dobras indisponíveis, sem renumerar a documentação e sem placeholders comerciais em produção. O copybook é banco de campanha, não substitui strings aprovadas.
+A íntegra, CTAs, rótulos, estados e condições estão em [Home](../copywriting/pages/01_home/COPY.md). A ordem é uma decisão editorial; no MVP ocultar dobras indisponíveis, sem renumerar a documentação e sem placeholders comerciais em produção.
 
-## Versões e precedência
+## Páginas e textos canônicos
 
-- DEMO: deixar demonstração visível, sem promessa de oferta, código, crédito ou resgate real. Preferir busca externa honesta.
-- LIVE_EMPTY: integração disponível mas sem itens verificáveis. Não anunciar volume, disponibilidade, desconto ou urgência.
-- LIVE_READY: apenas dados publicados elegíveis; copy da home-alvo com gates individuais. Cupom visível não equivale a código liberado; conta não equivale a créditos.
-- ERROR e LOADING: informar situação, não confundir falha com catálogo vazio.
+O índice completo está em [Mapa](../copywriting/00_MAPA_DE_IMPLEMENTACAO.md). A pasta `../copywriting/pages/` contém um par COPY/PROMPT por superfície; é a fonte da redação exata por página. Não criar uma segunda lista de strings divergente neste master. O [copybook](06_CAMPAIGNS_SWIPE_FILE.md) é banco de campanha, não substitui as strings aprovadas de interface.
 
-A marca permanece estável em todos os estados. Avisos ficam próximos à ação ou ao dado, não dominam a headline. Se o conteúdo literal aprovado estiver em conflito com uma capacidade, usar variante prevista; caso ausente, bloquear a promessa e propor ajuste para aprovação.
+## Estado público vigente e precedência
 
-## Pré-lançamento
+- A decisão editorial da responsável em 04/12/2026 substitui as variantes antigas `DEMO` e `LIVE_EMPTY` para a vitrine de produtos: o conjunto simbólico já existente pode compor a experiência pública final sem rótulo de demonstração, aviso de pré-lançamento ou aviso de ausência de ofertas.
+- O fallback não autoriza criar/alterar registros, preços, descontos, datas, lojas ou URLs, nem apresentar preço, disponibilidade, parceria ou condição comercial como comprovados. Produtos comerciais do backend continuam sujeitos à fonte autorizada, revisão e validade de ECO-P0-01.
+- Sem configuração de catálogo ou após consulta bem-sucedida sem produtos, a UI usa o fallback atual. Falha de backend permanece como erro com retry; não converter erro em vazio nem em fallback.
+- Cupons, créditos, resgates, suporte e demais jornadas seguem o estado operacional real. Não expor cupom/crédito simbólico nem habilitar ação para justificar uma frase editorial.
 
-O CLUBE DE QUEM NÃO GOSTA DE PAGAR CARO
-
-**Antes de pagar caro, passa no Tô Liso.**
-
-Estamos construindo um jeito mais inteligente de encontrar ofertas, descobrir cupons e fazer seu dinheiro valer mais.
-
-Enquanto preparamos nossos próximos achados, aproveite a busca para pesquisar produtos diretamente nas lojas.
-
-CTA: Pesquisar produtos. Aviso: Plataforma em pré-lançamento. Os preços e cupons demonstrativos são ilustrativos.
-
-Catálogo conectado vazio: Ainda estamos preparando os primeiros achados. Enquanto isso, pesquise produtos diretamente nas lojas.
+A marca permanece estável. Preservar a copy aprovada, hierarquia e CTAs; não adicionar avisos de demonstração/ausência à vitrine. Manter loading e erro distintos e acessíveis. Variantes antigas por estado permanecem apenas como histórico editorial e não devem ser aplicadas à interface pública quando conflitarem com esta decisão.
 
 ## SEO e compartilhamento
 
-Título inicial comercial: “Tô Liso | Ofertas, promoções e cupons de desconto”. Meta: “Encontre ofertas e cupons selecionados, confira as condições e compre diretamente na loja. Antes de pagar caro, passe no Tô Liso.” Só usar quando catálogo/cupons justificarem. Título em demo: “Tô Liso | Prévia e pesquisa de produtos”. Meta em demo: “Conheça o Tô Liso e pesquise produtos diretamente nas lojas. A vitrine de demonstração contém exemplos ilustrativos.” Ajustar OG/Twitter/JSON-LD à capacidade e marca; não inventar domínio, preço, disponibilidade, avaliações ou dados estruturados.
+Manter o título e a descrição alinhados à marca e à superfície pública aprovada. Não usar título ou meta de “prévia/demonstração”. Só incluir afirmações comerciais específicas, cupons ativos, preço, disponibilidade, avaliações ou dados estruturados quando houver evidência correspondente; nunca inferir isso do fallback simbólico. Ajustar OG/Twitter/JSON-LD sem inventar domínio, produto ou oferta.
 
 ## Funil
 
-Priorizar valor antes do cadastro, ação real antes de gamificação, retenção por utilidade e indicação genuína. Veja [mapa](../copywriting/00_MAPA_DE_IMPLEMENTACAO.md) e [experimentos](07_CONVERSION_EXPERIMENTS.md).
+A estratégia detalhada e o comportamento desejado por etapa estão em [Funil](../copywriting/02_FUNIL_PERSUASAO_CONVERSAO.md), com experimentos em [07](07_CONVERSION_EXPERIMENTS.md). Priorizar valor antes do cadastro, ação real antes de gamificação, retenção por utilidade e indicação genuína.

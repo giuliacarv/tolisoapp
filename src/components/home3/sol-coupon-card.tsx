@@ -1,28 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import {
-  BadgeCheck,
-  CalendarClock,
-  CalendarX2,
-  Clock3,
-  Coins,
-  ShieldAlert,
-  Ticket,
-} from "lucide-react";
+import { BadgeCheck, CalendarClock, CalendarX2, Clock3, ShieldAlert, Ticket } from "lucide-react";
 
-import {
-  COUPON_REDEMPTION_COST,
-  formatDiscountLabel,
-  getCouponStatus,
-  maskCouponCode,
-} from "@/domain/coupons/coupon-rules";
+import { formatDiscountLabel, getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { formatBRL, formatDateBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Coupon, CouponStatus } from "@/types";
 
 export interface SolCouponCardProps {
   coupon: Coupon;
-  onRedeem: (coupon: Coupon) => void;
 }
 
 const STATUS_META: Record<
@@ -47,11 +32,10 @@ const STATUS_META: Record<
 };
 
 /**
- * Cartão de cupom no tema Solaris (`sol-ticket`), alinhado aos cupons da home
- * principal com suporte completo a detalhes, condições e simulação.
+ * Cartão de cupom no tema Solaris, com condições legíveis e acesso direto às
+ * regras disponíveis na loja.
  */
-export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
-  const live = hasLiveCatalog();
+export function SolCouponCard({ coupon }: SolCouponCardProps) {
   const status = getCouponStatus(coupon);
   const isExpired = status === "expired";
   const meta = STATUS_META[status];
@@ -61,7 +45,7 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
     <article
       aria-disabled={isExpired || undefined}
       className={cn(
-        "sol-ticket flex h-full flex-col gap-4 p-6 transition-[transform,box-shadow] duration-300",
+        "sol-card flex h-full flex-col gap-4 border-l-[3px] border-l-primary p-5 transition-[transform,box-shadow] duration-300 sm:p-6",
         !isExpired && "sol-card-hover",
         isExpired && "opacity-65 saturate-50",
       )}
@@ -77,7 +61,7 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
           )}
         >
           <StatusIcon className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-          {live ? meta.label : isExpired ? "Exemplo expirado" : "Exemplo fictício"}
+          {meta.label}
         </span>
       </div>
 
@@ -100,17 +84,15 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
       </div>
 
       <div
-        className="flex items-center gap-2 rounded-2xl border border-dashed border-border bg-secondary px-4 py-3"
-        aria-label={
-          live ? "Código não disponível no catálogo público" : "Código do cupom parcialmente oculto"
-        }
+        className="flex items-center gap-2 rounded-[var(--radius-control)] border border-border/80 bg-secondary/65 px-4 py-3"
+        aria-label="Código não disponível por aqui"
       >
         <Ticket className="size-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
         <span className="truncate font-mono text-sm font-bold tracking-[0.14em] text-foreground">
-          {live ? "Consulte as condições na loja" : maskCouponCode(coupon.code)}
+          Código não disponível por aqui
         </span>
         <span className="ml-auto shrink-0 text-[0.7rem] font-semibold text-muted-foreground">
-          {live ? "Sem código" : "Oculto"}
+          Confira na loja
         </span>
       </div>
 
@@ -126,7 +108,7 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
         <div className="flex items-center justify-between gap-3">
           <dt className="inline-flex items-center gap-1.5">
             <CalendarClock className="size-3.5 shrink-0 text-primary" strokeWidth={2} aria-hidden />
-            {live ? "Validade" : "Data ilustrativa"}
+            Validade
           </dt>
           <dd className="font-semibold text-foreground">{formatDateBR(coupon.expiresAt)}</dd>
         </div>
@@ -138,23 +120,16 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
         </div>
       </dl>
 
-      {!live ? (
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
-          <Coins className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
-          {COUPON_REDEMPTION_COST} créditos demonstrativos
-        </span>
-      ) : null}
-
       {isExpired ? (
         <button
           type="button"
           disabled
-          aria-label={`${live ? "Cupom expirado" : "Exemplo expirado"}: ${coupon.title} da loja ${coupon.store}`}
+          aria-label={`Cupom expirado: ${coupon.title} da loja ${coupon.store}`}
           className="sol-pill-ghost w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground hover:border-border hover:text-muted-foreground"
         >
-          {live ? "Cupom expirado" : "Exemplo expirado"}
+          Cupom expirado
         </button>
-      ) : live && coupon.destinationUrl ? (
+      ) : coupon.destinationUrl ? (
         <a
           href={coupon.destinationUrl}
           target="_blank"
@@ -165,23 +140,13 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
           <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
           Consultar na loja
         </a>
-      ) : live ? (
+      ) : (
         <button
           type="button"
           disabled
           className="sol-pill-ghost w-full cursor-not-allowed text-sm text-muted-foreground"
         >
           Link da loja indisponível
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => onRedeem(coupon)}
-          aria-label={`Simular resgate do cupom ${coupon.title} da loja ${coupon.store} por ${COUPON_REDEMPTION_COST} créditos demonstrativos`}
-          className="sol-pill w-full text-sm"
-        >
-          <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-          Simular resgate
         </button>
       )}
     </article>
@@ -191,7 +156,7 @@ export function SolCouponCard({ coupon, onRedeem }: SolCouponCardProps) {
 /** Esqueleto com a mesma silhueta do ticket Solaris. */
 export function SolCouponCardSkeleton() {
   return (
-    <div className="sol-ticket flex h-full flex-col gap-4 p-6">
+    <div className="sol-card flex h-full flex-col gap-4 border-l-[3px] border-l-primary p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div className="h-4 w-20 animate-pulse rounded-full bg-secondary" />
         <div className="h-6 w-28 animate-pulse rounded-full bg-secondary" />
@@ -209,15 +174,10 @@ export function SolCouponCardSkeleton() {
 }
 
 export function SolCouponDisclaimer() {
-  const live = hasLiveCatalog();
   return (
     <p className="inline-flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
       <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden />
-      <span>
-        {live
-          ? "Cupons publicados após verificação recente. O código e o resgate automático ainda não estão disponíveis; confirme as condições diretamente na loja."
-          : "Cupons demonstrativos. Códigos, status e datas são fictícios e não podem ser usados em lojas; nenhum crédito é debitado."}
-      </span>
+      <span>Confira as regras, a validade e o valor mínimo antes de finalizar a compra.</span>
     </p>
   );
 }

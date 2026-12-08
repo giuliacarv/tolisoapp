@@ -1,5 +1,5 @@
 /**
- * PREFERÊNCIAS LOCAIS DO VISITANTE
+ * PREFERÊNCIAS LOCAIS DO NAVEGADOR
  * ---------------------------------------------------------------------------
  * Camada mínima sobre o `localStorage` para guardar apenas preferências de
  * navegação (favoritos e histórico de visualização).
@@ -8,13 +8,17 @@
  * códigos de cupom liberados, tokens de sessão ou dados de pagamento. Somente
  * identificadores públicos de produto (id/slug) são persistidos.
  *
- * Contas autenticadas leem e gravam preferências no Supabase; a importação
- * destes dados locais é explícita na área da conta. Este módulo permanece para
- * visitantes e para a cópia local até que o titular escolha importar.
+ * Produtos reais de contas autenticadas usam o Supabase. IDs do fallback
+ * simbólico ficam locais, em uma chave isolada por conta, porque não existem na
+ * tabela `products`. A importação de favoritos de visitantes continua explícita.
  */
 
-/** Chaves explicitamente marcadas como preferência local de convidado. */
+/** Chave histórica estável para favoritos mantidos por visitantes neste navegador. */
 export const GUEST_FAVORITES_KEY = "economizai_guest_favorites";
+/** IDs simbólicos de contas autenticadas ficam locais e isolados por titular. */
+export function accountSymbolicFavoritesKey(userId: string): string {
+  return `economizai_account_symbolic_favorites_${userId}`;
+}
 export const GUEST_RECENTLY_VIEWED_KEY = "economizai_guest_recently_viewed";
 
 /** Limite do histórico "Vistos recentemente". */

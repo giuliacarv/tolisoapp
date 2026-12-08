@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Mail } from "lucide-react";
 
 import { AuthShell, authButton, authLink } from "@/components/auth/auth-shell";
+import { GoogleOAuthSection } from "@/components/auth/google-oauth-section";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Form } from "@/components/ui/form";
 import { accountErrorMessage } from "@/lib/account-feedback";
@@ -16,6 +17,14 @@ import { ConfirmEmailForm } from "@/components/auth/confirm-email-form";
 import { SignUpFields } from "@/components/auth/signup-fields";
 
 export const Route = createFileRoute("/criar-conta")({
+  validateSearch: (
+    search: Record<string, unknown> & SearchSchemaInput,
+  ): { oauthError?: boolean } => ({
+    oauthError:
+      search.oauthError === "1" || search.oauthError === 1 || search.oauthError === true
+        ? true
+        : undefined,
+  }),
   head: () => {
     const title = "Criar conta | Tô Liso";
     const description = "Crie sua conta para sincronizar perfil, favoritos e histórico.";
@@ -40,6 +49,7 @@ export const Route = createFileRoute("/criar-conta")({
 
 function SignUpPage() {
   const hydrated = useHydrated();
+  const search = Route.useSearch();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
   const form = useForm<RegistrationFormValues>({
@@ -54,6 +64,7 @@ function SignUpPage() {
       acceptTerms: false,
     },
   });
+  const acceptedTerms = form.watch("acceptTerms");
 
   /** Sign-up may require email confirmation before any session is available. */
   async function onSubmit(values: RegistrationFormValues) {
@@ -83,9 +94,9 @@ function SignUpPage() {
 
   return (
     <AuthShell
-      eyebrow="SEU ESPAÇO NO TÔ LISO"
+      eyebrow="Seu espaço no Tô Liso"
       title="Guarde seus achados. Leve com você."
-      description="Crie sua conta para sincronizar perfil, favoritos e histórico. Itens salvos como visitante podem ser importados na Minha conta."
+      description="Crie sua conta para sincronizar seu perfil, favoritos e histórico nos dispositivos em que entrar."
       footer={
         <>
           Já tem conta?{" "}
@@ -98,7 +109,7 @@ function SignUpPage() {
       {submittedEmail ? (
         <div className="space-y-4 text-base leading-relaxed">
           <Mail className="size-8 text-primary" aria-hidden />
-          <h2 className="text-xl font-bold">Confira seu e-mail</h2>
+          <h2 className="text-xl font-bold">Confira seu e-mail.</h2>
           <p>
             Para ativar sua conta, digite o código recebido em{" "}
             <strong className="break-all">{submittedEmail}</strong>.
@@ -111,6 +122,14 @@ function SignUpPage() {
         </div>
       ) : (
         <Form {...form}>
+          {search.oauthError ? (
+            <p
+              role="alert"
+              className="mb-5 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
+            >
+              Não foi possível entrar com o Google. Tente novamente.
+            </p>
+          ) : null}
           <form
             method="post"
             onSubmit={form.handleSubmit(onSubmit)}
@@ -154,8 +173,17 @@ function SignUpPage() {
                   ? "Carregando…"
                   : form.formState.isSubmitting
                     ? "Criando conta…"
-                    : "Criar conta"}
+                    : "Criar minha conta"}
               </button>
+              <GoogleOAuthSection
+                source="signup"
+                next="/minha-conta"
+                acceptedTerms={acceptedTerms}
+                onTermsRequired={async (): Promise<void> => {
+                  await form.trigger("acceptTerms", { shouldFocus: true });
+                }}
+                disabled={form.formState.isSubmitting}
+              />
             </fieldset>
           </form>
         </Form>

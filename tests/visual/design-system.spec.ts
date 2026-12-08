@@ -36,9 +36,34 @@ const CONTRAST_ROUTES = [
 /**
  * Garante que todas as páginas da aplicação compartilhem a mesma identidade
  * visual Solaris (sem temas legados, erros de runtime ou overflow horizontal),
- * além de validar interações-chave de busca, ajuda, créditos e contato.
+ * além de validar interações-chave de busca, ajuda e rotas sem funções indisponíveis.
  */
 test.describe("consistência do design system Solaris", () => {
+  for (const route of ["/", "/ofertas", "/entrar"] as const) {
+    test(`o primeiro Tab alcança o link de salto em ${route}`, async ({ page }) => {
+      await gotoStable(page, route);
+
+      if (route === "/entrar") {
+        const acceptRequiredCookies = page.getByRole("button", { name: "Aceitar necessários" });
+        if (await acceptRequiredCookies.isVisible()) {
+          await acceptRequiredCookies.click();
+          await gotoStable(page, route);
+        }
+      }
+
+      const skipLink = page.getByRole("link", { name: "Pular para o conteúdo principal" });
+      await expect(skipLink).toHaveAttribute("tabindex", "0");
+      await page.keyboard.press("Tab");
+      await expect(skipLink).toBeFocused();
+      await expect(skipLink).toBeInViewport();
+
+      const targetId = (await skipLink.getAttribute("href"))?.slice(1);
+      expect(targetId).toBeTruthy();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(`#${targetId}`)).toBeFocused();
+    });
+  }
+
   test("texto de erro mantém contraste AA em fundo e cartão", async ({ page }) => {
     await gotoStable(page, "/");
 
@@ -80,18 +105,13 @@ test.describe("consistência do design system Solaris", () => {
     expect(contrast[1]).toBeGreaterThanOrEqual(4.5);
   });
 
-  test("selos e opções focadas mantêm contraste AA", async ({ page }) => {
+  test("rótulos e selos visíveis mantêm contraste AA", async ({ page }) => {
     for (const route of CONTRAST_ROUTES) {
       await gotoStable(page, route);
 
-      if (route === "/contato") {
-        await page.getByRole("combobox").first().click();
-        await expect(page.locator('[role="option"]:focus')).toHaveCount(1);
-      }
-
       const contrast = await page.evaluate(() => {
         const targets = Array.from(
-          document.querySelectorAll<HTMLElement>('[class*="bg-primary/10"]'),
+          document.querySelectorAll<HTMLElement>('[data-sol-overline], [class*="bg-primary/10"]'),
         ).filter((element) => element.textContent?.trim());
         const context = document.createElement("canvas").getContext("2d");
         if (!context) throw new Error("Canvas 2D indisponível para medir cores");
@@ -161,15 +181,13 @@ test.describe("consistência do design system Solaris", () => {
     }
   });
 
-  test("nome acessível do atalho de créditos contém o rótulo visível", async ({ page }) => {
+  test("cabeçalho não apresenta atalho para créditos indisponíveis", async ({ page }) => {
     await gotoStable(page, "/");
 
     const menuToggle = page.getByRole("button", { name: "Abrir menu" });
     if (await menuToggle.isVisible()) await menuToggle.click();
 
-    const creditsLink = page.locator('header a[href="/creditos"]:visible').first();
-    await expect(creditsLink).toHaveText(/Créditos.*demo/i);
-    await expect(creditsLink).toHaveAccessibleName(/Créditos.*demo/i);
+    await expect(page.locator('header a[href="/creditos"]')).toHaveCount(0);
   });
 
   test("formulários não apontam para descrições ARIA inexistentes", async ({ page }) => {
@@ -216,29 +234,66 @@ test.describe("consistência do design system Solaris", () => {
     });
   }
 
-  test("contagens de categoria identificam dados reais ou demonstrativos", async ({ page }) => {
+  test("home preserva produtos expirados sem anunciá-los como disponíveis", async ({ page }) => {
     await gotoStable(page, "/");
 
     const categories = page.locator("#sol-categorias");
+    await expect(page.getByLabel("Buscar ofertas")).toBeVisible();
+    await expect(
+      categories.getByRole("heading", { name: "Escolha por onde começar" }),
+    ).toBeVisible();
+    await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(0);
+    await expect(categories.getByText(/^\d+ ofertas?$/)).toHaveCount(0);
+    const categoryCards = categories.locator("button[aria-pressed]");
+    const productCards = page.locator("#sol-ofertas article");
     if (process.env.PW_LIVE_BACKEND === "1") {
-      await expect(categories.getByText(/^\d+ produtos?$/)).toHaveCount(6);
-      await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(0);
+      for (let index = 0; index < (await categoryCards.count()); index += 1) {
+        await expect(categoryCards.nth(index).getByText(/^\d+ produtos?$/)).toHaveCount(1);
+      }
     } else {
-      await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(6);
-      await expect(categories.getByText(/^\d+ ofertas?$/)).toHaveCount(0);
+      await expect(categoryCards).toHaveCount(6);
+      await expect(
+        categories.getByText("Encontre os achados disponíveis por categoria."),
+      ).toBeVisible();
+      for (let index = 0; index < (await categoryCards.count()); index += 1) {
+        await expect(categoryCards.nth(index).getByText(/^\d+ produtos?$/)).toHaveCount(1);
+      }
+
+      await expect(productCards).toHaveCount(10);
+      await expect(productCards.locator("button.sol-pill[disabled]")).toHaveCount(10);
+      await expect(productCards.getByRole("button", { name: "Oferta expirada" })).toHaveCount(9);
+      await expect(productCards.getByRole("button", { name: "Indisponível" })).toHaveCount(1);
+      await expect(page.locator("#sol-ofertas [role=status]")).toHaveCount(0);
+      await expect(
+        page.getByText(
+          "Produtos em promoção, condições especiais e oportunidades selecionadas para quem gosta de fazer bons negócios.",
+        ),
+      ).toHaveCount(0);
     }
+
+    await expect(page.getByRole("region", { name: "Exemplos de lojas" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Lojas cadastradas no catálogo" })).toHaveCount(
+      0,
+    );
   });
 
-  test("faixa de lojas identifica exemplos e cadastros do catálogo", async ({ page }) => {
-    await gotoStable(page, "/");
+  test("detalhe mostra o produto expirado sem copy de demonstração nem CTA ativo", async ({
+    page,
+  }) => {
+    await gotoStable(page, "/ofertas/fone-bluetooth-anc-pro-5");
 
-    const live = process.env.PW_LIVE_BACKEND === "1";
-    const sectionName = live ? "Lojas cadastradas no catálogo" : "Exemplos de lojas";
-    const visibleLabel = live ? "Lojas cadastradas" : "Exemplos de lojas";
-    const section = page.getByRole("region", { name: sectionName });
-
-    await expect(section).toBeVisible();
-    await expect(section.getByText(visibleLabel, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Fone Bluetooth com cancelamento de ruído ANC Pro 5",
+      }),
+    ).toBeVisible();
+    const mainOffer = page.locator("main article").first();
+    await expect(mainOffer.getByText("Oferta expirada", { exact: true }).first()).toBeVisible();
+    await expect(mainOffer.getByRole("button", { name: "Oferta expirada" })).toBeDisabled();
+    await expect(page.getByText(/demonstrativa|demonstrativos|produtos ilustrativos/i)).toHaveCount(
+      0,
+    );
   });
 
   for (const legacyPath of ["/homepage2", "/homepage3"] as const) {
@@ -252,35 +307,42 @@ test.describe("consistência do design system Solaris", () => {
   test("/ajuda filtra perguntas por texto e limpa filtros", async ({ page }) => {
     await gotoStable(page, "/ajuda");
     await expect(
-      page.getByText(/formulário de contato é apenas uma demonstração e não envia mensagens/i),
+      page.getByText("Nosso atendimento ainda não está disponível por aqui."),
     ).toBeVisible();
 
     const search = page.getByLabel("Buscar nas perguntas frequentes");
     await search.fill("Como criar uma conta");
-    await page.getByRole("button", { name: "Como criar uma conta no EconomizAI?" }).click();
-    await expect(page.getByText(/O cadastro é encaminhado ao Supabase/)).toBeVisible();
+    await page.getByRole("button", { name: "Como criar uma conta no Tô Liso?" }).click();
+    await expect(
+      page.getByText(
+        "Informe seus dados no formulário de cadastro e confirme seu e-mail. A disponibilidade do cadastro e os próximos passos aparecem no próprio fluxo.",
+      ),
+    ).toBeVisible();
 
     await search.fill("nao-existe-termo-xyz");
-    await expect(page.getByText("Nenhuma resposta encontrada")).toBeVisible();
+    await expect(page.getByText("Não encontramos uma resposta para essa busca.")).toBeVisible();
 
     await page.getByRole("button", { name: "Limpar filtros" }).first().click();
-    await expect(page.getByText("Nenhuma resposta encontrada")).toHaveCount(0);
+    await expect(page.getByText("Não encontramos uma resposta para essa busca.")).toHaveCount(0);
   });
 
-  test("/creditos atualiza simulação educativa ao trocar de opção", async ({ page }) => {
+  test("/creditos redireciona sem exibir um simulador", async ({ page }) => {
     await gotoStable(page, "/creditos");
 
-    const simulator = page.locator('section[aria-labelledby="simulador"]');
-    await simulator.getByText("Cupom", { exact: true }).click();
-    await expect(simulator.locator('[aria-live="polite"]')).toHaveText("3 créditos");
+    expect(new URL(page.url()).pathname).toBe("/");
+    await expect(page.getByText(/créditos.*demo/i)).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="simulador"]')).toHaveCount(0);
   });
 
-  test("/contato aponta campos obrigatórios sem enviar dados pela URL", async ({ page }) => {
+  test("/contato informa o canal disponível e direciona à ajuda", async ({ page }) => {
     await gotoStable(page, "/contato");
 
-    await page.getByRole("button", { name: "Testar validação (sem envio)" }).click();
-    await expect(page.getByText("Informe seu nome (mínimo de 2 caracteres).")).toBeVisible();
-    await expect(page.getByText("Informe seu e-mail.")).toBeVisible();
-    expect(new URL(page.url()).search).toBe("");
+    await expect(
+      page.getByRole("heading", { name: "Nosso atendimento ainda não está disponível por aqui." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Ver perguntas frequentes" }),
+    ).toHaveAttribute("href", "/ajuda");
+    await expect(page.locator("form")).toHaveCount(0);
   });
 });

@@ -1,0 +1,42 @@
+# Histórico de alterações
+
+## [2026-12-08]
+
+### 🔧 Versionamento
+
+- Autorização condicional da Giulia para agentes incorporarem melhorias ou
+  correções de `aprovar` em `main` por PR, preservando histórico e exigindo
+  gates aprovados; checagem de ancestralidade adicionada ao workflow.
+- `aprovar` deve conter a `main` atual e ser sincronizada após cada merge;
+  igualdade é permitida até a próxima evolução.
+
+- Repositório público preservado no plano gratuito por decisão da Giulia,
+  mantendo os bloqueios remotos sem contratar GitHub Pro.
+- Política exclusiva de branches `main` e `aprovar`; proibidas branches de
+  agentes, tarefas, sessões ou novos worktrees com branches adicionais.
+- Regras remotas configuradas para impedir criação/atualização de branches
+  extras, exigir PR na `main` e preservar histórico das branches permitidas.
+- Hooks locais de commit/push, padrões de proteção de segredos, modelo de PR
+  e verificação contínua na `aprovar` preparados.
+- Acesso de escrita do Lovable ao `tolisoapp` retirado e verificado no GitHub.
+  A instalação foi salva com 52 outros repositórios selecionados, conforme
+  orientação da Giulia de encerrar a seleção. Novos repositórios não ganham
+  acesso automático; este projeto permanece fora da seleção.
+- Lote publicado em `aprovar`; `main` remota preservada para aprovação humana.
+  Branches antigas preservadas e bloqueadas para novas atualizações.
+
+### ✨ Lote anterior preservado para revisão
+
+- Atualizações locais de administração, autorização, RPCs autenticadas,
+  proteção contra duplicidade e runner de homologação isolada.
+- Refinamentos existentes de conta, favoritos, catálogo, interface e testes.
+- Documentação canônica e evidências das sessões anteriores preservadas.
+
+### ⚠️ Limites do lote
+
+- A suíte visual global não foi reexecutada nesta tarefa de versionamento:
+  outro runner está usando o checkout. Dois snapshots já estavam modificados
+  antes desta tarefa e continuam sem aprovação de baseline.
+- Cadastro remoto, fluxos autenticados e publicação de produção não estão
+  homologados por este registro. Não houve deploy, migration nem escrita
+  comercial nesta tarefa. Status detalhado em `_bmad-output/current-state.md`.

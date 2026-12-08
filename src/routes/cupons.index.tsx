@@ -4,22 +4,20 @@ import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
 import { CouponFiltersPanel } from "@/components/coupons/coupon-filters-panel";
 import { CouponSearch } from "@/components/coupons/coupon-search";
-import { RedeemCouponModal } from "@/components/home/coupon-redeem-dialog";
 import { Shell, SolPageHero, SolPageShell } from "@/components/home3/shell";
 import {
   SolCouponCard,
   SolCouponCardSkeleton,
   SolCouponDisclaimer,
 } from "@/components/home3/sol-coupon-card";
-import { SolEmptyState } from "@/components/home3/sol-empty-state";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { COUPON_SORT_OPTIONS, type CouponSortId } from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
-import type { Coupon } from "@/types";
 
 import { SITE_URL } from "@/config/site";
-const TITLE = "Cupons de desconto | Tô Liso";
+const TITLE = "Pesquisa de cupons e promoções | Tô Liso";
+const DESCRIPTION =
+  "Acesse páginas públicas das lojas para pesquisar cupons, promoções e condições de compra.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 const RETAILER_PROMOTION_LINKS = [
   { label: "Ver promoções na Amazon", url: "https://www.amazon.com.br/deals" },
@@ -28,24 +26,20 @@ const RETAILER_PROMOTION_LINKS = [
 
 export const Route = createFileRoute("/cupons/")({
   head: () => {
-    const description = hasLiveCatalog()
-      ? "Consulte o status e a validade informados dos cupons publicados; confirme código e condições diretamente na loja."
-      : "Os cupons desta demonstração são fictícios. Consulte as lojas para encontrar códigos e condições atuais.";
-
     return {
       meta: [
         { title: TITLE },
-        { name: "description", content: description },
+        { name: "description", content: DESCRIPTION },
         { property: "og:type", content: "website" },
         { property: "og:title", content: TITLE },
-        { property: "og:description", content: description },
+        { property: "og:description", content: DESCRIPTION },
         { property: "og:url", content: `${SITE_URL}/cupons` },
         { property: "og:image", content: OG_IMAGE },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: TITLE },
-        { name: "twitter:description", content: description },
+        { name: "twitter:description", content: DESCRIPTION },
         { name: "twitter:image", content: OG_IMAGE },
       ],
       links: [{ rel: "canonical", href: `${SITE_URL}/cupons` }],
@@ -56,15 +50,7 @@ export const Route = createFileRoute("/cupons/")({
 
 function CouponsPage() {
   const catalog = useCouponCatalog();
-  const live = hasLiveCatalog();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selected, setSelected] = useState<Coupon | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-
-  function handleRedeem(coupon: Coupon) {
-    setSelected(coupon);
-    setModalOpen(true);
-  }
 
   // Uma única configuração alimenta a barra lateral e o drawer.
   const panelProps = {
@@ -81,12 +67,9 @@ function CouponsPage() {
   return (
     <SolPageShell mainId="cupons">
       <SolPageHero
-        title={live ? "Antes de pagar, procura um cupom." : "Uma prévia dos cupons"}
-        description={
-          live
-            ? "Confira as condições dos cupons publicados. Os códigos ainda não estão disponíveis por aqui."
-            : "Os cupons desta demonstração são fictícios e não podem ser usados. Consulte a loja para encontrar códigos e condições atuais."
-        }
+        eyebrow="ANTES DE FINALIZAR O CARRINHO"
+        title="Antes de pagar, procura um cupom."
+        description="Já sabe o que vai comprar? Encontre cupons por loja e confira as condições para pagar menos."
       >
         <CouponSearch
           value={catalog.filters.term}
@@ -107,15 +90,23 @@ function CouponsPage() {
             <div className="min-w-0">
               {/* Régua de controle: contagem, drawer mobile e ordenação. */}
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-sm font-semibold text-muted-foreground"
-                >
-                  {catalog.isLoading
-                    ? "Carregando cupons…"
-                    : `${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`}
-                </p>
+                {catalog.isLoading ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    Procurando cupons...
+                  </p>
+                ) : total > 0 ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    {`${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`}
+                  </p>
+                ) : null}
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -145,7 +136,9 @@ function CouponsPage() {
                         onClick={() => setDrawerOpen(false)}
                         className="sol-pill mt-8 w-full text-sm"
                       >
-                        Ver {total} {total === 1 ? "resultado" : "resultados"}
+                        {total > 0
+                          ? `Ver ${total} ${total === 1 ? "resultado" : "resultados"}`
+                          : "Ver resultados"}
                       </button>
                     </SheetContent>
                   </Sheet>
@@ -225,24 +218,6 @@ function CouponsPage() {
                 </div>
               ) : total === 0 ? (
                 <div className="mt-8">
-                  <SolEmptyState
-                    title={
-                      live
-                        ? catalog.isActive
-                          ? "Nenhum cupom corresponde a esses filtros"
-                          : "Ainda não temos cupons publicados nesta seleção."
-                        : "Nenhum cupom encontrado"
-                    }
-                    description={
-                      live
-                        ? catalog.isActive
-                          ? "Tente buscar outra loja ou remover os filtros selecionados."
-                          : "Os cupons verificados aparecerão aqui quando forem publicados."
-                        : "Tente buscar outra loja ou remover os filtros selecionados."
-                    }
-                    onReset={catalog.reset}
-                    showReset={!live || catalog.isActive}
-                  />
                   <ul
                     aria-label="Páginas de promoções das lojas"
                     className="mt-5 flex flex-wrap justify-center gap-3"
@@ -270,7 +245,7 @@ function CouponsPage() {
                 <ul className="mt-8 grid gap-6 sm:grid-cols-2">
                   {catalog.results.map((coupon) => (
                     <li key={coupon.id} className="min-w-0">
-                      <SolCouponCard coupon={coupon} onRedeem={handleRedeem} />
+                      <SolCouponCard coupon={coupon} />
                     </li>
                   ))}
                 </ul>
@@ -283,8 +258,6 @@ function CouponsPage() {
           </div>
         </Shell>
       </section>
-
-      <RedeemCouponModal coupon={selected} open={modalOpen} onOpenChange={setModalOpen} />
     </SolPageShell>
   );
 }

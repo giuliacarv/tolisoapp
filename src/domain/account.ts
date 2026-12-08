@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const ACCOUNT_TERMS_VERSION = "2026-12-01";
+
 export const emailSchema = z.string().trim().email("Informe um e-mail válido.").max(255);
 export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);
 export const profileSchema = z.object({
@@ -58,4 +60,34 @@ export const accountCodeSchema = z.object({
     .trim()
     .regex(/^\d{6,8}$/, "Informe o código de 6 a 8 dígitos recebido por e-mail."),
 });
-export const resetPasswordSchema = accountCodeSchema.extend({ password: passwordSchema });
+export const mfaFactorIdSchema = z.string().uuid("Fator de segurança inválido.");
+export const mfaCodeSchema = z
+  .string()
+  .regex(/^\d{6}$/, "Informe o código de 6 dígitos do autenticador.");
+export const resetPasswordSchema = accountCodeSchema.extend({
+  password: passwordSchema,
+  mfaCode: mfaCodeSchema.optional(),
+});
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Informe sua senha atual.").max(128),
+  password: passwordSchema,
+});
+export const changePasswordFormSchema = changePasswordSchema
+  .extend({ confirmPassword: z.string().min(1, "Confirme a nova senha.").max(128) })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "As senhas precisam ser iguais.",
+  });
+export const mfaFactorCodeSchema = z.object({
+  factorId: mfaFactorIdSchema,
+  code: mfaCodeSchema,
+});
+export const accountDeletionSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .regex(/^\d{6,8}$/, "Informe o código de 6 a 8 dígitos recebido por e-mail."),
+  confirmation: z.literal("EXCLUIR MINHA CONTA"),
+});
+export const emailChangeSchema = z.object({ email: emailSchema });
+export const signOutScopeSchema = z.object({ scope: z.enum(["others", "global"]) });

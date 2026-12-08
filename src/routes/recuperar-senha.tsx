@@ -97,7 +97,7 @@ function RecoverPasswordPage() {
     <AuthShell
       eyebrow="Recuperar acesso"
       title="Esqueceu sua senha?"
-      description="Informe o e-mail da conta para receber um código de redefinição."
+      description="Informe o e-mail da sua conta para solicitar instruções de redefinição."
       footer={
         <>
           Lembrou a senha?{" "}
@@ -115,13 +115,12 @@ function RecoverPasswordPage() {
           noValidate
           aria-busy={!hydrated || form.formState.isSubmitting}
         >
-          {search.sessionExpired ? (
+          {search.sessionExpired && !sent ? (
             <p
               role="alert"
               className="rounded-2xl border border-destructive/25 bg-destructive/5 p-4 text-sm font-medium text-destructive"
             >
-              Sua sessão de recuperação expirou ou não foi iniciada. Solicite um novo código abaixo
-              para alterar sua senha.
+              Este link de recuperação não pode ser usado. Solicite um novo código abaixo.
             </p>
           ) : null}
           {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
@@ -131,8 +130,8 @@ function RecoverPasswordPage() {
               role="status"
               className="rounded-2xl border border-saving/30 bg-saving/10 p-4 text-sm font-medium text-foreground"
             >
-              Se houver uma conta para esse e-mail, você receberá as instruções. Confira também o
-              spam.{" "}
+              Se este e-mail estiver associado a uma conta, siga as instruções enviadas. Confira
+              também o spam.{" "}
               <Link to="/redefinir-senha" className={authLink}>
                 Informar código e nova senha
               </Link>
@@ -179,7 +178,7 @@ function RecoverPasswordPage() {
 
             <button type="submit" disabled={form.formState.isSubmitting} className={authButton}>
               <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-              {form.formState.isSubmitting ? "Enviando…" : "Enviar instruções"}
+              {form.formState.isSubmitting ? "Solicitando…" : "Solicitar código de recuperação"}
             </button>
           </fieldset>
         </form>

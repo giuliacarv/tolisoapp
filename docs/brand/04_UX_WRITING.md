@@ -20,7 +20,7 @@
 | Favorito removido | Achado removido dos favoritos. |
 | Oferta expirada | Essa oportunidade já passou. Bora encontrar outra? |
 | Cupom expirado | Esse cupom perdeu a validade. Confira outras oportunidades. |
-| Busca sem resultados | Ainda não encontramos esse achado por aqui. |
+| Busca sem correspondência | Sem mensagem de ausência; manter busca/filtros e pesquisa externa disponível. |
 | Busca externa | Pesquisar diretamente nas lojas |
 | Favoritos vazios | Encontrou algo que gostou? Guarde aqui para rever depois. |
 | Erro de conexão | Opa, algo não carregou. Tente novamente. |
@@ -38,12 +38,12 @@
 
 | Estado | Título / texto | CTA |
 |---|---|---|
-| Demo | Prévia do Tô Liso. Produtos, preços e cupons ilustrativos; não são ofertas ativas. | Pesquisar nas lojas |
-| Sem catálogo real | Ainda estamos preparando os primeiros achados. | Pesquisar nas lojas |
-| Sem resultados filtrados | Ainda não encontramos esse achado por aqui. Tente outro termo ou retire os filtros. | Limpar filtros |
+| Fallback visual público | Usar somente produtos simbólicos já existentes, sem rótulo de demonstração/ausência e sem tratá-los como prova comercial. | Pesquisar nas lojas |
+| Busca/filtros sem correspondência | Omitir grade, mensagem e contagem; manter busca, filtros ativos, limpar filtros e links externos quando houver termo. | Pesquisar nas lojas |
+| Busca/filtros sem correspondência | Omitir grade, mensagem e contagem; manter busca, filtros ativos, limpar filtros e links externos quando houver termo. | Pesquisar nas lojas |
 | Erro de catálogo | Não conseguimos carregar as ofertas agora. | Tentar novamente |
 | Sem cupom liberado | O código ainda não está disponível por aqui. Confira as condições na loja, se houver link. | Consultar na loja, somente se link válido |
-| Sem cupom publicado | Ainda não temos cupons publicados nesta seleção. | Ver ofertas, se houver |
+| Cupons sem itens elegíveis | Ocultar grade, mensagem e contagem; manter filtros e links externos existentes. | Páginas de promoção das lojas |
 | Oferta indisponível | Essa oferta não está disponível no momento. | Ver outras ofertas |
 | Link ausente | Link da loja indisponível. | Sem CTA externo |
 | Validade ausente | Validade não informada pela loja. | — |
@@ -55,7 +55,7 @@
 | Ação em progresso | Salvando... / Entrando... / Enviando... | Desabilitar duplicidade, aria-busy |
 | Ação falhou | Não foi possível concluir. Tente novamente. | Tentar novamente |
 | Suporte desativado | Nosso atendimento ainda não está disponível por aqui. | Central de ajuda |
-| Simulação | Apenas uma demonstração. Nenhum crédito é debitado. | Simular (só se simulador disponível) |
+| Créditos/resgates sem operação ativa | Ocultar saldo, simulação, CTA e superfície pública de crédito. | Nenhum CTA |
 
 ## Formulários e autenticação
 
@@ -66,7 +66,7 @@ Conta por chave é uma proposta do MVP, não a autenticação atual: “Guarde s
 ## Dados e acessibilidade
 
 - Valores em BRL e datas localizadas; calcular economia só com referência válida e preço comparável; “R$ {valor} a menos na compra”, nunca “a menos no seu bolso”.
-- Rótulos de erro legíveis por tecnologia assistiva; manter aria-label, aria-live, role=alert, foco e teclado. Não substituir label por placeholder; status não pode depender apenas de cor.
+- Rótulos de erro legíveis por tecnologia assistiva; manter `aria-label`, `aria-live`, `role=alert`, foco e teclado. Não substituir label por placeholder; status não pode depender apenas de cor.
 - Mensagens de sucesso só após confirmação da ação. Texto de CTA corresponde ao destino e não implica compra concluída.
 - Não reusar “verificado” para exemplos, nem “cupom válido” se a checagem não prova uso atual. Não afirmar comparação de todas as lojas.
 - Estados devem estar presentes em mobile e desktop; regras de negócios e mensagens de segurança mantêm significado original.

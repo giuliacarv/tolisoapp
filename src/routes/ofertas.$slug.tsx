@@ -1,10 +1,10 @@
+import { productPriceLabel } from "@/domain/products/price-label";
 import { useMemo } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
   CalendarClock,
-  Coins,
   ExternalLink,
   RefreshCcw,
   Store as StoreIcon,
@@ -26,16 +26,11 @@ import { useResource } from "@/hooks/use-async-resource";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { useRegisterRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { getProductRetailerLink } from "@/lib/catalog-links";
-import { formatBRL, formatCreditsLabel, formatDateBR } from "@/lib/format";
+import { formatBRL, formatDateBR } from "@/lib/format";
 import { productQueries } from "@/services";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 import type { Product } from "@/types";
 
 import { SITE_URL } from "@/config/site";
-
-/** Mensagem exigida após a confirmação enquanto não há contas nem créditos. */
-const REDEEM_CONFIRMATION_MESSAGE =
-  "O resgate real será ativado após a integração segura com o sistema de contas e créditos.";
 
 const EXTERNAL_NOTICE =
   "A compra, o pagamento, a entrega, a garantia e o atendimento são realizados pela loja indicada.";
@@ -43,9 +38,8 @@ const EXTERNAL_NOTICE =
 export const Route = createFileRoute("/ofertas/$slug")({
   head: ({ params }) => {
     const title = "Detalhes da oferta | Tô Liso";
-    const description = hasLiveCatalog()
-      ? "Consulte os dados publicados do produto e confirme preço, disponibilidade e condições na loja."
-      : "Produto de demonstração: preço e desconto são ilustrativos. Consulte as lojas para conferir condições atuais.";
+    const description =
+      "Confira preço, loja, validade e condições disponíveis para este produto antes de comprar.";
 
     return {
       meta: [
@@ -164,9 +158,9 @@ function ProductDetailContent({
     [product.originalPrice, product.currentPrice],
   );
   const unavailableReason = getProductUnavailableReason(product);
-  const live = hasLiveCatalog();
   const retailerLink = getProductRetailerLink(product);
   const highlights = product.highlights ?? [];
+  const hasComparableSavings = product.priceMode !== "free" && savings > 0;
 
   return (
     <>
@@ -194,14 +188,10 @@ function ProductDetailContent({
               <StoreIcon className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
               {product.store}
             </span>
-            {!live ? (
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
-                Produto demonstrativo
-              </span>
-            ) : product.verified && !unavailableReason ? (
+            {product.verified && !unavailableReason ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
                 <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-                Oferta verificada
+                Conferido pela equipe Tô Liso
               </span>
             ) : (
               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
@@ -223,46 +213,46 @@ function ProductDetailContent({
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <dt className="sr-only">Preço atual</dt>
               <dd className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-none tracking-[-0.04em] text-foreground">
-                {formatBRL(product.currentPrice)}
+                {productPriceLabel(product)}
               </dd>
-              <dt className="sr-only">Preço anterior</dt>
-              <dd className="text-sm text-muted-foreground line-through">
-                {formatBRL(product.originalPrice)}
-              </dd>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-                -{product.discountPercentage}%
-              </span>
-              <span className="rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
-                Economia de {formatBRL(savings)}
-              </span>
-              {!live ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-bold text-foreground shadow-soft">
-                  <Coins className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
-                  {formatCreditsLabel(product.creditsRequired)}
-                </span>
+              {hasComparableSavings ? (
+                <>
+                  <dt className="sr-only">Preço de referência</dt>
+                  <dd className="text-sm text-muted-foreground line-through">
+                    {formatBRL(product.originalPrice)}
+                  </dd>
+                </>
               ) : null}
             </div>
+
+            {hasComparableSavings ? (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {product.discountPercentage > 0 ? (
+                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+                    -{product.discountPercentage}%
+                  </span>
+                ) : null}
+                <span className="rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
+                  R$ {formatBRL(savings)} a menos na compra
+                </span>
+              </div>
+            ) : null}
           </dl>
 
           {/* Ação principal */}
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              {live && retailerLink && !unavailableReason ? (
+              {retailerLink && !unavailableReason ? (
                 <a
                   href={retailerLink.href}
                   target="_blank"
                   rel={retailerLink.rel}
                   className="sol-pill w-full text-sm sm:w-auto sm:min-w-64"
                 >
-                  {retailerLink.isAffiliate
-                    ? "Abrir oferta na loja (link comissionado)"
-                    : "Abrir oferta na loja"}
+                  Ver oferta na loja
                   <ExternalLink className="size-4" aria-hidden />
                 </a>
-              ) : live ? (
+              ) : (
                 <button
                   type="button"
                   disabled
@@ -272,22 +262,12 @@ function ProductDetailContent({
                     ? formatUnavailableLabel(unavailableReason)
                     : "Link da loja indisponível"}
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => modals.openRedeem(product)}
-                  disabled={unavailableReason !== null}
-                  className="sol-pill w-full text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-64"
-                >
-                  {unavailableReason
-                    ? formatUnavailableLabel(unavailableReason)
-                    : "Simular resgate"}
-                </button>
               )}
 
               <FavoriteButton
                 productId={product.id}
                 productName={product.name}
+                symbolicFallback={product.symbolicFallback}
                 variant="label"
                 className="w-full justify-center sm:w-auto"
               />
@@ -311,7 +291,7 @@ function ProductDetailContent({
               id="sobre-a-oferta"
               className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
             >
-              Sobre a oferta
+              Sobre esse achado.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
               {product.description}
@@ -344,7 +324,7 @@ function ProductDetailContent({
               id="condicoes-da-oferta"
               className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
             >
-              Condições
+              O que você precisa saber antes de comprar.
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{product.terms}</p>
 
@@ -378,9 +358,8 @@ function ProductDetailContent({
             </dl>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              {live
-                ? "Preço da última verificação. Confirme a disponibilidade e o valor final na loja."
-                : "Produto, preço e desconto demonstrativos nesta versão inicial."}
+              O preço pode ter mudado desde a última conferência. Confira frete, estoque e condições
+              na loja.
             </p>
           </section>
         </div>
@@ -397,7 +376,6 @@ function ProductDetailContent({
           <div className="mt-8">
             <SolProductGrid
               products={related}
-              onRedeem={modals.openRedeem}
               onSelect={modals.openDetails}
               isLoading={relatedLoading}
               skeletonCount={4}
@@ -407,7 +385,7 @@ function ProductDetailContent({
         </section>
       ) : null}
 
-      <ProductModals modals={modals} confirmationMessage={REDEEM_CONFIRMATION_MESSAGE} />
+      <ProductModals modals={modals} />
     </>
   );
 }

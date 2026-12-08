@@ -8,8 +8,6 @@ import { productQueries } from "@/services";
 import type { Product } from "@/types";
 
 export interface RecentlyViewedSectionProps {
-  /** Abre o modal de resgate a partir do card. */
-  onRedeem: (product: Product) => void;
   onSelect: (product: Product) => void;
   className?: string;
 }
@@ -18,11 +16,7 @@ export interface RecentlyViewedSectionProps {
  * Histórico local de navegação (máx. 12 produtos).
  * Guarda apenas identificadores públicos — nenhum dado pessoal é registrado.
  */
-export function RecentlyViewedSection({
-  onRedeem,
-  onSelect,
-  className,
-}: RecentlyViewedSectionProps) {
+export function RecentlyViewedSection({ onSelect, className }: RecentlyViewedSectionProps) {
   const { recentIds, clearRecentlyViewed, isClearing, limit, isAccount } = useRecentlyViewed();
 
   // A chave da query já é o próprio array de ids: o Query faz comparação
@@ -74,7 +68,6 @@ export function RecentlyViewedSection({
           products={products}
           isLoading={recent.isLoading}
           skeletonCount={Math.min(recentIds.length, 4)}
-          onRedeem={onRedeem}
           onSelect={onSelect}
           className="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         />

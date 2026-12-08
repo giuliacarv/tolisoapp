@@ -1,0 +1,25 @@
+# PROMPT — 34 | Implementar Busca — resultados e fallback
+
+Você atua como engenheiro sênior do Tô Liso com responsabilidade editorial. Implemente a copy de `docs/copywriting/pages/34_busca/COPY.md` com fidelidade; não invente texto substituto nem altere negócio. Esta tarefa não autoriza deploy, push, merge, migration, acesso a dados reais ou alterações de segurança.
+
+## Contexto e leitura obrigatória
+
+Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos de `docs/brand/`, a matriz `docs/copywriting/01_AUDITORIA_E_MATRIZ_DE_ESTADOS.md` e o QA `04_QA_E_CRITERIOS_DE_ACEITE.md` nesse mesmo diretório. Se governança não estiver instalada, execute primeiro `03_PROMPT_GOVERNANCA_AGENTES.md`. Respeite Graphify e workflow vigente. Revalide o código e o estado real; não assuma que a árvore auditada ou deploy continuam iguais.
+
+**Alvo:** `busca na home / filtros em /ofertas (rota própria proposta)` | **Prioridade:** P1 · existente / rota P2  
+**Pontos de partida (confirmar caminhos):** sol-discovery.tsx; sol-offers.tsx; retailer-search-links.tsx; ofertas.index.tsx  
+**Objetivo:** Diminuir esforço de pesquisa sem prometer comparação automática.  
+**Dependências:** Governança instalada; conferir capacidades na matriz.
+
+## Instruções específicas
+
+- Aplicar à busca existente; não criar rota própria, IA, ranking ou comparação automática sem escopo.
+- Preserve URL encoding, filtros, histórico, foco e comportamento de scroll; não enviar consultas pessoais a trackers novos.
+
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Para fallback visual, siga a decisão de 04/12/2026; sem correspondência, oculte mensagem/grade/contagem e preserve busca externa. Não crie capacidade, altere negócio, substitua políticas legais ou habilite flags. Preserve design system e identidade vigente.
+
+## Critérios de aceite
+
+- [ ] Busca real e fallback funcionam; erro difere de vazio; sem comparação inventada.
+
+Execute validações proporcionais conforme scripts vigentes: typecheck, lint, testes, build e visual quando possível; reporte PASS/FAIL/NOT RUN e evidência de estados. Entregue arquivos alterados, diff editorial, gates confirmados, limitações, desvios e rollback. Não altere snapshots para esconder regressões. Não reescreva outras páginas fora desta tarefa.

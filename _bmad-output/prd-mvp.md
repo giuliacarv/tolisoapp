@@ -18,10 +18,12 @@ O MVP pode começar com ofertas verificadas de produtos e zero cupons, conforme 
 
 - Créditos e saldo demonstrativo, pagamentos, resgates e validação operacional de cupons.
 - Comparação automática de preços, inteligência artificial, alertas automáticos e fila offline/Realtime.
-- Formulário de contato ativo, painel administrativo, coleta automática ou alegação de afiliação.
+- Formulário de contato ativo, coleta automática ou alegação de afiliação.
 - Conteúdo comercial de mock como dado publicável.
 
 ## Requisitos rastreáveis
+
+Em 03/12/2026, o usuário solicitou planejar um painel administrativo próprio (DEC-014, ECO-P1-04). É extensão planejada da operação editorial; não está implementada nem é bloqueio adicional para lançar com o processo editorial atual. A especificação executável está em [ECO-P1-04](specs/ECO-P1-04-admin/README.md).
 
 | ID | Requisito e aceite |
 | --- | --- |
@@ -36,6 +38,14 @@ O MVP pode começar com ofertas verificadas de produtos e zero cupons, conforme 
 | REQ-REL-01 | Publicação exige conta Netlify autorizada, origem pública definida, variáveis corretas, callbacks do Supabase, HTTPS, smoke tests e rollback. Build verde isoladamente não satisfaz o requisito. |
 | REQ-OPS-01 | Conteúdo de catálogo tem fonte, autorização de uso, verificação de disponibilidade e validade, processo de atualização e evidência de expiração/remoção. |
 | REQ-CRED-01 | Não apresentar créditos, pagamentos ou resgates como operacionais. Liberar essa área exige produto, backend e autorização próprios; não faz parte deste MVP. |
+| REQ-ADM-01 | Somente operadores explicitamente autorizados acessam dados e operações administrativos, com proteção de servidor e banco. Usuários comuns não se promovem. |
+| REQ-ADM-02 | Salvar e reabrir rascunhos incompletos, com falhas por campo, dados preservados e detecção de edição concorrente. Editar publicado mantém a versão pública até publicação explícita. |
+| REQ-ADM-03 | Publicar, pausar e arquivar com validação comercial, versão, autorização e auditoria em operação atômica; preservar IDs, URLs e referências existentes. |
+| REQ-ADM-04 | Exibir situação pública efetiva, pendências de revisão/validade, filtros, prévia privada e histórico. Não fabricar métricas ou evidência de conferência. |
+| REQ-ADM-05 | Gerenciar imagens, lojas, categorias, fontes e cupons conforme os contratos públicos, direitos de uso e proteção de dependências; cupons continuam opcionais. |
+| REQ-ADM-06 | Operação administrativa responsiva e acessível em Solaris, com teste de autorização por API, falhas, concorrência e jornada até a leitura pública. |
+| REQ-ADM-07 | Disponibilizar no `/admin` cinco entradas de produtos afiliados — manual, CSV, URL assistida, feed e API oficial — com capacidades reais por fonte, prévia, proveniência e convergência no mesmo editor/revisão/publicação. A entrada manual deve passar o gate ponta a ponta antes de iniciar a implementação das outras quatro. Extensão planejada em 07/12/2026, não homologada. |
+| REQ-ADM-08 | Importações e sincronizações têm execução persistente, resultado por item, idempotência, retomada, controle de duplicidade/concorrência e preservação de edições humanas; atualização comercial gera proposta revisável sem publicação automática. |
 
 ## Jornadas
 

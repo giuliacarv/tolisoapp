@@ -3,8 +3,6 @@
  * Mantido em arquivo separado para que a futura migração para banco de dados
  * ou CMS troque apenas a origem dos dados, sem tocar na interface.
  */
-import { describeCouponCreditRule, describeProductCreditRule } from "@/config/business-rules";
-
 export type FaqCategory =
   | "Conta"
   | "Créditos"
@@ -33,78 +31,76 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   {
     id: "conta-criar",
     category: "Conta",
-    question: "Como criar uma conta no EconomizAI?",
+    question: "Como criar uma conta no Tô Liso?",
     answer:
-      "Abra Criar conta, informe seus dados e aceite os termos. O cadastro é encaminhado ao Supabase e exige confirmação por e-mail. O recebimento da mensagem ainda não foi confirmado; por isso, o fluxo não está liberado para uso público. Se a página informar conexão indisponível, esse ambiente não permite cadastrar.",
+      "Informe seus dados no formulário de cadastro e confirme seu e-mail. A disponibilidade do cadastro e os próximos passos aparecem no próprio fluxo.",
   },
   {
     id: "conta-dados",
     category: "Conta",
     question: "Preciso de conta para navegar pelas ofertas?",
     answer:
-      "Não. Você pode usar a busca e abrir pesquisas públicas nas lojas sem criar conta. O EconomizAI ainda não compara preços automaticamente nem oferece resgates com créditos.",
+      "Não. Você pode pesquisar produtos e abrir páginas públicas das lojas sem criar conta. A conta reúne seu perfil, favoritos e histórico nos dispositivos em que você entrar.",
   },
   {
     id: "creditos-como-funcionam",
     category: "Créditos",
-    question: "Como funcionam os créditos?",
-    answer: `O saldo e as regras de crédito são demonstrativos; não há compra, débito nem resgate ativo. A simulação usa estas regras ilustrativas: ${describeProductCreditRule("low").sentence} ${describeProductCreditRule("high").sentence} ${describeCouponCreditRule().sentence}`,
+    question: "Os créditos estão disponíveis?",
+    answer: "Não. Créditos e resgates ainda não estão disponíveis no Tô Liso.",
   },
   {
     id: "creditos-comprar",
     category: "Créditos",
-    question: "Como serão comprados novos créditos?",
-    answer:
-      "Os pacotes de créditos ainda não estão disponíveis. Quando o pagamento seguro estiver conectado, a compra será feita dentro da própria plataforma, com valores e condições informados antes da confirmação.",
+    question: "Posso comprar créditos?",
+    answer: "Não há compra de créditos disponível no Tô Liso.",
   },
   {
     id: "creditos-expiram",
     category: "Créditos",
-    question: "O saldo exibido hoje é real?",
-    answer:
-      "Não. O saldo de 5 créditos mostrado nesta versão é demonstrativo e serve apenas para ilustrar a experiência. Nenhum crédito é debitado nesta etapa.",
+    question: "Onde acompanho meu saldo?",
+    answer: "Não há saldo de créditos ativo no Tô Liso.",
   },
   {
     id: "ofertas-expirar",
     category: "Ofertas",
     question: "O que acontece se uma oferta expirar?",
     answer:
-      "Itens marcados como expirados ficam visualmente desativados. Os produtos e preços da demonstração são ilustrativos; confirme preço, disponibilidade e condições diretamente na loja.",
+      "Ofertas expiradas ficam indisponíveis para compra. Confira preço, disponibilidade e condições diretamente na loja.",
   },
   {
     id: "ofertas-preco",
     category: "Ofertas",
     question: "O preço exibido é sempre o preço final?",
     answer:
-      "Não. Os preços da demonstração são ilustrativos e não são cotações atuais. Confira valor final, frete e condições de pagamento diretamente na loja.",
+      "Não. A loja define o preço, o estoque, o frete e as condições. Confira o total antes de comprar.",
   },
   {
     id: "cupons-validado",
     category: "Cupons",
     question: "Como saber se um cupom foi validado?",
     answer:
-      "Em cupons publicados, o status e a data da última verificação são informados quando disponíveis. Na demonstração, nomes, status, datas e códigos são ilustrativos. Confirme as condições na loja antes de comprar.",
+      "O status e a data da conferência aparecem quando registrados. Essa informação não garante preço ou disponibilidade futura; confira as condições na loja.",
   },
   {
     id: "cupons-nao-funciona",
     category: "Cupons",
     question: "E se o cupom não funcionar na loja?",
     answer:
-      "Os códigos da demonstração são fictícios. No catálogo público, o código não é liberado pelo EconomizAI; confirme na loja se há um benefício ativo e quais regras se aplicam.",
+      "Os códigos não são liberados pelo catálogo público. Quando houver um link, consulte a loja para conferir se há um benefício ativo e quais regras se aplicam.",
   },
   {
     id: "compras-onde",
     category: "Compras nas lojas",
     question: "Onde finalizo a compra?",
     answer:
-      "A compra é finalizada no site ou aplicativo da loja. Use o link ou a pesquisa externa e confira as condições antes de pagar; o EconomizAI não tem um fluxo de resgate ativo.",
+      "A compra é finalizada no site ou aplicativo da loja. Confira as condições antes de pagar.",
   },
   {
     id: "compras-vende",
     category: "Compras nas lojas",
-    question: "O EconomizAI vende os produtos?",
+    question: "O Tô Liso vende os produtos?",
     answer:
-      "Não. Produtos e cupons exibidos na demonstração são exemplos, não ofertas disponíveis. Quando houver itens publicados no catálogo, a venda, o pagamento, a entrega e o suporte serão responsabilidade da loja indicada.",
+      "Não. O Tô Liso ajuda você a encontrar oportunidades; a venda, o pagamento, a entrega e o atendimento são responsabilidade da loja indicada.",
   },
   {
     id: "compras-entrega",
@@ -118,13 +114,13 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: "Privacidade e segurança",
     question: "Como funciona um link de afiliado?",
     answer:
-      "As buscas públicas nas lojas disponíveis nesta etapa não são links de afiliado. Se links com relação comercial forem ativados no futuro, serão identificados antes do clique.",
+      "Os links de pesquisa abrem páginas públicas das lojas e não são links de afiliado. Links comerciais serão identificados antes do clique, quando houver.",
   },
   {
     id: "privacidade-dados",
     category: "Privacidade e segurança",
-    question: "O EconomizAI pede dados de pagamento?",
+    question: "O Tô Liso pede dados de pagamento?",
     answer:
-      "Nunca. Não informe dados de cartão ou senhas no EconomizAI. Se decidir comprar, informe esses dados somente no ambiente da loja em que a compra será concluída.",
+      "Nunca. Não informe dados de cartão ou senhas no Tô Liso. Se decidir comprar, informe esses dados somente no ambiente da loja em que a compra será concluída.",
   },
 ] as const;

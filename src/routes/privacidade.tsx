@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 import { SITE_URL } from "@/config/site";
-const UPDATED_AT = "02/12/2026 (revisão técnica)";
+const UPDATED_AT = "07/12/2026 (gestão da conta e retenção)";
 
 const SECTIONS: LegalSection[] = [
   {
@@ -11,12 +11,13 @@ const SECTIONS: LegalSection[] = [
     title: "Dados tratados pelo serviço",
     body: [
       "Ao criar ou usar uma conta, os dados necessários à autenticação são enviados ao servidor e ao Supabase independente. Na área da conta, o titular pode salvar nome, favoritos e até 12 produtos vistos recentemente. A confirmação e a recuperação por e-mail ainda não foram validadas com SMTP próprio, então o serviço de contas não está liberado ao público.",
-      "O formulário de contato é demonstrativo e não envia nem armazena mensagens. Créditos, pagamentos, resgates, análise de audiência e comunicações de marketing não estão ativos nesta versão.",
+      "O formulário de contato não envia nem armazena mensagens. Créditos, pagamentos, resgates, análise de audiência e comunicações de marketing não estão ativos.",
     ],
     bullets: [
       "Dados de cadastro: nome, e-mail e credenciais processadas pelo Supabase Auth, além da versão e data de aceite dos termos informadas no cadastro.",
       "Dados de uso da conta: identificadores de produtos favoritos e até 12 produtos vistos recentemente, com a data da visualização.",
-      "Contato: dados preenchidos no formulário demonstrativo não são transmitidos nem armazenados. O canal para solicitações sobre dados pessoais ainda não foi publicado.",
+      "Ferramentas locais vinculadas à conta: metas de preço, cupons salvos, listas personalizadas, categorias de interesse e favoritos simbólicos, guardados apenas no navegador.",
+      "Contato: os dados inseridos no formulário não são transmitidos nem armazenados. A exclusão da própria conta pode ser iniciada em Minha conta; os demais pedidos de privacidade ainda não têm canal oficial publicado.",
       "Dados técnicos: provedores de infraestrutura podem registrar endereço IP, navegador, dispositivo e eventos de autenticação ou acesso, conforme a configuração e as políticas aplicáveis.",
       "Preferências salvas no seu próprio dispositivo: filtros, favoritos e itens vistos recentemente.",
     ],
@@ -31,7 +32,7 @@ const SECTIONS: LegalSection[] = [
       "Criar e manter a conta e autenticar o acesso.",
       "Salvar nome, favoritos e produtos vistos na conta, conforme ação do titular.",
       "Verificar a sessão no servidor e limitar o acesso aos dados da conta pelas regras do banco.",
-      "Exibir o catálogo público e links de consulta externa. O EconomizAI não envia o cadastro para as lojas.",
+      "Exibir o catálogo público e links de consulta externa. O Tô Liso não envia o cadastro para as lojas.",
       "Saldo ou débito de créditos, pagamentos, resgates, análise de audiência e marketing não estão ativos.",
     ],
   },
@@ -52,7 +53,7 @@ const SECTIONS: LegalSection[] = [
     id: "armazenamento",
     title: "Armazenamento",
     body: [
-      "Visitantes mantêm favoritos, histórico, tema e escolha de cookies neste navegador. Com uma conta conectada, o perfil e os identificadores de produtos favoritos ou vistos recentemente são persistidos no Supabase independente. A importação de favoritos locais e de até 12 itens do histórico do navegador depende de ações explícitas no painel; as cópias locais permanecem no dispositivo.",
+      "Visitantes mantêm favoritos, histórico, tema e escolha de cookies neste navegador. Com uma conta conectada, o perfil e os identificadores de produtos favoritos ou vistos recentemente são persistidos no Supabase independente. Metas de preço, cupons salvos, listas personalizadas, categorias de interesse e favoritos simbólicos ligados à conta permanecem apenas no armazenamento local, separados por usuário e sem sincronização entre dispositivos. A importação de favoritos locais e de até 12 itens do histórico do navegador depende de ações explícitas no painel; as cópias locais permanecem no dispositivo.",
       "O Supabase independente está configurado na região us-east-2. A publicação na Netlify e o canal operacional para solicitações de privacidade ainda estão em preparação e serão confirmados antes da abertura ao público.",
     ],
   },
@@ -81,7 +82,7 @@ const SECTIONS: LegalSection[] = [
     id: "direitos-do-titular",
     title: "Direitos do titular",
     body: [
-      "Os direitos previstos na LGPD podem ser solicitados sem custo. O canal oficial para esses pedidos ainda não foi publicado; esta versão não recebe solicitações de privacidade.",
+      "Os direitos previstos na LGPD podem ser exercidos sem custo. Para excluir a própria conta, acesse Minha conta, escolha “Solicitar exclusão da conta” e confirme a identidade pelo código enviado ao e-mail cadastrado. O formulário de contato não recebe pedidos de privacidade; os demais pedidos ainda não têm canal oficial publicado.",
     ],
     bullets: [
       "Confirmação da existência de tratamento e acesso aos dados.",
@@ -99,10 +100,12 @@ const SECTIONS: LegalSection[] = [
       "Os dados serão mantidos apenas pelo tempo necessário às finalidades informadas ou ao cumprimento de obrigações legais.",
     ],
     bullets: [
-      "Dados de conta: enquanto a conta existir e por período adicional razoável após o encerramento, para defesa de direitos.",
-      "Registros de acesso: pelo prazo previsto no Marco Civil da Internet.",
-      "Solicitações de privacidade: o formulário demonstrativo não retém dados. O prazo aplicável aos pedidos recebidos por um canal oficial será publicado quando esse canal existir.",
-      "Preferências locais: até que você as apague no dispositivo ou limpe os dados do navegador.",
+      "Dados ativos da conta: quando a exclusão for confirmada, o acesso e os dados de cadastro no provedor de autenticação, perfil, favoritos e histórico vinculados à conta são removidos do sistema ativo. Não há um período adicional genérico de retenção para esses dados.",
+      "Retenção legal: dados específicos podem ser conservados quando uma obrigação legal ou regulatória exigir, limitados à finalidade e ao período aplicáveis, com acesso restrito.",
+      "Registros de acesso a aplicações: o art. 15 do Marco Civil prevê guarda por seis meses para provedores constituídos como pessoa jurídica que exerçam essa atividade de forma organizada, profissionalmente e com fins econômicos. O enquadramento do serviço e os registros efetivamente mantidos ainda estão em validação; esse prazo não se aplica automaticamente a todos os logs.",
+      "Cópias de segurança: a exclusão de dados ativos não apaga individualmente cópias técnicas mantidas pelo provedor; elas podem permanecer até o ciclo de expiração configurado para o serviço.",
+      "Dados locais: o navegador atual remove as ferramentas e os favoritos simbólicos ligados à conta quando a exclusão é concluída e o armazenamento está acessível. Em outros dispositivos, esses dados permanecem até que sejam apagados naquele navegador. Preferências de visitante e escolha de cookies não são apagadas pela exclusão da conta.",
+      "O formulário de contato não recebe nem retém pedidos de privacidade. Os demais pedidos ainda não têm canal oficial publicado.",
     ],
   },
   {
@@ -129,8 +132,8 @@ const SECTIONS: LegalSection[] = [
     id: "contato-responsavel",
     title: "Contato do responsável",
     body: [
-      "O formulário da página de contato é apenas demonstrativo e não encaminha solicitações relacionadas a dados pessoais.",
-      "O encarregado pelo tratamento de dados (DPO) e os canais oficiais para essas solicitações ainda não foram publicados. Não informe dados pessoais no formulário demonstrativo de contato.",
+      "A exclusão da própria conta pode ser feita em Minha conta, com confirmação de identidade pelo e-mail cadastrado. O formulário da página de contato não encaminha outras solicitações relacionadas a dados pessoais.",
+      "O encarregado pelo tratamento de dados (DPO) e os canais oficiais para os demais pedidos ainda não foram publicados. Não informe dados pessoais no formulário de contato.",
     ],
   },
 ];
@@ -139,7 +142,7 @@ export const Route = createFileRoute("/privacidade")({
   head: () => {
     const title = "Política de privacidade | Tô Liso";
     const description =
-      "Política provisória do EconomizAI: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
+      "Política provisória do Tô Liso: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
 
     return {
       meta: [

@@ -1,15 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { useSolReveal } from "@/hooks/use-sol-reveal";
 import { cn } from "@/lib/utils";
 
 import { SolFooter } from "./sol-footer";
 import { SolHeader } from "./sol-header";
 
-/** Container do tema Solaris — respiro maior que o da home Obsidian. */
+/** Container editorial do tema Solaris. */
 export function Shell({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("mx-auto w-full max-w-[84rem] px-[clamp(1rem,4vw,2.5rem)]", className)}
+      className={cn("mx-auto w-full max-w-[88rem] px-[clamp(1rem,4vw,2.75rem)]", className)}
       {...props}
     />
   );
@@ -20,19 +21,25 @@ export interface SolPageShellProps {
   mainId?: string;
   className?: string;
   mainClassName?: string;
+  showHeader?: boolean;
+  showFooter?: boolean;
 }
 
 /**
  * Moldura Solaris compartilhada por todas as páginas internas.
- * Garante a mesma identidade visual da home principal (`/`): tema lavanda,
- * cabeçalho flutuante em cápsula, tipografia Poppins e rodapé em faixa laranja.
+ * Garante a identidade editorial compartilhada: papel quente, tinta navy,
+ * tipografia geométrica e laranja reservado para ações.
  */
 export function SolPageShell({
   children,
   mainId = "sol-conteudo",
   className,
   mainClassName,
+  showHeader = true,
+  showFooter = true,
 }: SolPageShellProps) {
+  useSolReveal();
+
   return (
     <div
       className={cn(
@@ -42,18 +49,19 @@ export function SolPageShell({
     >
       <a
         href={`#${mainId}`}
-        className="sr-only rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100]"
+        tabIndex={0}
+        className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
       >
         Pular para o conteúdo principal
       </a>
 
-      <SolHeader />
+      {showHeader ? <SolHeader /> : null}
 
       <main id={mainId} tabIndex={-1} className={cn("flex-1", mainClassName)}>
         {children}
       </main>
 
-      <SolFooter />
+      {showFooter ? <SolFooter /> : null}
     </div>
   );
 }
@@ -62,7 +70,7 @@ export interface SolPageHeroProps {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
-  /** Faixa laranja de alto contraste ou superfície lavanda com halo suave. */
+  /** Superfície de tinta profunda ou cabeçalho sobre papel. */
   variant?: "default" | "band";
   children?: ReactNode;
   className?: string;
@@ -79,20 +87,28 @@ export function SolPageHero({
 }: SolPageHeroProps) {
   if (variant === "band") {
     return (
-      <section className={cn("pb-6 pt-[clamp(1.75rem,4vw,3rem)]", className)}>
+      <section className={cn("pb-6 pt-[clamp(1.75rem,4vw,3rem)]", className)} data-sol-reveal>
         <Shell>
-          <div className="sol-band rounded-[2.5rem] p-[clamp(1.75rem,4.5vw,3.5rem)] shadow-lift">
+          <div className="sol-band relative isolate overflow-hidden rounded-[1.75rem] p-[clamp(1.75rem,4.5vw,4rem)]">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-12 -top-20 -z-10 size-72 rounded-full border border-white/10 sm:size-96"
+            />
             <div className="max-w-3xl">
               {eyebrow ? (
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white">
+                <span
+                  data-sol-overline
+                  className="inline-flex w-fit items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-orange-200"
+                >
+                  <span aria-hidden className="h-px w-7 bg-orange-300" />
                   {eyebrow}
                 </span>
               ) : null}
-              <h1 className="mt-4 text-balance text-[clamp(2rem,5.5vw,3.75rem)] text-white">
+              <h1 className="mt-5 max-w-[16ch] text-balance text-[clamp(2.4rem,6vw,5rem)] text-white">
                 {title}
               </h1>
               {description ? (
-                <p className="mt-4 max-w-[58ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-white">
+                <p className="mt-5 max-w-[55ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-white/75">
                   {description}
                 </p>
               ) : null}
@@ -107,26 +123,27 @@ export function SolPageHero({
   return (
     <section
       className={cn(
-        "relative overflow-hidden pb-[clamp(2rem,4.5vw,3.5rem)] pt-[clamp(2rem,5vw,4rem)]",
+        "relative overflow-hidden pb-[clamp(2rem,4.5vw,3.5rem)] pt-[clamp(2.75rem,6vw,5rem)]",
         className,
       )}
+      data-sol-reveal
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-primary/12 blur-[110px]"
-      />
       <Shell>
         <div className="max-w-3xl">
           {eyebrow ? (
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
+            <span
+              data-sol-overline
+              className="inline-flex w-fit items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[var(--sol-strong)]"
+            >
+              <span aria-hidden className="h-px w-7 bg-primary" />
               {eyebrow}
             </span>
           ) : null}
-          <h1 className="mt-4 text-balance text-[clamp(2rem,5.5vw,3.75rem)] text-foreground">
+          <h1 className="mt-5 max-w-[18ch] text-balance text-[clamp(2.4rem,6vw,5rem)] text-foreground">
             {title}
           </h1>
           {description ? (
-            <p className="mt-4 max-w-[58ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-[58ch] text-pretty text-[clamp(0.95rem,1.5vw,1.1rem)] leading-relaxed text-muted-foreground">
               {description}
             </p>
           ) : null}
@@ -141,10 +158,14 @@ export interface SolSectionProps extends ComponentProps<"section"> {
   id?: string;
 }
 
-/** Seção com ritmo vertical fluido e âncora compensando o header flutuante. */
+/** Seção com ritmo editorial fluido e âncora compensando o header. */
 export function SolSection({ className, ...props }: SolSectionProps) {
   return (
-    <section className={cn("scroll-mt-28 py-[clamp(3.5rem,8vw,7rem)]", className)} {...props} />
+    <section
+      className={cn("scroll-mt-28 py-[clamp(3rem,6vw,5.5rem)]", className)}
+      data-sol-reveal
+      {...props}
+    />
   );
 }
 
@@ -156,9 +177,10 @@ export interface SolHeadingProps {
   as?: "h1" | "h2";
   action?: ReactNode;
   className?: string;
+  contentClassName?: string;
 }
 
-/** Cabeçalho de seção: sobrancelha em pílula + título display + apoio. */
+/** Cabeçalho de seção com hierarquia editorial e marcação laranja precisa. */
 export function SolHeading({
   eyebrow,
   title,
@@ -167,6 +189,7 @@ export function SolHeading({
   as: Heading = "h2",
   action,
   className,
+  contentClassName,
 }: SolHeadingProps) {
   return (
     <div
@@ -179,15 +202,20 @@ export function SolHeading({
       <div
         className={cn(
           "flex max-w-2xl flex-col gap-3",
+          contentClassName,
           align === "center" && "items-center text-center",
         )}
       >
         {eyebrow ? (
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
+          <span
+            data-sol-overline
+            className="inline-flex w-fit items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[var(--sol-strong)]"
+          >
+            <span aria-hidden className="h-px w-6 bg-primary" />
             {eyebrow}
           </span>
         ) : null}
-        <Heading className="text-balance text-[clamp(1.9rem,5vw,3.4rem)] text-foreground">
+        <Heading className="text-balance text-[clamp(2rem,5vw,4rem)] text-foreground">
           {title}
         </Heading>
         {description ? (

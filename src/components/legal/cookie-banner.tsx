@@ -37,22 +37,27 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
         "p-[var(--gutter)] sm:p-4",
       )}
     >
-      <div className="sol-card mx-auto w-full max-w-3xl border border-border p-5 shadow-float sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-            <Cookie className="size-5" strokeWidth={2.2} aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 id="cookie-banner-titulo" className="text-base font-extrabold text-foreground">
-              Este site usa cookies
-            </h2>
-            <p className="mt-1 text-fluid-xs leading-[1.7] text-muted-foreground">
+      <div className="sol-card mx-auto w-full max-w-7xl border border-border p-3 shadow-float sm:p-4 xl:flex xl:items-center xl:gap-6 xl:p-3">
+        <div className="xl:min-w-0 xl:flex-1">
+          <div className="xl:flex xl:items-center xl:gap-3">
+            <div className="flex items-start gap-3 xl:shrink-0">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <Cookie className="size-5" strokeWidth={2.2} aria-hidden />
+              </span>
+              <h2
+                id="cookie-banner-titulo"
+                className="pt-2 text-base font-extrabold text-foreground xl:pt-0"
+              >
+                Este site usa cookies
+              </h2>
+            </div>
+            <p className="mt-2 text-fluid-xs leading-[1.45] text-muted-foreground xl:mt-0 xl:min-w-0 xl:flex-1">
               Usamos cookies essenciais para o funcionamento da interface. Categorias de
               preferências, análise e publicidade/afiliados ficam desativadas até você autorizar.
               Nenhum rastreador é carregado nesta versão.{" "}
               <Link
                 to="/cookies"
-                className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Política de cookies.
               </Link>
@@ -90,11 +95,11 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
           </ul>
         ) : null}
 
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-3 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:mt-5 sm:flex sm:justify-end xl:mt-0 xl:shrink-0 xl:flex-nowrap">
           <button
             type="button"
             onClick={acceptEssential}
-            className="sol-pill-ghost w-full text-sm sm:w-auto"
+            className="sol-pill-ghost min-h-10 w-full px-1 text-[0.68rem] sm:min-h-12 sm:w-auto sm:px-5 sm:text-sm"
           >
             Aceitar necessários
           </button>
@@ -105,7 +110,7 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
               onClick={() =>
                 save({ ...draft, essential: true, decidedAt: new Date().toISOString() })
               }
-              className="sol-pill-ghost w-full text-sm sm:w-auto"
+              className="sol-pill-ghost min-h-10 w-full px-1 text-[0.68rem] sm:min-h-12 sm:w-auto sm:px-5 sm:text-sm"
             >
               Salvar preferências
             </button>
@@ -113,14 +118,18 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
             <button
               type="button"
               onClick={() => setCustomizing(true)}
-              className="sol-pill-ghost w-full text-sm sm:w-auto"
+              className="sol-pill-ghost min-h-10 w-full px-1 text-[0.68rem] sm:min-h-12 sm:w-auto sm:px-5 sm:text-sm"
               aria-expanded={customizing}
             >
               Personalizar
             </button>
           )}
 
-          <button type="button" onClick={acceptAll} className="sol-pill w-full text-sm sm:w-auto">
+          <button
+            type="button"
+            onClick={acceptAll}
+            className="sol-pill col-span-2 min-h-10 w-full px-1 text-[0.68rem] sm:col-span-1 sm:min-h-12 sm:w-auto sm:px-5 sm:text-sm min-[380px]:col-span-1"
+          >
             Aceitar todos
           </button>
         </div>

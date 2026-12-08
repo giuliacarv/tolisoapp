@@ -1,7 +1,6 @@
 import { useId } from "react";
 
 import {
-  CREDIT_OPTIONS,
   MIN_DISCOUNT_OPTIONS,
   PRICE_RANGES,
   type CatalogFilters,
@@ -9,7 +8,6 @@ import {
 import type { FacetOption } from "@/hooks/use-catalog";
 import { CheckRow, FacetGroup } from "@/components/ui/facet-group";
 import { cn } from "@/lib/utils";
-import { hasLiveCatalog } from "@/services/live-catalog-source";
 
 export interface CatalogFiltersPanelProps {
   filters: CatalogFilters;
@@ -41,12 +39,11 @@ export function CatalogFiltersPanel({
   className,
 }: CatalogFiltersPanelProps) {
   const minDiscountId = useId();
-  const live = hasLiveCatalog();
 
   return (
-    <div className={cn("flex flex-col gap-7", className)}>
+    <div className={cn("flex flex-col gap-5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">Filtros</h2>
+        <h2 className="text-base font-bold tracking-[-0.02em] text-foreground">Filtros</h2>
         {isActive ? (
           <button
             type="button"
@@ -59,7 +56,7 @@ export function CatalogFiltersPanel({
       </div>
 
       {categoryOptions.length > 0 ? (
-        <FacetGroup title="Categoria">
+        <FacetGroup title="Categoria" compact>
           {categoryOptions.map((option) => (
             <CheckRow
               key={option.id}
@@ -67,13 +64,14 @@ export function CatalogFiltersPanel({
               count={option.count}
               checked={filters.categoryIds.includes(option.id)}
               onToggle={() => onToggle("categoryIds", option.id)}
+              compact
             />
           ))}
         </FacetGroup>
       ) : null}
 
       {storeOptions.length > 0 ? (
-        <FacetGroup title="Loja">
+        <FacetGroup title="Loja" compact>
           {storeOptions.map((option) => (
             <CheckRow
               key={option.id}
@@ -81,36 +79,25 @@ export function CatalogFiltersPanel({
               count={option.count}
               checked={filters.storeIds.includes(option.id)}
               onToggle={() => onToggle("storeIds", option.id)}
+              compact
             />
           ))}
         </FacetGroup>
       ) : null}
 
-      <FacetGroup title="Faixa de preço">
+      <FacetGroup title="Faixa de preço" compact>
         {PRICE_RANGES.map((range) => (
           <CheckRow
             key={range.id}
             label={range.label}
             checked={filters.priceRangeIds.includes(range.id)}
             onToggle={() => onToggle("priceRangeIds", range.id)}
+            compact
           />
         ))}
       </FacetGroup>
 
-      {!live ? (
-        <FacetGroup title="Créditos">
-          {CREDIT_OPTIONS.map((option) => (
-            <CheckRow
-              key={option.id}
-              label={option.label}
-              checked={filters.credits.includes(option.id)}
-              onToggle={() => onToggle("credits", option.id)}
-            />
-          ))}
-        </FacetGroup>
-      ) : null}
-
-      <FacetGroup title="Desconto mínimo">
+      <FacetGroup title="Desconto mínimo" compact>
         <label htmlFor={minDiscountId} className="sr-only">
           Percentual mínimo de desconto
         </label>
@@ -118,7 +105,7 @@ export function CatalogFiltersPanel({
           id={minDiscountId}
           value={filters.minDiscount}
           onChange={(event) => onPatch({ minDiscount: Number(event.target.value) })}
-          className="h-11 min-h-11 rounded-2xl border border-border bg-secondary px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="h-10 min-h-10 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
           {MIN_DISCOUNT_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>
@@ -128,11 +115,12 @@ export function CatalogFiltersPanel({
         </select>
       </FacetGroup>
 
-      <FacetGroup title="Verificação">
+      <FacetGroup title="Verificação" compact>
         <CheckRow
           label="Somente ofertas verificadas"
           checked={filters.verifiedOnly}
           onToggle={() => onPatch({ verifiedOnly: !filters.verifiedOnly })}
+          compact
         />
       </FacetGroup>
     </div>

@@ -5,10 +5,12 @@ import netlify from "@netlify/vite-plugin-tanstack-start";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const projectRoot = process.cwd();
   const isGoogleDriveRoot = process.platform === "win32" && /^g:\\meu drive\\/i.test(projectRoot);
+  const isIsolatedVisualTestServer =
+    command === "serve" && process.env.TOLISO_PLAYWRIGHT_ISOLATED === "true";
   const forcePolling = process.env.ECONOMIZAI_FS_POLLING === "1";
   const customPort = Number(process.env.ECONOMIZAI_DEV_PORT);
   const devPort =
@@ -32,16 +34,33 @@ export default defineConfig(({ mode }) => {
       : undefined;
 
   return {
+    ...(devPort !== 8080 ? { cacheDir: `node_modules/.vite-${devPort}` } : {}),
     plugins: [
       tailwindcss(),
       tanstackStart({ server: { entry: "server" } }),
-      // Supabase supplies the database; this app does not use Deno Edge Functions.
-      netlify({ dev: { database: { enabled: false }, edgeFunctions: { enabled: false } } }),
+      // Playwright exercises TanStack's request handling directly. Netlify's dev middleware
+      // rereads local config for every request and exhausts file handles in long Bun test runs.
+      // Keep the adapter for normal development and production builds.
+      ...(isIsolatedVisualTestServer
+        ? []
+        : [netlify({ dev: { database: { enabled: false }, edgeFunctions: { enabled: false } } })]),
       react(),
     ],
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
       dedupe: ["react", "react-dom"],
+    },
+    environments: {
+      client: {
+        optimizeDeps: {
+          include: [
+            "@tanstack/router-core",
+            "@tanstack/router-core/isServer",
+            "@tanstack/router-core/ssr/client",
+            "seroval",
+          ],
+        },
+      },
     },
     define: {
       "import.meta.env.VITE_SITE_URL": JSON.stringify(env.VITE_SITE_URL || process.env.URL || ""),
@@ -50,7 +69,18 @@ export default defineConfig(({ mode }) => {
       host: "127.0.0.1",
       port: devPort,
       strictPort: true,
-      ...(watchOptions ? { watch: watchOptions } : {}),
+      watch: {
+        ...watchOptions,
+        // Local sandbox writes and Graphify's ignored cache are not app sources.
+        // Watching them reloads an active admin form after every local save or graph update.
+        ignored: [
+          "**/node_modules/**",
+          "**/.git/**",
+          "**/.local-admin-data/**",
+          "**/graphify-out/**",
+          ...(watchOptions?.ignored ?? []),
+        ],
+      },
     },
   };
 });

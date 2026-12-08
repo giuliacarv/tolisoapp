@@ -33,7 +33,7 @@ export interface LegalPageProps {
 
 /**
  * Layout comum Solaris das páginas legais: cabeçalho editorial, aviso de
- * documento provisório, índice navegável em cartão branco e seções de leitura.
+ * documento provisório, índice lateral e uma coluna de leitura contínua.
  */
 export function LegalPage({
   eyebrow,
@@ -47,7 +47,7 @@ export function LegalPage({
   return (
     <SolPageShell>
       <SolPageHero eyebrow={eyebrow} title={title} description={description}>
-        <span className="inline-flex items-center rounded-full bg-card px-4 py-2 text-xs font-bold text-muted-foreground shadow-soft">
+        <span className="inline-flex items-center border-l-2 border-primary pl-3 text-xs font-semibold tracking-wide text-muted-foreground">
           Versão de referência: {updatedAt}
         </span>
       </SolPageHero>
@@ -56,20 +56,21 @@ export function LegalPage({
         <Shell>
           <LegalDraftNotice />
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-10">
+          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-16">
             <nav aria-label="Nesta página" className="lg:sticky lg:top-28 lg:self-start">
-              <div className="sol-card p-5">
-                <h2 className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="border-t border-border pt-4">
+                <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                   Nesta página
                 </h2>
-                <ol className="mt-3 space-y-1">
+                <ol className="mt-4 space-y-0 border-l border-border">
                   {sections.map((section, index) => (
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
-                        className="inline-flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-xs font-semibold leading-snug text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+                        className="group relative inline-flex min-h-11 w-full items-center gap-3 py-2 pl-4 pr-2 text-xs font-medium leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground"
                       >
-                        <span className="font-extrabold tabular-nums text-primary">
+                        <span className="absolute -left-px top-0 h-full w-0.5 origin-top scale-y-0 bg-primary transition-transform duration-200 group-hover:scale-y-100" />
+                        <span className="font-display text-[0.68rem] tabular-nums text-primary">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <span className="min-w-0">{section.title}</span>
@@ -83,19 +84,19 @@ export function LegalPage({
             <div className="min-w-0">
               {intro ? <div className="mb-8">{intro}</div> : null}
 
-              <div className="sol-card space-y-10 p-6 sm:p-10">
+              <div className="min-w-0">
                 {sections.map((section, index) => (
                   <section
                     key={section.id}
                     id={section.id}
                     aria-labelledby={`${section.id}-titulo`}
-                    className="scroll-mt-28 border-b border-border pb-10 last:border-b-0 last:pb-0"
+                    className="scroll-mt-28 border-t border-border py-9 first:border-t-0 first:pt-0 last:pb-0 sm:py-11"
                   >
                     <h2
                       id={`${section.id}-titulo`}
-                      className="flex flex-wrap items-center gap-3 text-xl font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-2xl"
+                      className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-xl font-bold tracking-[-0.035em] text-balance text-foreground sm:text-[1.65rem]"
                     >
-                      <span className="inline-grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-extrabold tabular-nums text-[var(--sol-strong)]">
+                      <span className="font-display text-sm font-semibold tabular-nums tracking-normal text-primary sm:text-base">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span>{section.title}</span>
@@ -104,18 +105,18 @@ export function LegalPage({
                     {section.body?.map((paragraph) => (
                       <p
                         key={paragraph.slice(0, 40)}
-                        className="mt-4 max-w-[70ch] text-sm leading-[1.8] text-pretty text-muted-foreground"
+                        className="mt-5 max-w-[68ch] text-[0.95rem] leading-[1.85] text-pretty text-muted-foreground sm:text-base"
                       >
                         {paragraph}
                       </p>
                     ))}
 
                     {section.bullets?.length ? (
-                      <ul className="mt-5 max-w-[70ch] space-y-3">
+                      <ul className="mt-5 max-w-[68ch] space-y-3.5">
                         {section.bullets.map((item) => (
                           <li
                             key={item.slice(0, 40)}
-                            className="flex gap-3 text-sm leading-[1.8] text-muted-foreground"
+                            className="flex gap-3 text-[0.95rem] leading-[1.85] text-muted-foreground sm:text-base"
                           >
                             <span
                               aria-hidden
@@ -147,16 +148,18 @@ export function LegalDraftNotice({ className }: { className?: string }) {
     <div
       role="note"
       className={cn(
-        "sol-card flex items-start gap-3.5 border border-primary/25 p-5 sm:p-6",
+        "sol-card flex items-start gap-4 border-l-4 border-l-primary bg-secondary/45 p-5 sm:p-6",
         className,
       )}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
         <FileWarning className="size-5" strokeWidth={2.2} aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-bold text-foreground">{LEGAL_DRAFT_NOTICE}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="text-sm font-bold leading-relaxed text-foreground sm:text-[0.95rem]">
+          {LEGAL_DRAFT_NOTICE}
+        </p>
+        <p className="mt-1.5 max-w-[78ch] text-[0.8rem] leading-relaxed text-muted-foreground sm:text-sm">
           Este texto é informativo, foi escrito em linguagem simples e não constitui aconselhamento
           jurídico definitivo. Ele ainda será revisado por profissional habilitado e poderá mudar
           integralmente antes da abertura ao público.

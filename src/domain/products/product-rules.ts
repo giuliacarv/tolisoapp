@@ -53,14 +53,20 @@ export function calculateSavings(originalPrice: number, currentPrice: number): n
  * não podem ser anunciadas como disponíveis.
  */
 export function getProductUnavailableReason(
-  product: Pick<Product, "expiresAt" | "available">,
+  product: Pick<Product, "expiresAt" | "available" | "reviewUntil">,
   now: Date = new Date(),
 ): ProductUnavailableReason | null {
   if (product.available === false) return "unavailable";
+  if (
+    product.reviewUntil &&
+    (!Number.isFinite(Date.parse(product.reviewUntil)) ||
+      Date.parse(product.reviewUntil) <= now.getTime())
+  )
+    return "unavailable";
 
   const expiresAt = new Date(product.expiresAt).getTime();
   if (!Number.isFinite(expiresAt)) return "unavailable";
-  if (expiresAt < now.getTime()) return "expired";
+  if (expiresAt <= now.getTime()) return "expired";
 
   return null;
 }

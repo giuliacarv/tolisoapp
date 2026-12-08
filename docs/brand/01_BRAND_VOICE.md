@@ -49,7 +49,7 @@ O preço é definido pela loja; não aumentar o preço pelo uso do clube. Curado
 
 ## Exemplos de transformação
 
-- “Catálogo público” → “Ofertas e achados” (só com ofertas reais); em demo → “Prévia do Tô Liso”.
+- “Catálogo público” → “Ofertas e achados”. Os produtos simbólicos já existentes podem compor a vitrine pública sem rótulo de demonstração; preço, disponibilidade, parceria ou condição comercial só podem ser tratados como reais quando comprovados por fonte autorizada. Não usar “prévia” nem avisos de ausência de ofertas na interface pública.
 - “Fonte identificada” → “Saiba onde você está comprando”.
 - “Monetização futura” → retirar do hero; explicar na página Afiliados, conforme operação.
 - “Consumir créditos” → “Usar créditos”, apenas quando houver operação real.

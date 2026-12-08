@@ -1,6 +1,5 @@
 import { Suspense, lazy, useRef } from "react";
 
-import type { Product } from "@/types";
 import type { ProductModalsState } from "@/hooks/use-product-modals";
 
 /**
@@ -11,49 +10,29 @@ import type { ProductModalsState } from "@/hooks/use-product-modals";
 const ProductDetailsModal = lazy(() =>
   import("./product-details-dialog").then((m) => ({ default: m.ProductDetailsModal })),
 );
-const RedeemProductModal = lazy(() =>
-  import("./redeem-dialog").then((m) => ({ default: m.RedeemProductModal })),
-);
 
 export interface ProductModalsProps {
   modals: ProductModalsState;
-  /** Repassada ao modal de resgate (ver `RedeemProductModal`). */
-  confirmationMessage?: string;
 }
 
 /**
- * Par de modais de produto (detalhes + confirmação de resgate).
- * Encapsula a ligação entre eles para que cada seção monte apenas um componente.
+ * Modal compartilhado de detalhes do produto, com saída direta para a loja.
  */
-export function ProductModals({ modals, confirmationMessage }: ProductModalsProps) {
-  const { selected, detailsOpen, redeemOpen, setDetailsOpen, setRedeemOpen, openRedeem } = modals;
+export function ProductModals({ modals }: ProductModalsProps) {
+  const { selected, detailsOpen, detailsTrigger, setDetailsOpen } = modals;
 
-  // Uma vez abertos, permanecem montados para preservar a animação de saída
-  // do Radix (desmontar durante o fade causaria "corte" visual).
-  const everOpened = useRef({ details: false, redeem: false });
-  if (detailsOpen) everOpened.current.details = true;
-  if (redeemOpen) everOpened.current.redeem = true;
-
-  function handleRedeemFromDetails(product: Product) {
-    openRedeem(product);
-  }
+  // Mantém o diálogo montado após a primeira abertura para preservar o fade do Radix.
+  const everOpened = useRef(false);
+  if (detailsOpen) everOpened.current = true;
 
   return (
     <Suspense fallback={null}>
-      {everOpened.current.details ? (
+      {everOpened.current ? (
         <ProductDetailsModal
           product={selected}
           open={detailsOpen}
           onOpenChange={setDetailsOpen}
-          onRedeem={handleRedeemFromDetails}
-        />
-      ) : null}
-      {everOpened.current.redeem ? (
-        <RedeemProductModal
-          product={selected}
-          open={redeemOpen}
-          onOpenChange={setRedeemOpen}
-          confirmationMessage={confirmationMessage}
+          returnFocusTo={detailsTrigger}
         />
       ) : null}
     </Suspense>

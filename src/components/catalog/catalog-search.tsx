@@ -20,6 +20,7 @@ export function CatalogSearch(props: CatalogSearchProps) {
       inputId="busca-catalogo"
       inputLabel="Busque por produto, descrição, categoria ou loja"
       placeholder="Buscar produto ou loja"
+      compact
     />
   );
 }
