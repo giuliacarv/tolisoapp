@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, SlidersHorizontal, TicketPercent } from "lucide-react";
+import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
 import { CouponFiltersPanel } from "@/components/coupons/coupon-filters-panel";
 import { CouponSearch } from "@/components/coupons/coupon-search";
@@ -10,7 +10,6 @@ import {
   SolCouponCardSkeleton,
   SolCouponDisclaimer,
 } from "@/components/home3/sol-coupon-card";
-import { SolEmptyState } from "@/components/home3/sol-empty-state";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { COUPON_SORT_OPTIONS, type CouponSortId } from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
@@ -91,17 +90,23 @@ function CouponsPage() {
             <div className="min-w-0">
               {/* Régua de controle: contagem, drawer mobile e ordenação. */}
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-sm font-semibold text-muted-foreground"
-                >
-                  {catalog.isLoading
-                    ? "Procurando cupons..."
-                    : total > 0
-                      ? `${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`
-                      : null}
-                </p>
+                {catalog.isLoading ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    Procurando cupons...
+                  </p>
+                ) : total > 0 ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
+                    {`${total} ${total === 1 ? "cupom encontrado" : "cupons encontrados"}`}
+                  </p>
+                ) : null}
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -213,33 +218,6 @@ function CouponsPage() {
                 </div>
               ) : total === 0 ? (
                 <div className="mt-8">
-                  {catalog.isActive ? (
-                    <SolEmptyState
-                      title="Não encontramos cupons para essa busca."
-                      description="Tente outra busca ou limpe os filtros."
-                      onReset={catalog.reset}
-                      showReset
-                    />
-                  ) : (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className="sol-card relative isolate overflow-hidden border border-border/80 p-6 sm:p-8"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="absolute -right-8 -top-10 size-40 rounded-full border border-primary/10"
-                      />
-                      <div className="relative flex items-center gap-4">
-                        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                          <TicketPercent className="size-5" strokeWidth={2} aria-hidden />
-                        </span>
-                        <h3 className="font-display text-lg font-semibold leading-snug text-foreground sm:text-xl">
-                          Ainda não temos cupons publicados nesta seleção.
-                        </h3>
-                      </div>
-                    </div>
-                  )}
                   <ul
                     aria-label="Páginas de promoções das lojas"
                     className="mt-5 flex flex-wrap justify-center gap-3"

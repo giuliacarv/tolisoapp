@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 import { SITE_URL } from "@/config/site";
-const UPDATED_AT = "06/12/2026 (gestão da conta)";
+const UPDATED_AT = "07/12/2026 (gestão da conta e retenção)";
 
 const SECTIONS: LegalSection[] = [
   {
@@ -102,7 +102,7 @@ const SECTIONS: LegalSection[] = [
     bullets: [
       "Dados ativos da conta: quando a exclusão for confirmada, o acesso e os dados de cadastro no provedor de autenticação, perfil, favoritos e histórico vinculados à conta são removidos do sistema ativo. Não há um período adicional genérico de retenção para esses dados.",
       "Retenção legal: dados específicos podem ser conservados quando uma obrigação legal ou regulatória exigir, limitados à finalidade e ao período aplicáveis, com acesso restrito.",
-      "Registros de acesso: pelo prazo previsto no Marco Civil da Internet.",
+      "Registros de acesso a aplicações: o art. 15 do Marco Civil prevê guarda por seis meses para provedores constituídos como pessoa jurídica que exerçam essa atividade de forma organizada, profissionalmente e com fins econômicos. O enquadramento do serviço e os registros efetivamente mantidos ainda estão em validação; esse prazo não se aplica automaticamente a todos os logs.",
       "Cópias de segurança: a exclusão de dados ativos não apaga individualmente cópias técnicas mantidas pelo provedor; elas podem permanecer até o ciclo de expiração configurado para o serviço.",
       "Dados locais: o navegador atual remove as ferramentas e os favoritos simbólicos ligados à conta quando a exclusão é concluída e o armazenamento está acessível. Em outros dispositivos, esses dados permanecem até que sejam apagados naquele navegador. Preferências de visitante e escolha de cookies não são apagadas pela exclusão da conta.",
       "O formulário de contato não recebe nem retém pedidos de privacidade. Os demais pedidos ainda não têm canal oficial publicado.",

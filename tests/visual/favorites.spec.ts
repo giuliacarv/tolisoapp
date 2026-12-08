@@ -1,6 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { gotoStable } from "./utils/stabilize";
 
+test("visitante favorita um produto no card sem abrir o detalhe", async ({ page }) => {
+  await gotoStable(page, "/ofertas");
+
+  const favoriteButton = page
+    .getByRole("button", {
+      name: /^Adicionar .+ aos favoritos$/,
+    })
+    .first();
+  await expect(favoriteButton).toBeVisible();
+
+  const label = await favoriteButton.getAttribute("aria-label");
+  const productName = label?.match(/^Adicionar (.+) aos favoritos$/)?.[1];
+  expect(productName).toBeTruthy();
+
+  await favoriteButton.click();
+  const savedButton = page
+    .getByRole("button", { name: `Remover ${productName} dos favoritos` })
+    .first();
+  await expect(savedButton).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/ofertas$/);
+
+  await gotoStable(page, "/favoritos");
+  await expect(
+    page.getByRole("button", { name: `Remover ${productName} dos favoritos` }).first(),
+  ).toBeVisible();
+});
+
 test("visitante favorita um produto simbólico e mantém a escolha ao recarregar", async ({
   page,
 }) => {

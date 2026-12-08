@@ -17,7 +17,7 @@ Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos 
 - Atualize marca pública e navegação, sem misturar temas alternativos. Preserve menus mobile/desktop, foco, auth, modais, aria, IDs e rotas.
 - Valide todos os consumidores de componentes compartilhados, inclusive home e catálogo. Não substituir imagem OG por caminho inexistente; se asset ainda tem legado, registrar bloqueio e preparar revisão visual autorizada.
 
-Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings exatas, interpolação validada e regras já existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não force a versão LIVE_READY em demo. Se a dependência não estiver disponível ou a rota nova não tiver aprovação de escopo, não implemente o recurso; registre bloqueio e prepare somente documentação. Não substituir políticas legais nem habilitar flags. Preserve design system e identidade visual vigente.
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Siga a decisão vigente de fallback visual público sem rótulos DEMO/LIVE_EMPTY ou ausência; cupons, créditos e demais capacidades continuam sujeitos a gates reais. Não crie capacidade, altere negócio, substitua políticas legais ou habilite flags. Preserve design system e identidade visual vigente.
 
 ## Critérios de aceite
 

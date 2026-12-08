@@ -18,17 +18,18 @@
 **CTA:** Ver cupom e condições; “Ver cupom” apenas código acessível; “Consultar na loja” para destino externo.  
 **Nota:** Confira as regras, a validade e o valor mínimo antes de finalizar a compra.
 
-## Variantes obrigatórias
-- Código não liberado: “Confira as condições dos cupons publicados. Os códigos ainda não estão disponíveis por aqui.” Não sugerir que copiar/resgatar funciona; CTA Consultar na loja, se link real.
-- Demo: “Uma prévia dos cupons” / “Os cupons desta demonstração são fictícios e não podem ser usados. Consulte as lojas para condições atuais.” CTA de consulta às lojas, não de resgate.
-- Vazio: “Ainda não temos cupons publicados nesta seleção.” Ver ofertas, se disponíveis.
-- Filtro vazio: “Não encontramos cupons para essa busca.” Limpar filtros.
-- Erro: “Não conseguimos carregar os cupons agora.” Tentar novamente.
-- Loading: “Procurando cupons...”
+## Estados operacionais
+- Código não liberado em registro elegível: “Confira as condições dos cupons publicados. Os códigos ainda não estão disponíveis por aqui.” Não sugerir que copiar/resgatar funciona; CTA Consultar na loja, se link real.
+- Lista sem cupons elegíveis, com ou sem filtros: não renderizar grade vazia, mensagem de ausência ou contagem. Manter os atalhos existentes de promoção direta nas lojas e os filtros/busca; não usar dados simbólicos de cupom.
+- Erro: “Não conseguimos carregar os cupons agora.” Tentar novamente. Não substituir erro por estado vazio ou conteúdo simbólico.
+- Loading: “Procurando cupons...” com skeleton acessível.
 
-**SEO live:** Cupons de desconto | Tô Liso — Confira cupons publicados, validade e condições de uso. **Demo:** Prévia de cupons | Tô Liso — Exemplos ilustrativos; consulte condições nas lojas.
+**Atalhos da loja quando não há itens elegíveis:** Ver promoções na Amazon · Ver ofertas no Mercado Livre. “As lojas podem exibir promoções sem cupom. Confirme preço, validade e condições diretamente nelas.”
+
+**SEO:** Pesquisa de cupons e promoções | Tô Liso — Acesse páginas públicas das lojas para pesquisar cupons, promoções e condições de compra.
 
 ## Critérios específicos
 
-- [ ] Cupons sem código não têm CTA de copiar ou resgatar; expirados claramente marcados; demo inequívoca.
-- [ ] Busca, filtros, links e estados continuam funcionando.
+- [ ] Cupons sem código não têm CTA de copiar ou resgatar; expirados claramente marcados; dados simbólicos não são exibidos.
+- [ ] Sem itens elegíveis, grade/mensagem/contagem ficam ocultas; atalhos externos e filtros continuam disponíveis.
+- [ ] Erro e loading são acessíveis e permanecem distintos.

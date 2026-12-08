@@ -10,6 +10,8 @@ Com a exclusão concluída, o perfil, favoritos e histórico no banco são remov
 
 Falhas de configuração, verificação de e-mail, autorização administrativa ou integridade deixam a conta ativa e preservam os campos preenchidos. A conta administrativa permitida por e-mail e qualquer conta com registro ativo em `catalog_operators` são bloqueadas no fluxo de autoexclusão; falhas ao verificar o papel também bloqueiam a operação. Nenhuma chave administrativa chega ao cliente. A verificação em duas etapas existente continua obrigatória quando a conta exige AAL2.
 
+Em 07/12/2026, `catalog_operators` foi instalada no Supabase remoto. Uma rechecagem posterior por agregação, sem consultar identidade ou dados pessoais, encontrou um registro ativo com papel `owner`. Isso confirma a existência do registro, mas não o acesso nem a sessão autenticada do owner. O serviço falha fechado para qualquer erro da consulta, inclusive `PGRST205`, que também pode indicar schema cache desatualizado. Confirmar o reconhecimento da tabela e manter a chave privada somente no servidor. A exclusão ainda não foi homologada com conta controlada.
+
 ## Retenção e limites
 
 - A proposta de prazos e exceções está em [minuta interna de retenção e exclusão](../../../docs/legal/politica-retencao-e-exclusao-minuta.md). Ela não é política aprovada nem está pronta para publicação.
@@ -42,6 +44,8 @@ Falhas de configuração, verificação de e-mail, autorização administrativa 
 ## Verificação local
 
 Validação local executada em 06/12/2026: `bunx tsc --noEmit` e `bun run lint` passaram; `bunx vitest run` passou com 33 arquivos e 209 testes; `bun run build` concluiu para client e SSR Netlify; `graphify update .` concluiu. A última suíte visual local passou 122/122 em desktop, mobile, largura de 280 px e desktop largo; o override de porta isolada excluiu os testes de escrita administrativa. A suíte completa anterior passou 154/154 antes dos dois testes unitários adicionais. Na validação de 07/12, o aviso `INEFFECTIVE_DYNAMIC_IMPORT` já havia sido removido.
+
+Rechecagem direcionada em 07/12/2026: `bunx tsc --noEmit` e `bun run lint` passaram; 6 arquivos/51 testes unitários de conta passaram. Build e visual não foram reexecutados nesta rodada.
 
 Os testes são locais e não homologam uma conta autenticada nem a entrega real do e-mail. A validação end-to-end permanece pendente com conta controlada e chave privada disponível somente no servidor. Em 07/12/2026, o template **Magic link or OTP** genérico foi aplicado e confirmado após recarregar o Dashboard Auth. Nenhuma conta real foi usada ou apagada.
 

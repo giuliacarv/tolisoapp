@@ -20,9 +20,50 @@ function resolveChromiumPath(): string | undefined {
   return candidates.find((candidate) => existsSync(candidate));
 }
 
-// Keep browser tests on a dedicated Vite cache/port, separate from local dev.
-const BASE_URL = process.env.PW_BASE_URL ?? "http://127.0.0.1:8083";
+// Keep browser tests on an isolated Vite port; PW_TEST_PORT allows concurrent local runs.
+const requestedTestPort = process.env.PW_TEST_PORT?.trim() ?? "";
+const requestedTestPortNumber = Number(requestedTestPort);
+const testPort =
+  /^\d+$/.test(requestedTestPort) &&
+  requestedTestPortNumber >= 1024 &&
+  requestedTestPortNumber <= 65535
+    ? requestedTestPort
+    : "8083";
+const BASE_URL = process.env.PW_BASE_URL ?? "http://127.0.0.1:" + testPort;
 const chromiumPath = resolveChromiumPath();
+const requestedWebServerTimeoutMs = Number(process.env.PW_TEST_WEBSERVER_TIMEOUT_MS);
+const webServerTimeoutMs =
+  Number.isInteger(requestedWebServerTimeoutMs) && requestedWebServerTimeoutMs > 0
+    ? requestedWebServerTimeoutMs
+    : process.env.CI
+      ? 120_000
+      : 300_000;
+const isolatedLlmEnvironment = Object.fromEntries(
+  [
+    "GEMINI_API_KEY",
+    "GEMINI_MODEL",
+    "GROQ_API_KEY",
+    "GROQ_MODEL",
+    "CEREBRAS_API_KEY",
+    "CEREBRAS_MODEL",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_MODEL",
+    "MISTRAL_API_KEY",
+    "MISTRAL_MODEL",
+    "OLLAMA_BASE_URL",
+    "OLLAMA_API_KEY",
+    "OLLAMA_MODEL",
+    "AI_PROVIDER",
+    "AI_MODEL",
+    "AI_BASE_URL",
+    "AI_API_KEY",
+    "OPENAI_API_KEY",
+    "OPENAI_MODEL",
+    "ADMIN_AI_DAILY_BUDGET_USD",
+    "ADMIN_AI_MAX_CALLS_PER_DAY",
+    "ADMIN_AI_CALL_RESERVE_USD",
+  ].map((name) => [name, ""]),
+);
 const isolatedAdminStatePath =
   process.env.PW_LIVE_BACKEND === "1" || process.env.PW_BASE_URL
     ? null
@@ -56,11 +97,14 @@ export default defineConfig({
     launchOptions: chromiumPath ? { executablePath: chromiumPath } : undefined,
   },
   webServer: {
-    // Visual tests keep public backend credentials empty and never inject a mock catalog.
+    // Visual tests keep backend and LLM credentials empty and never inherit a developer's
+    // configured providers. This prevents real credentials from changing the UI or being used.
     // Opt in to a live backend explicitly when verifying deployed account integration.
     env: {
+      ...isolatedLlmEnvironment,
       ADMIN_LOCAL_SANDBOX: "true",
       ADMIN_AI_ENRICHMENT_ENABLED: "false",
+      TOLISO_PLAYWRIGHT_ISOLATED: "true",
       ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
       ...(isolatedAdminStatePath ? { TOLISO_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
       ...(process.env.PW_LIVE_BACKEND === "1"
@@ -75,7 +119,7 @@ export default defineConfig({
     url: BASE_URL,
     // Never attach admin write tests to a developer's already-running server/state.
     reuseExistingServer: isolatedAdminStatePath === null && !process.env.CI,
-    timeout: 120_000,
+    timeout: webServerTimeoutMs,
   },
   projects: [
     // Suíte principal de regressão visual (não inclui os extremos).

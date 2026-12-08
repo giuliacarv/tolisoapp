@@ -11,7 +11,6 @@ import {
   AccountPrivacySection,
   AccountProfileSection,
 } from "@/components/account/account-profile-security-section";
-import { AccountRoadmapModule } from "@/components/account/account-roadmap-modules";
 import { AccountSavedCouponsSection } from "@/components/account/account-saved-coupons-section";
 import { AccountSavedSection } from "@/components/account/account-saved-section";
 import { AddToListDialog, PriceTargetDialog } from "@/components/account/account-tool-dialogs";
@@ -20,7 +19,6 @@ import {
   countPendingLocalImports,
   parseAccountSection,
   type AccountSectionId,
-  type PlannedAccountSectionId,
 } from "@/domain/account-dashboard";
 import { evaluatePriceTarget } from "@/domain/account-tools";
 import { accountKeys, useSavedItems } from "@/hooks/use-account";
@@ -68,10 +66,6 @@ type AccountAction =
   | { kind: "import" }
   | { kind: "importRecent" }
   | { kind: "logout" };
-
-function isPlannedSection(section: AccountSectionId): section is PlannedAccountSectionId {
-  return section === "clube" || section === "indicacoes";
-}
 
 function AccountPage() {
   const { account, saved, userId } = useSavedItems();
@@ -282,23 +276,45 @@ function AccountPage() {
 
   if (account.isPending) {
     return (
-      <SolPageShell>
-        <Shell className="space-y-6 py-8 sm:py-12">
-          <div role="status" aria-busy="true" className="space-y-6">
+      <SolPageShell showHeader={false} showFooter={false}>
+        <Shell className="flex min-h-[calc(100dvh-2.5rem)] py-5 sm:py-8 lg:py-10">
+          <div
+            role="status"
+            aria-busy="true"
+            className="grid flex-1 overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-soft lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]"
+          >
             <span className="sr-only">Verificando sua sessão…</span>
-            <div className="sol-card flex flex-wrap items-center gap-5 p-6 sm:p-8">
-              <div className="size-16 shrink-0 animate-pulse rounded-[1.5rem] bg-secondary" />
-              <div className="min-w-0 flex-1 space-y-3">
-                <div className="h-5 w-28 animate-pulse rounded-full bg-secondary" />
-                <div className="h-9 w-52 animate-pulse rounded-full bg-secondary" />
-                <div className="h-4 w-72 max-w-full animate-pulse rounded-full bg-secondary" />
+            <aside className="hidden border-r border-border bg-secondary/25 p-4 lg:block">
+              <div className="h-12 animate-pulse rounded-xl bg-secondary" />
+              <div className="mt-6 space-y-3">
+                <div className="h-4 w-24 animate-pulse rounded-full bg-secondary" />
+                {Array.from({ length: 7 }, (_, index) => (
+                  <div key={index} className="h-11 animate-pulse rounded-xl bg-secondary" />
+                ))}
               </div>
-            </div>
-            <div className="grid gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-              <div className="sol-card hidden h-80 animate-pulse p-5 lg:block" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="sol-card h-44 animate-pulse" />
-                <div className="sol-card h-44 animate-pulse" />
+            </aside>
+            <div className="min-w-0 bg-background/35">
+              <div className="border-b border-border bg-card px-5 py-6 sm:px-7 sm:py-7 lg:px-8">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="h-4 w-32 animate-pulse rounded-full bg-secondary" />
+                    <div className="h-9 w-52 animate-pulse rounded-full bg-secondary" />
+                    <div className="h-4 w-72 max-w-full animate-pulse rounded-full bg-secondary" />
+                  </div>
+                  <div className="size-12 shrink-0 animate-pulse rounded-full bg-secondary sm:size-14" />
+                </div>
+                <div className="mt-5 h-12 animate-pulse rounded-xl bg-secondary" />
+              </div>
+              <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <div key={index} className="sol-card h-44 animate-pulse" />
+                  ))}
+                </div>
+                <div className="grid gap-6 xl:grid-cols-2">
+                  <div className="sol-card h-72 animate-pulse" />
+                  <div className="sol-card h-72 animate-pulse" />
+                </div>
               </div>
             </div>
           </div>
@@ -392,8 +408,6 @@ function AccountPage() {
       {activeSection === "visao-geral"
         ? renderSavedDataBoundary(
             <AccountOverviewSection
-              email={user.email}
-              fullName={displayName}
               favoriteIds={favoriteIds}
               recentIds={recentIds}
               productsById={byId}
@@ -514,8 +528,6 @@ function AccountPage() {
           onResetLocalTools={tools.resetAllLocalTools}
         />
       ) : null}
-
-      {isPlannedSection(activeSection) ? <AccountRoadmapModule module={activeSection} /> : null}
 
       {/* Modais rápidos compartilhados por Favoritos, Histórico e Metas */}
       <PriceTargetDialog

@@ -18,6 +18,8 @@ import { buildCaptureBookmarkletHref, decodeBrowserClipHash } from "@/lib/admin-
 import { captureOpportunitiesOp } from "@/services/admin-operations.server";
 import {
   clearRuntimeAiHealthForTests,
+  estimateAiCallReservationUsd,
+  estimateAiCostUsd,
   getAiEnrichmentStatus,
   getRuntimeAiHealthSnapshot,
   runOptionalAiEnrichment,
@@ -587,6 +589,15 @@ describe("Classificador de URL, parser de textos promocionais e extrator HTML", 
 });
 
 describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => {
+  const customPaidPricing = {
+    providers: {
+      custom: {
+        pricingMode: "paid" as const,
+        inputPricePerMillionUsd: 1,
+        outputPricePerMillionUsd: 3,
+      },
+    },
+  };
   const trackedKeys = [
     "OPENAI_API_KEY",
     "GEMINI_API_KEY",
@@ -595,8 +606,16 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
     "CEREBRAS_API_KEY",
     "MISTRAL_API_KEY",
     "OLLAMA_BASE_URL",
+    "OLLAMA_MODEL",
     "AI_BASE_URL",
     "AI_API_KEY",
+    "AI_MODEL",
+    "GEMINI_MODEL",
+    "GROQ_MODEL",
+    "OPENROUTER_MODEL",
+    "CEREBRAS_MODEL",
+    "MISTRAL_MODEL",
+    "OPENAI_MODEL",
     "AI_PROVIDER",
     "ADMIN_AI_ENRICHMENT_ENABLED",
   ] as const;
@@ -615,6 +634,54 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
       delete process.env[k];
     }
   }
+
+  it("não inventa tarifas para modelos pagos desconhecidos e reserva o limite de tokens", () => {
+    expect(estimateAiCostUsd("free", "modelo-arbitrario", 1_000, 1_000)).toBe(0);
+    expect(estimateAiCostUsd("local", "modelo-local", 1_000, 1_000)).toBe(0);
+    expect(estimateAiCostUsd("paid", "modelo-arbitrario", 1_000, 1_000)).toBeNull();
+    expect(
+      estimateAiCostUsd("paid", "modelo-arbitrario", 1_000, 2_000, {
+        inputPricePerMillionUsd: 2,
+        outputPricePerMillionUsd: 8,
+      }),
+    ).toBe(0.018);
+    expect(
+      estimateAiCallReservationUsd("paid", "modelo-arbitrario", 10_000, 10_000, {
+        inputPricePerMillionUsd: 1,
+        outputPricePerMillionUsd: 3,
+      }),
+    ).toBe(0.04);
+  });
+
+  it("bloqueia antes da chamada quando o modelo pago não tem tarifa configurada", async () => {
+    clearAiEnv();
+    process.env.AI_BASE_URL = "https://models.example/v1";
+    process.env.AI_API_KEY = "server-only-test-key";
+    process.env.AI_PROVIDER = "custom";
+    process.env.ADMIN_AI_ENRICHMENT_ENABLED = "true";
+    let requestCount = 0;
+    let reservationCount = 0;
+
+    const result = await runOptionalAiEnrichment(
+      { title: "Produto de teste" },
+      {
+        getTodayUsage: () => ({ callsToday: 0, estimatedCostUsdToday: 0 }),
+        reserveUsage: async () => {
+          reservationCount += 1;
+          return true;
+        },
+      },
+      async () => {
+        requestCount += 1;
+        return new Response("{}", { status: 200 });
+      },
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.code).toBe("pricing_not_configured");
+    expect(requestCount).toBe(0);
+    expect(reservationCount).toBe(0);
+  });
 
   it("permanece desativada sem erro quando nenhum provedor está configurado", async () => {
     clearAiEnv();
@@ -646,12 +713,35 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
 
     expect(customProvider?.configured).toBe(true);
     expect(customProvider?.docsUrl).toBe(
-      "https://developers.openai.com/api/reference/resources/chat",
+      "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
     );
     expect(JSON.stringify(customProvider)).not.toContain("models.example");
     expect(JSON.stringify(customProvider)).not.toContain("server-only");
     expect(JSON.stringify(customProvider)).not.toContain("sk-test-not-a-real-key");
     expect(customProvider && "endpoint" in customProvider).toBe(false);
+  });
+
+  it("aponta cada provedor para documentação técnica, não para criação de chaves", () => {
+    clearAiEnv();
+
+    const expectedDocs: Record<string, string> = {
+      gemini: "https://ai.google.dev/gemini-api/docs/models",
+      groq: "https://console.groq.com/docs/models",
+      openrouter: "https://openrouter.ai/docs/guides/overview/models",
+      cerebras: "https://inference-docs.cerebras.ai/models/overview",
+      mistral: "https://docs.mistral.ai/models",
+      ollama: "https://docs.ollama.com/api",
+      custom:
+        "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+      openai: "https://developers.openai.com/api/docs/models",
+    };
+    const catalog = getAiEnrichmentStatus().catalog;
+
+    for (const [providerId, expectedUrl] of Object.entries(expectedDocs)) {
+      const provider = catalog.find((entry) => entry.id === providerId);
+      expect(provider?.docsUrl).toBe(expectedUrl);
+      expect(new URL(provider!.docsUrl).pathname).not.toMatch(/(^|\/)(?:keys?|apikey)(?:\/|$)/i);
+    }
   });
 
   it("não inclui endpoint nem segredo na mensagem de falha do teste de conexão", async () => {
@@ -661,11 +751,15 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
     process.env.AI_PROVIDER = "custom";
     process.env.ADMIN_AI_ENRICHMENT_ENABLED = "true";
 
-    const result = await testAiProviderConnection(async () => {
-      throw new Error(
-        "Falha simulada em https://models.example/v1?token=server-only com sk-test-not-a-real-key",
-      );
-    });
+    const result = await testAiProviderConnection(
+      async () => {
+        throw new Error(
+          "Falha simulada em https://models.example/v1?token=server-only com sk-test-not-a-real-key",
+        );
+      },
+      undefined,
+      customPaidPricing,
+    );
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -692,7 +786,11 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
         }),
         { status: 401 },
       );
-    const connectionResult = await testAiProviderConnection(async () => errorResponse());
+    const connectionResult = await testAiProviderConnection(
+      async () => errorResponse(),
+      undefined,
+      customPaidPricing,
+    );
     const enrichmentResult = await runOptionalAiEnrichment(
       { title: "Produto de teste" },
       {
@@ -700,6 +798,7 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
         reserveUsage: async () => true,
       },
       async () => errorResponse(),
+      customPaidPricing,
     );
 
     expect(connectionResult.ok).toBe(false);
@@ -740,8 +839,9 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
       { title: "Produto de teste" },
       tracker,
       mockFetch,
+      customPaidPricing,
     );
-    const connection = await testAiProviderConnection(mockFetch);
+    const connection = await testAiProviderConnection(mockFetch, undefined, customPaidPricing);
 
     expect(enrichment.ok).toBe(false);
     if (!enrichment.ok) expect(enrichment.message).toContain("limite de resposta");
@@ -754,17 +854,65 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
     process.env.GEMINI_API_KEY = "AIza-test-free-tier";
     process.env.OPENAI_API_KEY = "sk-paid-should-not-win-auto";
 
+    const configuredFreeTier = {
+      providers: {
+        gemini: {
+          pricingMode: "free" as const,
+          inputPricePerMillionUsd: 0,
+          outputPricePerMillionUsd: 0,
+        },
+      },
+    };
+
     expect(getAiEnrichmentStatus().enabled).toBe(false);
     process.env.ADMIN_AI_ENRICHMENT_ENABLED = "true";
     const status = getAiEnrichmentStatus();
     expect(status.available).toBe(true);
     expect(status.enabled).toBe(true);
     expect(status.provider).toBe("gemini");
-    expect(status.tier).toBe("free");
+    expect(status.tier).toBe("paid");
+    expect(status.catalog.find((provider) => provider.id === "gemini")?.pricingConfigured).toBe(
+      false,
+    );
+    const invalidZeroRateStatus = getAiEnrichmentStatus({
+      providers: {
+        gemini: {
+          pricingMode: "paid",
+          inputPricePerMillionUsd: 0,
+          outputPricePerMillionUsd: 0,
+        },
+      },
+    });
+    expect(
+      invalidZeroRateStatus.catalog.find((provider) => provider.id === "gemini")?.pricingConfigured,
+    ).toBe(false);
 
-    let calledUrl = "";
-    const mockFreeFetch: typeof fetch = async (input) => {
-      calledUrl = String(input);
+    let reservationCount = 0;
+    let unpricedRequestCount = 0;
+    const unpricedCall = await runOptionalAiEnrichment(
+      { title: "Cafeteira" },
+      {
+        getTodayUsage: () => ({ callsToday: 0, estimatedCostUsdToday: 0 }),
+        reserveUsage: async () => {
+          reservationCount += 1;
+          return true;
+        },
+      },
+      async () => {
+        unpricedRequestCount += 1;
+        return new Response("{}", { status: 200 });
+      },
+    );
+    expect(unpricedCall.ok).toBe(false);
+    if (!unpricedCall.ok) expect(unpricedCall.code).toBe("pricing_not_configured");
+    expect(reservationCount).toBe(0);
+    expect(unpricedRequestCount).toBe(0);
+
+    const calledUrls: string[] = [];
+    const requestBodies: Record<string, unknown>[] = [];
+    const mockFreeFetch: typeof fetch = async (input, init) => {
+      calledUrls.push(String(input));
+      requestBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
       return new Response(
         JSON.stringify({
           candidates: [
@@ -800,25 +948,99 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
         reserveUsage: async () => true,
       },
       mockFreeFetch,
+      configuredFreeTier,
     );
-    expect(calledUrl).toContain("generativelanguage.googleapis.com/v1beta/models/");
-    expect(calledUrl).toContain(":generateContent");
+    expect(calledUrls[0]).toContain("generativelanguage.googleapis.com/v1beta/models/");
+    expect(calledUrls[0]).toContain("/models/gemini-3.5-flash-lite:generateContent");
+    expect(requestBodies[0]).not.toHaveProperty("generationConfig.temperature");
+    expect(requestBodies[0]).not.toHaveProperty("generationConfig.thinkingConfig");
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.provider).toBe("gemini");
-      expect(res.usage.estimatedCostUsd).toBeGreaterThan(0);
+      expect(res.usage.estimatedCostUsd).toBe(0);
       expect(res.suggestions.normalizedTitle).toBe("Cafeteira Expresso 20 Bar");
     }
 
-    const ping = await testAiProviderConnection(mockFreeFetch);
+    const ping = await testAiProviderConnection(mockFreeFetch, undefined, configuredFreeTier);
     expect(ping.ok).toBe(true);
+    expect(calledUrls[1]).toContain(":generateContent");
+    expect(requestBodies[1]).not.toHaveProperty("generationConfig.temperature");
+    expect(requestBodies[1]).not.toHaveProperty("generationConfig.thinkingConfig");
 
     // Se Ollama local estiver configurado, tem prioridade máxima sobre nuvem
     process.env.OLLAMA_BASE_URL = "http://127.0.0.1:11434/v1";
-    const localStatus = getAiEnrichmentStatus();
+    const localStatus = getAiEnrichmentStatus(configuredFreeTier);
     expect(localStatus.provider).toBe("ollama");
     expect(localStatus.tier).toBe("local");
     expect(localStatus.enabled).toBe(true);
+  });
+
+  it("mantém modelo exibido e usado alinhados e limita AI_MODEL ao endpoint custom", () => {
+    clearAiEnv();
+    process.env.AI_MODEL = "legacy-custom-model";
+    process.env.GEMINI_API_KEY = "gemini-test-key";
+    process.env.AI_PROVIDER = "gemini";
+
+    let status = getAiEnrichmentStatus();
+    let gemini = status.catalog.find((provider) => provider.id === "gemini");
+    expect(gemini?.defaultModel).toBe("gemini-3.5-flash-lite");
+    expect(status.model).toBe(gemini?.defaultModel);
+
+    process.env.GEMINI_MODEL = "gemini-explicit-model";
+    status = getAiEnrichmentStatus();
+    gemini = status.catalog.find((provider) => provider.id === "gemini");
+    expect(status.model).toBe("gemini-explicit-model");
+    expect(gemini?.defaultModel).toBe(status.model);
+
+    process.env.CEREBRAS_API_KEY = "cerebras-test-key";
+    process.env.AI_PROVIDER = "cerebras";
+    status = getAiEnrichmentStatus();
+    const cerebras = status.catalog.find((provider) => provider.id === "cerebras");
+    expect(status.model).toBe("qwen-3.8-27b");
+    expect(cerebras?.defaultModel).toBe(status.model);
+
+    process.env.AI_BASE_URL = "https://models.example/v1";
+    process.env.AI_PROVIDER = "custom";
+    status = getAiEnrichmentStatus();
+    expect(status.model).toBe("legacy-custom-model");
+    expect(status.catalog.find((provider) => provider.id === "custom")?.defaultModel).toBe(
+      status.model,
+    );
+  });
+
+  it("no modo automático, pula provedor cloud sem tarifa quando há opção gratuita configurada", () => {
+    clearAiEnv();
+    process.env.GEMINI_API_KEY = "gemini-env-test-key";
+    process.env.OPENROUTER_API_KEY = "openrouter-env-test-key";
+
+    const status = getAiEnrichmentStatus({
+      providers: { openrouter: { pricingMode: "free" } },
+    });
+    expect(status.activeProviderPreference).toBe("auto");
+    expect(status.provider).toBe("openrouter");
+    expect(status.tier).toBe("free");
+    expect(status.catalog.find((provider) => provider.id === "gemini")?.pricingConfigured).toBe(
+      false,
+    );
+  });
+
+  it("no modo automático, escolhe tarifa paga configurada antes de provedor sem tarifa", () => {
+    clearAiEnv();
+    process.env.GEMINI_API_KEY = "gemini-env-test-key";
+    process.env.OPENAI_API_KEY = "openai-env-test-key";
+
+    const status = getAiEnrichmentStatus({
+      providers: {
+        openai: {
+          pricingMode: "paid",
+          inputPricePerMillionUsd: 0.15,
+          outputPricePerMillionUsd: 0.6,
+        },
+      },
+    });
+    expect(status.activeProviderPreference).toBe("auto");
+    expect(status.provider).toBe("openai");
+    expect(status.tier).toBe("paid");
   });
 
   it("registra status de funcionamento por provedor e permite testar provedor específico sem vazar chave", async () => {
@@ -836,18 +1058,36 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
       });
     };
 
-    const groqPing = await testAiProviderConnection(mockGroqOk, "groq");
-    expect(calledUrl).toContain("api.groq.com");
-    expect(groqPing.ok).toBe(true);
-    expect(groqPing.provider).toBe("groq");
-
     const mockGeminiFail = async () =>
       new Response(JSON.stringify({ error: { message: "bad key gemini-secret-test-key" } }), {
         status: 401,
         headers: { "content-type": "application/json" },
       });
 
-    const geminiPing = await testAiProviderConnection(mockGeminiFail, "gemini");
+    const configuredCloudPrices = {
+      providers: {
+        groq: {
+          pricingMode: "paid" as const,
+          inputPricePerMillionUsd: 0.2,
+          outputPricePerMillionUsd: 0.5,
+        },
+        gemini: {
+          pricingMode: "paid" as const,
+          inputPricePerMillionUsd: 0.15,
+          outputPricePerMillionUsd: 0.6,
+        },
+      },
+    };
+    const groqPing = await testAiProviderConnection(mockGroqOk, "groq", configuredCloudPrices);
+    expect(calledUrl).toContain("api.groq.com");
+    expect(groqPing.ok).toBe(true);
+    expect(groqPing.provider).toBe("groq");
+
+    const geminiPing = await testAiProviderConnection(
+      mockGeminiFail,
+      "gemini",
+      configuredCloudPrices,
+    );
     expect(geminiPing.ok).toBe(false);
     expect(geminiPing.message).not.toContain("gemini-secret-test-key");
 
@@ -1040,6 +1280,15 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
         reserveUsage: async () => true,
       },
       mockOpenAiFetch,
+      {
+        providers: {
+          openai: {
+            pricingMode: "paid",
+            inputPricePerMillionUsd: 0.15,
+            outputPricePerMillionUsd: 0.6,
+          },
+        },
+      },
     );
 
     expect(okRes.ok).toBe(true);

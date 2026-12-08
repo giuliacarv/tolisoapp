@@ -13,6 +13,7 @@ import {
   signOutAdmin,
   switchLocalAdminPersona,
 } from "@/services/admin-service";
+import type { AdminOperatorContext } from "@/domain/admin/types";
 import type { LocalSandboxPersona } from "@/services/admin-auth.server";
 import { accountKeys } from "@/hooks/use-account";
 import { queryKeys } from "@/services/queries";
@@ -23,17 +24,18 @@ export const adminKeys = {
   workspace: ["admin-ops", "workspace"] as const,
 };
 
-export function useAdminContext() {
+export function useAdminContext(initialOperator?: AdminOperatorContext) {
   return useQuery({
     queryKey: adminKeys.context,
     queryFn: () => getAdminContext(),
+    initialData: initialOperator,
     staleTime: 30_000,
     refetchOnWindowFocus: true,
   });
 }
 
-export function useAdminWorkspace() {
-  const ctx = useAdminContext();
+export function useAdminWorkspace(initialOperator?: AdminOperatorContext) {
+  const ctx = useAdminContext(initialOperator);
   const workspace = useQuery({
     queryKey: adminKeys.workspace,
     queryFn: async () => {

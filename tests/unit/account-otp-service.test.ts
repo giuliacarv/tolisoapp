@@ -5,7 +5,14 @@ const auth = vi.hoisted(() => ({
   updateUser: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  mfa: {
+    getAuthenticatorAssuranceLevel: vi.fn(),
+    listFactors: vi.fn(),
+    challenge: vi.fn(),
+    verify: vi.fn(),
+  },
 }));
+const authenticatedAuth = vi.hoisted(() => ({ updateUser: vi.fn() }));
 const clients = vi.hoisted(() => ({ temporary: vi.fn(), require: vi.fn() }));
 
 vi.mock("@tanstack/react-start", () => ({
@@ -43,7 +50,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   clients.temporary.mockReturnValue({ auth });
   clients.require.mockResolvedValue({
-    client: { auth },
+    client: { auth: authenticatedAuth },
     user: { id: "user-1", email: code.email },
   });
   auth.signInWithPassword.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
@@ -56,6 +63,14 @@ beforeEach(() => {
   });
   auth.updateUser.mockResolvedValue({ error: null });
   auth.signOut.mockResolvedValue({ error: null });
+  auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+    data: { currentLevel: "aal1", nextLevel: "aal1" },
+    error: null,
+  });
+  auth.mfa.listFactors.mockResolvedValue({ data: { totp: [], phone: [] }, error: null });
+  auth.mfa.challenge.mockResolvedValue({ data: { id: "challenge-1" }, error: null });
+  auth.mfa.verify.mockResolvedValue({ error: null });
+  authenticatedAuth.updateUser.mockResolvedValue({ error: null });
 });
 
 describe("confirmation and recovery server boundaries", () => {
@@ -114,6 +129,49 @@ describe("confirmation and recovery server boundaries", () => {
     await expect(confirmSignup({ data: code })).rejects.toThrow();
   });
 
+  it("requires an authenticator code before resetting a password for an MFA account", async () => {
+    auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+      data: { currentLevel: "aal1", nextLevel: "aal2" },
+      error: null,
+    });
+    auth.mfa.listFactors.mockResolvedValue({
+      data: { totp: [{ id: "factor-1", status: "verified" }], phone: [] },
+      error: null,
+    });
+
+    await expect(updatePassword({ data: reset })).resolves.toEqual({
+      ok: false,
+      reason: "mfa_required",
+    });
+    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("verifies the authenticator before resetting an MFA account password", async () => {
+    auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+      data: { currentLevel: "aal1", nextLevel: "aal2" },
+      error: null,
+    });
+    auth.mfa.listFactors.mockResolvedValue({
+      data: { totp: [{ id: "factor-1", status: "verified" }], phone: [] },
+      error: null,
+    });
+
+    await expect(updatePassword({ data: { ...reset, mfaCode: "654321" } })).resolves.toEqual({
+      ok: true,
+    });
+    expect(auth.mfa.challenge).toHaveBeenCalledWith({ factorId: "factor-1" });
+    expect(auth.mfa.verify).toHaveBeenCalledWith({
+      factorId: "factor-1",
+      challengeId: "challenge-1",
+      code: "654321",
+    });
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: reset.password });
+    expect(auth.mfa.verify.mock.invocationCallOrder[0]).toBeLessThan(
+      auth.updateUser.mock.invocationCallOrder[0],
+    );
+  });
+
   it("validates the new password before consuming the recovery code", async () => {
     await expect(updatePassword({ data: { ...reset, password: "short" } })).rejects.toThrow();
     expect(auth.verifyOtp).not.toHaveBeenCalled();
@@ -126,7 +184,7 @@ describe("confirmation and recovery server boundaries", () => {
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "global" });
   });
 
-  it("changes an authenticated user's password only after validating the current password", async () => {
+  it("changes an authenticated user's password on the verified session after checking the current password", async () => {
     await expect(
       changePassword({
         data: { currentPassword: "current-test-password", password: "new-test-password" },
@@ -137,9 +195,10 @@ describe("confirmation and recovery server boundaries", () => {
       email: code.email,
       password: "current-test-password",
     });
-    expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-test-password" });
+    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(authenticatedAuth.updateUser).toHaveBeenCalledWith({ password: "new-test-password" });
     expect(auth.signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(
-      auth.updateUser.mock.invocationCallOrder[0],
+      authenticatedAuth.updateUser.mock.invocationCallOrder[0],
     );
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
@@ -155,6 +214,7 @@ describe("confirmation and recovery server boundaries", () => {
       }),
     ).rejects.toThrow("A senha atual não confere.");
     expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(authenticatedAuth.updateUser).not.toHaveBeenCalled();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
@@ -169,5 +229,6 @@ describe("confirmation and recovery server boundaries", () => {
       }),
     ).rejects.toThrow("A senha atual não confere.");
     expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(authenticatedAuth.updateUser).not.toHaveBeenCalled();
   });
 });

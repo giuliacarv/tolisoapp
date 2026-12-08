@@ -27,6 +27,7 @@ import {
 
 import { useAdminOutlet } from "@/components/admin/admin-context";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { ADMIN_COUPON_FIELD_LIMITS } from "@/domain/admin/coupons";
 import type { AdminCouponRecord } from "@/domain/admin/types";
 import { cn } from "@/lib/utils";
 import { saveAdminCoupon } from "@/services/admin-service";
@@ -39,6 +40,7 @@ type CouponFilterTab = "all" | "published" | "draft" | "paused_expired";
 type DiscountType = AdminCouponRecord["discountType"];
 
 interface CouponFormState {
+  requestId?: string;
   expectedVersion?: number;
   expectedPublicVersion?: number;
   permissionReference: string;
@@ -105,6 +107,21 @@ function maskCode(code: string): string {
   const trimmed = code.trim();
   if (trimmed.length <= 4) return "••••";
   return `${trimmed.slice(0, 2)}${"•".repeat(Math.max(2, trimmed.length - 4))}${trimmed.slice(-2)}`;
+}
+
+function focusInvalidCouponField(field: string): void {
+  const fieldIds: Record<string, string> = {
+    storeId: "coupon-store",
+    title: "coupon-title",
+    code: "coupon-code",
+    discountValue: "coupon-discount-value",
+    minimumPurchase: "coupon-min-purchase",
+    expiresAt: "coupon-expires",
+    sourceUrl: "coupon-source-url",
+    destinationUrl: "coupon-destination-url",
+  };
+  const fieldId = fieldIds[field];
+  if (fieldId) document.getElementById(fieldId)?.focus();
 }
 
 function makeEmptyForm(defaultStoreId: string): CouponFormState {
@@ -221,7 +238,7 @@ function AdminCuponsRoute() {
   function openNewCouponForm() {
     setFeedback(null);
     setInvalidField(null);
-    setForm(makeEmptyForm(defaultStoreId));
+    setForm({ ...makeEmptyForm(defaultStoreId), requestId: globalThis.crypto.randomUUID() });
     setFormOpen(true);
   }
 
@@ -242,11 +259,13 @@ function AdminCuponsRoute() {
     if (!form.storeId) {
       setInvalidField("storeId");
       setFeedback({ kind: "error", message: "Selecione a loja do cupom." });
+      focusInvalidCouponField("storeId");
       return;
     }
     if (!form.title.trim()) {
       setInvalidField("title");
       setFeedback({ kind: "error", message: "Informe um título editorial claro para o cupom." });
+      focusInvalidCouponField("title");
       return;
     }
     if (!form.isAutomaticOffer && !form.code.trim()) {
@@ -255,6 +274,7 @@ function AdminCuponsRoute() {
         kind: "error",
         message: "Informe o código promocional ou marque como benefício automático sem código.",
       });
+      focusInvalidCouponField("code");
       return;
     }
 
@@ -266,6 +286,7 @@ function AdminCuponsRoute() {
         kind: "error",
         message: "Informe um valor de desconto maior que zero.",
       });
+      focusInvalidCouponField("discountValue");
       return;
     }
     if (form.discountType === "percentage" && parsedDiscount > 100) {
@@ -274,6 +295,7 @@ function AdminCuponsRoute() {
         kind: "error",
         message: "O desconto percentual não pode ultrapassar 100%.",
       });
+      focusInvalidCouponField("discountValue");
       return;
     }
 
@@ -288,6 +310,7 @@ function AdminCuponsRoute() {
         kind: "error",
         message: "Informe um pedido mínimo válido (ou deixe vazio).",
       });
+      focusInvalidCouponField("minimumPurchase");
       return;
     }
 
@@ -307,6 +330,7 @@ function AdminCuponsRoute() {
           kind: "error",
           message: "Para publicar um cupom, informe uma data de validade futura.",
         });
+        focusInvalidCouponField("expiresAt");
         return;
       }
       if (!form.sourceUrl.trim().startsWith("https://")) {
@@ -315,6 +339,7 @@ function AdminCuponsRoute() {
           kind: "error",
           message: "Informe a URL de origem em HTTPS antes de publicar.",
         });
+        focusInvalidCouponField("sourceUrl");
         return;
       }
       if (!form.destinationUrl.trim().startsWith("https://")) {
@@ -323,6 +348,7 @@ function AdminCuponsRoute() {
           kind: "error",
           message: "Informe a URL de destino em HTTPS antes de publicar.",
         });
+        focusInvalidCouponField("destinationUrl");
         return;
       }
     }
@@ -332,6 +358,7 @@ function AdminCuponsRoute() {
       const result = await saveAdminCoupon({
         data: {
           id: form.id,
+          requestId: form.requestId,
           storeId: form.storeId,
           title: form.title.trim(),
           description: form.description.trim(),
@@ -409,6 +436,7 @@ function AdminCuponsRoute() {
       <div className="space-y-6">
         {feedback ? (
           <div
+            id="coupon-feedback"
             role={feedback.kind === "error" ? "alert" : "status"}
             className={cn(
               "flex items-start justify-between gap-3 rounded-xl border p-4 text-sm",
@@ -467,6 +495,7 @@ function AdminCuponsRoute() {
               <input
                 value={form.permissionReference}
                 onChange={(event) => setForm({ ...form, permissionReference: event.target.value })}
+                maxLength={ADMIN_COUPON_FIELD_LIMITS.permissionReference}
                 className="mt-1 w-full rounded-lg border border-input bg-background p-3"
                 placeholder="Referência que autoriza divulgar o código e as condições"
               />
@@ -498,6 +527,7 @@ function AdminCuponsRoute() {
                     value={form.storeId}
                     onChange={(e) => setForm((prev) => ({ ...prev, storeId: e.target.value }))}
                     aria-invalid={invalidField === "storeId"}
+                    aria-describedby={invalidField === "storeId" ? "coupon-feedback" : undefined}
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                       invalidField === "storeId" ? "border-destructive" : "border-input",
@@ -523,9 +553,11 @@ function AdminCuponsRoute() {
                   <input
                     id="coupon-title"
                     type="text"
+                    maxLength={ADMIN_COUPON_FIELD_LIMITS.title}
                     value={form.title}
                     onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
                     aria-invalid={invalidField === "title"}
+                    aria-describedby={invalidField === "title" ? "coupon-feedback" : undefined}
                     placeholder="Ex.: 15% OFF em eletroportáteis selecionados"
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -545,6 +577,7 @@ function AdminCuponsRoute() {
                 <textarea
                   id="coupon-description"
                   rows={2}
+                  maxLength={ADMIN_COUPON_FIELD_LIMITS.description}
                   value={form.description}
                   onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                   placeholder="Explique onde aplicar, quais categorias participam ou limites por CPF."
@@ -607,6 +640,7 @@ function AdminCuponsRoute() {
                     <input
                       id="coupon-code"
                       type="text"
+                      maxLength={ADMIN_COUPON_FIELD_LIMITS.code}
                       value={form.code}
                       onChange={(e) =>
                         setForm((prev) => ({
@@ -615,6 +649,7 @@ function AdminCuponsRoute() {
                         }))
                       }
                       aria-invalid={invalidField === "code"}
+                      aria-describedby={invalidField === "code" ? "coupon-feedback" : undefined}
                       placeholder="EX: ECONOMIZA15"
                       className={cn(
                         "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 font-mono text-sm font-semibold uppercase tracking-wider text-foreground placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -683,6 +718,9 @@ function AdminCuponsRoute() {
                         setForm((prev) => ({ ...prev, discountValue: e.target.value }))
                       }
                       aria-invalid={invalidField === "discountValue"}
+                      aria-describedby={
+                        invalidField === "discountValue" ? "coupon-feedback" : undefined
+                      }
                       placeholder={form.discountType === "percentage" ? "15" : "50"}
                       className={cn(
                         "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -710,6 +748,9 @@ function AdminCuponsRoute() {
                       setForm((prev) => ({ ...prev, minimumPurchase: e.target.value }))
                     }
                     aria-invalid={invalidField === "minimumPurchase"}
+                    aria-describedby={
+                      invalidField === "minimumPurchase" ? "coupon-feedback" : undefined
+                    }
                     placeholder="Opcional"
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -755,6 +796,7 @@ function AdminCuponsRoute() {
                       setForm((prev) => ({ ...prev, expiresAtLocal: e.target.value }))
                     }
                     aria-invalid={invalidField === "expiresAt"}
+                    aria-describedby={invalidField === "expiresAt" ? "coupon-feedback" : undefined}
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                       invalidField === "expiresAt" ? "border-destructive" : "border-input",
@@ -775,9 +817,11 @@ function AdminCuponsRoute() {
                   <input
                     id="coupon-source-url"
                     type="url"
+                    maxLength={ADMIN_COUPON_FIELD_LIMITS.sourceUrl}
                     value={form.sourceUrl}
                     onChange={(e) => setForm((prev) => ({ ...prev, sourceUrl: e.target.value }))}
                     aria-invalid={invalidField === "sourceUrl"}
+                    aria-describedby={invalidField === "sourceUrl" ? "coupon-feedback" : undefined}
                     placeholder="https://loja.com.br/promocao"
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -795,11 +839,15 @@ function AdminCuponsRoute() {
                   <input
                     id="coupon-destination-url"
                     type="url"
+                    maxLength={ADMIN_COUPON_FIELD_LIMITS.destinationUrl}
                     value={form.destinationUrl}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, destinationUrl: e.target.value }))
                     }
                     aria-invalid={invalidField === "destinationUrl"}
+                    aria-describedby={
+                      invalidField === "destinationUrl" ? "coupon-feedback" : undefined
+                    }
                     placeholder="https://loja.com.br/produtos-participantes"
                     className={cn(
                       "mt-1.5 min-h-11 sm:min-h-10 w-full rounded-lg border bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -819,6 +867,7 @@ function AdminCuponsRoute() {
                 <textarea
                   id="coupon-terms"
                   rows={2}
+                  maxLength={ADMIN_COUPON_FIELD_LIMITS.terms}
                   value={form.terms}
                   onChange={(e) => setForm((prev) => ({ ...prev, terms: e.target.value }))}
                   placeholder="Ex.: Válido apenas no app, não cumulativo, limitado a 1 uso por conta."

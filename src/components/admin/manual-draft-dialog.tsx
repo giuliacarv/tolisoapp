@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { createManualDraft } from "@/services/admin-service";
 import { offerDraftPayloadSchema } from "@/domain/admin/offer-validation";
 import { isSafeHttpsUrl } from "@/domain/catalog-links";
+import { cn } from "@/lib/utils";
 
 /** Manual entry never fetches the URL or treats supplied values as verified. */
 export function ManualDraftDialog({
@@ -23,10 +24,27 @@ export function ManualDraftDialog({
   const [sourceUrl, setSourceUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<"name" | "price" | "sourceUrl" | null>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const priceInput = useRef<HTMLInputElement>(null);
+  const sourceInput = useRef<HTMLInputElement>(null);
   // Freeze the request on submit: a lost response must retry the same operation.
   const attempt = useRef<Parameters<typeof createManualDraft>[0] | null>(null);
   const savedId = useRef<string | null>(null);
   const submitting = useRef(false);
+
+  function rejectField(field: "name" | "price" | "sourceUrl") {
+    setError("Informe o nome, um preço válido ou vazio e um link HTTPS válido ou vazio.");
+    setInvalidField(field);
+    if (field === "name") nameInput.current?.focus();
+    if (field === "price") priceInput.current?.focus();
+    if (field === "sourceUrl") sourceInput.current?.focus();
+  }
+
+  function clearFieldFeedback() {
+    setError(null);
+    setInvalidField(null);
+  }
 
   async function submit() {
     if (submitting.current) return;
@@ -40,12 +58,17 @@ export function ManualDraftDialog({
         sourceUrl: sourceUrl.trim(),
         destinationUrl: sourceUrl.trim(),
       });
-      if (
-        !parsed.success ||
-        !name.trim() ||
-        (sourceUrl.trim() && !isSafeHttpsUrl(sourceUrl.trim()))
-      ) {
-        setError("Informe o nome, um preço válido ou vazio e um link HTTPS válido ou vazio.");
+      if (!name.trim()) {
+        rejectField("name");
+        return;
+      }
+      if (!parsed.success) {
+        const firstInvalid = parsed.error.issues[0]?.path[0];
+        rejectField(firstInvalid === "currentPrice" ? "price" : "name");
+        return;
+      }
+      if (sourceUrl.trim() && !isSafeHttpsUrl(sourceUrl.trim())) {
+        rejectField("sourceUrl");
         return;
       }
       attempt.current = { data: { requestId: crypto.randomUUID(), initialPayload: parsed.data } };
@@ -79,6 +102,8 @@ export function ManualDraftDialog({
 
   const inputClass =
     "mt-1 min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground";
+  const fieldClass = (field: "name" | "price" | "sourceUrl") =>
+    cn(inputClass, invalidField === field && "border-destructive");
   return (
     <Dialog
       open={open}
@@ -93,6 +118,7 @@ export function ManualDraftDialog({
           oferta.
         </DialogDescription>
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void submit();
@@ -108,11 +134,17 @@ export function ManualDraftDialog({
               </label>
               <input
                 id="manual-name"
+                ref={nameInput}
                 required
                 maxLength={240}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldFeedback();
+                }}
+                aria-invalid={invalidField === "name"}
+                aria-describedby={invalidField === "name" ? "manual-error" : undefined}
+                className={fieldClass("name")}
               />
             </div>
             <div>
@@ -161,10 +193,16 @@ export function ManualDraftDialog({
               </label>
               <input
                 id="manual-price"
+                ref={priceInput}
                 inputMode="decimal"
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  clearFieldFeedback();
+                }}
+                aria-invalid={invalidField === "price"}
+                aria-describedby={invalidField === "price" ? "manual-error" : undefined}
+                className={fieldClass("price")}
               />
             </div>
             <div>
@@ -173,16 +211,22 @@ export function ManualDraftDialog({
               </label>
               <input
                 id="manual-source"
+                ref={sourceInput}
                 type="url"
                 maxLength={2000}
                 value={sourceUrl}
-                onChange={(e) => setSourceUrl(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  setSourceUrl(e.target.value);
+                  clearFieldFeedback();
+                }}
+                aria-invalid={invalidField === "sourceUrl"}
+                aria-describedby={invalidField === "sourceUrl" ? "manual-error" : undefined}
+                className={fieldClass("sourceUrl")}
               />
             </div>
           </fieldset>
           {error ? (
-            <p role="alert" className="mt-4 text-sm text-destructive">
+            <p id="manual-error" role="alert" className="mt-4 text-sm text-destructive">
               {error}
             </p>
           ) : null}

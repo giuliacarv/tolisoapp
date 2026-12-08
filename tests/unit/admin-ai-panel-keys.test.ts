@@ -26,6 +26,7 @@ import {
   decryptAiSecret,
   encryptAiSecret,
   validateProviderBaseUrlInput,
+  validateAiProviderPricingInput,
 } from "@/services/extraction/ai-secrets.server";
 
 describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
@@ -57,6 +58,7 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
         providerId: "gemini",
         apiKey: initialKey,
         model: "gemini-2.5-flash",
+        pricingMode: "free",
         setAsActive: true,
       });
       expect(saveResult.kind).toBe("ok");
@@ -187,6 +189,9 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
         baseUrl: secretUrl,
         apiKey: secretKey,
         model: "meu-modelo-v1",
+        pricingMode: "paid",
+        inputPricePerMillionUsd: "0.25",
+        outputPricePerMillionUsd: "1.5",
       });
       expect(res.kind).toBe("ok");
 
@@ -203,7 +208,56 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
         const customEntry = snap.data.aiStatus.catalog.find((p) => p.id === "custom");
         expect(customEntry?.configured).toBe(true);
         expect(customEntry?.configSource).toBe("panel");
+        expect(customEntry?.pricingConfigured).toBe(true);
+        expect(customEntry?.tier).toBe("paid");
+        expect(customEntry?.inputPricePerMillionUsd).toBe(0.25);
+        expect(customEntry?.outputPricePerMillionUsd).toBe(1.5);
       }
+
+      const changedModelWithoutNewRates = await saveAiProviderConfigOp({
+        providerId: "custom",
+        model: "outro-model-v2",
+      });
+      expect(changedModelWithoutNewRates.kind).toBe("validation");
+    } finally {
+      setLocalStatePathForTests(null);
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("bloqueia o teste pago quando a reserva pelo teto de tokens excede o orçamento local", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "toliso-ai-budget-"));
+    const statePath = join(dir, "operations.json");
+    try {
+      vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
+      vi.stubEnv("ADMIN_AI_DAILY_BUDGET_USD", "1");
+      vi.stubEnv("ADMIN_AI_MAX_CALLS_PER_DAY", "100");
+      vi.stubEnv("ADMIN_AI_CALL_RESERVE_USD", "0.02");
+      vi.stubEnv("ADMIN_AI_ENRICHMENT_ENABLED", "true");
+      vi.stubEnv("AI_BASE_URL", "");
+      vi.stubEnv("AI_API_KEY", "");
+      vi.stubEnv("AI_PROVIDER", "");
+      setLocalStatePathForTests(statePath);
+
+      const saved = await saveAiProviderConfigOp({
+        providerId: "custom",
+        baseUrl: "https://models.example/v1",
+        model: "modelo-caro",
+        pricingMode: "paid",
+        inputPricePerMillionUsd: "1000000",
+        outputPricePerMillionUsd: "1000000",
+        setAsActive: true,
+      });
+      expect(saved.kind).toBe("ok");
+
+      let called = false;
+      const result = await testAiConnectionOp("custom", async () => {
+        called = true;
+        return new Response("{}", { status: 200 });
+      });
+
+      expect(result.kind).toBe("validation");
+      expect(called).toBe(false);
     } finally {
       setLocalStatePathForTests(null);
       await rm(dir, { recursive: true, force: true });
@@ -218,6 +272,45 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
 
     vi.stubEnv("ADMIN_SECRETS_ENCRYPTION_KEY", "master-secret-beta-different-key-999");
     expect(await decryptAiSecret(cipher, null)).toBeNull();
+  });
+
+  it("valida tarifa paga e recusa classificar modelo OpenRouter pago como gratuito", () => {
+    expect(
+      validateAiProviderPricingInput({
+        providerId: "openai",
+        model: "gpt-modelo-v2",
+        pricingMode: "paid",
+        inputPricePerMillionUsd: "0.12",
+        outputPricePerMillionUsd: "0.44",
+      }).ok,
+    ).toBe(true);
+    expect(
+      validateAiProviderPricingInput({
+        providerId: "openai",
+        model: "gpt-modelo-v2",
+        pricingMode: "paid",
+        inputPricePerMillionUsd: "0",
+        outputPricePerMillionUsd: "0",
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateAiProviderPricingInput({
+        providerId: "openrouter",
+        model: "anthropic/modelo-pago",
+        pricingMode: "free",
+        inputPricePerMillionUsd: "",
+        outputPricePerMillionUsd: "",
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateAiProviderPricingInput({
+        providerId: "openrouter",
+        model: "meta-llama/modelo:free",
+        pricingMode: "free",
+        inputPricePerMillionUsd: "",
+        outputPricePerMillionUsd: "",
+      }).ok,
+    ).toBe(true);
   });
 
   it("bloqueia alteração de aiConfig por perfil editor no RPC admin_commit_workspace", async () => {

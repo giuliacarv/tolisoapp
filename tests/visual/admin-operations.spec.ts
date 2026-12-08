@@ -146,6 +146,19 @@ test.describe("Central Inteligente de Operações (/admin)", () => {
   });
 
   test("rotas secundárias carregam corretamente sem overflow horizontal", async ({ page }) => {
+    page.on("request", (request) => {
+      if (request.url().includes("_serverFn"))
+        console.log("DIAG serverFn request", request.method());
+    });
+    page.on("requestfailed", (request) => {
+      if (request.url().includes("_serverFn"))
+        console.log("DIAG serverFn failed", request.failure()?.errorText);
+    });
+    page.on("response", (response) => {
+      if (response.url().includes("_serverFn"))
+        console.log("DIAG serverFn response", response.status());
+    });
+    page.on("pageerror", (error) => console.log("DIAG pageerror", error.message));
     const routes = [
       { path: "/admin/ofertas", heading: "Ofertas e rascunhos" },
       { path: "/admin/produtos", heading: "Produtos base" },
@@ -250,6 +263,7 @@ test.describe("Central Inteligente de Operações (/admin)", () => {
     // Verifica seções integradas: Lojas, Distribuição e Sistema sem overflow horizontal
     for (const section of [
       "lojas",
+      "fontes",
       "categorias",
       "captura",
       "distribuicao",
@@ -265,24 +279,186 @@ test.describe("Central Inteligente de Operações (/admin)", () => {
     }
   });
 
+  test("registra uma ficha de fonte sem marcar conexão não testada como aprovada", async ({
+    page,
+  }) => {
+    await page.goto("/admin/configuracoes?secao=fontes");
+    await expect(
+      page.getByRole("heading", { name: "Fontes e evidências de acesso" }),
+    ).toBeVisible();
+    const capabilitySelect = page.locator("#source-capability-awin");
+    const firstCapabilityOption = capabilitySelect.locator("option").nth(1);
+    const firstCapability = await firstCapabilityOption.getAttribute("value");
+    const firstCapabilityLabel = await firstCapabilityOption.textContent();
+    expect(firstCapability).toBeTruthy();
+    expect(firstCapabilityLabel).toBeTruthy();
+    await capabilitySelect.selectOption(firstCapability!);
+    await page.getByRole("button", { name: "Adicionar ficha" }).first().click();
+
+    const capabilityCard = page.locator("details").filter({ hasText: firstCapabilityLabel! });
+    await expect(capabilityCard).toContainText("Evidência incompleta");
+    await expect(capabilityCard).toContainText("Conexão: Não testada");
+    await capabilityCard.locator("summary").click();
+    await expect(
+      capabilityCard.locator("#source-awin-" + firstCapability + "-channelEligibility"),
+    ).toHaveValue("unknown");
+  });
+
+  test("cria e retenta um rascunho de cupom sem duplicar o registro", async ({ page }) => {
+    await page.goto("/admin/cupons");
+    await page.getByRole("button", { name: "Novo cupom", exact: true }).click();
+
+    const suffix = crypto.randomUUID();
+    const title = `Cupom de teste isolado ${suffix}`;
+    const code = `teste${suffix.slice(0, 8)}`;
+    await page.locator("#coupon-title").fill(title);
+    await page.locator("#coupon-code").fill(code);
+    await page.locator("#coupon-discount-value").fill("15");
+
+    let postAttempts = 0;
+    let responseLost = false;
+    await page.route("**/_serverFn/**", async (route) => {
+      if (route.request().method() === "POST") {
+        postAttempts += 1;
+        if (!responseLost) {
+          responseLost = true;
+          await route.fetch();
+          await route.abort("failed");
+          return;
+        }
+      }
+      await route.continue();
+    });
+
+    await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator("#coupon-title")).toHaveValue(title);
+    await expect(page.locator("#coupon-code")).toHaveValue(code.toUpperCase());
+
+    await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("salvo com sucesso");
+    await page.unroute("**/_serverFn/**");
+
+    expect(postAttempts).toBe(2);
+
+    let coupon = page.locator("article").filter({ hasText: title });
+    await expect(coupon).toHaveCount(1);
+    await page.reload();
+    coupon = page.locator("article").filter({ hasText: title });
+    await expect(coupon).toHaveCount(1);
+    await coupon.getByRole("button", { name: "Editar", exact: true }).click();
+    await expect(page.locator("#coupon-code")).toHaveValue(code.toUpperCase());
+    await expect(page.locator("#coupon-discount-value")).toHaveValue("15");
+
+    const description = "Alteração persistida no rascunho de teste.";
+    await page.locator("#coupon-description").fill(description);
+    await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("salvo com sucesso");
+    await expect(coupon).toContainText(description);
+    await page.reload();
+    await expect(page.locator("article").filter({ hasText: title })).toContainText(description);
+  });
+
+  test("publica e pausa benefício automático em estado temporário de teste", async ({ page }) => {
+    await page.goto("/admin/cupons");
+    await page.getByRole("button", { name: "Novo cupom", exact: true }).click();
+
+    const title = `Benefício automático de teste ${crypto.randomUUID()}`;
+    await page.locator("#coupon-title").fill(title);
+    await page.getByRole("radio", { name: "Benefício automático sem código", exact: true }).click();
+    await page.locator("#coupon-discount-type").selectOption("shipping");
+    await page
+      .locator("#coupon-terms")
+      .fill("Fixture privada da suíte local, sem oferta comercial.");
+    await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("salvo com sucesso");
+
+    let coupon = page.locator("article").filter({ hasText: title });
+    await expect(coupon).toContainText("Frete grátis");
+    await page.reload();
+    coupon = page.locator("article").filter({ hasText: title });
+    await coupon.getByRole("button", { name: "Editar", exact: true }).click();
+    await expect(
+      page.getByRole("radio", { name: "Benefício automático sem código", exact: true }),
+    ).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator("#coupon-code")).toHaveCount(0);
+
+    await page
+      .locator('input[placeholder="Referência que autoriza divulgar o código e as condições"]')
+      .fill("Fixture privada de teste automatizado; sem alegação de autorização comercial.");
+    await page.locator("#coupon-source-url").fill("https://www.amazon.com.br");
+    await page.locator("#coupon-destination-url").fill("https://www.amazon.com.br");
+    await page.getByRole("button", { name: "+3d", exact: true }).click();
+    await page
+      .getByRole("checkbox", { name: /Confirmo que conferi manualmente este cupom agora/i })
+      .check();
+    await page.getByRole("button", { name: "Publicar cupom", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("publicado com sucesso");
+    await expect(coupon).toContainText("Publicado");
+
+    await coupon.getByRole("button", { name: "Editar", exact: true }).click();
+    await page.getByRole("button", { name: "Pausar cupom", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("pausado e removido da vitrine pública");
+    await expect(coupon).toContainText("Pausado");
+    await page.reload();
+    await expect(page.locator("article").filter({ hasText: title })).toContainText("Pausado");
+  });
+
+  test("associa erro de validação do cupom ao campo e preserva o formulário", async ({ page }) => {
+    await page.goto("/admin/cupons");
+    await page.getByRole("button", { name: "Novo cupom", exact: true }).click();
+    await page.locator("#coupon-title").fill(`Cupom sem código ${crypto.randomUUID()}`);
+    await page.getByRole("button", { name: "Salvar rascunho", exact: true }).click();
+
+    const codeField = page.locator("#coupon-code");
+    await expect(page.getByRole("alert")).toContainText("Informe o código promocional");
+    await expect(codeField).toHaveAttribute("aria-invalid", "true");
+    await expect(codeField).toBeFocused();
+    const describedBy = await codeField.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    await expect(page.locator(`#${describedBy}`)).toContainText("Informe o código promocional");
+    await expect(page.locator("#coupon-title")).toHaveValue(/Cupom sem código/);
+  });
+
   test("permite inserir, alterar, ativar e remover API key diretamente no painel LLM (/admin/ia)", async ({
     page,
   }) => {
     await page.goto("/admin/ia");
     await expect(page.getByRole("heading", { name: "Integrações LLM", level: 1 })).toBeVisible();
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Provedor ativo no app" })).toBeVisible();
 
     const geminiCard = page
       .locator("article", { has: page.getByRole("heading", { name: "Google Gemini", level: 4 }) })
       .first();
 
     // Abre o formulário do provedor Google Gemini
-    await geminiCard
-      .getByRole("button", { name: /Inserir API key|Alterar API key|Substituir API key/i })
-      .click();
+    const configureButton = geminiCard.getByRole("button", {
+      name: /Inserir API key|Alterar API key|Substituir API key/i,
+    });
+    const configureControl = geminiCard.locator(
+      'button[aria-controls="provider-config-form-gemini"]',
+    );
+    await configureButton.click();
+    await expect(configureControl).toHaveAttribute("aria-expanded", "true");
+    await expect(configureControl).toHaveAttribute("aria-controls", "provider-config-form-gemini");
+    const apiKeyInput = geminiCard.getByRole("textbox", { name: "API key" });
+    await expect(apiKeyInput).toHaveAttribute("type", "password");
+    await geminiCard.getByRole("button", { name: "Mostrar API key" }).click();
+    await expect(apiKeyInput).toHaveAttribute("type", "text");
+    await geminiCard.getByRole("button", { name: "Ocultar API key" }).click();
+    await expect(apiKeyInput).toHaveAttribute("type", "password");
 
     // Validação de campo obrigatório ao enviar vazio
+    const pricingMode = geminiCard.getByRole("combobox", { name: "Cobrança do modelo" });
+    await pricingMode.selectOption("free");
+    await expect(pricingMode).toHaveValue("free");
     await geminiCard.getByRole("button", { name: "Salvar no servidor" }).click();
-    await expect(geminiCard.getByRole("alert")).toContainText(/Informe a chave de API/i);
+    const fieldError = geminiCard.getByRole("alert");
+    await expect(fieldError).toContainText(/Informe a chave de API/i);
+    await expect(apiKeyInput).toHaveAttribute("aria-invalid", "true");
+    await expect(apiKeyInput).toHaveAttribute("aria-describedby", "provider-error-gemini");
+    await expect(pricingMode).toHaveValue("free");
 
     // Insere API key e salva no servidor
     const fakeKey = "AIzaSyPlaywrightTestKey000111222";
@@ -331,5 +507,183 @@ test.describe("Central Inteligente de Operações (/admin)", () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow).toBe(false);
+  });
+
+  test("exige e persiste tarifas do modelo pago sem chamar o provedor", async ({ page }) => {
+    await page.goto("/admin/ia");
+    await expect(page.getByRole("heading", { name: "Integrações LLM", level: 1 })).toBeVisible();
+
+    const openAiCard = page
+      .locator("article", {
+        has: page.getByRole("heading", { name: "OpenAI", exact: true, level: 4 }),
+      })
+      .first();
+    await expect(openAiCard).toContainText("Tarifa pendente");
+    await openAiCard
+      .getByRole("button", { name: /Inserir API key|Alterar API key|Substituir API key/i })
+      .click();
+    await openAiCard.locator("#provider-api-key-openai").fill("sk-PlaywrightOnlyFakeKey12345");
+    await openAiCard.locator("#provider-model-openai").fill("gpt-4o-mini");
+    await openAiCard.getByRole("button", { name: "Salvar no servidor" }).click();
+
+    const pricingError = openAiCard.getByRole("alert");
+    await expect(pricingError).toContainText("Informe tarifas válidas");
+    await expect(openAiCard.locator("#provider-input-rate-openai")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+
+    await openAiCard.locator("#provider-input-rate-openai").fill("0.15");
+    await openAiCard.locator("#provider-output-rate-openai").fill("0.6");
+    await openAiCard.getByRole("button", { name: "Salvar no servidor" }).click();
+    await expect(page.getByText(/Chave salva com criptografia no servidor/i)).toBeVisible();
+    await expect(openAiCard).toContainText("Entrada US$ 0.150000");
+    await expect(openAiCard).toContainText("saída US$ 0.600000");
+    await expect(openAiCard).toContainText("Pago");
+    expect(await page.content()).not.toContain("sk-PlaywrightOnlyFakeKey12345");
+
+    await openAiCard.getByRole("button", { name: "Alterar API key" }).click();
+    await openAiCard.getByRole("button", { name: "Remover", exact: true }).click();
+    await openAiCard.getByRole("button", { name: "Confirmar remoção", exact: true }).click();
+    await expect(page.getByText(/Configuração do provedor removida do painel/i)).toBeVisible();
+  });
+
+  test("LLM permite chegar ao controle de configuração por teclado com foco visível", async ({
+    page,
+  }) => {
+    await page.goto("/admin/ia");
+    await expect(page.getByRole("heading", { name: "Integrações LLM", level: 1 })).toBeVisible();
+    const skipLink = page.getByRole("link", { name: "Pular para o conteúdo operacional" });
+    await page.keyboard.press("Tab");
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+    await page.keyboard.press("Enter");
+
+    const configureButton = page
+      .getByRole("button", { name: /Inserir API key|Alterar API key|Substituir API key/i })
+      .first();
+    let foundVisibleFocus = false;
+    for (let index = 0; index < 80; index++) {
+      const isFocused = await configureButton.evaluate(
+        (button) => button === document.activeElement,
+      );
+      if (isFocused) {
+        foundVisibleFocus = await configureButton.evaluate((button) =>
+          button.matches(":focus-visible"),
+        );
+        break;
+      }
+      await page.keyboard.press("Tab");
+    }
+
+    expect(foundVisibleFocus).toBe(true);
+  });
+
+  test("textos da página LLM mantêm contraste AA nos dois temas", async ({ page }) => {
+    await page.goto("/admin/ia");
+    await expect(page.getByRole("heading", { name: "Integrações LLM", level: 1 })).toBeVisible();
+    await page.addStyleTag({
+      content:
+        "*, *::before, *::after { transition: none !important; animation: none !important; }",
+    });
+
+    for (const theme of ["light", "dark"] as const) {
+      const currentTheme = await page.locator("html").getAttribute("data-admin-theme");
+      if (currentTheme !== theme) {
+        await page
+          .getByRole("button", {
+            name: currentTheme === "dark" ? "Ativar modo claro" : "Ativar modo escuro",
+          })
+          .click();
+      }
+      await expect(page.locator("html")).toHaveAttribute("data-admin-theme", theme);
+
+      const results = await page.evaluate(() => {
+        const context = document.createElement("canvas").getContext("2d");
+        if (!context) throw new Error("Canvas 2D indisponível para medir contraste");
+
+        const rgba = (color: string): [number, number, number, number] => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data).map((value) => value / 255) as [
+            number,
+            number,
+            number,
+            number,
+          ];
+        };
+        const composite = (
+          foreground: [number, number, number, number],
+          background: [number, number, number, number],
+        ): [number, number, number, number] => {
+          const alpha = foreground[3] + background[3] * (1 - foreground[3]);
+          if (!alpha) return [0, 0, 0, 0];
+          return [
+            (foreground[0] * foreground[3] + background[0] * background[3] * (1 - foreground[3])) /
+              alpha,
+            (foreground[1] * foreground[3] + background[1] * background[3] * (1 - foreground[3])) /
+              alpha,
+            (foreground[2] * foreground[3] + background[2] * background[3] * (1 - foreground[3])) /
+              alpha,
+            alpha,
+          ];
+        };
+        const luminance = ([red, green, blue]: [number, number, number, number]) =>
+          [red, green, blue]
+            .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+
+        const targets = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            "main h1, main h2, main h3, main p, main span, main a, main button, main label, main li, main strong, [role=status]",
+          ),
+        ).filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            Boolean(element.textContent?.trim()) &&
+            !(element instanceof HTMLButtonElement && element.disabled)
+          );
+        });
+
+        return targets.map((element) => {
+          const ancestors: HTMLElement[] = [];
+          let current: HTMLElement | null = element;
+          while (current) {
+            ancestors.push(current);
+            if (current === document.documentElement) break;
+            current = current.parentElement;
+          }
+          let background = rgba("#fff");
+          for (const ancestor of ancestors.reverse()) {
+            background = composite(rgba(getComputedStyle(ancestor).backgroundColor), background);
+          }
+          const style = getComputedStyle(element);
+          const foreground = composite(rgba(style.color), background);
+          const foregroundLuminance = luminance(foreground);
+          const backgroundLuminance = luminance(background);
+          const ratio =
+            (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+            (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+          const size = Number.parseFloat(style.fontSize);
+          const large =
+            size >= 24 || (size >= 18.66 && Number.parseInt(style.fontWeight, 10) >= 700);
+          return {
+            text: element.textContent?.trim().slice(0, 80) ?? element.tagName,
+            foreground: style.color,
+            background: background.map((channel) => Number(channel.toFixed(3))),
+            ratio,
+            minimum: large ? 3 : 4.5,
+          };
+        });
+      });
+
+      expect(
+        results.filter(({ ratio, minimum }) => ratio < minimum),
+        `${theme} contrast failures`,
+      ).toEqual([]);
+    }
   });
 });

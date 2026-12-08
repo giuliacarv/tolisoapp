@@ -5,7 +5,7 @@ Este é um roteiro de execução de copy, não um novo backlog/PRD. Reconciliar 
 ## Ordem recomendada
 
 **P0:** instalar governança e auditar identidade; componentes globais, SEO, callback e rotas de referência (sem alterações onde não houver copy).  
-**P1:** home existente, catálogo/detalhes, cupons, como funciona, favoritos, créditos demo, conta/autenticação, ajuda, contato e políticas com revisão limitada, busca existente.  
+**P1:** home existente, catálogo/detalhes, cupons, como funciona, favoritos, conta/autenticação, ajuda, contato e políticas com revisão limitada, busca existente. Créditos simbólicos permanecem ocultos até haver operação real.
 **P2:** novas rotas e benefícios somente quando aprovados e ativos; priorizar sobre/Blog/comunidade conforme estado do produto, não para completar layout artificialmente.
 
 ## Inventário de superfícies e pares de execução
@@ -51,7 +51,7 @@ Este é um roteiro de execução de copy, não um novo backlog/PRD. Reconciliar 
 
 ## Cobertura das rotas observadas
 
-A árvore GitHub da main consultada em 03/12/2026 contém 26 arquivos de rota, incluindo `__root`, sitemap e callback, além de README. Todos os arquivos de rota observados foram associados a um par (algumas superfícies agrupam arquivos técnicos ou variantes). Confirmar novos arquivos na execução. Não é necessário criar página para callbacks/sitemap, apenas validar textos e metadados se houver. A home de lançamento tem 12 dobras; o número de seções exibidas na demo depende de gates reais.
+A árvore GitHub da main consultada em 03/12/2026 contém 26 arquivos de rota, incluindo `__root`, sitemap e callback, além de README. Todos os arquivos de rota observados foram associados a um par (algumas superfícies agrupam arquivos técnicos ou variantes). Confirmar novos arquivos na execução. Não é necessário criar página para callbacks/sitemap, apenas validar textos e metadados se houver. A home de lançamento tem 12 dobras canônicas; ocultar recursos sem operação real, sem inserir estado de demonstração ou aviso de ausência. O conjunto simbólico de produtos existente pode compor a vitrine pública, sem rótulo e sem valer como evidência comercial.
 
 `/admin/ia` é uma rota administrativa adicionada neste checkout após esse inventário da `main`. O par 36 registra o texto implementado para revisão, sem aprová-lo como copy canônica; a semântica da interface permanece pendente de validação editorial.
 

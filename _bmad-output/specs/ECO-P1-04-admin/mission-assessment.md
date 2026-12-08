@@ -50,7 +50,7 @@ Esses testes não comprovam estabilidade dos extratores em lojas vivas nem autor
 
 ### P1 — Sandbox administrativo não restrito a desenvolvimento
 
-`src/services/admin-auth.server.ts:56` assume owner; `:88` ativa sandbox por ausência de configuração. Não exige ambiente dev e origem local. Produção sem variáveis pode conceder capacidades administrativas sem sessão. A sinalização visual é útil, mas não é autorização efetiva.
+**Status: RESOLVIDO em 07/12/2026.** A constatação acima descreve a implementação examinada na auditoria original e não o estado atual. `getAdminOperatorContext()` chama `assertLocalAdminSandbox()` antes de conceder qualquer persona local; a asserção exige ambiente de desenvolvimento (ou runner de teste), `ADMIN_LOCAL_SANDBOX=true` e origem `localhost`, `127.0.0.1` ou `[::1]`. Sem essas condições, o fluxo lança erro e não concede papel. Com Supabase configurado, o contexto exige sessão verificada no servidor e registro ativo em `catalog_operators`. `tests/unit/admin-corrections.test.ts` cobre opt-in ausente, falta de configuração e bloqueio de produção; `tests/unit/admin-login-auth.test.ts` confirma que cookie local ausente resulta em persona anônima. A homologação do fluxo remoto de CRUD/publicação continua pendente e é um gate separado.
 
 ### P1 — Conferência e domínio não garantidos no backend
 
@@ -118,9 +118,9 @@ Esta seção atualiza os defeitos de código encontrados acima. As classificaç�
 
 ### Pendências reais de aceite
 
-- Confirmar fonte e direitos comerciais/editoriais; provisionar o papel owner e a chave privada no Supabase autorizado; revisar e aplicar as migrations/bucket; provar RLS/RPC, criação/retirada e leitura pública no host da conta Netlify autorizada.
+- Confirmar fonte e direitos comerciais/editoriais. O papel `owner` já tem registro ativo e a sessão abriu o painel no dev server local; migrations, buckets, RLS/RPC e grants foram aplicados/verificados. Ainda falta configurar a chave server-only no host Netlify autorizado e homologar gravação/revisão/publicação/retirada/leitura anônima, além de vincular o deploy ao commit e documentar rollback.
 - Validar extração apenas por loja com autorização documentada e checar direitos das imagens. Nenhum método local prova os termos de uso de uma fonte específica.
 - Repetir o fluxo com a operadora, medir tempo/cliques/erros e estabelecer baseline de custo real. Telemetria estimada e métricas locais não comprovam produtividade.
-- Concluir regressão visual integral, teclado/leitor de tela e validação real de autenticação/roles.
+- A regressão visual integral passou 194/194 em desktop, mobile e extremos 280/1920 px; a prévia local da conta passou 6/6 e redireciona na build de produção. Completar leitor de tela real e a homologação de autenticação de usuário final/roles na origem publicada.
 
-**Status atualizado:** os P1 de código descritos nesta análise estão corrigidos localmente e cobertos de forma focal. A Central permanece **IMPLEMENTADA PARCIALMENTE / BLOQUEADA PARA PRODUÇÃO**: migrations, dados/comércio autorizados e a jornada remota não foram executados nem comprovados.
+**Status atualizado em 07/12/2026:** os P1 de código descritos nesta análise estão corrigidos localmente e cobertos por testes; o sandbox administrativo agora falha fechado fora de localhost/desenvolvimento. Migrations e buckets estão aplicados, grants confirmados, e o owner foi autenticado no dev server local. A Central permanece **IMPLEMENTADA PARCIALMENTE / BLOQUEADA PARA PRODUÇÃO** enquanto faltarem fonte/direitos aprovados, segredo no host autorizado, CRUD e leitura pública remotos homologados, e vínculo do deploy ao commit de release.

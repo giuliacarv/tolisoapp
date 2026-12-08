@@ -16,6 +16,14 @@ Este diretório é a única fonte de verdade para escopo, inventário, backlog, 
 
 ## Fonte e atualização
 
+Planejamento em 07/12/2026: [cinco métodos de cadastro afiliado pelo /admin](specs/ECO-P1-04-admin/product-intake/README.md), extensão de ECO-P1-04 com oito fatias: fontes, base/manual, URL, CSV, execução durável, feed, API e homologação. Awin e Mercado Livre são candidatos prioritários à prova de acesso, conforme pedido de menor barreira; aprovação e capacidades ainda não comprovadas. Um registro preparatório local de evidências foi adicionado a Configurações; não testa conexão nem executa operação remota.
+
+Rechecagem de 07/12: a equipe Netlify autorizada contém `toliso-economizai` com deploy pronto, mas sem branch/commit de origem; a migration de leitura usada pelo bootstrap do `/admin` também consta como aplicada no Supabase. A sessão autenticada do owner, a jornada manual remota, a fonte comercial e a revisão jurídica continuam pendentes; veja `current-state.md` e o backlog.
+
+Rechecagem local de `/admin/ia` em 07/12/2026: provedor cloud sem modo/tarifa verificados é tratado como pago pendente; o modo automático prioriza local, faixa gratuita declarada e pago com preço configurado. Chamadas sem tarifa falham antes de reservar ou chamar o provedor. TypeScript, lint, Vitest 41/252 e build passaram; os cenários focados da versão final passaram 4/4 em desktop/mobile. A tentativa ampla, iniciada antes do ajuste fail-closed, ficou inconclusiva porque o Vite de teste encerrou com `ERR_CONNECTION_REFUSED`; preço vigente, cota, cobrança final e conexão real continuam sem homologação. Detalhes em `specs/ECO-P1-04-admin/verification.md`.
+
+Execução local do plano de qualidade em 07/12/2026: [testes e correções para cadastro de produtos e cupons](specs/ECO-P1-04-admin/registration-quality-plan.md). P0 corrigido; cobertura local de cadastro manual e CRUD/idempotência de cupons ampliada; a identidade comercial evita salvar a mesma campanha duas vezes; a auditoria registra retries e conflitos sem conteúdo comercial; a barra fixa reserva espaço conforme a altura medida. TypeScript, lint, build e Vitest (41 arquivos/246 testes) passaram; a suíte visual mais recente passou 194/194 em desktop, mobile, 280 px e 1920 px na porta isolada 8085. O check das 57 skills segue aprovado. O gate do método 1 ainda NÃO PASSOU sem homologação Supabase/owner e comprovação da jornada real; métodos 2–5 seguem pausados.
+
 Planejamento de 03/12/2026: [painel administrativo próprio — ECO-P1-04](specs/ECO-P1-04-admin/README.md), com fatias executáveis e [prévia conceitual navegável](specs/ECO-P1-04-admin/visualizations/painel.html). Status: PARCIAL no checkout local; persistência, autorização e homologação de produção seguem pendentes.
 
 - Produto: documentação e código existentes, com requisitos identificados como REQ-* no PRD.
@@ -31,4 +39,4 @@ Leia current-state.md, confirme Git sem limpar a árvore e siga a próxima taref
 
 ## Estado desta consolidação
 
-O projeto é brownfield: React 19, TanStack Start/Router/Query, Vite, Tailwind 4, Bun, Supabase independente, Netlify e Design System Solaris. A configuração de engenharia, o fluxo de confirmação por código e o planejamento do painel administrativo foram publicados na `main`; o produto continua bloqueado por fonte comercial e aprovações externas.
+O projeto é brownfield: React 19, TanStack Start/Router/Query, Vite, Tailwind 4, Bun, Supabase independente, Netlify e Design System Solaris. A configuração de engenharia, o fluxo de confirmação por código e o planejamento do painel administrativo foram publicados na `main`; o produto continua bloqueado por fonte comercial, homologação autenticada e aprovações externas.

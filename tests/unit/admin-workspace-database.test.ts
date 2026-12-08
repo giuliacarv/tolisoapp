@@ -5,6 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
 import { createInitialLocalState, createDraftInState } from "@/services/admin-store.server";
 import { createCouponValidationSnapshot } from "@/domain/admin/coupons";
+import { createDefaultSourceRegistrySettings } from "@/domain/admin/source-registry";
 import type {
   AdminCouponRecord,
   AdminOperatorContext,
@@ -49,6 +50,20 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
   }, 30_000);
   afterAll(async () => {
     await db?.close();
+  });
+
+  it("permite ao servidor ler as referências usadas no bootstrap do painel", async () => {
+    const migration = await readFile("db/admin-workspace-reference-read.sql", "utf8");
+    await db.exec(migration);
+
+    await db.exec("SET ROLE service_role");
+    try {
+      for (const table of ["stores", "categories", "products", "coupons"] as const) {
+        await db.query(`SELECT id FROM public.${table} LIMIT 0`);
+      }
+    } finally {
+      await db.exec("RESET ROLE");
+    }
   });
 
   it("publica no catálogo anônimo, preserva a vitrine ao editar e pausa sem apagar IDs", async () => {
@@ -176,6 +191,7 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
         whatsappFooterNote: "",
         instagramCtaLine: "",
       },
+      sourceRegistry: createDefaultSourceRegistrySettings(),
     };
     await expect(commit(2, editorSettingsMutation, editorId)).rejects.toThrow(/OWNER_REQUIRED/);
 

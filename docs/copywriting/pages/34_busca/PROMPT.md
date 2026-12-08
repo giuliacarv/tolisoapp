@@ -16,7 +16,7 @@ Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos 
 - Aplicar à busca existente; não criar rota própria, IA, ranking ou comparação automática sem escopo.
 - Preserve URL encoding, filtros, histórico, foco e comportamento de scroll; não enviar consultas pessoais a trackers novos.
 
-Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings exatas, interpolação validada e regras já existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não force a versão LIVE_READY em demo. Se a dependência não estiver disponível ou a rota nova não tiver aprovação de escopo, não implemente o recurso; registre bloqueio e prepare somente documentação. Não substituir políticas legais nem habilitar flags. Preserve design system e identidade visual vigente.
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Para fallback visual, siga a decisão de 04/12/2026; sem correspondência, oculte mensagem/grade/contagem e preserve busca externa. Não crie capacidade, altere negócio, substitua políticas legais ou habilite flags. Preserve design system e identidade vigente.
 
 ## Critérios de aceite
 

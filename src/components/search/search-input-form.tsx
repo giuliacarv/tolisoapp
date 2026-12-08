@@ -16,6 +16,7 @@ export interface SearchInputFormProps {
   /** Rótulo visualmente oculto associado ao input. */
   inputLabel: string;
   placeholder: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -32,6 +33,7 @@ export function SearchInputForm({
   inputId,
   inputLabel,
   placeholder,
+  compact = false,
   className,
 }: SearchInputFormProps) {
   const hydrated = useHydrated();
@@ -54,11 +56,21 @@ export function SearchInputForm({
       onSubmit={handleSubmit}
       className={cn(
         "sol-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:rounded-full sm:p-2",
+        compact && "flex-row items-center gap-1 p-1 sm:p-1",
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3 rounded-full bg-secondary px-5">
-        <Search className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-3 rounded-full bg-secondary px-5",
+          compact && "min-h-10 gap-2 px-3",
+        )}
+      >
+        <Search
+          className={cn("h-5 w-5 shrink-0 text-muted-foreground", compact && "size-4")}
+          strokeWidth={2}
+          aria-hidden
+        />
         <label htmlFor={inputId} className="sr-only">
           {inputLabel}
         </label>
@@ -73,11 +85,18 @@ export function SearchInputForm({
             onSearch(event.target.value);
           }}
           placeholder={placeholder}
-          className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+          className={cn(
+            "min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground",
+            compact && "min-h-10 text-xs",
+          )}
         />
       </div>
-      <button type="submit" disabled={!hydrated} className="sol-pill shrink-0 px-7 text-sm">
-        <Search className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+      <button
+        type="submit"
+        disabled={!hydrated}
+        className={cn("sol-pill shrink-0 px-7 text-sm", compact && "h-11 min-h-11 px-4 text-xs")}
+      >
+        <Search className={cn("h-4 w-4", compact && "size-3.5")} strokeWidth={2.2} aria-hidden />
         Buscar
       </button>
     </form>

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   ACCOUNT_SECTIONS,
   ACTIVE_ACCOUNT_SECTIONS,
-  PLANNED_ACCOUNT_SECTIONS,
   countPendingLocalImports,
   filterAndSortSavedProducts,
   getAccountInitials,
@@ -34,20 +33,18 @@ function makeProduct(overrides: Partial<Product> & Pick<Product, "id" | "name">)
 }
 
 describe("account dashboard sections", () => {
-  it("separates active and planned sections cleanly with unique ids", () => {
+  it("keeps only operational account sections in navigation with unique ids", () => {
     const ids = ACCOUNT_SECTIONS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ACCOUNT_SECTIONS.length);
-    expect(ACTIVE_ACCOUNT_SECTIONS.length + PLANNED_ACCOUNT_SECTIONS.length).toBe(
-      ACCOUNT_SECTIONS.length,
-    );
+    expect(ACTIVE_ACCOUNT_SECTIONS).toHaveLength(8);
     expect(ACTIVE_ACCOUNT_SECTIONS.every((s) => s.status === "active")).toBe(true);
-    expect(PLANNED_ACCOUNT_SECTIONS.every((s) => s.status === "planned")).toBe(true);
   });
 
   it("parses valid section hashes and falls back safely to visao-geral", () => {
     expect(parseAccountSection("#favoritos")).toBe("favoritos");
     expect(parseAccountSection("  #ALERTAS  ")).toBe("alertas");
-    expect(parseAccountSection("clube")).toBe("clube");
+    expect(parseAccountSection("clube")).toBe("visao-geral");
+    expect(parseAccountSection("indicacoes")).toBe("visao-geral");
     expect(parseAccountSection("#desconhecido")).toBe("visao-geral");
     expect(parseAccountSection("")).toBe("visao-geral");
     expect(parseAccountSection(null)).toBe("visao-geral");

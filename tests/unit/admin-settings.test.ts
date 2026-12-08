@@ -14,6 +14,7 @@ vi.mock("@/services/account.server", async (importOriginal) => ({
 
 import { generateDistributionPack } from "@/domain/admin/distribution-templates";
 import { createEmptyOfferDraftPayload } from "@/domain/admin/offer-validation";
+import { createDefaultSourceCapabilityReview } from "@/domain/admin/source-registry";
 import {
   adminWorkspaceSettingsSchema,
   buildSanitizedConfigExport,
@@ -72,6 +73,53 @@ describe("Domínio de configurações administrativas", () => {
   it("faz fallback defensivo para estados antigos sem workspaceSettings", () => {
     const normalized = normalizeWorkspaceSettings(undefined);
     expect(normalized).toEqual(createDefaultWorkspaceSettings());
+  });
+
+  it("valida referências de evidência no registro de fontes", () => {
+    const settings = createDefaultWorkspaceSettings();
+    const review = createDefaultSourceCapabilityReview("resolveProduct");
+    const approvedProof = {
+      status: "confirmed" as const,
+      evidenceReference: "https://help.awin.com/docs/source-access",
+    };
+    const validReview = {
+      ...review,
+      connection: "ok" as const,
+      proofs: { ...review.proofs, channelEligibility: approvedProof },
+    };
+    const validSettings = {
+      ...settings,
+      sourceRegistry: {
+        sources: settings.sourceRegistry.sources.map((source, index) =>
+          index === 0 ? { ...source, capabilities: [validReview] } : source,
+        ),
+      },
+    };
+
+    expect(adminWorkspaceSettingsSchema.safeParse(validSettings).success).toBe(true);
+    expect(
+      adminWorkspaceSettingsSchema.safeParse({
+        ...validSettings,
+        sourceRegistry: {
+          sources: validSettings.sourceRegistry.sources.map((source, index) =>
+            index === 0
+              ? {
+                  ...source,
+                  capabilities: [
+                    {
+                      ...validReview,
+                      proofs: {
+                        ...validReview.proofs,
+                        channelEligibility: { status: "confirmed", evidenceReference: "" },
+                      },
+                    },
+                  ],
+                }
+              : source,
+          ),
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it("aplica configurações de distribuição no gerador determinístico", () => {
@@ -183,7 +231,9 @@ describe("Persistência e integração de configurações no servidor", () => {
     }
 
     // Novo rascunho manual herda defaults configurados + afiliação da loja ativa
-    const draftRes = await createManualDraftOp({});
+    const draftRes = await createManualDraftOp({
+      initialPayload: { name: "Rascunho para verificar configurações" },
+    });
     expect(draftRes.kind).toBe("ok");
     if (draftRes.kind === "ok") {
       expect(draftRes.data.payload.productType).toBe("digital");

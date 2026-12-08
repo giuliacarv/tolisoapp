@@ -54,7 +54,7 @@ Aquisição: “Você já trabalha demais pra pagar caro.” Home: controle acim
 | Sem cadastro obrigatório | Explore as ofertas públicas à vontade. |
 | Compre direto na loja | Sem custo adicional pelo nosso link. |
 
-Renderizar apenas benefícios comprovados. Não usar ticker de lojas como prova de parceria. Se ticker mantido, legenda “Lojas com ofertas publicadas” somente com itens reais; em demo “Exemplos de lojas para pesquisa”, sem alegação de parceria.
+Renderizar apenas benefícios comprovados. Não usar ticker de lojas como prova de parceria. Se mantido, usar “Lojas com ofertas publicadas” somente com publicação verificável; na ausência, ocultar. O fallback visual simbólico não comprova publicação, parceria ou condição comercial.
 
 ## Dobra 03 — Busca de produtos
 
@@ -151,7 +151,7 @@ Nota próxima aos dados: “Preços, estoque, frete e condições podem mudar na
 **CTA:** Ativar minha Conta Tô Liso.  
 **Microcopy:** Sem cobrança para ativação, conforme as regras vigentes.
 
-Não usar promessa de saldo ou conta anônima no estado atual. Em demo, seção comercial oculta; se requisito de preservar simulador, link discreto “Conhecer a prévia de créditos”, claramente ilustrativo.
+Não exibir créditos, saldo, prévia, resgate ou CTA até que o sistema transacional esteja ativo e validado. A seção comercial fica oculta enquanto esse gate não passar.
 
 ## Dobra 10 — Comunidade
 
@@ -165,7 +165,7 @@ Receba ofertas, cupons e achados selecionados diretamente no seu celular.
 **CTAs:** Entrar no grupo do WhatsApp · Entrar no Telegram.  
 **Microcopy:** Participação gratuita nos canais gratuitos oficiais.
 
-Apenas canais oficiais ativos e URLs verificadas; ocultar bloco se nenhum estiver pronto. Não afirmar contribuição de membros já existente; adaptar à variante pré-lançamento se necessário.
+Apenas canais oficiais ativos e URLs verificadas; ocultar o bloco se nenhum estiver pronto. Não afirmar contribuição de membros já existente nem exibir mensagem de pré-lançamento.
 
 ## Dobra 11 — Blog
 
@@ -192,37 +192,17 @@ Apenas canais oficiais ativos e URLs verificadas; ocultar bloco se nenhum estive
 **Marca:** TÔ LISO.  
 **Tagline:** Desconto pra não ficar mais liso.
 
-# Versão operacional — DEMO / pré-lançamento
+## Estado público vigente — decisão de 04/12/2026
 
-**Hero (texto aprovado):** O CLUBE DE QUEM NÃO GOSTA DE PAGAR CARO  
-**H1:** Antes de pagar caro, passa no Tô Liso.  
-**Texto:** Estamos construindo um jeito mais inteligente de encontrar ofertas, descobrir cupons e fazer seu dinheiro valer mais.
-
-Enquanto preparamos nossos próximos achados, aproveite a busca para pesquisar produtos diretamente nas lojas.
-
-**CTA:** Pesquisar produtos.  
-**Aviso:** Plataforma em pré-lançamento. Os preços e cupons demonstrativos são ilustrativos.  
-**Assinatura:** Todo mundo fica liso. Só não precisa pagar caro.
-
-| Dobra | Variante operacional |
-|---|---|
-| 02 | “Pesquise direto nas lojas” / “Explore sem cadastro” se verdadeiro; não alegar curadoria concluída |
-| 03 | “O que você quer comprar?” · “Buscar produto ou loja” · “Buscar” |
-| 04 | “Explore por categoria” · “Produtos ilustrativos para conhecer a experiência.” |
-| 05 | “Conheça a prévia dos achados” · “Estes produtos e preços são exemplos. Consulte as lojas para saber as condições atuais.” · Pesquisar nas lojas |
-| 06 | “Uma prévia dos cupons” · “Os cupons exibidos são exemplos fictícios e não podem ser usados.” · Ver exemplos (se mantidos); nenhum resgate real |
-| 07 | “Pesquisar antes de comprar ficou mais simples.” · 1. Busque um produto. 2. Confira preços e condições nas lojas. 3. Decida se vale a pena. |
-| 08 | “Nem tudo que parece promoção está barato.” · “Estamos preparando a curadoria do Tô Liso. Por enquanto, confira as condições diretamente nas lojas.” |
-| 09 | Ocultar benefício real; se simulador mantido, “Conheça a prévia de créditos” · “Apenas demonstração. Nenhum crédito real é debitado.” |
-| 10 | Ocultar se canais indisponíveis |
-| 11 | Ocultar se blog indisponível |
-| 12 | Headline e texto originais, CTA “Pesquisar produtos” |
-
-Se houver catálogo real mas vazio: hero “Antes de pagar caro, passa no Tô Liso.”; “Ainda estamos preparando os primeiros achados. Enquanto isso, pesquise produtos diretamente nas lojas.”; CTA Pesquisar produtos. Não usar exemplos fictícios como fallback de catálogo real. Em falha: “Não conseguimos carregar as ofertas agora.” + Tentar novamente. Em loading: “Buscando os achados...” e skeleton; não mostrar vazio prematuramente.
+- A home usa exclusivamente a composição ativa `Homepage3View`/Solaris. Quando o catálogo não estiver configurado ou uma consulta bem-sucedida retornar zero produtos, somente o conjunto simbólico já existente pode compor a vitrine pública, sem rótulo de demonstração, aviso de pré-lançamento ou aviso de ausência.
+- Não criar nem alterar produtos, preços, descontos, datas, lojas ou URLs. O fallback visual não comprova preço, disponibilidade, parceria ou condição comercial real; não usar esses campos como prova ou promessa.
+- Cupom, crédito, resgate, comunidade, blog e demais capacidades só aparecem quando o respectivo estado operacional estiver confirmado; ocultar funções indisponíveis sem inventar alternativa transacional.
+- Loading usa skeleton/status acessível. Erro informa falha e oferece retry; não cai silenciosamente no fallback.
+- Sem correspondência após busca/filtros: ocultar grade, mensagem de ausência e contagem, preservando busca, filtros ativos, limpeza e links externos quando houver termo.
 
 ## SEO/OG
 
-LIVE_READY: título “Tô Liso | Ofertas, promoções e cupons de desconto”; descrição “Encontre ofertas e cupons selecionados, confira as condições e compre diretamente na loja. Antes de pagar caro, passe no Tô Liso.” Se cupons não estão disponíveis, remover referência a cupom ativo. DEMO: “Tô Liso | Prévia e pesquisa de produtos” / “Conheça o Tô Liso e pesquise produtos diretamente nas lojas. A vitrine de demonstração contém exemplos ilustrativos.” Manter canonical de SITE_URL real; revisar imagem OG e alt, JSON-LD WebSite e Twitter sem inventar URL ou oferta.
+Manter canonical, imagem, alt, JSON-LD, Twitter e metadados atuais da rota; não usar texto de prévia/demonstração nem afirmar preço, desconto, disponibilidade, parceria, volume ou recurso transacional sem evidência correspondente. Não inventar domínio, produto ou oferta.
 
 ## Ajustes explícitos em relação à proposta aprovada
 
@@ -231,7 +211,8 @@ LIVE_READY: título “Tô Liso | Ofertas, promoções e cupons de desconto”; 
 ## Critérios específicos
 
 - [ ] 12 dobras na ordem definida na versão-alvo; gates e ocultações justificados no estado atual.
-- [ ] Hero literal e CTAs adequados em demo/live/vazio; nenhum exemplo parece oferta real.
+- [ ] Fallback visual usa somente produtos existentes, sem rótulos de demonstração/ausência e sem alegações comerciais não comprovadas.
+- [ ] Recursos sem operação confirmada ficam ocultos; loading e erro permanecem distintos e acessíveis.
 - [ ] Busca/filtros e âncoras funcionam; layout mobile/desktop preservado.
 - [ ] Cupons sem liberação, créditos e canais inativos não prometem ação; títulos e metadados coerentes.
 - [ ] Nenhuma alteração de backend, autenticação ou dados para fazer a copy funcionar.

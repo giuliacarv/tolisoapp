@@ -16,8 +16,9 @@ Leia `AGENTS.md`, `CLAUDE.md`, fluxo `_bmad-output/README.md`, os sete arquivos 
 - Revise a rota e os diálogos de detalhe e redirecionamento; sincronize copy sem mudar contratos de produto.
 - Preserve slug, navegação, link de destino, confirmação quando existente e compartilhamento seguro; não exibir botão de compra para item expirado ou mock.
 - Mostre economia apenas se referência válida; nunca chame clique de compra/resgate concluído.
+- Siga a decisão editorial de 04/12/2026: fallback simbólico existente pode ser exibido sem rótulo DEMO/LIVE_EMPTY ou aviso de ausência; seus campos não comprovam preço, disponibilidade, parceria ou condição comercial atual.
 
-Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings exatas, interpolação validada e regras já existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não force a versão LIVE_READY em demo. Se a dependência não estiver disponível ou a rota nova não tiver aprovação de escopo, não implemente o recurso; registre bloqueio e prepare somente documentação. Não substituir políticas legais nem habilitar flags. Preserve design system e identidade visual vigente.
+Mapeie textos atuais → novos textos → estado/capacidade → componente. Use strings aprovadas, interpolação validada e regras existentes; mantenha rotas, tipos, ações, semântica, acessibilidade e segurança. Não habilite ou prometa capacidade para viabilizar copy; registre bloqueios. Não substitua políticas legais nem habilite flags. Preserve design system e identidade visual vigente.
 
 ## Critérios de aceite
 

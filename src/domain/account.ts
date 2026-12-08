@@ -60,7 +60,14 @@ export const accountCodeSchema = z.object({
     .trim()
     .regex(/^\d{6,8}$/, "Informe o código de 6 a 8 dígitos recebido por e-mail."),
 });
-export const resetPasswordSchema = accountCodeSchema.extend({ password: passwordSchema });
+export const mfaFactorIdSchema = z.string().uuid("Fator de segurança inválido.");
+export const mfaCodeSchema = z
+  .string()
+  .regex(/^\d{6}$/, "Informe o código de 6 dígitos do autenticador.");
+export const resetPasswordSchema = accountCodeSchema.extend({
+  password: passwordSchema,
+  mfaCode: mfaCodeSchema.optional(),
+});
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Informe sua senha atual.").max(128),
   password: passwordSchema,
@@ -71,10 +78,6 @@ export const changePasswordFormSchema = changePasswordSchema
     path: ["confirmPassword"],
     message: "As senhas precisam ser iguais.",
   });
-export const mfaFactorIdSchema = z.string().uuid("Fator de segurança inválido.");
-export const mfaCodeSchema = z
-  .string()
-  .regex(/^\d{6}$/, "Informe o código de 6 dígitos do autenticador.");
 export const mfaFactorCodeSchema = z.object({
   factorId: mfaFactorIdSchema,
   code: mfaCodeSchema,

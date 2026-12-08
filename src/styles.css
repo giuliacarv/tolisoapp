@@ -412,6 +412,15 @@
   color: var(--foreground);
 }
 
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro [data-ai-toggle="true"] {
+  color: #fff;
+}
+
+:root[data-admin-theme="dark"] .theme-solaris.admin-pro [data-ai-primary-action="true"] {
+  background-color: oklch(0.53 0.19 32);
+  color: #fff;
+}
+
 :root[data-admin-theme="dark"] .theme-solaris.admin-pro select option {
   background-color: var(--card);
   color: var(--foreground);

@@ -1,17 +1,17 @@
 /**
- * MOTOR MULTI-PROVEDOR DE ENRIQUECIMENTO COM IA (FREE-FIRST & LOCAL-FIRST)
+ * MOTOR MULTI-PROVEDOR DE ENRIQUECIMENTO COM IA (LOCAL-FIRST & PRICE-VERIFIED)
  * ---------------------------------------------------------------------------
- * Suporta provedores gratuitos, modelos locais e OpenAI opcional usando o
+ * Suporta provedores com cobrança configurável e modelos locais usando o
  * protocolo padrão OpenAI-compatible `/chat/completions` (zero dependências extras):
  *
- * 1. Ollama / LM Studio (100% local e gratuito, sem API key) -> OLLAMA_BASE_URL
- * 2. Google Gemini API (Free Tier)                           -> GEMINI_API_KEY
- * 3. Groq (Free Tier, ultra-rápido)                          -> GROQ_API_KEY
- * 4. Cerebras (Free Tier, ultra-rápido)                      -> CEREBRAS_API_KEY
- * 5. OpenRouter (modelos `:free`, custo US$ 0)               -> OPENROUTER_API_KEY
- * 6. Mistral (Experiment Free Tier)                          -> MISTRAL_API_KEY
+ * 1. Ollama / LM Studio (endpoint local)                    -> OLLAMA_BASE_URL
+ * 2. Google Gemini API (tarifa configurada no painel)        -> GEMINI_API_KEY
+ * 3. Groq (tarifa configurada no painel)                     -> GROQ_API_KEY
+ * 4. Cerebras (tarifa configurada no painel)                 -> CEREBRAS_API_KEY
+ * 5. OpenRouter (tarifa configurada por modelo)              -> OPENROUTER_API_KEY
+ * 6. Mistral (tarifa configurada no painel)                  -> MISTRAL_API_KEY
  * 7. Custom OpenAI-compatible                                -> AI_BASE_URL + AI_API_KEY
- * 8. OpenAI (opcional pago, exige ADMIN_AI_ENRICHMENT_ENABLED=true) -> OPENAI_API_KEY
+ * 8. OpenAI (tarifa configurada no painel)                   -> OPENAI_API_KEY
  *
  * Travas inegociáveis mantidas para TODOS os provedores:
  * - Envia SOMENTE texto compacto pré-extraído (<= 3000 chars, nunca HTML bruto)
@@ -23,7 +23,11 @@
 
 import { z } from "zod";
 import type { ProductType } from "@/domain/admin/types";
-import type { AiRuntimeConfigOverrides } from "./ai-secrets.server";
+import type {
+  AiProviderPricingMode,
+  AiProviderRuntimeOverride,
+  AiRuntimeConfigOverrides,
+} from "./ai-secrets.server";
 
 export type AiProviderId =
   | "ollama"
@@ -43,6 +47,9 @@ export interface AiProviderCatalogEntry {
   readonly id: AiProviderId;
   readonly label: string;
   readonly tier: AiPricingTier;
+  readonly pricingConfigured: boolean;
+  readonly inputPricePerMillionUsd: number | null;
+  readonly outputPricePerMillionUsd: number | null;
   readonly defaultModel: string;
   readonly envVarKey: string;
   readonly modelEnvVar: string;
@@ -52,6 +59,8 @@ export interface AiProviderCatalogEntry {
   readonly configured: boolean;
   readonly configSource: AiProviderConfigSource;
   readonly hasPanelConfig: boolean;
+  readonly hasPanelApiKey: boolean;
+  readonly hasPanelBaseUrl: boolean;
   readonly panelUpdatedAt: string | null;
 }
 
@@ -117,6 +126,7 @@ export type AiEnrichmentErrorCode =
   | "disabled"
   | "not_configured"
   | "budget_exceeded"
+  | "pricing_not_configured"
   | "provider_error";
 
 export type AiEnrichmentResult =
@@ -239,20 +249,61 @@ async function readAiJsonResponse(response: Response): Promise<unknown> {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-const PAID_PRICING_PER_MILLION: Record<
-  string,
-  { readonly input: number; readonly output: number }
-> = {
-  "gpt-4o-mini": { input: 0.15, output: 0.6 },
-  "gpt-4o": { input: 2.5, output: 10.0 },
-  "gpt-4.1-mini": { input: 0.4, output: 1.6 },
-  "gpt-4.1-nano": { input: 0.1, output: 0.4 },
-};
+interface AiCostPricing {
+  readonly inputPricePerMillionUsd: number | null;
+  readonly outputPricePerMillionUsd: number | null;
+}
+
+function normalizeAiPrice(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1_000_000
+    ? value
+    : null;
+}
+
+function resolveProviderPricing(
+  providerId: AiProviderId,
+  defaultTier: AiPricingTier,
+  panel?: AiProviderRuntimeOverride,
+): {
+  readonly tier: AiPricingTier;
+  readonly pricingConfigured: boolean;
+  readonly inputPricePerMillionUsd: number | null;
+  readonly outputPricePerMillionUsd: number | null;
+} {
+  if (providerId === "ollama") {
+    return {
+      tier: "local",
+      pricingConfigured: true,
+      inputPricePerMillionUsd: 0,
+      outputPricePerMillionUsd: 0,
+    };
+  }
+
+  const configuredMode: AiProviderPricingMode | null =
+    panel?.pricingMode === "free" || panel?.pricingMode === "paid" ? panel.pricingMode : null;
+  const tier: AiPricingTier = configuredMode ? configuredMode : defaultTier;
+  const inputPricePerMillionUsd = normalizeAiPrice(panel?.inputPricePerMillionUsd);
+  const outputPricePerMillionUsd = normalizeAiPrice(panel?.outputPricePerMillionUsd);
+
+  return {
+    tier,
+    pricingConfigured:
+      tier !== "paid" ||
+      (inputPricePerMillionUsd !== null &&
+        outputPricePerMillionUsd !== null &&
+        (inputPricePerMillionUsd > 0 || outputPricePerMillionUsd > 0)),
+    inputPricePerMillionUsd: tier === "free" ? 0 : inputPricePerMillionUsd,
+    outputPricePerMillionUsd: tier === "free" ? 0 : outputPricePerMillionUsd,
+  };
+}
 
 interface ResolvedProviderConfig {
   readonly id: AiProviderId;
   readonly label: string;
   readonly tier: AiPricingTier;
+  readonly pricingConfigured: boolean;
+  readonly inputPricePerMillionUsd: number | null;
+  readonly outputPricePerMillionUsd: number | null;
   readonly endpoint: string;
   readonly apiKey: string | null;
   readonly model: string;
@@ -265,6 +316,37 @@ function readServerEnv(key: string): string | undefined {
   if (typeof val !== "string") return undefined;
   const trimmed = val.trim();
   return trimmed.length > 0 ? trimmed : undefined;
+}
+
+const PROVIDER_MODEL_ENV_VARS: Record<AiProviderId, string> = {
+  ollama: "OLLAMA_MODEL",
+  gemini: "GEMINI_MODEL",
+  groq: "GROQ_MODEL",
+  openrouter: "OPENROUTER_MODEL",
+  cerebras: "CEREBRAS_MODEL",
+  mistral: "MISTRAL_MODEL",
+  custom: "AI_MODEL",
+  openai: "OPENAI_MODEL",
+};
+
+const DEFAULT_PROVIDER_MODELS: Record<AiProviderId, string> = {
+  ollama: "qwen2.5:7b",
+  gemini: "gemini-3.5-flash-lite",
+  groq: "qwen/qwen3.8-27b",
+  openrouter: "openrouter/free",
+  cerebras: "qwen-3.8-27b",
+  mistral: "mistral-small-latest",
+  custom: "default",
+  openai: "gpt-4o-mini",
+};
+
+function resolveProviderModel(providerId: AiProviderId, panelModel?: string | null): string {
+  const savedModel = panelModel?.trim();
+  return (
+    savedModel ||
+    readServerEnv(PROVIDER_MODEL_ENV_VARS[providerId]) ||
+    DEFAULT_PROVIDER_MODELS[providerId]
+  );
 }
 
 function parsePositiveNumber(raw: string | undefined, fallback: number): number {
@@ -348,18 +430,27 @@ function buildProviderCatalog(
   const customPanel = p?.custom;
   const openaiPanel = p?.openai;
 
-  return [
+  const providers: Array<
+    Omit<
+      AiProviderCatalogEntry,
+      | "pricingConfigured"
+      | "inputPricePerMillionUsd"
+      | "outputPricePerMillionUsd"
+      | "hasPanelApiKey"
+      | "hasPanelBaseUrl"
+    >
+  > = [
     {
       id: "gemini",
-      label: "Google Gemini (Free Tier)",
-      tier: "free",
-      defaultModel: geminiPanel?.model || readServerEnv("GEMINI_MODEL") || "gemini-2.5-flash",
+      label: "Google Gemini",
+      tier: "paid",
+      defaultModel: resolveProviderModel("gemini", geminiPanel?.model),
       envVarKey: "GEMINI_API_KEY",
       modelEnvVar: "GEMINI_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Melhor opção gratuita em nuvem: excelente em português, JSON estruturado confiável e sem cartão de crédito no plano gratuito do AI Studio.",
-      docsUrl: "https://aistudio.google.com/apikey",
+        "Provedor Google Gemini para geração estruturada. Tarifas, cotas e limites dependem do modelo e do plano; confirme na documentação oficial.",
+      docsUrl: "https://ai.google.dev/gemini-api/docs/models",
       configured: Boolean(geminiPanel?.apiKey || readServerEnv("GEMINI_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(geminiPanel?.apiKey),
@@ -370,15 +461,15 @@ function buildProviderCatalog(
     },
     {
       id: "groq",
-      label: "Groq (Free Tier)",
-      tier: "free",
-      defaultModel: groqPanel?.model || readServerEnv("GROQ_MODEL") || "qwen/qwen3.8-27b",
+      label: "Groq",
+      tier: "paid",
+      defaultModel: resolveProviderModel("groq", groqPanel?.model),
       envVarKey: "GROQ_API_KEY",
       modelEnvVar: "GROQ_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Inferência ultrarrápida (~300+ tokens/s) com modelos abertos (Qwen 3.8 27B) no nível gratuito. Ideal para processar lotes na Central de Captura.",
-      docsUrl: "https://console.groq.com/keys",
+        "API de inferência Groq. Tarifas, cotas e limites dependem do modelo e do plano; confirme na documentação oficial.",
+      docsUrl: "https://console.groq.com/docs/models",
       configured: Boolean(groqPanel?.apiKey || readServerEnv("GROQ_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(groqPanel?.apiKey),
@@ -389,15 +480,15 @@ function buildProviderCatalog(
     },
     {
       id: "openrouter",
-      label: "OpenRouter (Modelos :free)",
-      tier: "free",
-      defaultModel:
-        openrouterPanel?.model || readServerEnv("OPENROUTER_MODEL") || "openrouter/free",
+      label: "OpenRouter",
+      tier: "paid",
+      defaultModel: resolveProviderModel("openrouter", openrouterPanel?.model),
       envVarKey: "OPENROUTER_API_KEY",
       modelEnvVar: "OPENROUTER_MODEL",
       requiresExplicitOptIn: true,
-      description: "Roteador automático para modelos gratuitos (:free) sem custo por requisição.",
-      docsUrl: "https://openrouter.ai/keys",
+      description:
+        "Roteador de modelos. Custo e limites dependem do modelo selecionado e das regras atuais do endpoint.",
+      docsUrl: "https://openrouter.ai/docs/guides/overview/models",
       configured: Boolean(openrouterPanel?.apiKey || readServerEnv("OPENROUTER_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(openrouterPanel?.apiKey),
@@ -408,14 +499,15 @@ function buildProviderCatalog(
     },
     {
       id: "cerebras",
-      label: "Cerebras (Free Tier)",
-      tier: "free",
-      defaultModel: cerebrasPanel?.model || readServerEnv("CEREBRAS_MODEL") || "llama-3.3-70b",
+      label: "Cerebras",
+      tier: "paid",
+      defaultModel: resolveProviderModel("cerebras", cerebrasPanel?.model),
       envVarKey: "CEREBRAS_API_KEY",
       modelEnvVar: "CEREBRAS_MODEL",
       requiresExplicitOptIn: true,
-      description: "Altíssima velocidade com cota gratuita diária generosa para Llama 3.3 70B.",
-      docsUrl: "https://cloud.cerebras.ai/",
+      description:
+        "API Cerebras para modelos abertos. Tarifas, cotas e limites dependem do modelo e do plano; confirme na documentação oficial.",
+      docsUrl: "https://inference-docs.cerebras.ai/models/overview",
       configured: Boolean(cerebrasPanel?.apiKey || readServerEnv("CEREBRAS_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(cerebrasPanel?.apiKey),
@@ -426,15 +518,15 @@ function buildProviderCatalog(
     },
     {
       id: "mistral",
-      label: "Mistral AI (Free Experiment)",
-      tier: "free",
-      defaultModel: mistralPanel?.model || readServerEnv("MISTRAL_MODEL") || "mistral-small-latest",
+      label: "Mistral AI",
+      tier: "paid",
+      defaultModel: resolveProviderModel("mistral", mistralPanel?.model),
       envVarKey: "MISTRAL_API_KEY",
       modelEnvVar: "MISTRAL_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Plano gratuito Experiment da Mistral com ótima qualidade em idiomas latinos e resposta JSON enxuta.",
-      docsUrl: "https://console.mistral.ai/",
+        "API Mistral para geração estruturada. Tarifas, cotas e limites dependem do modelo e do plano; confirme na documentação oficial.",
+      docsUrl: "https://docs.mistral.ai/models",
       configured: Boolean(mistralPanel?.apiKey || readServerEnv("MISTRAL_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(mistralPanel?.apiKey),
@@ -445,15 +537,15 @@ function buildProviderCatalog(
     },
     {
       id: "ollama",
-      label: "Ollama / LM Studio (100% Local)",
+      label: "Ollama / LM Studio (endpoint local)",
       tier: "local",
-      defaultModel: ollamaPanel?.model || readServerEnv("OLLAMA_MODEL") || "qwen2.5:7b",
+      defaultModel: resolveProviderModel("ollama", ollamaPanel?.model),
       envVarKey: "OLLAMA_BASE_URL",
       modelEnvVar: "OLLAMA_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Roda modelos abertos (Qwen 2.5, Llama 3.2, Gemma 3) diretamente no computador sem chave de API, custo zero e privacidade total.",
-      docsUrl: "https://ollama.com/",
+        "Executa modelos pelo endpoint local configurado, sem chamada à API de nuvem; custo operacional e privacidade dependem do ambiente da máquina.",
+      docsUrl: "https://docs.ollama.com/api",
       configured: Boolean(ollamaPanel?.baseUrl || readServerEnv("OLLAMA_BASE_URL")),
       configSource: resolveCatalogSource(
         Boolean(ollamaPanel?.baseUrl),
@@ -466,13 +558,14 @@ function buildProviderCatalog(
       id: "custom",
       label: "Endpoint OpenAI-Compatível Custom",
       tier: "paid",
-      defaultModel: customPanel?.model || readServerEnv("AI_MODEL") || "default",
+      defaultModel: resolveProviderModel("custom", customPanel?.model),
       envVarKey: "AI_BASE_URL",
       modelEnvVar: "AI_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Qualquer servidor compatível com OpenAI (GitHub Models, Cloudflare Workers AI, Together, vLLM, LocalAI).",
-      docsUrl: "https://developers.openai.com/api/reference/resources/chat",
+        "Endpoint compatível com OpenAI. Tarifas, limites e política de dados dependem do modelo e do serviço configurados.",
+      docsUrl:
+        "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
       configured: Boolean(customPanel?.baseUrl || readServerEnv("AI_BASE_URL")),
       configSource: resolveCatalogSource(
         Boolean(customPanel?.baseUrl),
@@ -483,15 +576,15 @@ function buildProviderCatalog(
     },
     {
       id: "openai",
-      label: "OpenAI (Opcional Pago)",
+      label: "OpenAI",
       tier: "paid",
-      defaultModel: openaiPanel?.model || readServerEnv("OPENAI_MODEL") || "gpt-4o-mini",
+      defaultModel: resolveProviderModel("openai", openaiPanel?.model),
       envVarKey: "OPENAI_API_KEY",
       modelEnvVar: "OPENAI_MODEL",
       requiresExplicitOptIn: true,
       description:
-        "Opcional pago de baixo custo (~US$ 0,0003/oferta). Permanece desativado até configurar ADMIN_AI_ENRICHMENT_ENABLED=true.",
-      docsUrl: "https://platform.openai.com/api-keys",
+        "API OpenAI. Confira preço e limites do modelo na fonte oficial; a ativação do enriquecimento é configurada separadamente.",
+      docsUrl: "https://developers.openai.com/api/docs/models",
       configured: Boolean(openaiPanel?.apiKey || readServerEnv("OPENAI_API_KEY")),
       configSource: resolveCatalogSource(
         Boolean(openaiPanel?.apiKey),
@@ -501,14 +594,21 @@ function buildProviderCatalog(
       panelUpdatedAt: openaiPanel?.updatedAt ?? null,
     },
   ];
+  return providers.map((provider) => ({
+    ...provider,
+    ...resolveProviderPricing(provider.id, provider.tier, p?.[provider.id]),
+    hasPanelApiKey: Boolean(p?.[provider.id]?.apiKey),
+    hasPanelBaseUrl: Boolean(p?.[provider.id]?.baseUrl),
+  }));
 }
 
 function resolveProviderConfig(
   id: AiProviderId,
   overrides?: AiRuntimeConfigOverrides,
 ): ResolvedProviderConfig | null {
-  const globalModel = readServerEnv("AI_MODEL");
   const panel = overrides?.providers?.[id];
+  const defaultTier: AiPricingTier = id === "ollama" ? "local" : "paid";
+  const pricing = resolveProviderPricing(id, defaultTier, panel);
 
   switch (id) {
     case "ollama": {
@@ -517,10 +617,10 @@ function resolveProviderConfig(
       return {
         id: "ollama",
         label: "Ollama / LM Studio (Local)",
-        tier: "local",
+        ...pricing,
         endpoint: normalizeChatEndpoint(base),
         apiKey: panel?.apiKey || readServerEnv("OLLAMA_API_KEY") || null,
-        model: panel?.model || readServerEnv("OLLAMA_MODEL") || globalModel || "qwen2.5:7b",
+        model: resolveProviderModel("ollama", panel?.model),
       };
     }
     case "gemini": {
@@ -528,11 +628,11 @@ function resolveProviderConfig(
       if (!key) return null;
       return {
         id: "gemini",
-        label: "Google Gemini (Free Tier)",
-        tier: "free",
+        label: "Google Gemini",
+        ...pricing,
         endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         apiKey: key,
-        model: panel?.model || readServerEnv("GEMINI_MODEL") || globalModel || "gemini-2.5-flash",
+        model: resolveProviderModel("gemini", panel?.model),
       };
     }
     case "groq": {
@@ -540,11 +640,11 @@ function resolveProviderConfig(
       if (!key) return null;
       return {
         id: "groq",
-        label: "Groq (Free Tier)",
-        tier: "free",
+        label: "Groq",
+        ...pricing,
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         apiKey: key,
-        model: panel?.model || readServerEnv("GROQ_MODEL") || globalModel || "qwen/qwen3.8-27b",
+        model: resolveProviderModel("groq", panel?.model),
       };
     }
     case "cerebras": {
@@ -552,11 +652,11 @@ function resolveProviderConfig(
       if (!key) return null;
       return {
         id: "cerebras",
-        label: "Cerebras (Free Tier)",
-        tier: "free",
+        label: "Cerebras",
+        ...pricing,
         endpoint: "https://api.cerebras.ai/v1/chat/completions",
         apiKey: key,
-        model: panel?.model || readServerEnv("CEREBRAS_MODEL") || globalModel || "llama-3.3-70b",
+        model: resolveProviderModel("cerebras", panel?.model),
       };
     }
     case "openrouter": {
@@ -564,12 +664,11 @@ function resolveProviderConfig(
       if (!key) return null;
       return {
         id: "openrouter",
-        label: "OpenRouter (:free)",
-        tier: "free",
+        label: "OpenRouter",
+        ...pricing,
         endpoint: "https://openrouter.ai/api/v1/chat/completions",
         apiKey: key,
-        model:
-          panel?.model || readServerEnv("OPENROUTER_MODEL") || globalModel || "openrouter/free",
+        model: resolveProviderModel("openrouter", panel?.model),
         extraHeaders: {
           "HTTP-Referer": readServerEnv("VITE_SITE_URL") ?? "https://tolisoapp.local",
           "X-Title": "ToLisoApp Central de Operacoes",
@@ -581,12 +680,11 @@ function resolveProviderConfig(
       if (!key) return null;
       return {
         id: "mistral",
-        label: "Mistral AI (Free)",
-        tier: "free",
+        label: "Mistral AI",
+        ...pricing,
         endpoint: "https://api.mistral.ai/v1/chat/completions",
         apiKey: key,
-        model:
-          panel?.model || readServerEnv("MISTRAL_MODEL") || globalModel || "mistral-small-latest",
+        model: resolveProviderModel("mistral", panel?.model),
       };
     }
     case "custom": {
@@ -595,10 +693,10 @@ function resolveProviderConfig(
       return {
         id: "custom",
         label: "Provedor Custom (OpenAI-compatível)",
-        tier: "paid",
+        ...pricing,
         endpoint: normalizeChatEndpoint(base),
         apiKey: panel?.apiKey || readServerEnv("AI_API_KEY") || null,
-        model: panel?.model || globalModel || "default",
+        model: resolveProviderModel("custom", panel?.model),
       };
     }
     case "openai": {
@@ -607,10 +705,10 @@ function resolveProviderConfig(
       return {
         id: "openai",
         label: "OpenAI",
-        tier: "paid",
+        ...pricing,
         endpoint: "https://api.openai.com/v1/chat/completions",
         apiKey: key,
-        model: panel?.model || readServerEnv("OPENAI_MODEL") || globalModel || "gpt-4o-mini",
+        model: resolveProviderModel("openai", panel?.model),
       };
     }
   }
@@ -641,9 +739,11 @@ function resolveActiveProvider(overrides?: AiRuntimeConfigOverrides): {
   readonly activeProviderPreference: AiProviderId | "auto";
   readonly configuredProviders: readonly AiProviderId[];
 } {
-  const configuredProviders = AUTO_PRIORITY_ORDER.filter((id) =>
-    Boolean(resolveProviderConfig(id, overrides)),
-  );
+  const availableProviders = AUTO_PRIORITY_ORDER.flatMap((id) => {
+    const provider = resolveProviderConfig(id, overrides);
+    return provider ? [provider] : [];
+  });
+  const configuredProviders = availableProviders.map((provider) => provider.id);
   const rawExplicit = overrides?.activeProvider ?? readServerEnv("AI_PROVIDER")?.toLowerCase();
   const explicitProvider =
     rawExplicit === "auto" ||
@@ -660,13 +760,14 @@ function resolveActiveProvider(overrides?: AiRuntimeConfigOverrides): {
   } else if (typeof rawExplicit === "string" && rawExplicit.length > 0 && rawExplicit !== "auto") {
     selected = null;
   } else {
-    for (const id of AUTO_PRIORITY_ORDER) {
-      const cfg = resolveProviderConfig(id, overrides);
-      if (cfg) {
-        selected = cfg;
-        break;
-      }
-    }
+    selected =
+      availableProviders.find((provider) => provider.tier === "local") ??
+      availableProviders.find((provider) => provider.tier === "free") ??
+      availableProviders.find(
+        (provider) => provider.tier === "paid" && provider.pricingConfigured,
+      ) ??
+      availableProviders.find((provider) => provider.tier === "paid") ??
+      null;
   }
 
   if (!selected) {
@@ -720,16 +821,40 @@ export function getAiEnrichmentStatus(overrides?: AiRuntimeConfigOverrides): AiE
 
 export function estimateAiCostUsd(
   tier: AiPricingTier,
+  _model: string,
+  promptTokens: number,
+  completionTokens: number,
+  pricing?: AiCostPricing,
+): number | null {
+  if (tier === "local" || tier === "free") return 0;
+  const inputPrice = normalizeAiPrice(pricing?.inputPricePerMillionUsd);
+  const outputPrice = normalizeAiPrice(pricing?.outputPricePerMillionUsd);
+  if (inputPrice === null || outputPrice === null || (inputPrice === 0 && outputPrice === 0))
+    return null;
+  const cost =
+    (Math.max(0, promptTokens) / 1_000_000) * inputPrice +
+    (Math.max(0, completionTokens) / 1_000_000) * outputPrice;
+  return Math.round(cost * 1_000_000) / 1_000_000;
+}
+
+export function estimateAiCallReservationUsd(
+  tier: AiPricingTier,
   model: string,
   promptTokens: number,
   completionTokens: number,
-): number {
-  if (tier === "local") return 0;
-  const pricing = PAID_PRICING_PER_MILLION[model] ?? PAID_PRICING_PER_MILLION["gpt-4o-mini"];
-  const cost =
-    (Math.max(0, promptTokens) / 1_000_000) * pricing.input +
-    (Math.max(0, completionTokens) / 1_000_000) * pricing.output;
-  return Math.round(cost * 1_000_000) / 1_000_000;
+  pricing?: AiCostPricing,
+): number | null {
+  const estimatedMaximumCost = estimateAiCostUsd(
+    tier,
+    model,
+    promptTokens,
+    completionTokens,
+    pricing,
+  );
+  if (estimatedMaximumCost === null) return null;
+  if (tier !== "paid") return 0;
+  const minimumReserve = parsePositiveNumber(readServerEnv("ADMIN_AI_CALL_RESERVE_USD"), 0.02);
+  return Math.max(minimumReserve, estimatedMaximumCost);
 }
 
 /** Mantido como alias retrocompatível para testes existentes. */
@@ -737,7 +862,7 @@ export function estimateOpenAiCostUsd(
   model: string,
   promptTokens: number,
   completionTokens: number,
-): number {
+): number | null {
   return estimateAiCostUsd("paid", model, promptTokens, completionTokens);
 }
 
@@ -835,7 +960,7 @@ function buildProviderHeaders(config: ResolvedProviderConfig): Record<string, st
 }
 
 /**
- * Executa enriquecimento editorial opcional com o provedor configurado (free/local/pago).
+ * Executa enriquecimento editorial opcional com o provedor configurado (local/gratuito/pago).
  * Nunca lança exceção em falhas esperadas; retorna resultado discriminado.
  */
 export async function runOptionalAiEnrichment(
@@ -852,7 +977,7 @@ export async function runOptionalAiEnrichment(
       ok: false,
       code: "not_configured",
       message:
-        "Nenhum provedor de IA configurado. Configure uma opção gratuita (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY ou OLLAMA_BASE_URL) no servidor.",
+        "Nenhum provedor de IA configurado. Defina a chave ou o endpoint do provedor no servidor e reinicie a aplicação.",
     };
   }
 
@@ -861,9 +986,7 @@ export async function runOptionalAiEnrichment(
       ok: false,
       code: "disabled",
       message:
-        active.tier === "paid"
-          ? "O enriquecimento via OpenAI (pago) está desativado por padrão. Defina ADMIN_AI_ENRICHMENT_ENABLED=true ou configure um provedor gratuito (Gemini/Groq/Ollama)."
-          : "O enriquecimento por IA foi desativado via ADMIN_AI_ENRICHMENT_ENABLED=false.",
+        "O enriquecimento por IA está desativado. Ative a configuração global de IA no painel antes de testar ou enriquecer.",
     };
   }
 
@@ -885,12 +1008,30 @@ export async function runOptionalAiEnrichment(
     return {
       ok: false,
       code: "budget_exceeded",
-      message: `Limite diário de IA atingido (${todayUsage.callsToday}/${status.maxCallsPerDay} chamadas). Continue com a extração determinística gratuita.`,
+      message: `Limite diário de IA atingido (${todayUsage.callsToday}/${status.maxCallsPerDay} chamadas). Continue com a extração determinística sem chamada de IA.`,
     };
   }
 
-  const reservation =
-    active.tier === "local" ? 0 : Number(readServerEnv("ADMIN_AI_CALL_RESERVE_USD") || "0.02");
+  const messages = buildMessages(input);
+  const maxPromptTokens =
+    new TextEncoder().encode(messages.map((message) => message.content).join("\n")).byteLength +
+    128;
+  const maxCompletionTokens = active.id === "gemini" ? 1024 : 700;
+  const reservation = estimateAiCallReservationUsd(
+    active.tier,
+    active.model,
+    maxPromptTokens,
+    maxCompletionTokens,
+    active,
+  );
+  if (reservation === null) {
+    return {
+      ok: false,
+      code: "pricing_not_configured",
+      message:
+        "Configure as tarifas de entrada e saída deste modelo na página de integrações antes de ativar chamadas pagas.",
+    };
+  }
   if (
     !Number.isFinite(reservation) ||
     reservation < 0 ||
@@ -903,7 +1044,6 @@ export async function runOptionalAiEnrichment(
       message: "Não foi possível reservar o orçamento desta chamada. Continue sem IA.",
     };
   }
-  const messages = buildMessages(input);
   const isGemini = active.id === "gemini";
   const endpoint = isGemini ? buildGeminiNativeEndpoint(active.model) : active.endpoint;
   const headers: Record<string, string> = isGemini
@@ -915,10 +1055,8 @@ export async function runOptionalAiEnrichment(
         systemInstruction: { parts: [{ text: messages[0].content }] },
         contents: [{ role: "user", parts: [{ text: messages[1].content }] }],
         generationConfig: {
-          temperature: 0.2,
           maxOutputTokens: 1024,
           responseMimeType: "application/json",
-          ...(active.model.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }
     : {
@@ -1083,13 +1221,29 @@ export async function runOptionalAiEnrichment(
     ...(validated.data.reviewFlags?.length ? { reviewFlags: validated.data.reviewFlags } : {}),
   };
 
+  const estimatedCostUsd = estimateAiCostUsd(
+    active.tier,
+    active.model,
+    promptTokens,
+    completionTokens,
+    active,
+  );
+  if (estimatedCostUsd === null) {
+    return {
+      ok: false,
+      code: "pricing_not_configured",
+      message:
+        "A tarifa do modelo mudou durante a chamada. Revise a configuração antes de tentar novamente.",
+    };
+  }
+
   const usage: AiUsageRecord = {
     provider: active.id,
     model: active.model,
     promptTokens: Number.isFinite(promptTokens) ? Math.max(0, promptTokens) : 0,
     completionTokens: Number.isFinite(completionTokens) ? Math.max(0, completionTokens) : 0,
     totalTokens: Number.isFinite(totalTokens) ? Math.max(0, totalTokens) : 0,
-    estimatedCostUsd: estimateAiCostUsd(active.tier, active.model, promptTokens, completionTokens),
+    estimatedCostUsd,
     createdAt: new Date().toISOString(),
   };
 
@@ -1146,7 +1300,7 @@ export async function testAiProviderConnection(
       ...(targetProviderId ? { provider: targetProviderId } : {}),
       message: targetProviderId
         ? "Provedor não configurado no servidor. Defina a variável de ambiente correspondente e reinicie o servidor."
-        : "Nenhum provedor configurado. Defina uma chave gratuita (ex.: GEMINI_API_KEY, GROQ_API_KEY ou OPENROUTER_API_KEY) ou OLLAMA_BASE_URL no servidor.",
+        : "Nenhum provedor configurado. Defina a chave ou o endpoint do provedor no servidor e reinicie a aplicação.",
     };
   }
   if (!enabled) {
@@ -1155,7 +1309,17 @@ export async function testAiProviderConnection(
       provider: active.id,
       providerLabel: active.label,
       model: active.model,
-      message: `${active.label} está configurado mas desativado. Habilite ADMIN_AI_ENRICHMENT_ENABLED=true para testar.`,
+      message: `${active.label} está configurado, mas o enriquecimento por IA está desativado. Ative a configuração global no painel antes de testar.`,
+    };
+  }
+
+  if (estimateAiCallReservationUsd(active.tier, active.model, 128, 32, active) === null) {
+    return {
+      ok: false,
+      provider: active.id,
+      providerLabel: active.label,
+      model: active.model,
+      message: "Configure as tarifas do modelo antes de testar a conexão.",
     };
   }
 
@@ -1170,10 +1334,8 @@ export async function testAiProviderConnection(
         systemInstruction: { parts: [{ text: 'Responda apenas JSON: {"ok":true}' }] },
         contents: [{ role: "user", parts: [{ text: "ping" }] }],
         generationConfig: {
-          temperature: 0,
           maxOutputTokens: 32,
           responseMimeType: "application/json",
-          ...(active.model.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }
     : {

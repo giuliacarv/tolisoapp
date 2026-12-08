@@ -21,6 +21,8 @@ export interface SolPageShellProps {
   mainId?: string;
   className?: string;
   mainClassName?: string;
+  showHeader?: boolean;
+  showFooter?: boolean;
 }
 
 /**
@@ -33,6 +35,8 @@ export function SolPageShell({
   mainId = "sol-conteudo",
   className,
   mainClassName,
+  showHeader = true,
+  showFooter = true,
 }: SolPageShellProps) {
   useSolReveal();
 
@@ -45,18 +49,19 @@ export function SolPageShell({
     >
       <a
         href={`#${mainId}`}
-        className="sr-only rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100]"
+        tabIndex={0}
+        className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
       >
         Pular para o conteúdo principal
       </a>
 
-      <SolHeader />
+      {showHeader ? <SolHeader /> : null}
 
       <main id={mainId} tabIndex={-1} className={cn("flex-1", mainClassName)}>
         {children}
       </main>
 
-      <SolFooter />
+      {showFooter ? <SolFooter /> : null}
     </div>
   );
 }

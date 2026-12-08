@@ -31,7 +31,7 @@ Descrição factual do produto/oferta, sem inventar características.
 **Relacionadas:** Outras oportunidades em {categoria}. · Ver outras ofertas.
 
 ## Estados especiais
-- Demo: “Este produto é um exemplo ilustrativo. Não é uma oferta ativa.” CTA “Pesquisar nas lojas” quando busca pública disponível.
+- Fallback visual: produtos simbólicos já existentes podem aparecer sem rótulo de demonstração. Não tratar seus campos como prova de preço, disponibilidade, parceria ou condição comercial atual; manter a ação externa condicionada à validade do registro e do destino.
 - Expirada: “Essa oportunidade já passou. Bora encontrar outra?” CTA Ver outras ofertas.
 - Indisponível: “Essa oferta não está disponível no momento.” CTA Ver outras ofertas.
 - Não encontrada: “Não encontramos esse achado.” CTA Voltar às ofertas.
@@ -43,5 +43,5 @@ Descrição factual do produto/oferta, sem inventar características.
 
 ## Critérios específicos
 
-- [ ] Status, data, moeda e condição refletem dados reais; exemplo rotulado; ausência de referência omite desconto.
+- [ ] Status, data, moeda e condição seguem os dados disponíveis; ausência de referência omite desconto e o fallback não recebe rótulo nem alegação comercial real.
 - [ ] Links válidos, favoritos e compartilhamento mantidos; expiração e erro tratados.

@@ -39,6 +39,31 @@ const CONTRAST_ROUTES = [
  * além de validar interações-chave de busca, ajuda e rotas sem funções indisponíveis.
  */
 test.describe("consistência do design system Solaris", () => {
+  for (const route of ["/", "/ofertas", "/entrar"] as const) {
+    test(`o primeiro Tab alcança o link de salto em ${route}`, async ({ page }) => {
+      await gotoStable(page, route);
+
+      if (route === "/entrar") {
+        const acceptRequiredCookies = page.getByRole("button", { name: "Aceitar necessários" });
+        if (await acceptRequiredCookies.isVisible()) {
+          await acceptRequiredCookies.click();
+          await gotoStable(page, route);
+        }
+      }
+
+      const skipLink = page.getByRole("link", { name: "Pular para o conteúdo principal" });
+      await expect(skipLink).toHaveAttribute("tabindex", "0");
+      await page.keyboard.press("Tab");
+      await expect(skipLink).toBeFocused();
+      await expect(skipLink).toBeInViewport();
+
+      const targetId = (await skipLink.getAttribute("href"))?.slice(1);
+      expect(targetId).toBeTruthy();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(`#${targetId}`)).toBeFocused();
+    });
+  }
+
   test("texto de erro mantém contraste AA em fundo e cartão", async ({ page }) => {
     await gotoStable(page, "/");
 

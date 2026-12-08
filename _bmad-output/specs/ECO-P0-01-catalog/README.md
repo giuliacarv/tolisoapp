@@ -2,20 +2,20 @@
 
 **Status:** BLOQUEADA por fonte comercial e decisões do responsável.  
 **Produto:** EconomizAI / catálogo público.  
-**Data da evidência:** 02/12/2026.
+**Data da evidência:** 02/12/2026; revalidada em 07/12/2026.
 
 ## Objetivo
 
-Publicar somente produtos ou cupons cuja origem, autorização de uso, disponibilidade, preço/condições, destino e validade foram conferidos. Visitantes devem receber os itens reais vigentes ou um estado vazio explícito. Fixtures de teste e dados de demonstração nunca podem aparecer como ofertas.
+Publicar registros comerciais somente quando origem, autorização de uso, disponibilidade, preço/condições, destino e validade forem conferidos. A vitrine pública também pode usar, como apresentação final, o conjunto simbólico de produtos já existente quando a fonte não está configurada ou uma consulta bem-sucedida retorna zero produtos. Esse fallback não recebe rótulo de demonstração nem aviso de ausência de ofertas e não comprova preço, disponibilidade, parceria ou condição comercial real. Cupons e créditos simbólicos continuam fora da superfície pública. Erro de backend permanece visível e distinto; nunca aciona fallback silencioso.
 
 ## Fatos e limites
 
-- Supabase `app1 Projects`: 2 lojas, 6 categorias, 0 produtos e 0 cupons, em consulta administrativa somente de leitura.
-- Este checkout não tem `.env.local`; `bun run catalog:check` não conseguiu provar a leitura REST anônima. Não copiar credenciais de outra pasta.
+- Supabase `app1 Projects`: a leitura somente de leitura mais recente confirma referências públicas de lojas/categorias, 0 produtos e 0 cupons; `bun run catalog:check` passou em 07/12/2026. Isso prova a resposta REST observada, não a validade de ofertas nem uma gravação.
+- `productService` usa o conjunto simbólico existente quando o catálogo não está configurado ou quando a consulta retorna zero produtos. Erros de consulta e de referências permanecem distintos e não são mascarados por fallback. A marcação `symbolicFallback` é interna e permanece disponível para proteger funções incompatíveis com esses registros.
 - O manifesto atual já possui validação estrutural, preço, URLs, loja/categoria, disponibilidade e janela temporal de sete dias em `src/domain/catalog-manifest-schema.ts` e `src/domain/catalog-manifest.ts`. `bun run catalog:sql` apenas gera SQL local e exige ao menos um item conferido.
 - O contrato atual registra `source_url` e `destination_url`, mas não prova licença/autorização da fonte nem a aprovação editorial de cada item. A responsabilidade geral está confirmada em DEC-013; não acrescentar campos ou painel antes de o dono do produto decidir como guardar a evidência por item.
 - O manifesto permite somente `str_amazon` e `str_mercado_livre` em `src/domain/catalog-manifest-schema.ts`. Produtos e cupons devem obedecer às lojas e categorias já permitidas pelo contrato; incluir KaBuM exigiria atualizar o contrato/host e alinhar o cadastro de lojas antes de qualquer item. Novas fontes afiliadas, regras de cupom e alterações de schema precisam de decisão explícita e análise separada.
-- O MVP pode começar com ofertas de produtos verificadas e zero cupons (DEC-012). A interface deve indicar a ausência de cupons. A meta aproximada de volume está registrada em DEC-013.
+- O MVP pode começar com ofertas de produtos verificadas e zero cupons (DEC-012); cupons são opcionais e só aparecem quando existirem registros válidos. A meta aproximada de volume está registrada em DEC-013. O fallback visual de produtos não fecha a aprovação comercial de ECO-P0-01.
 - Por DEC-013, o usuário gerenciará, revisará, atualizará e retirará o conteúdo; a descoberta será manual com apoio de IA. A meta aproximada é 20 registros totais entre produtos com desconto e cupons, sem exigir itens não verificáveis para atingir o número.
 - Nenhuma migration remota, escrita, publicação ou alteração de conta está autorizada por esta spec.
 
@@ -29,7 +29,9 @@ Publicar somente produtos ou cupons cuja origem, autorização de uso, disponibi
 - Mercado Livre Afiliados e Criadores: o portal oficial oferece links de recomendação e cupons. A FAQ oficial exige informação correta e atualizada e veda compartilhar links/IDs em sites não declarados. O domínio do EconomizAI, a aprovação da conta e os direitos para reutilizar textos/imagens/dados no catálogo ainda precisam ser confirmados; a página do programa não foi considerada uma licença geral de redistribuição. [Programa oficial](https://www.mercadolivre.com.br/l/afiliados-home) · [FAQ oficial de afiliados](https://www.mercadolivre.com.br/l/primeiros-passos-perguntas-frequentes-para-afiliados).
 - Mercado Livre Developers: os termos da API autorizam o uso do conteúdo dentro do escopo da licença, exigem remoção quando ele deixa de estar público e dizem que conteúdo exibido pelo desenvolvedor não deve ser combinado com conteúdo de terceiros. **Inferência:** essa licença de API parece incompatível com o catálogo multiloja; não adotar essa API sem esclarecimento/autorização escrita. Isso não decide os termos separados do programa de afiliados. [Termos oficiais para Desenvolvedores](https://developers.mercadolivre.com.br/pt_br/termos-e-condicoes).
 - Compatibilidade local: além da lista fechada de lojas, o validador exige URLs de loja sem query/hash e o gerador SQL atual deixa `affiliate_url` nulo. Uma escolha que exija deep links Awin rastreados depende de decisão e revisão próprias do contrato de URLs, campo afiliado, SQL e destino público; não converter links existentes por conta própria.
-- Resultado: pesquisa oficial ajuda a comparar candidatos, mas ainda não identifica uma fonte aprovada para este catálogo. Não extrair, copiar ou publicar conteúdo de varejista com base apenas na disponibilidade pública da página.
+- Revalidação oficial em 07/12/2026: a página do KaBuM! continua exigindo cadastro com tipos de divulgação informados e aprovação da conta antes do início da divulgação. O perfil Awin do programa KaBuM! BR (ID 17729) mantém a proibição de cupons não enviados pela Awin, as ressalvas de disponibilidade para preço e lote de cupom, a janela de atribuição de um dia e as restrições de mídia listadas na página. Isso mantém a fonte **condicional**: não comprova aprovação do domínio EconomizAI, acesso ao feed, campos/imagens licenciados nem licença para o catálogo multiloja. [Página oficial do programa KaBuM!](https://www.kabum.com.br/hotsite/afiliados/) · [Perfil oficial do programa Awin](https://ui.awin.com/merchant-profile/17729).
+- Atualização oficial Awin verificada em 07/12/2026: os termos para publishers entraram em vigor em 24/11/2026 e se aplicam por continuidade de uso da plataforma. As cláusulas novas tratam de coleta, uso e compartilhamento de métricas de tráfego automatizado/LLM por código e ferramentas de coleta; isso não autoriza enviar dados do feed a modelos de IA para seleção. Não criar conta, entrar na plataforma, aceitar termos ou instalar código nesta etapa. [Atualização oficial dos termos Awin](https://success.awin.com/articles/en_US/Knowledge/Publisher-Terms-Update) · [Termos Awin Brasil 2026](https://www.awin.com/docs.awin.com/Legal/Publisher%2BTerms/2026/BR_PT_Awin%2BBrazil%2BPublisher%2Bterms_2026.pdf).
+- Resultado: a pesquisa oficial revalidada ajuda a comparar candidatos, mas ainda não identifica uma fonte aprovada para este catálogo. Não extrair, copiar ou publicar conteúdo de varejista com base apenas na disponibilidade pública da página.
 
 ## Triagem de fontes para a pesquisa manual
 
@@ -59,7 +61,7 @@ Publicar somente produtos ou cupons cuja origem, autorização de uso, disponibi
 | Validação determinística | `src/domain/catalog-manifest.ts` | `validateCatalogManifest(input, { publish, now })` retorna `valid` ou erros estáveis. Reusar antes de criar outra validação. |
 | Prévia SQL | `scripts/catalog-sql.ts` e `src/lib/catalog-sql.ts` | Gera arquivo local; jamais executa SQL no banco. |
 | Leitura pública | `scripts/catalog-check.ts` e serviços Supabase do catálogo | GET com chave pública; sem configuração, incompleto, erro e resultado vazio permanecem estados distintos. |
-| Apresentação | Catálogo Solaris existente | Renderiza somente registros retornados pelo serviço, sem preencher vazio com oferta de mock. |
+| Apresentação | Catálogo Solaris existente | Renderiza os produtos retornados por `productService`; na ausência de fonte ou resposta válida vazia, usa o conjunto simbólico existente sem rótulo público. Erro continua como erro. Não mistura fallback com registros reais. |
 
 ## Ladder de trabalho
 
@@ -68,7 +70,7 @@ Publicar somente produtos ou cupons cuja origem, autorização de uso, disponibi
 | [00 — Decisões editoriais](slices/00-decisoes-editoriais.md) | Dono do produto → requisito e responsável editorial | Decisões e fonte autorizada registradas em `decisions.md` | Todas as decisões e responsabilidades necessárias para um item real têm resposta; nenhuma é presumida. |
 | [01 — Evidência do item](slices/01-evidencia-do-item.md) | Fonte autorizada → registro editorial local | Um ou mais registros fornecidos pelo responsável, com evidência e datas | A pessoa responsável aprova fonte, permissão, preço/condições, disponibilidade, destino e validade. Nenhum mock é promovido. |
 | [02 — Prévia local](slices/02-previa-local.md) | Manifesto → `validateCatalogManifest` → gerador SQL | Resultado do validador e diff SQL local | Itens exatos passam validação de publicação com relógio explícito; SQL revisado e reprodutível, sem execução remota. |
-| [03 — Leitura pública](slices/03-leitura-publica.md) | Banco autorizado → GET anônimo → rota existente | Resultado de REST e jornada pública com IDs, contagem, origem e data, sem segredo | Apenas registros aprovados e vigentes aparecem; vazio continua vazio; item vencido não aparece. Exige autorização própria para a escrita necessária. |
+| [03 — Leitura pública](slices/03-leitura-publica.md) | Banco autorizado → GET anônimo → rota existente | Resultado de REST e jornada pública com contagens, origem e data, sem segredo | Registros comerciais só aparecem após aprovação e enquanto elegíveis. Sem configuração ou com resposta bem-sucedida vazia, o fallback simbólico existente ocupa a vitrine sem rótulo ou aviso de ausência; ele não vira prova comercial. Erro não aciona fallback. Item comercial vencido não aparece como disponível. Exige autorização própria para qualquer escrita. |
 | [04 — Manutenção](slices/04-manutencao.md) | Responsável editorial → revisão/retirada | Procedimento de atualização, validade e responsável | Revisão de preço, disponibilidade, destino e validade tem responsável e cadência decididos pelo produto; itens vencidos são retirados ou ficam inelegíveis. |
 
 ## Dependências humanas
@@ -77,7 +79,7 @@ Publicar somente produtos ou cupons cuja origem, autorização de uso, disponibi
 2. Qual cadência de revisão e retirada é compatível com a fonte escolhida? O usuário será o responsável editorial (DEC-013).
 3. A meta de cerca de 20 registros totais (DEC-013) segue adequada após a seleção e a validação da fonte? A divisão pode variar e zero cupons continua permitido (DEC-012).
 4. Depois de revisar conteúdo e SQL localmente, quem autorizará a escrita remota e em qual ambiente?
-5. O acesso público ao catálogo está configurado para validar uma consulta anônima?
+5. O acesso público ao catálogo está configurado para validar uma consulta anônima? A leitura de 07/12 passou, com zero produtos/cupons públicos; repetir após qualquer configuração ou escrita autorizada.
 
 ## Fora do escopo
 

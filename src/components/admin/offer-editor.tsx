@@ -152,6 +152,8 @@ export function OfferEditor({
   const [draft, setDraft] = useState(serverDraft);
   const saving = useRef(false);
   const savedNavigation = useRef(false);
+  const editorFieldsRef = useRef<HTMLFieldSetElement>(null);
+  const actionToolbarRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<OfferDraftPayload>(draft.payload);
   const [linkedProductId, setLinkedProductId] = useState<string | null>(draft.catalogProductId);
   const [resolvedConflicts, setResolvedConflicts] = useState<string[]>([]);
@@ -189,6 +191,31 @@ export function OfferEditor({
     setAcceptedAi([]);
     setRejectedAi([]);
   }, [serverDraft, dirty, draft.version]);
+
+  useEffect(() => {
+    const fields = editorFieldsRef.current;
+    const toolbar = actionToolbarRef.current;
+    if (!fields || !toolbar) return;
+
+    const syncToolbarSpace = () => {
+      const reserve = Math.ceil(toolbar.getBoundingClientRect().height + 8);
+      fields.style.setProperty("--offer-editor-toolbar-reserve", `${reserve}px`);
+    };
+    const scheduleToolbarSpaceSync = () => {
+      window.requestAnimationFrame(syncToolbarSpace);
+    };
+
+    syncToolbarSpace();
+    window.addEventListener("resize", scheduleToolbarSpaceSync);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(syncToolbarSpace);
+    observer?.observe(toolbar);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", scheduleToolbarSpaceSync);
+    };
+  }, []);
 
   useBlocker({
     shouldBlockFn: () =>
@@ -419,8 +446,10 @@ export function OfferEditor({
 
   return (
     <fieldset
+      ref={editorFieldsRef}
       disabled={saveState === "saving" || reviewBusy !== null || extractBusy !== null}
-      className="min-w-0 space-y-5 pb-40 sm:pb-24"
+      className="min-w-0 space-y-5"
+      style={{ paddingBottom: "var(--offer-editor-toolbar-reserve, 14rem)" }}
     >
       {/* Topo do Editor: Completude + Ações inteligentes */}
       <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
@@ -1531,7 +1560,10 @@ export function OfferEditor({
       </div>
 
       {/* Barra de ação persistente no rodapé */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur lg:left-64">
+      <div
+        ref={actionToolbarRef}
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur lg:left-64"
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs">
             {saveState === "saving" ? (

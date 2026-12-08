@@ -13,9 +13,11 @@
 **CTA:** Buscar.  
 **Resultado:** Resultados para “{termo}” · {n} ofertas encontradas (só após sucesso).  
 **Filtro:** Limpar filtros.  
-**Sem resultados:** Ainda não encontramos esse achado por aqui. Tente outro termo ou pesquise diretamente nas lojas.  
-**Fallback:** Pesquisar diretamente nas lojas. · Ver resultados em {loja}.  
-**Demo:** Estes resultados são ilustrativos. Confira preço e disponibilidade diretamente nas lojas.  
+**Sem correspondência:** ocultar resultados, mensagem de ausência e contagem; manter a busca, os filtros ativos, a ação de limpar filtros e os links externos quando houver termo.
+
+**Pesquisa externa:** Pesquisar diretamente nas lojas. · Ver resultados em {loja}.
+
+**Fallback público:** utilizar apenas produtos simbólicos já existentes quando aplicável, sem rótulos de demonstração/ausência e sem alegar preço ou disponibilidade real.
 **Erro:** Não conseguimos concluir a busca agora. · Tentar novamente.  
 **Loading:** Buscando os achados...  
 **Nota:** Os atalhos abrem a pesquisa pública das lojas; não comparam preços automaticamente. Não afirmar menor preço universal.  
@@ -23,4 +25,4 @@
 
 ## Critérios específicos
 
-- [ ] Busca real e fallback funcionam; erro difere de vazio; sem comparação inventada.
+- [ ] Busca e fallback visual funcionam; erro difere de loading; sem comparação ou estado de ausência inventado.
