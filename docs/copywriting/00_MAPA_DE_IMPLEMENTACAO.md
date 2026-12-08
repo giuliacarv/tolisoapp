@@ -5,7 +5,7 @@ Este é um roteiro de execução de copy, não um novo backlog/PRD. Reconciliar 
 ## Ordem recomendada
 
 **P0:** instalar governança e auditar identidade; componentes globais, SEO, callback e rotas de referência (sem alterações onde não houver copy).  
-**P1:** home existente, catálogo/detalhes, cupons, como funciona, favoritos, conta/autenticação, ajuda, contato e políticas com revisão limitada, busca existente. Créditos simbólicos permanecem ocultos até haver operação real.
+**P1:** home existente, catálogo/detalhes, cupons, como funciona, favoritos, conta/autenticação, ajuda, contato e políticas com revisão limitada, busca existente. Créditos, conquistas e resgate ficam visíveis desde 08/12/2026 (decisão da Giulia); no redesign v4 a copy vem das telas aprovadas, mantendo o texto anterior onde a tela afirmaria algo falso.
 **P2:** novas rotas e benefícios somente quando aprovados e ativos; priorizar sobre/Blog/comunidade conforme estado do produto, não para completar layout artificialmente.
 
 ## Inventário de superfícies e pares de execução
