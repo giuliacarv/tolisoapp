@@ -117,6 +117,7 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
                 product={product}
                 onDetails={modals.openDetails}
                 editorial
+                homePremium
               />
             ))}
           </div>

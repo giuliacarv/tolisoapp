@@ -8,6 +8,7 @@ import type { Coupon, CouponStatus } from "@/types";
 
 export interface SolCouponCardProps {
   coupon: Coupon;
+  homePremium?: boolean;
 }
 
 const STATUS_META: Record<
@@ -35,19 +36,22 @@ const STATUS_META: Record<
  * Cartão de cupom no tema Solaris, com condições legíveis e acesso direto às
  * regras disponíveis na loja.
  */
-export function SolCouponCard({ coupon }: SolCouponCardProps) {
+export function SolCouponCard({ coupon, homePremium = false }: SolCouponCardProps) {
   const status = getCouponStatus(coupon);
   const isExpired = status === "expired";
   const meta = STATUS_META[status];
   const StatusIcon = meta.icon;
+  const benefit = formatDiscountLabel(coupon);
 
   return (
     <article
       aria-disabled={isExpired || undefined}
       className={cn(
-        "sol-card flex h-full flex-col gap-4 border-l-[3px] border-l-primary p-5 transition-[transform,box-shadow] duration-300 sm:p-6",
-        !isExpired && "sol-card-hover",
-        isExpired && "opacity-65 saturate-50",
+        homePremium
+          ? "flex h-full min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-card p-5 transition-colors duration-300 sm:p-6"
+          : "sol-card flex h-full flex-col gap-4 border-l-[3px] border-l-primary p-5 transition-[transform,box-shadow] duration-300 sm:p-6",
+        !isExpired && (homePremium ? "hover:border-primary/35" : "sol-card-hover"),
+        isExpired && !homePremium && "opacity-65 saturate-50",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -56,8 +60,12 @@ export function SolCouponCard({ coupon }: SolCouponCardProps) {
         </span>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold",
-            meta.className,
+            "inline-flex items-center gap-1.5 text-xs font-semibold",
+            homePremium
+              ? status === "validated"
+                ? "text-saving"
+                : "text-muted-foreground"
+              : cn("shrink-0 rounded-full px-2.5 py-1 font-bold", meta.className),
           )}
         >
           <StatusIcon className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
@@ -66,10 +74,22 @@ export function SolCouponCard({ coupon }: SolCouponCardProps) {
       </div>
 
       <div>
-        <p className="text-3xl font-extrabold tracking-[-0.04em] text-primary">
-          {formatDiscountLabel(coupon)}
+        <p
+          className={cn(
+            homePremium
+              ? "font-display text-[2.25rem] font-semibold leading-tight tracking-[-0.05em] tabular-nums"
+              : "text-3xl font-extrabold tracking-[-0.04em]",
+            homePremium && isExpired ? "text-muted-foreground" : "text-primary",
+          )}
+        >
+          {benefit}
         </p>
-        <h3 className="mt-2 text-base font-extrabold leading-snug text-foreground">
+        <h3
+          className={cn(
+            "mt-2 text-base leading-snug text-foreground",
+            homePremium ? "font-semibold" : "font-extrabold",
+          )}
+        >
           <Link
             to="/cupons/$slug"
             params={{ slug: coupon.slug }}
@@ -84,11 +104,20 @@ export function SolCouponCard({ coupon }: SolCouponCardProps) {
       </div>
 
       <div
-        className="flex items-center gap-2 rounded-[var(--radius-control)] border border-border/80 bg-secondary/65 px-4 py-3"
+        className={cn(
+          "flex items-center gap-2 rounded-[var(--radius-control)] border border-border/80 bg-secondary/65 px-4 py-3",
+          homePremium && "flex-wrap border-dashed bg-transparent px-3",
+        )}
         aria-label="Código não disponível por aqui"
       >
         <Ticket className="size-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
-        <span className="truncate font-mono text-sm font-bold tracking-[0.14em] text-foreground">
+        <span
+          className={
+            homePremium
+              ? "min-w-0 flex-1 text-xs font-medium text-muted-foreground"
+              : "truncate font-mono text-sm font-bold tracking-[0.14em] text-foreground"
+          }
+        >
           Código não disponível por aqui
         </span>
         <span className="ml-auto shrink-0 text-[0.7rem] font-semibold text-muted-foreground">
@@ -135,7 +164,10 @@ export function SolCouponCard({ coupon }: SolCouponCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Consultar condições de ${coupon.title} na loja ${coupon.store}`}
-          className="sol-pill w-full text-sm"
+          className={cn(
+            "sol-pill w-full text-sm",
+            homePremium && "motion-reduce:transform-none motion-reduce:transition-none",
+          )}
         >
           <Ticket className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
           Consultar na loja

@@ -55,7 +55,7 @@ export function SolCoupons() {
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {items.map((coupon) => (
-              <SolCouponCard key={coupon.id} coupon={coupon} />
+              <SolCouponCard key={coupon.id} coupon={coupon} homePremium />
             ))}
           </div>
         )}

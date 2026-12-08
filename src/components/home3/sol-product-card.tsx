@@ -1,4 +1,4 @@
-import { productPriceLabel } from "@/domain/products/price-label";
+import { getHomeOfferSavings, productPriceLabel } from "@/domain/products/price-label";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
 import { FavoriteButton } from "@/components/product/favorite-button";
@@ -18,6 +18,7 @@ export interface SolProductCardProps {
   editorial?: boolean;
   hideDiscountBadge?: boolean;
   compact?: boolean;
+  homePremium?: boolean;
 }
 
 /**
@@ -30,9 +31,118 @@ export function SolProductCard({
   editorial = false,
   hideDiscountBadge = false,
   compact = false,
+  homePremium = false,
 }: SolProductCardProps) {
   const unavailable = getProductUnavailableReason(product);
   const retailerLink = getProductRetailerLink(product);
+  const savings = homePremium && !unavailable && retailerLink ? getHomeOfferSavings(product) : null;
+  const verified = !unavailable && product.verified && !product.symbolicFallback;
+
+  if (homePremium) {
+    return (
+      <article className="group/card flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-card transition-colors duration-300 hover:border-primary/35">
+        <div className="relative isolate aspect-[4/3] overflow-hidden border-b border-border/60 bg-[var(--paper-soft)]">
+          {product.image ? (
+            <img
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+              width={640}
+              height={480}
+              className="absolute inset-0 h-full w-full object-contain p-3 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-[1.03]"
+            />
+          ) : null}
+          <button
+            type="button"
+            onClick={(event) => onDetails(product, event.currentTarget)}
+            className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            aria-label={`Ver detalhes de ${product.name}`}
+          />
+          {!hideDiscountBadge && savings && savings.percentage > 0 ? (
+            <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-[var(--radius-control)] bg-primary px-3 py-2 text-sm font-semibold tabular-nums text-primary-foreground">
+              -{savings.percentage}%
+            </span>
+          ) : null}
+          <FavoriteButton
+            productId={product.id}
+            productName={product.name}
+            symbolicFallback={product.symbolicFallback}
+            className="absolute right-3 top-3 z-30"
+          />
+        </div>
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <p className="truncate text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              {product.store}
+            </p>
+            {verified ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-saving">
+                <ShieldCheck className="size-3.5" aria-hidden />
+                Verificada
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-2 line-clamp-2 min-h-[2.5em] text-base font-semibold leading-snug text-foreground">
+            {product.name}
+          </h3>
+          <div className="mt-auto pt-4">
+            <div className="border-t border-border/70 pt-3">
+              {savings ? (
+                <p className="text-xs text-muted-foreground">
+                  De <span className="line-through">{formatBRL(product.originalPrice)}</span>
+                </p>
+              ) : unavailable ? (
+                <p className="text-xs text-muted-foreground">Último preço informado</p>
+              ) : null}
+              <p
+                className={cn(
+                  "break-words font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.045em] tabular-nums",
+                  unavailable ? "text-muted-foreground" : "text-foreground",
+                )}
+              >
+                {productPriceLabel(product)}
+              </p>
+              {savings ? (
+                <p className="mt-1 text-sm font-semibold leading-snug text-saving">
+                  {formatBRL(savings.amount)} a menos na compra
+                </p>
+              ) : null}
+              {!unavailable && !product.symbolicFallback && product.terms ? (
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  {product.terms}
+                </p>
+              ) : null}
+            </div>
+            {!unavailable && retailerLink ? (
+              <a
+                href={retailerLink.href}
+                target="_blank"
+                rel={retailerLink.rel}
+                className="sol-pill mt-4 w-full text-center text-sm motion-reduce:transform-none motion-reduce:transition-none"
+              >
+                <span>
+                  {retailerLink.isAffiliate
+                    ? "Abrir na loja (link comissionado)"
+                    : "Ver oferta na loja"}
+                </span>
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="mt-4 flex min-h-12 w-full items-center justify-center rounded-[var(--radius-control)] border border-border bg-secondary px-3 text-center text-sm font-medium text-muted-foreground"
+              >
+                {unavailable ? formatUnavailableLabel(unavailable) : "Link da loja indisponível"}
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article
       className={cn(
