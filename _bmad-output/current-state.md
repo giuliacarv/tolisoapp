@@ -1,5 +1,12 @@
 # Estado atual e retomada
 
+## Publicação GitHub e retirada do acesso Lovable — 08/12/2026
+
+- A Giulia reiterou a autorização de publicação e exigiu que alterações/exclusões feitas no Lovable não atinjam o GitHub. Informou que não possui nem pretende contratar GitHub Pro; o repositório existente permanece público para preservar as regras remotas de branches no plano gratuito, em vez do padrão privado da skill. Fluxo exclusivo continua `aprovar → main`, sem merge por agentes.
+- O lote mais recente das outras sessões foi preservado no checkpoint `4ea2f41` em `aprovar` (11 arquivos de conta, cadastro manual, testes e documentação). A verificação de 388 arquivos contra `origin/main` não encontrou os padrões procurados de segredos nem arquivos acima de 50 MB; `.env.local` e `.env.admin-validation.local` continuam ignorados.
+- A API confirmou ausência de webhooks e deploy keys no repositório. O acesso conhecido do Lovable permanece na instalação GitHub App `75016877`; o token de terminal não tem permissão para retirar o repositório dessa instalação. O controle do Edge voltou a ser inventariado, mas falhou ao vincular as abas e capturar a janela. Foi solicitado à responsável retirar somente `giuliacarv/tolisoapp` dos repositórios permitidos ao Lovable e salvar; não apagar o projeto ou alterar outros repositórios.
+- Ainda sem push, mudança de branch padrão ou PR. `origin/main` foi confirmado em `9724e35`; a referência remota `aprovar` ainda não existe. A retirada precisa ser verificada antes da publicação. Não repetir testes visuais concorrentes nem alterar dados Supabase para este trabalho de versionamento.
+
 ## Reconciliação desta retomada
 
 - `main` e `aprovar` apontam para `920bb62`; `origin/main` continua em `9724e35`, portanto o local está 9 commits à frente. As branches locais listadas por `git branch --merged main` são ancestrais de `main`; `codex/registration-validation` permanece em outro worktree e não foi alterada. Não houve commit, push, PR ou deploy.

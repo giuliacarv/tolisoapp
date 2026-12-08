@@ -4,6 +4,8 @@
 
 ### 🔧 Versionamento
 
+- Repositório público preservado no plano gratuito por decisão da Giulia,
+  mantendo os bloqueios remotos sem contratar GitHub Pro.
 - Política exclusiva de branches `main` e `aprovar`; proibidas branches de
   agentes, tarefas, sessões ou novos worktrees com branches adicionais.
 - Regras remotas configuradas para impedir criação/atualização de branches

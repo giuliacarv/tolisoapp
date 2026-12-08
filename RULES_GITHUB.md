@@ -40,6 +40,12 @@ pela `aprovar`. Isso não autoriza merge na `main`, deploy, migration, alteraç�
 de dados reais nem troca de conta. A infraestrutura continua Supabase direto
 e Netlify na equipe pessoal autorizada `giuliajcarva`.
 
+Em 08/12/2026, a Giulia informou que não tem e não pretende contratar GitHub
+Pro. O repositório existente permanece público para conservar os bloqueios
+remotos de branches no plano gratuito. Esta decisão específica prevalece
+sobre o padrão de repositório privado da skill de versionamento. O código é
+visível publicamente; segredos e dados privados continuam fora do Git.
+
 Antes do envio, remover o acesso do Lovable a este repositório e verificar a
 ausência do vínculo antigo. Não reativar serviços Lovable. Nunca publicar
 segredos, arquivos `.env` preenchidos, dados de clientes ou artefatos locais.

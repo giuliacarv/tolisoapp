@@ -224,6 +224,10 @@ de alterar infraestrutura ou publicar uma versão.
 
 ## 🔀 Fluxo de revisão
 
+O repositório permanece público no GitHub gratuito, conforme a decisão da
+Giulia em 08/12/2026, para manter as regras remotas de branches ativas sem
+contratar GitHub Pro. Nunca versione segredos ou dados privados.
+
 Somente `main` e `aprovar` são permitidas. Todo trabalho vai para `aprovar`;
 Giulia revisa o PR (pedido de revisão) antes de incorporar a mudança na `main`.
 É proibido criar branches por tarefa, agente ou sessão. As branches antigas
