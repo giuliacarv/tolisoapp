@@ -1,5 +1,7 @@
 import { useQuery, type DataTag, type UseQueryOptions } from "@tanstack/react-query";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect } from "react";
+
+import { useHydrated } from "@/hooks/use-hydrated";
 
 import { toUserMessage } from "@/services";
 
@@ -18,20 +20,6 @@ export interface AsyncResource<T> {
   error: string | null;
   /** Reexecuta a consulta (usado pelo botão "Tentar novamente"). */
   refetch: () => void;
-}
-
-const noSubscription = () => () => {};
-
-/**
- * `false` no servidor e durante a hidratação. O servidor renderiza "carregando";
- * se o cache já tiver dados quando um trecho hidratar, as duas árvores divergem.
- */
-function useHydrated() {
-  return useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
 }
 
 /** Considera vazio: null, undefined e arrays sem itens. */

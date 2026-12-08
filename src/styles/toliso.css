@@ -7,7 +7,7 @@
 .t-feira{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-18:72px;--space-24:96px;--radius-s:12px;--radius-m:20px;--radius-l:28px;--radius-xl:40px;--radius-pill:999px;--app-font-sans:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif}
 
 /* Os tokens semânticos já usados pelo app passam a apontar para a paleta Feira. */
-.t-feira,
+:root.t-feira,
 .t-feira .theme-solaris:not(.admin-pro) {
   --app-font-display: var(--app-font-sans);
   --sol: var(--brand);
@@ -53,7 +53,7 @@
 }
 
 @media (min-width: 1024px) {
-  .t-feira,
+  :root.t-feira,
   .t-feira .theme-solaris:not(.admin-pro) {
     --site-mobile-nav-height: 0rem;
   }
