@@ -1,5 +1,13 @@
 # Gate do cadastro manual — continuação de 08/12/2026
 
+## `/admin` em produção após configuração de runtime — 08/12/2026
+
+- Publicado no Netlify de produção o deploy `6b18253f19f3ecfbe3e7db0f`, em `https://toliso-economizai.netlify.app`, após a responsável configurar a chave privada server-side. A variável `VITE_SITE_URL` de produção também foi alinhada ao domínio ativo.
+- Smoke autenticado no navegador: login owner concluído por link de e-mail; `/admin` abriu e exibiu o workspace com 2 rascunhos. `/admin/login` respondeu 200; o endpoint de mídia sem sessão retornou 403. A falha “Backend administrativo não configurado” deixou de ocorrer.
+- Nenhum segredo foi lido, exposto ou empacotado. Nenhuma migration ou gravação de catálogo foi feita. Esta evidência encerra somente a falha de abertura do painel; a jornada de gravação/revisão/publicação em produção continua sem homologação.
+- Verificações: `bun run build`, `bunx tsc --noEmit` e `bun run lint` passaram. Vitest completo: 276/278 na primeira execução com 2 timeouts; a repetição serial dos arquivos afetados passou 10/10. Teste administrativo unitário direcionado: 18/18. Playwright completo: 203/208; a configuração desktop que falhou por navegação interrompida passou isoladamente. Quatro falhas restantes são de expectativas/snapshots da homepage (produto expirado e extremos responsivos), sem atualização de baselines.
+- O pacote em produção foi construído da base `e2317e9` com `@tanstack/router-core@1.171.13` explicitado. O checkpoint de UI publicado depois em `aprovar` contém a dependência, mas não foi parte desse deploy.
+
 ## Magic link do Supabase QA — tentativa em 08/12/2026
 
 - A responsável aceita link no e-mail se o fluxo concluir no painel. O Supabase QA usa o template padrão de magic link; o dashboard bloqueia edição dos templates sem SMTP customizado. Nenhum serviço SMTP foi configurado ou contratado.

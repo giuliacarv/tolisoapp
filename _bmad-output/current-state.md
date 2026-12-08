@@ -1,5 +1,13 @@
 # Estado atual e retomada
 
+## Correção e smoke autenticado de `/admin` em produção — 08/12/2026
+
+- O deploy Netlify de produção `6b18253f19f3ecfbe3e7db0f` foi publicado em `https://toliso-economizai.netlify.app`. A `VITE_SITE_URL` de produção foi corrigida para esse domínio; antes apontava para um alias que respondia 404. O auto publishing Netlify permaneceu destravado a pedido da responsável.
+- Após o deploy e a configuração server-side de `SUPABASE_SECRET_KEY` pela responsável, a sessão owner autenticou-se por link de e-mail e `/admin` abriu o workspace de produção com 2 rascunhos. Esse teste confirma que a falha de configuração ao abrir o painel foi corrigida. `/admin/login` retornou 200; a rota de mídia sem sessão retornou 403, comportamento esperado.
+- Não li nem registrei o valor do segredo, não executei migration e não alterei dados. O carregamento demonstra que o schema/RPCs necessários ao workspace estavam disponíveis; não substitui a homologação de criação, edição, revisão, publicação, retirada ou leitura anônima de ofertas.
+- O pacote SSR foi construído em checkout temporário limpo com instalação congelada; `@tanstack/router-core@1.171.13` foi explicitado como dependência direta. Build, TypeScript e lint passaram. Vitest completo marcou 276/278 na primeira execução por dois timeouts sob carga; os 10 testes desses arquivos passaram em execução serial, e `admin-login-auth` passou 18/18. Playwright visual: 203/208; a falha desktop de configurações passou isoladamente, duas expectativas de estado de produtos expirados falharam em desktop/mobile e duas referências visuais da homepage divergiram nos extremos 280/1920 px. Não atualizar snapshots.
+- O deploy foi gerado da base `e2317e9` com a dependência de runtime. O checkpoint posterior de UI `161f50a` contém essa dependência no ramo `aprovar`, mas não integra o artefato de produção acima. O segredo não foi incluído no artefato.
+
 ## Cadastro de chave LLM no QA local — 08/12/2026
 
 - O erro da captura foi reproduzido no ambiente QA local (`127.0.0.1:8118`): a chave enviada pelo formulário só é persistida após `encryptAiSecret`, mas o runtime não tinha `ADMIN_SECRETS_ENCRYPTION_KEY` nem `SUPABASE_SECRET_KEY`. O código falha fechado corretamente.

@@ -264,6 +264,10 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+08/12/2026 · Codex · Corrigida em produção a falha de inicialização do
+painel administrativo. A sessão owner abriu o workspace após o deploy; isso
+não comprova a homologação completa de criação, revisão ou publicação.
+
 08/12/2026 · Codex · Republicação do lote existente de navegação global,
 busca, favoritos, temas e ajustes de conta. Resultados e limites de validação
 ficam no PR de entrega; não altera o estado operacional de recursos remotos.
