@@ -6,7 +6,7 @@
 - O sandbox persiste em `.local-admin-data/`; Vite também recarregava a página por alterações de `graphify-out/graph.html`. `vite.config.ts` agora exclui ambos os diretórios do watcher. TypeScript, lint, build, check das 57 skills e Graphify passaram.
 - Vitest completo: 271 passaram, 4 foram pulados e uma suite excedeu o limite de 30 s ao iniciar PGlite, sem falha de asserção. Repetição isolada PGlite: 4/4.
 - Visual admin anterior ao ajuste do watcher: 16/18 (desktop 7/9; mobile 9/9). Duas recargas desktop ficaram no skeleton. Uma reexecução do caso de persistência passou; o diagnóstico confirmou respostas 200 e rascunho persistido no arquivo local, mas o Chromium falhou ao recarregar com `ERR_INSUFFICIENT_RESOURCES`. A suíte visual não foi repetida depois do ajuste.
-- Consulta read-only confirmou a migration `admin_workspace_authenticated_rpc_20261208` presente em produção; não apliquei migration nesta continuação. O projeto de validação ainda não tem as chaves QA, e `bun run test:admin:remote` não foi iniciado. Código não publicado; método 1 permanece **NÃO PASSOU**.
+- A lista de migrations confirmou `admin_workspace_authenticated_rpc_20261208` em produção. Nesta continuação apliquei somente ao QA isolado `qphnnxlrhkjpdvetwtlr` a migration `admin_workspace_authenticated_rpc_validation_20261208`; a leitura confirmou grants esperados. O projeto QA contém 1 usuário Auth, 0 operadores e 1 produto preexistente; não removi nem reutilizei essa conta. A chave privada QA segue ausente, o runner não foi iniciado e o código continua sem publicação. Método 1 **NÃO PASSOU**.
 
 ## Desbloqueio de `/admin` — 08/12/2026
 
@@ -21,7 +21,7 @@
 - Build de produção PASS nos alvos client e SSR Netlify; `.netlify/v1/functions/server.mjs` foi gerado. Graphify atualizado após as alterações de código.
 - Fixture visual da conta passou 2/2 em desktop e mobile, incluindo drawer por teclado, retorno de foco e overflow entre 280 px e 1920 px. O teste manual administrativo já havia passado 18/18; os extremos responsivos, 18/18. A suíte visual global não foi repetida após as mudanças mais recentes; nenhum teste remoto foi executado nesta rodada.
 - A branch local inclui `db/admin-workspace-authenticated-rpc.sql`: wrappers derivam o operador de `auth.uid()` e o repositório usa a sessão HttpOnly nas RPCs de workspace. A migration foi aplicada ao Supabase ativo como `admin_workspace_authenticated_rpc_20261208` e os grants foram verificados; o deploy público ainda usa o código anterior. A chave server-side permanece necessária para mídia e para o runner de validação.
-- O runner remoto de cadastro segue **BLOQUEADO** pela ausência das chaves do projeto de validação no arquivo local. Nenhuma sessão ou escrita Supabase foi realizada. A homologação exige revisar/aplicar a migration local no projeto isolado, configurar suas chaves diretamente e revalidar o deploy conforme o escopo autorizado.
+- O runner remoto de cadastro segue **BLOQUEADO** pela ausência das chaves do projeto de validação no arquivo local. Nesta checagem não houve login nem alteração de linhas do catálogo/Auth. A migration já está em produção, mas ainda precisa ser aplicada ao projeto isolado de QA antes do ensaio; configure as chaves QA diretamente e revalide o deploy conforme o escopo autorizado.
 - A `main` e as branches locais listadas continuam sem commits exclusivos para mesclar; alterações deste checkout permanecem locais e sem commit. Sem push, merge remoto ou deploy.
 
 ## Continuação do cadastro manual — 08/12/2026
@@ -41,10 +41,10 @@
 
 ## Cadastro de produtos/cupons — estado final em 08/12/2026
 
-- Validação local mais recente: `bunx tsc --noEmit`, `bun run lint`, Vitest (`43` arquivos/`275` testes, `--hookTimeout=60000`), `bun run build` client/SSR Netlify, `bun run check:agent-skills` (57), `graphify update .` e `git diff --check`/`git diff --cached --check` passaram. O primeiro Vitest desta rechecagem teve timeout de 30 s na inicialização do PGlite; a repetição com hook de 60 s passou sem falha de asserção. A suíte visual completa anterior passou 204/204 antes da proteção nova de URL duplicada; a suíte atual tem 206 cenários. A tentativa atual foi interrompida antes da descoberta de testes quando Playwrights independentes apareceram no mesmo checkout; não há relatório global aprovável. Dois PNGs de snapshot já constavam como modificados no worktree antes dessa tentativa; foram preservados, sem aprovação de baseline. O build atual passou.
+- Validação local mais recente: `bunx tsc --noEmit` e `bun run lint` passaram após a última alteração de teste; `bunx vitest run --pool=threads --maxWorkers=1 --testTimeout=60000` passou 43 arquivos/275 testes, e o PGlite focado passou 4/4. `bun run build` client/SSR Netlify, `bun run check:agent-skills` (57), `graphify update .` e `git diff --check`/`git diff --cached --check` também passaram. Com dois workers e processos concorrentes, o hook PGlite fixado em 30 s expirou; a execução serial em threads concluiu em 36,55 s. A suíte visual completa anterior passou 204/204 antes das alterações novas; a suíte atual tem 208 cenários. A tentativa atual avançou a 57/208 e foi interrompida quando outro Playwright iniciou no mesmo checkout; não há relatório global aprovável. Dois PNGs de snapshot já constavam como modificados no worktree antes dessa tentativa; foram preservados, sem aprovação de baseline. O build atual passou.
 - A homologação UI de gravação/publicação pelo método 1 segue bloqueada. `.env.admin-validation.local` é ignorado pelo Git e aponta somente ao projeto de validação, porém o guard do runner confirmou ausência/incompletude de `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. O servidor local observado na porta 8099 e o diagnóstico independente em `127.0.0.1:8084` não tiveram seu destino de dados comprovado; não foram usados como homologação Supabase. As tabelas do projeto isolado estavam sem workspace/operador/usuário de QA na última consulta somente leitura.
 - Não houve escrita Supabase nesta revalidação, migration, alteração de snapshots, commit, push ou deploy. Política de retenção da auditoria e medição com operador real também continuam pendentes; não inventar um prazo de retenção sem decisão do responsável/jurídico.
-- Próximas ações bloqueantes: aguardar autorização para usar as chaves **do projeto isolado** no arquivo local ignorado e então rodar `bun run test:admin:remote`; repetir a suíte visual de 206 casos quando não houver outro Playwright/Vite usando o checkout e revisar os dois PNGs modificados antes de aceitá-los como baselines. O harness fixa host e porta de validação, recusa segredo ausente/produção, cria duas contas QA sintéticas sem enviar OTP, exercita criar, editar, recarregar, revisar, publicar, retirar e leitura anônima, pausa a oferta e remove contas/operadores. Rascunhos e eventos de auditoria permanecem privados por imutabilidade; confirmar zero itens públicos ativos e documentar os registros privados remanescentes. Nunca reutilizar a chave de produção.
+- Próximas ações bloqueantes: aguardar autorização para usar as chaves **do projeto isolado** no arquivo local ignorado e então rodar `bun run test:admin:remote`; repetir a suíte visual de 208 casos quando não houver outro Playwright/Vite usando o checkout e revisar os dois PNGs modificados antes de aceitá-los como baselines. O harness fixa host e porta de validação, recusa segredo ausente/produção, cria duas contas QA sintéticas sem enviar OTP, exercita criar, editar, recarregar, revisar, publicar, retirar e leitura anônima, pausa a oferta e remove contas/operadores. Rascunhos e eventos de auditoria permanecem privados por imutabilidade; confirmar zero itens públicos ativos e documentar os registros privados remanescentes. Nunca reutilizar a chave de produção.
 - Até esse aceite documentado, método 1 permanece **NÃO PASSOU**; métodos 2–5 e fatia 00 ficam pausados conforme solicitação do usuário.
 
 ## Deploy preview Netlify — 08/12/2026
@@ -275,7 +275,7 @@ Atualizado em 03/12/2026, durante implementação de cadastro e recuperação po
 - Branch: codex/account-otp (criada para continuar a implementação).
 - HEAD de início: 16beb057eb647a13363aecfa3eb8f016bf22b2ac; igual ao origin/main observado no início.
 - Worktrees: apenas o checkout atual.
-- Dirty inicial preservado: .gitignore, AGENTS.md e README.md modificados; .codex/ e Graphify local; BMAD local em .agents/skills, _bmad e skills-lock.json. As alterações de AGENTS/README foram posteriormente ampliadas por esta missão; nenhuma delas foi limpa ou commitada.
+- Dirty inicial preservado: .gitignore, AGENTS.md e README.md modificados; .codex/ e Graphify local; BMAD local em .agents/skills, \_bmad e skills-lock.json. As alterações de AGENTS/README foram posteriormente ampliadas por esta missão; nenhuma delas foi limpa ou commitada.
 - Não houve commit, push, rebase, migration remota, mudança de conta ou deploy.
 
 ## Estado do produto
@@ -291,7 +291,7 @@ Atualizado em 03/12/2026, durante implementação de cadastro e recuperação po
 ## Setup de engenharia
 
 - BMAD Core Tools e Method 7.1.0 estão instalados no escopo do projeto; setup status retorna current=true, sem duplicatas ou questões pendentes.
-- Config confirmado pelo usuário: repo_topology=monorepo e design_system=src/styles.css (Solaris); saída _bmad-output.
+- Config confirmado pelo usuário: repo_topology=monorepo e design_system=src/styles.css (Solaris); saída \_bmad-output.
 - Detect_env encontrou git, gh, uv, node, pnpm, Bun, Docker, Claude, Codex, OpenCode e Playwright; modelos/capacidades não foram persistidos.
 - DZHNG instalado por closure de dependências, mais debugging/TDD/verificação do Superpowers e segurança de OpenAI. Ver skills-inventory.md.
 - O espelho Claude e a bateria local de checks desta missão foram atualizados abaixo.
@@ -338,6 +338,7 @@ ECO-P2-01 permanece em andamento; a matriz ainda não inclui leitor de tela real
 - Bloqueios:
 
 ## Diagnóstico de entrega — 03/12/2026
+
 Pedido explícito de correção do usuário. Confirmações reais encontradas no spam do Gmail; interface depois confirmou retirada do spam e recebimento futuro na caixa de entrada. Template remoto Confirm sign up estava sem Token; corrigido para código + link, persistência verificada por reload. Site URL remota corrigida de localhost para https://economizai-i6yg.netlify.app e revalidada. Consulta somente leitura confirmou email_confirmed=true na conta afetada; has_signed_in=false. Não houve confirmação administrativa manual. Recovery e login real ainda pendentes; entrega com novo conteúdo OTP ainda não comprovada. Ver db/auth-templates/README.md. Sem alteração de código TS, commit, push ou deploy nesta correção; gates de build não executados por ser ajuste de template/configuração remota.
 
 ## Retomada após homologação do responsável — 03/12/2026
@@ -350,6 +351,7 @@ Pedido explícito de correção do usuário. Confirmações reais encontradas no
 - Próxima ação: responsável reconectar Netlify com a conta `app1@grupometha.com.br`; depois, com uma conta de teste controlada, concluir o restante do ciclo Auth. Nenhuma senha ou código deve ser compartilhado no chat.
 
 ## Verificação antispam — 03/12/2026
+
 Gmail metadata: SPF/DKIM/DMARC PASS em duas confirmações e em um novo teste real de recuperação (15h29 BRT), recebido em INBOX. PTR/A do IP de saída conferem e transporte TLS 1.3. As três mensagens receberam Message-ID acrescentado pelo Gmail (SMTPIN_ADDED_MISSING), indicando cabeçalho ausente na origem. Não atribuir causa exclusiva do spam a essa falha. Correção na submissão SMTP/Exim aguarda login no cPanel e acesso WHM/admin ou suporte. Solicitação técnica preparada, não enviada, em db/auth-templates/smtp-delivery-diagnostic.md. Nenhuma configuração SMTP/DNS, senha ou código foi alterado/consumido nesta etapa. Não houve código de aplicação modificado nem gates de build executados.
 
 Continuação da inspeção SMTP de 03/12: sessão cPanel aberta pelo usuário no Chrome. Email Deliverability confirmou DKIM/SPF/DMARC/PTR Valid no domínio principal. Track Delivery da caixa controlada: seis êxitos, incluindo teste das 15h29. Tools mostra IP compartilhado e painel de usuário sem administrador Exim/WHM. Nenhuma alteração remota nesta etapa. Correção de Message-ID pendente de acesso administrador/origem ou suporte; evidências em db/auth-templates/smtp-delivery-diagnostic.md.
@@ -533,3 +535,11 @@ Em 03/12/2026, com autorização da responsável, o corpo de **Reset password** 
 - Nenhum snapshot foi atualizado nem houve escrita/migration Supabase nesta rechecagem. A homologação remota do método 1 segue **NÃO PASSOU**; métodos 2–5 continuam pausados.
 - Revalidação adicional de `/admin/ia` após a resolução do merge: 8/8 Playwright em desktop/mobile (chave, tarifas, navegação por teclado e contraste), na porta isolada 8106. TypeScript, lint, Vitest 41/256, build client/SSR Netlify e `graphify update .` passaram.
 - Uma nova suíte global pós-merge foi interrompida no caso 33/204 após timeouts de 90 s em páginas admin e perda de conexão SSR. Quatro cenários que expiraram no lote — validação de produto, limite de campos de cupom, gravação/recarga de produto e edição/recarga de cupom — passaram isoladamente, 4/4. O gate visual global permanece inconclusivo.
+
+## Conta do usuário — auditoria visual e fixture — 08/12/2026
+
+- A crítica visual independente de `/minha-conta` examinou as capturas desktop, mobile, drawer e 280 px, com recortes do cabeçalho/perfil e resumo. Encontrou três defeitos concretos: quebra residual do e-mail estreito, ação de logout isolada na linha seguinte em 1024 px e espaçamento vertical excessivo no drawer. O relatório e os screenshots usados estão em `C:\Users\Usuário\.codex\visualizations\2026\12\08\account-dashboard-visual-audit`; `receipts.mjs` validou os arquivos e as medidas citadas.
+- Foram aplicados ajustes de CSS/classes em `src/components/account/account-panel-shell.tsx`: o e-mail usa quebra natural, a área do perfil ganha largura mínima maior no breakpoint amplo e as ações têm intervalo menor; o grid do drawer passa a começar no topo. Nenhuma string de consumidor foi alterada.
+- Foi criado `tests/visual/fixtures/account-dashboard.html` + `.tsx` e `tests/visual/account-dashboard-fixture.spec.ts`. O fixture importa `AccountPanelShell` e `AccountOverviewSection` reais com dados estritamente sintéticos; além de overflow e restauração de foco, o teste agora verifica alinhamento das ações em 1024 px e proximidade entre título e navegação do drawer. Validações visuais não comprovam sessão Supabase, autenticação nem persistência.
+- Validação após a edição atual: `bunx tsc --noEmit` PASS; `bun run lint` PASS; `bunx graphify update .` PASS sem mudança de topologia; `git diff --check` PASS. O Playwright combinado anterior (antes dos últimos ajustes) teve 1/2 casos: mobile passou e desktop falhou ao montar o título do fixture. O prewarm do módulo foi acrescentado depois, sem recaptura/execução final ainda.
+- A porta 8099 está ocupada por outro Vite; o processo foi preservado. Não iniciar outra suíte, build ou Vitest que concorra pelo checkout enquanto esse runner permanecer ativo. Recapturar todos os estados, repetir a crítica, rodar a suíte visual completa, Vitest e build ao liberar o checkout. A conta real continua sem validação visual autenticada.

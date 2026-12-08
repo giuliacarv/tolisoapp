@@ -90,7 +90,14 @@ test("fixture visual da conta renderiza a visão geral e o drawer sem overflow",
   }
 
   await page.setViewportSize({ width: 1024, height: 768 });
-  await capture(page, testInfo, "account-dashboard-1024-overview.png");
+  const editProfileBox = await page.getByRole("button", { name: "Editar perfil" }).boundingBox();
+  const logoutBox = await page.getByRole("button", { name: "Sair da conta" }).boundingBox();
+  if (!editProfileBox || !logoutBox) throw new Error("Ações do perfil não foram renderizadas.");
+  expect(
+    Math.abs(editProfileBox.y - logoutBox.y),
+    "ações do perfil precisam permanecer alinhadas em 1024 px",
+  ).toBeLessThan(2);
+  await capture(page, testInfo, "account-dashboard-1024-overview.png", false);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await capture(page, testInfo, "account-dashboard-390-overview.png");
@@ -99,6 +106,18 @@ test("fixture visual da conta renderiza a visão geral e o drawer sem overflow",
   await trigger.press("Enter");
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
+  const drawerTitleBox = await drawer
+    .getByRole("heading", { name: "Seções da conta" })
+    .boundingBox();
+  const drawerNavBox = await drawer
+    .getByRole("navigation", { name: "Menu completo da conta" })
+    .boundingBox();
+  if (!drawerTitleBox || !drawerNavBox)
+    throw new Error("Cabeçalho ou navegação do drawer ausente.");
+  expect(
+    drawerNavBox.y - (drawerTitleBox.y + drawerTitleBox.height),
+    "navegação do drawer deve começar próxima ao título",
+  ).toBeLessThan(48);
   await capture(page, testInfo, "account-dashboard-390-drawer-open.png", false);
   await page.keyboard.press("Escape");
 
