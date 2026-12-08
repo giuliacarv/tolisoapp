@@ -14,7 +14,6 @@ import {
   Menu,
   ShoppingBag,
   ShieldCheck,
-  Sparkles,
   Ticket,
   UserRound,
 } from "lucide-react";
@@ -170,26 +169,11 @@ export function AccountPanelShell({
   );
 
   return (
-    <SolPageShell showHeader={false} showFooter={false}>
-      <Shell className="flex min-h-[calc(100dvh-2.5rem)] py-5 sm:py-8 lg:py-10">
+    <SolPageShell showFooter={false}>
+      <Shell className="flex min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] py-5 sm:py-8 lg:py-10">
         <div className="grid flex-1 overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-soft lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
           <aside className="hidden border-r border-border bg-secondary/25 p-4 lg:flex lg:flex-col">
-            <Link
-              to="/"
-              aria-label="Tô Liso — início"
-              className="flex min-h-12 items-center gap-3 border-b border-border px-3 pb-4"
-            >
-              <span
-                aria-hidden
-                className="grid size-9 place-items-center rounded-xl bg-ink text-primary"
-              >
-                <Sparkles className="size-4" strokeWidth={2.4} />
-              </span>
-              <span className="font-display text-base font-bold tracking-[-0.055em] text-foreground">
-                Tô Liso.
-              </span>
-            </Link>
-            <nav aria-label="Seções da conta" className="mt-4 flex-1">
+            <nav aria-label="Seções da conta" className="flex-1">
               {sidebarNavContent}
             </nav>
           </aside>
@@ -205,20 +189,6 @@ export function AccountPanelShell({
                 className="pointer-events-none absolute -right-9 -top-16 size-48 rounded-full border border-primary/10"
               />
               <div className="relative z-10 mb-5 flex min-w-0 items-center justify-between gap-3 lg:hidden">
-                <Link
-                  to="/"
-                  aria-label="Tô Liso — início"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl text-sm font-bold text-foreground"
-                >
-                  <span
-                    aria-hidden
-                    className="grid size-8 place-items-center rounded-lg bg-ink text-primary"
-                  >
-                    <Sparkles className="size-3.5" strokeWidth={2.4} />
-                  </span>
-                  <span className="font-display tracking-[-0.055em]">Tô Liso.</span>
-                </Link>
-
                 <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                   <div className="flex min-w-0 items-center gap-2">
                     <DialogTrigger asChild>

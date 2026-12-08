@@ -33,7 +33,9 @@ export function CookieBanner({ inline = false }: { readonly inline?: boolean }) 
       aria-labelledby="cookie-banner-titulo"
       className={cn(
         "theme-solaris",
-        inline ? "relative bg-background" : "fixed inset-x-0 bottom-0 z-50",
+        inline
+          ? "relative bg-background"
+          : "fixed inset-x-0 bottom-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] z-50 md:bottom-0",
         "p-[var(--gutter)] sm:p-4",
       )}
     >

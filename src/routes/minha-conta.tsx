@@ -276,8 +276,8 @@ function AccountPage() {
 
   if (account.isPending) {
     return (
-      <SolPageShell showHeader={false} showFooter={false}>
-        <Shell className="flex min-h-[calc(100dvh-2.5rem)] py-5 sm:py-8 lg:py-10">
+      <SolPageShell showFooter={false}>
+        <Shell className="flex min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] py-5 sm:py-8 lg:py-10">
           <div
             role="status"
             aria-busy="true"

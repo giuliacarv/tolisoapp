@@ -4,7 +4,6 @@ import { useSolReveal } from "@/hooks/use-sol-reveal";
 import { cn } from "@/lib/utils";
 
 import { SolFooter } from "./sol-footer";
-import { SolHeader } from "./sol-header";
 
 /** Container editorial do tema Solaris. */
 export function Shell({ className, ...props }: ComponentProps<"div">) {
@@ -21,7 +20,6 @@ export interface SolPageShellProps {
   mainId?: string;
   className?: string;
   mainClassName?: string;
-  showHeader?: boolean;
   showFooter?: boolean;
 }
 
@@ -35,7 +33,6 @@ export function SolPageShell({
   mainId = "sol-conteudo",
   className,
   mainClassName,
-  showHeader = true,
   showFooter = true,
 }: SolPageShellProps) {
   useSolReveal();
@@ -43,20 +40,10 @@ export function SolPageShell({
   return (
     <div
       className={cn(
-        "theme-solaris sol-inner-page flex min-h-dvh flex-col bg-background text-foreground",
+        "theme-solaris sol-inner-page flex min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] flex-col bg-background text-foreground",
         className,
       )}
     >
-      <a
-        href={`#${mainId}`}
-        tabIndex={0}
-        className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
-      >
-        Pular para o conteúdo principal
-      </a>
-
-      {showHeader ? <SolHeader /> : null}
-
       <main id={mainId} tabIndex={-1} className={cn("flex-1", mainClassName)}>
         {children}
       </main>

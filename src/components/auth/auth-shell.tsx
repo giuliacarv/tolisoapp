@@ -5,7 +5,6 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 import { Shell } from "@/components/home3/shell";
 import { SolFooter } from "@/components/home3/sol-footer";
-import { SolHeader } from "@/components/home3/sol-header";
 import { cn } from "@/lib/utils";
 
 export interface AuthShellProps {
@@ -37,17 +36,7 @@ export function AuthShell({
   const account = useAccount();
 
   return (
-    <div className="theme-solaris auth-page flex min-h-dvh flex-col bg-background text-foreground">
-      <a
-        href="#sol-conteudo"
-        tabIndex={0}
-        className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
-      >
-        Pular para o conteúdo principal
-      </a>
-
-      <SolHeader />
-
+    <div className="theme-solaris auth-page flex min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] flex-col bg-background text-foreground">
       <main
         id="sol-conteudo"
         tabIndex={-1}

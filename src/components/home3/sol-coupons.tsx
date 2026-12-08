@@ -14,7 +14,7 @@ export function SolCoupons() {
   if (!coupons.isLoading && !coupons.error && items.length === 0) return null;
 
   return (
-    <SolSection id="sol-cupons" className="border-y border-border/75 bg-[#eee8dc]">
+    <SolSection id="sol-cupons" className="border-y border-border/75 bg-secondary">
       <Shell>
         <SolHeading
           eyebrow="Antes de finalizar o carrinho"

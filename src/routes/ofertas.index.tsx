@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
@@ -36,13 +36,32 @@ export const Route = createFileRoute("/ofertas/")({
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/ofertas` }],
   }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const q = typeof search.q === "string" ? search.q.trim().slice(0, 120) : "";
+    return q ? { q } : {};
+  },
   component: CatalogPage,
 });
 
 function CatalogPage() {
-  const catalog = useCatalog();
+  const { q } = Route.useSearch();
+  const catalog = useCatalog({ term: q ?? "" });
+  const navigate = Route.useNavigate();
   const modals = useProductModals();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const patchCatalog = catalog.patch;
+  useEffect(() => {
+    patchCatalog({ term: q ?? "" });
+  }, [q, patchCatalog]);
+
+  function updateSearchTerm(term: string) {
+    const normalizedTerm = term.trim().slice(0, 120);
+    catalog.patch({ term: normalizedTerm });
+    void navigate({
+      search: { q: normalizedTerm || undefined },
+    });
+  }
 
   // Props compartilhadas entre a barra lateral e o drawer: uma única
   // configuração evita que as duas versões divirjam com o tempo.
@@ -51,8 +70,21 @@ function CatalogPage() {
     categoryOptions: catalog.categoryOptions,
     storeOptions: catalog.storeOptions,
     onToggle: catalog.toggle,
-    onPatch: catalog.patch,
-    onReset: catalog.reset,
+    onPatch: (changes: Parameters<typeof catalog.patch>[0]) => {
+      const normalizedTerm =
+        changes.term === undefined ? undefined : changes.term.trim().slice(0, 120);
+      catalog.patch({
+        ...changes,
+        ...(normalizedTerm === undefined ? {} : { term: normalizedTerm }),
+      });
+      if (normalizedTerm !== undefined) {
+        void navigate({ search: { q: normalizedTerm || undefined } });
+      }
+    },
+    onReset: () => {
+      catalog.reset();
+      void navigate({ search: { q: undefined } });
+    },
     isActive: catalog.isActive,
   };
 
@@ -83,7 +115,7 @@ function CatalogPage() {
             <div className="grid gap-2">
               <CatalogSearch
                 value={catalog.filters.term}
-                onSearch={(term) => catalog.patch({ term })}
+                onSearch={updateSearchTerm}
                 className="w-full max-w-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">

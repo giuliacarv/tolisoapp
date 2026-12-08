@@ -355,3 +355,10 @@ Revisão visual independente: primeira passagem identificou navegação mobile c
 - TypeScript, ESLint, Vitest (43 arquivos/275 testes), build Netlify, Graphify e Playwright visual (208/208, desktop/mobile/280/1920 px) passaram; snapshots não foram alterados.
 - `bun run test:admin:remote` foi iniciado, mas recusou a execução antes do servidor/rede por ausência de `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` no `.env.admin-validation.local`. O harness foi ajustado para gerar e limpar somente usuários aleatórios `.invalid`. Não houve gravação pelo runner remoto.
 - Limite: ainda não foram demonstrados no app isolado revisar, publicar, manter a versão pública durante edição, republicar ou pausar. Nenhuma alteração de produção ou deploy ocorreu. Método 1 permanece **NÃO PASSOU**.
+
+## Cadastro de API key LLM no QA local — 08/12/2026
+
+- Causa: o runtime local do projeto QA não tinha chave mestra de criptografia. `saveAiProviderConfigOp` usa `encryptAiSecret` antes de persistir; sem chave, retorna a mensagem mostrada na captura e não grava a configuração.
+- Correção local: gerada uma chave aleatória exclusiva de 256 bits em `.env.admin-validation.local` (ignorado pelo Git) e documentada a variável vazia em `.env.admin-validation.example`. O servidor foi reiniciado na porta 8118 com a configuração QA, mantendo vazias as chaves privadas Supabase para não herdar produção.
+- Verificação: a leitura da variável e a rodada cifrar/decifrar com payload sintético passaram; `GET /admin/ia` respondeu HTTP 200 após o redirecionamento esperado para login sem sessão. `git diff --check` passou. Não houve chamada ao provedor, reenvio de API key real ou escrita Supabase.
+- A chave precisa permanecer estável no ambiente que armazenar a configuração, pois é usada para descriptografar valores persistidos. O runner remoto de homologação continua bloqueado pela falta da chave privada QA; nenhuma configuração de produção/Netlify foi alterada.

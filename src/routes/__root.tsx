@@ -14,6 +14,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
+import { SiteThemeToggle } from "@/components/site-theme-toggle";
+import { GlobalHeader, MobileSiteNavigation } from "@/components/home3/global-navigation";
 import { SITE_NAME } from "@/config/site";
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
@@ -105,15 +107,46 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAdminPage = /^\/admin(?:\/|$)/.test(pathname);
   const accountPage =
-    /^\/(?:entrar|criar-conta|recuperar-senha|redefinir-senha|minha-conta)(?:\/|$)/.test(pathname);
+    /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|minha-conta|auth)(?:\/|$)/.test(
+      pathname,
+    );
 
   return (
     <QueryClientProvider client={queryClient}>
       <AccountCache />
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {!isAdminPage ? (
+        <>
+          <a
+            href="#page-main"
+            className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
+          >
+            Pular para o conteúdo principal
+          </a>
+          <GlobalHeader />
+          <div
+            id="page-main"
+            tabIndex={-1}
+            className="min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] pb-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] md:pb-0"
+          >
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </div>
+          <MobileSiteNavigation />
+        </>
+      ) : (
+        /* Admin remains on its existing independent shell. */
+        <Outlet />
+      )}
+      {!isAdminPage ? <SiteThemeToggle /> : null}
       {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
-      <Toaster position="top-center" offset="calc(var(--header-h) + 0.75rem)" />
+      <Toaster
+        position="top-center"
+        offset={
+          isAdminPage
+            ? "calc(var(--header-h) + 0.75rem)"
+            : "calc(var(--site-header-height) + 0.75rem)"
+        }
+      />
       {/* Banner provisório: controla apenas preferências locais, sem carregar rastreadores. */}
       {!isAdminPage ? <CookieBanner inline={accountPage} /> : null}
     </QueryClientProvider>
