@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { accountConfiguration } from "./account.server";
+import { accountClient, accountConfiguration } from "./account.server";
 import { requireAdminOperator } from "./admin-auth.server";
 import { createEmptyOfferDraftPayload } from "@/domain/admin/offer-validation";
 import type { LocalOperationsState } from "./admin-store.server";
@@ -20,9 +20,11 @@ export function adminDatabaseClient() {
 }
 
 export async function loadRemoteOperationsState(initial: LocalOperationsState) {
-  const operator = await requireAdminOperator();
-  const client = adminDatabaseClient();
-  const { data, error } = await client.rpc("admin_load_workspace", { p_actor: operator.userId });
+  await requireAdminOperator();
+  // The authenticated server client carries the HttpOnly Supabase session. The RPC derives
+  // its actor from auth.uid(), so a caller cannot pass another operator's user id.
+  const client = accountClient();
+  const { data, error } = await client.rpc("admin_load_workspace");
   if (error)
     throw new Error(
       "Não foi possível carregar o catálogo editorial. Verifique a migração administrativa e as permissões; os dados foram preservados.",
@@ -132,9 +134,8 @@ export async function loadRemoteOperationsState(initial: LocalOperationsState) {
 }
 
 export async function commitRemoteOperationsState(revision: number, state: LocalOperationsState) {
-  const operator = await requireAdminOperator();
-  const { error } = await adminDatabaseClient().rpc("admin_commit_workspace", {
-    p_actor: operator.userId,
+  await requireAdminOperator();
+  const { error } = await accountClient().rpc("admin_commit_workspace", {
     p_expected_revision: revision,
     p_state: state,
   });

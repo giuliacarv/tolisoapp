@@ -188,23 +188,20 @@ function CatalogPage() {
         </Shell>
       </section>
 
-      <section className="pb-[clamp(3.5rem,7vw,6rem)] pt-1">
+      <section className="pb-[clamp(4rem,8vw,7rem)] pt-1">
         <Shell className="max-w-[82rem] lg:px-[clamp(1rem,7vw,4.5rem)]">
-          <div className="grid items-start gap-4 lg:grid-cols-[13.25rem_minmax(0,1fr)] lg:gap-1 xl:gap-4">
+          <div className="grid items-start gap-6 lg:grid-cols-[13.25rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
-              <div className="sol-card sticky top-24 max-h-[calc(100dvh-18.25rem)] overflow-y-auto overscroll-contain p-4">
+              <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[1.5rem] border border-border/60 bg-card/80 p-4 shadow-sm">
                 <CatalogFiltersPanel {...panelProps} />
               </div>
             </aside>
 
-            <div
-              tabIndex={0}
-              className="sol-card min-w-0 p-3 sm:p-4 lg:max-h-[calc(100dvh-18.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-6 lg:pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            >
+            <div className="min-w-0">
               {/* Filtros ativos */}
               {catalog.activeChips.length > 0 ? (
-                <div className="mt-5 flex flex-wrap items-center gap-2">
+                <div className="mb-6 flex flex-wrap items-center gap-2">
                   <ul className="flex flex-wrap gap-2" aria-label="Filtros ativos">
                     {catalog.activeChips.map((chip) => (
                       <li key={chip.key}>
@@ -247,7 +244,7 @@ function CatalogPage() {
                   </button>
                 </div>
               ) : catalog.isLoading || catalog.visibleProducts.length > 0 ? (
-                <div className={catalog.activeChips.length > 0 ? "mt-4" : ""}>
+                <div>
                   <SolProductGrid
                     products={catalog.visibleProducts}
                     onSelect={modals.openDetails}

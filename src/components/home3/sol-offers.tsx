@@ -36,6 +36,7 @@ export function SolOffers({ term, categoryLabel, onClearFilters }: SolOffersProp
         <SolHeading
           eyebrow="Garimpo Tô Liso"
           title="Achados que fazem seu dinheiro valer mais."
+          contentClassName="2xl:max-w-3xl"
           description={
             availableItems.length > 0
               ? "Produtos em promoção, condições especiais e oportunidades selecionadas para quem gosta de fazer bons negócios."

@@ -108,7 +108,15 @@ export default defineConfig({
       ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
       ...(isolatedAdminStatePath ? { TOLISO_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
       ...(process.env.PW_LIVE_BACKEND === "1"
-        ? {}
+        ? {
+            // The live-backend opt-in forwards only public Auth/catalog config to the server.
+            // Keep server-side credentials out of browser-test processes.
+            VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL ?? "",
+            VITE_SUPABASE_PUBLISHABLE_KEY: process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "",
+            VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY ?? "",
+            SUPABASE_SECRET_KEY: "",
+            SUPABASE_SERVICE_ROLE_KEY: "",
+          }
         : {
             VITE_SUPABASE_URL: "",
             VITE_SUPABASE_PUBLISHABLE_KEY: "",

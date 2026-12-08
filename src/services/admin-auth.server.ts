@@ -182,14 +182,21 @@ export async function getAdminOperatorContext(): Promise<AdminOperatorContext> {
     };
   }
 
-  const { data: opRow } = await client
+  const { data: opRow, error: operatorError } = await client
     .from("catalog_operators")
     .select("role, display_name, active")
     .eq("user_id", user.id)
     .eq("active", true)
     .maybeSingle();
 
-  if (!user.email_confirmed_at && !opRow) {
+  if (operatorError) {
+    throw new Error("Não foi possível verificar sua permissão administrativa. Tente novamente.");
+  }
+  if (
+    !user.email_confirmed_at ||
+    !opRow?.active ||
+    (opRow.role !== "owner" && opRow.role !== "editor")
+  ) {
     return {
       authenticated: true,
       authorized: false,
@@ -204,8 +211,7 @@ export async function getAdminOperatorContext(): Promise<AdminOperatorContext> {
     };
   }
 
-  const role: OperatorRole =
-    opRow && (opRow.role === "owner" || opRow.role === "editor") ? opRow.role : "owner";
+  const role: OperatorRole = opRow.role;
   return {
     authenticated: true,
     authorized: true,
@@ -264,6 +270,20 @@ export async function getAdminLoginStateOp(): Promise<AdminLoginState> {
   };
 }
 
+function getAdminLoginCallbackUrl(): string {
+  const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim();
+  const baseUrl = configuredSiteUrl || getRequestUrl().origin;
+  const base = new URL(baseUrl);
+  const isLocalHttp =
+    base.protocol === "http:" && (base.hostname === "localhost" || base.hostname === "127.0.0.1");
+  if (base.protocol !== "https:" && !isLocalHttp) {
+    throw new Error("A URL de retorno administrativo precisa usar HTTPS.");
+  }
+  const callback = new URL("/auth/callback", base.origin);
+  callback.searchParams.set("admin_login", "1");
+  return callback.toString();
+}
+
 export async function requestAdminLoginCodeOp(
   emailInput: string,
 ): Promise<AdminLoginRequestResult> {
@@ -301,9 +321,20 @@ export async function requestAdminLoginCodeOp(
     };
   }
 
+  let emailRedirectTo: string;
+  try {
+    emailRedirectTo = getAdminLoginCallbackUrl();
+  } catch {
+    return {
+      ok: false,
+      code: "unavailable",
+      message: "Não foi possível preparar o retorno seguro do acesso administrativo.",
+    };
+  }
+
   const { error } = await accountClient().auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, emailRedirectTo },
   });
   if (error) {
     if (error.status === 429 || error.code === "over_email_send_rate_limit") {
@@ -325,6 +356,26 @@ export async function requestAdminLoginCodeOp(
     message:
       "Código de acesso enviado para o seu e-mail. Confira a caixa de entrada e também o spam.",
   };
+}
+
+export async function verifyAdminLoginCallbackOp(
+  codeInput: string,
+): Promise<{ ok: true } | { ok: false; reason: "forbidden" | "invalid_link" }> {
+  setAdminNoStoreHeaders();
+  const code = codeInput.trim();
+  if (!code || code.length > 1024) return { ok: false, reason: "invalid_link" };
+
+  const config = accountConfiguration();
+  if (config.kind !== "configured") return { ok: false, reason: "invalid_link" };
+
+  const client = accountClient();
+  const { data, error } = await client.auth.exchangeCodeForSession(code);
+  if (error || !data.user || !data.session) return { ok: false, reason: "invalid_link" };
+  if (!isAllowedAdminEmail(data.user.email)) {
+    await client.auth.signOut({ scope: "local" });
+    return { ok: false, reason: "forbidden" };
+  }
+  return { ok: true };
 }
 
 export async function verifyAdminLoginCodeOp(input: {
@@ -358,19 +409,22 @@ export async function verifyAdminLoginCodeOp(input: {
   }
 
   const client = accountClient();
-  const { data, error } = await client.auth.verifyOtp({
-    email,
-    token,
-    type: "email",
-  });
-  if (error || !data.user || !data.session) {
+  let verified = null as Awaited<ReturnType<typeof client.auth.verifyOtp>>["data"] | null;
+  for (const type of ["email", "signup"] as const) {
+    const result = await client.auth.verifyOtp({ email, token, type });
+    if (!result.error && result.data.user && result.data.session) {
+      verified = result.data;
+      break;
+    }
+  }
+  if (!verified?.user || !verified.session) {
     return {
       ok: false,
       code: "invalid_code",
       message: "Código inválido ou expirado. Confira os dígitos ou solicite um novo código.",
     };
   }
-  if (!isAllowedAdminEmail(data.user.email)) {
+  if (!isAllowedAdminEmail(verified.user.email)) {
     await client.auth.signOut({ scope: "local" });
     return {
       ok: false,

@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test:visual": "playwright test",
+    "test:admin:remote": "playwright test --config=playwright.admin-validation.config.ts",
     "test:visual:update": "playwright test --update-snapshots",
     "test:visual:report": "playwright show-report",
     "sync:agent-skills": "node scripts/sync-agent-skills.mjs --sync",

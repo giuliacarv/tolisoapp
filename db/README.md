@@ -35,6 +35,7 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 | `catalog-manifest.example.json` | Exemplo de entrada para preparar SQL editorial local |
 | `admin-workspace.sql` | RPCs server-only, operador administrativo, workspace privado e projeção editorial transacional |
 | `admin-workspace-reference-read.sql` | Permite ao `service_role` ler as quatro referências reais durante o bootstrap do workspace |
+| `admin-workspace-authenticated-rpc.sql` | RPCs de workspace para sessões Supabase verificadas, sem aceitar ID de ator do cliente |
 | `admin-storage.sql` | Buckets privado editorial e público para imagens já aprovadas |
 
 As alterações foram aplicadas por migrations no projeto independente. Em outro ambiente, revisar o destino, instalar o catálogo antes das tabelas de conta e conferir a existência da função interna antes de aplicar sua restrição. Aplicar `restrict-account-table-privileges.sql` após `user-accounts.sql` para remover grants padrão excedentes; em seguida aplicar `harden-recent-history-writes.sql` para restringir gravações diretas do histórico. Aplicar `index-catalog-foreign-keys.sql` para indexar as colunas de chaves estrangeiras e acelerar junções e exclusões em cascata. Não substituir políticas públicas para tornar rascunhos ou ofertas expiradas acessíveis.
@@ -59,9 +60,11 @@ Diagnóstico e correção em 07/12/2026: `/admin` falhava no primeiro bootstrap 
 
 A migration não provisiona o owner nem configura `SUPABASE_SECRET_KEY` no host. O dev server local carrega essa variável, sem prefixo `VITE_`, de `.env.local` somente no processo servidor. Neste checkout, a chave foi configurada no arquivo ignorado e a sessão owner carregou `/admin` após reiniciar o servidor. A publicação e o teste de gravação/revisão/retirada ainda dependem da conta Netlify autorizada e de um operador controlado. O bucket público destina-se a imagens de ofertas publicadas; ainda não contém objetos.
 
+Em 08/12/2026, `admin-workspace-authenticated-rpc.sql` foi aplicada como migration `admin_workspace_authenticated_rpc_20261208`. As sobrecargas `admin_load_workspace()` e `admin_commit_workspace(bigint,jsonb)` são executáveis por `authenticated`, derivam o ator de `auth.uid()` e delegam a autorização e validação às RPCs originais. As funções antigas com parâmetro de ator continuam acessíveis apenas a `service_role`; `anon` não pode executar as novas funções. A validação read-only confirmou os grants efetivos e nenhuma linha foi alterada. O servidor usa o cliente da sessão para ler e gravar o workspace; a chave privada continua necessária para operações Auth admin e mídia privada.
+
 ## Integração
 
-Exclusão autogerenciada usa `auth.admin.deleteUser` somente no servidor. Configure a chave privada já usada pelas operações administrativas como `SUPABASE_SECRET_KEY`; nunca exponha essa chave em `VITE_*`. A confirmação por e-mail usa OTP de login no template Auth **Magic link or OTP**, com `{{ .Token }}` em `auth-templates/magic-link.html`. Sem a chave privada, a API de exclusão falha de forma segura e não apaga dados.
+Exclusão autogerenciada usa `auth.admin.deleteUser` somente no servidor. Configure a chave privada para operações Auth admin e mídia privada como `SUPABASE_SECRET_KEY`; o workspace editorial usa RPCs vinculadas à sessão autenticada. Nunca exponha a chave em `VITE_*`. A confirmação por e-mail usa OTP de login no template Auth **Magic link or OTP**, com `{{ .Token }}` em `auth-templates/magic-link.html`. Sem a chave privada, a API de exclusão falha de forma segura e não apaga dados.
 
 As variáveis públicas em `.env.local` já apontam para o projeto independente. No host, configurar os mesmos nomes antes do build. Nunca usar service role ou chave secreta no frontend.
 

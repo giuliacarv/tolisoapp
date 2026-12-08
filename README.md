@@ -60,7 +60,7 @@ homologação de dados, autenticação e hospedagem no ambiente final.
 | Catálogo                        | Serviços tipados e leitura do Supabase.                                                             | Sem fonte configurada ou após uma consulta bem-sucedida com zero produtos, usa somente o conjunto simbólico existente. Erros continuam visíveis, com nova tentativa. |
 | Favoritos e histórico           | Persistência local para visitantes e integração privada por conta.                                  | Produtos simbólicos ficam no navegador, separados por usuário; não sincronizam entre dispositivos.                                                                   |
 | Conta                           | E-mail/senha, confirmação por código, recuperação, OAuth Google, perfil e ferramentas de segurança. | Entrega de e-mail, provedor Google e jornadas reais ainda dependem de configuração e homologação.                                                                    |
-| Administração                   | Login, captura, editor, revisão, mídia, cupons e distribuição.                                      | Implementação parcial; SQL, permissões e persistência remota do painel aguardam homologação.                                                                         |
+| Administração                   | Login, captura, editor, revisão, mídia, cupons e distribuição.                                      | RPCs de workspace e permissões estão aplicadas; o código ainda precisa ser publicado e a jornada autenticada homologada.                                            |
 | IA administrativa               | Enriquecimento opcional com configuração no servidor e controle de orçamento.                       | Depende de ativação e credenciais; não representa comparação automática de preços ou IA pública operacional.                                                         |
 | Créditos, pagamentos e resgates | Fora da operação pública atual.                                                                     | Sem saldo, débito ou benefício transacional real. Cupons simbólicos também ficam fora da superfície pública.                                                         |
 
@@ -108,7 +108,7 @@ VITE_SITE_URL=
 | `VITE_SUPABASE_URL`             | URL do projeto Supabase independente.                                                                    |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública do projeto. `VITE_SUPABASE_ANON_KEY` é a alternativa legada.                               |
 | `VITE_SITE_URL`                 | Origem pública, sem barra final. No build Netlify, `URL` é a alternativa automática.                     |
-| `SUPABASE_SECRET_KEY`           | Chave privada do servidor, necessária ao workspace remoto de `/admin` e a operações Auth admin, como exclusão de conta. No dev local, use `.env.local`. |
+| `SUPABASE_SECRET_KEY`           | Chave privada do servidor para operações Auth admin e mídia privada; o workspace de `/admin` usa RPCs vinculadas à sessão autenticada. No dev local, use `.env.local`. |
 
 Variáveis `VITE_*` entram no bundle do navegador. Nunca coloque nelas chaves secretas,
 service role, credenciais SMTP ou tokens de IA. Configuração parcial ou inválida do catálogo

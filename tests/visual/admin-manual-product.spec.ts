@@ -32,6 +32,29 @@ async function createManual(page: Page, path = "/admin/produtos") {
   return name;
 }
 
+test("URL já cadastrada bloqueia duplicação e preserva o segundo formulário", async ({ page }) => {
+  const suffix = crypto.randomUUID();
+  const url = `https://www.amazon.com.br/dp/MANUAL-${suffix}`;
+  for (const name of [`Primeiro produto ${suffix}`, `Outro nome ${suffix}`]) {
+    await gotoStable(page, "/admin/produtos");
+    await page.getByRole("button", { name: "Novo rascunho manual", exact: true }).click();
+    await page.getByLabel("Nome do produto *", { exact: true }).fill(name);
+    await page.getByLabel("Link original do produto").fill(url);
+    await page.getByRole("button", { name: "Salvar e continuar no editor" }).click();
+    if (name.startsWith("Primeiro")) {
+      await expect(page).toHaveURL(/\/admin\/ofertas\/drf_/);
+    } else {
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("alert")).toContainText("Já existe um cadastro");
+      await expect(dialog.getByLabel("Nome do produto *", { exact: true })).toHaveValue(name);
+      await expect(dialog.getByLabel("Link original do produto")).toHaveValue(url);
+      await expect(
+        dialog.getByRole("button", { name: "Salvar e continuar no editor" }),
+      ).toBeEnabled();
+    }
+  }
+});
+
 test("identifica e foca o primeiro campo inválido do cadastro manual", async ({ page }) => {
   await gotoStable(page, "/admin/produtos");
   await page.getByRole("button", { name: "Novo rascunho manual", exact: true }).click();

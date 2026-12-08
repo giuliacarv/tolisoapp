@@ -44,6 +44,7 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
     const migration = await readFile("db/admin-workspace.sql", "utf8");
     await db.exec(migration);
     await db.exec(migration);
+    await db.exec(await readFile("db/admin-workspace-authenticated-rpc.sql", "utf8"));
     await db.exec(
       `INSERT INTO public.catalog_operators(user_id,role,active) VALUES('${ownerId}','owner',true),('${editorId}','editor',true);`,
     );
@@ -63,6 +64,51 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
       }
     } finally {
       await db.exec("RESET ROLE");
+    }
+  });
+
+  it("vincula as RPCs autenticadas ao operador da sessão e bloqueia personificação", async () => {
+    const asAuthenticated = async <T>(actor: string, operation: () => Promise<T>) => {
+      await db.exec("SET ROLE authenticated");
+      await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [actor]);
+      try {
+        return await operation();
+      } finally {
+        await db.exec("RESET ROLE");
+        await db.query("SELECT set_config('request.jwt.claim.sub','',false)");
+      }
+    };
+
+    const ownerState = await asAuthenticated(ownerId, () =>
+      db.query<{ admin_load_workspace: { revision: number; state: null } }>(
+        "SELECT public.admin_load_workspace()",
+      ),
+    );
+    expect(ownerState.rows[0]?.admin_load_workspace).toEqual({ revision: 0, state: null });
+    await expect(
+      asAuthenticated("00000000-0000-4000-8000-000000000003", () =>
+        db.query("SELECT public.admin_load_workspace()"),
+      ),
+    ).rejects.toThrow(/FORBIDDEN/);
+
+    await expect(
+      asAuthenticated(editorId, () =>
+        db.query("SELECT public.admin_commit_workspace($1::uuid,$2::bigint,$3::jsonb)", [
+          ownerId,
+          0,
+          "{}",
+        ]),
+      ),
+    ).rejects.toThrow(/permission denied/i);
+
+    await db.exec("SET ROLE anon");
+    try {
+      await expect(db.query("SELECT public.admin_load_workspace()")).rejects.toThrow(
+        /permission denied/i,
+      );
+    } finally {
+      await db.exec("RESET ROLE");
+      await db.query("SELECT set_config('request.jwt.claim.sub','',false)");
     }
   });
 
@@ -131,14 +177,16 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
     state.publishedOffers = [offer];
 
     const commit = async (revision: number, value = state, actor = ownerId) => {
-      await db.exec("SET ROLE service_role");
+      await db.exec("SET ROLE authenticated");
+      await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [actor]);
       try {
-        return await db.query(
-          "SELECT public.admin_commit_workspace($1::uuid,$2::bigint,$3::jsonb)",
-          [actor, revision, JSON.stringify(value)],
-        );
+        return await db.query("SELECT public.admin_commit_workspace($1::bigint,$2::jsonb)", [
+          revision,
+          JSON.stringify(value),
+        ]);
       } finally {
         await db.exec("RESET ROLE");
+        await db.query("SELECT set_config('request.jwt.claim.sub','',false)");
       }
     };
     await commit(0);

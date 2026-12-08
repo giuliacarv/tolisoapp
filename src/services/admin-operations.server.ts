@@ -1,5 +1,6 @@
 import { storePrivateEditorialImage, publishDraftMedia } from "./admin-storage.server";
 import { isSafeHttpsUrl, matchesStoreUrl } from "@/domain/catalog-links";
+import { detectDuplicates } from "@/domain/extraction/duplicate-detector";
 /**
  * ORQUESTRAÇÃO SERVER-SIDE DA CENTRAL DE OPERAÇÕES (TOLISOAPP / ECONOMIZAI)
  * ---------------------------------------------------------------------------
@@ -154,6 +155,45 @@ function buildDuplicateCorpus(state: LocalOperationsState) {
     captures: state.captures,
     storeNames: new Map(state.stores.map((s) => [s.id, s.name])),
   };
+}
+
+function assertNoDuplicateManualOffer(
+  state: LocalOperationsState,
+  payload: Partial<OfferDraftPayload>,
+  excludeDraftId?: string,
+  excludePublicId?: string | null,
+) {
+  const identityUrl = payload.canonicalUrl || payload.destinationUrl || payload.sourceUrl || "";
+  const duplicate = detectDuplicates(
+    {
+      title: payload.name,
+      canonicalUrl: identityUrl,
+      storeId: payload.storeId,
+      externalId: payload.externalId,
+    },
+    {
+      ...buildDuplicateCorpus(state),
+      drafts: state.drafts.filter((draft) => draft.id !== excludeDraftId),
+      offers: state.publishedOffers.filter((offer) => offer.id !== excludePublicId),
+    },
+  ).find((match) => {
+    if (match.entityKind !== "draft" && match.entityKind !== "offer") return false;
+    if (match.reason === "exact_external_id") {
+      return Boolean(payload.storeId && match.storeId === payload.storeId);
+    }
+    // URL hosts are case-insensitive; product paths and query values need not be.
+    return (
+      match.reason === "exact_url" &&
+      isSafeHttpsUrl(identityUrl) &&
+      isSafeHttpsUrl(match.canonicalUrl || "") &&
+      new URL(identityUrl).href === new URL(match.canonicalUrl!).href
+    );
+  });
+  if (duplicate) {
+    throw new AdminConflictError(
+      `Já existe um cadastro para esta URL ou identificador: ${duplicate.title}. Abra o cadastro existente em Ofertas para continuar.`,
+    );
+  }
 }
 
 async function loadAiRuntimeOverrides(
@@ -766,6 +806,7 @@ export async function createManualDraftOp(
           payload.tags = payload.tags?.length ? payload.tags : [...prod.tags];
         }
       }
+      assertNoDuplicateManualOffer(state, payload);
       const created = createDraftInState(state, operator, {
         initialPayload: payload,
         catalogProductId: input.catalogProductId ?? null,
@@ -827,9 +868,18 @@ export async function saveOfferDraftOp(input: {
 }): Promise<AdminActionResult<OfferDraftRecord>> {
   try {
     const operator = await requireAdminOperator("editor");
-    const outcome = await mutateOperationsState((state) =>
-      applyDraftUpdateInState(state, operator, input),
-    );
+    const outcome = await mutateOperationsState((state) => {
+      const result = applyDraftUpdateInState(state, operator, input);
+      if (result.kind === "ok") {
+        assertNoDuplicateManualOffer(
+          state,
+          result.draft.payload,
+          result.draft.id,
+          result.draft.publicId,
+        );
+      }
+      return result;
+    });
     if (outcome.kind === "conflict") {
       return {
         kind: "conflict",
@@ -1160,6 +1210,8 @@ export async function publishOfferDraftOp(input: {
           currentVersion: draft.version,
         };
       }
+
+      assertNoDuplicateManualOffer(state, draft.payload, draft.id, draft.publicId);
 
       const now = new Date();
       const readiness = evaluateOfferReadiness(draft, {

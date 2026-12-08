@@ -177,6 +177,7 @@ export interface SolHeadingProps {
   as?: "h1" | "h2";
   action?: ReactNode;
   className?: string;
+  contentClassName?: string;
 }
 
 /** Cabeçalho de seção com hierarquia editorial e marcação laranja precisa. */
@@ -188,6 +189,7 @@ export function SolHeading({
   as: Heading = "h2",
   action,
   className,
+  contentClassName,
 }: SolHeadingProps) {
   return (
     <div
@@ -200,6 +202,7 @@ export function SolHeading({
       <div
         className={cn(
           "flex max-w-2xl flex-col gap-3",
+          contentClassName,
           align === "center" && "items-center text-center",
         )}
       >

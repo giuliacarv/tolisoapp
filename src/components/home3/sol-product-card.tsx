@@ -37,14 +37,18 @@ export function SolProductCard({
     <article
       className={cn(
         "group/card flex h-full min-w-0 flex-col",
-        compact ? "" : "sol-card sol-card-hover",
+        compact
+          ? "transition-transform duration-300 ease-[var(--ease-premium)] hover:-translate-y-0.5"
+          : "sol-card sol-card-hover",
         editorial ? "overflow-hidden" : compact ? "" : "p-3",
       )}
     >
       <div
         className={cn(
-          "group isolate relative overflow-hidden bg-[var(--paper-soft)]",
-          compact ? "aspect-square rounded-[1rem] border border-border/70 bg-card" : "aspect-[4/3]",
+          "group isolate relative overflow-hidden transition-[background-color,box-shadow] duration-500",
+          compact
+            ? "aspect-square rounded-[1.15rem] bg-[var(--paper-soft)] group-hover/card:shadow-soft"
+            : "aspect-[4/3] bg-[var(--paper-soft)]",
           !editorial && !compact && "rounded-[1rem]",
         )}
       >
@@ -56,8 +60,8 @@ export function SolProductCard({
           width={640}
           height={480}
           className={cn(
-            "absolute inset-0 h-full w-full transition-transform duration-700 ease-[var(--ease-premium)] motion-safe:group-hover:scale-[1.035]",
-            compact ? "object-contain p-2.5" : "object-cover",
+            "absolute inset-0 h-full w-full transition-transform duration-700 ease-[var(--ease-premium)] motion-safe:group-hover:scale-[1.04]",
+            compact ? "object-contain p-3" : "object-cover",
           )}
         />
         <button
@@ -95,22 +99,25 @@ export function SolProductCard({
           productId={product.id}
           productName={product.name}
           symbolicFallback={product.symbolicFallback}
-          className={cn("absolute right-3 top-3 z-30", compact && "right-2 top-2")}
+          className={cn(
+            "absolute right-3 top-3 z-30",
+            compact && "right-2.5 top-2.5 border-transparent bg-card/85 shadow-sm hover:bg-card",
+          )}
         />
-        {compact && unavailable ? (
-          <span className="pointer-events-none absolute bottom-2 left-2 z-20 max-w-[85%] truncate rounded-full border border-border/70 bg-card/95 px-2 py-1 text-[0.58rem] font-semibold text-muted-foreground shadow-sm">
-            {formatUnavailableLabel(unavailable)}
-          </span>
-        ) : null}
       </div>
 
       <div
         className={cn(
           "flex flex-1 flex-col",
-          editorial ? "p-5 sm:p-6" : compact ? "pb-0 pt-2.5" : "px-2 pb-1 pt-4",
+          editorial ? "p-5 sm:p-6" : compact ? "pb-1 pt-2.5" : "px-2 pb-1 pt-4",
         )}
       >
-        {!compact ? (
+        {compact && unavailable ? (
+          <p className="mb-1.5 flex min-h-4 items-center gap-1.5 text-[0.68rem] font-medium text-muted-foreground">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-muted-foreground/65" />
+            {formatUnavailableLabel(unavailable)}
+          </p>
+        ) : !compact ? (
           <p className="flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
             {product.store}
             {product.verified && !unavailable ? (
@@ -129,7 +136,7 @@ export function SolProductCard({
             editorial
               ? "mt-2 text-[1.05rem]"
               : compact
-                ? "mt-0 text-[0.78rem] leading-tight"
+                ? "mt-0 text-[0.78rem] leading-tight tracking-[-0.01em]"
                 : "mt-2 text-base",
           )}
         >
@@ -145,17 +152,21 @@ export function SolProductCard({
         ) : null}
         <div
           className={cn(
-            editorial ? "mt-auto border-t border-border/70 pt-4" : compact ? "mt-1" : "mt-4",
+            editorial
+              ? "mt-auto border-t border-border/70 pt-4"
+              : compact
+                ? "mt-auto pt-3"
+                : "mt-4",
           )}
         >
-          <span>
+          <span className={cn(compact && "flex flex-wrap items-baseline gap-x-2 gap-y-1")}>
             {(!editorial || !unavailable) &&
             product.priceMode !== "free" &&
             product.originalPrice > product.currentPrice ? (
               <span
                 className={cn(
                   "block text-xs text-muted-foreground line-through",
-                  compact && "mr-1.5 inline text-[0.68rem]",
+                  compact && "text-xs",
                 )}
               >
                 {formatBRL(product.originalPrice)}
@@ -167,7 +178,7 @@ export function SolProductCard({
                 editorial
                   ? "text-[1.8rem] tabular-nums"
                   : compact
-                    ? "inline text-sm leading-none"
+                    ? "text-sm leading-none tracking-[-0.01em]"
                     : "text-xl",
                 editorial && unavailable ? "text-muted-foreground" : "text-foreground",
               )}
@@ -210,8 +221,8 @@ export function SolProductSkeleton({ compact = false }: { compact?: boolean }) {
     <div className={cn("flex min-w-0 flex-col", !compact && "sol-card p-3")}>
       <div
         className={cn(
-          "w-full animate-pulse rounded-[1rem] bg-secondary",
-          compact ? "aspect-square border border-border/70" : "aspect-[4/3]",
+          "w-full animate-pulse rounded-[1.15rem] bg-secondary",
+          compact ? "aspect-square" : "aspect-[4/3]",
         )}
       />
       <div className={cn("space-y-2", compact ? "pt-2.5" : "px-2 pb-2 pt-4")}>

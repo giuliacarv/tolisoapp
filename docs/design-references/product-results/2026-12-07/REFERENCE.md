@@ -57,3 +57,13 @@ A revisão independente passou pelo verificador de recibos. Os pontos abaixo for
 - O espaço em branco em algumas fotos está na composição das imagens já existentes. `object-contain` mantém cada produto inteiro dentro do quadro; não recortar nem editar os ativos para a revisão.
 - A rolagem do drawer foi confirmada no limite inferior, e a rolagem do painel desktop mantém o botão “Carregar mais” acessível por rolagem e foco de teclado.
 - O diálogo de filtros não precisa de descrição adicional além do título acessível; `aria-describedby={undefined}` declara essa escolha sem inserir copy nova.
+
+## Revisão posterior da responsável — 07/12/2026
+
+A responsável considerou a versão anterior rígida e amadora, rejeitou as fontes e pediu uma aparência mais simpática e profissional, preferindo a tipografia da primeira versão. Esta decisão visual posterior substitui os pontos anteriores que mantinham uma área de resultados interna com altura fixa e uma composição mais dura.
+
+- Tipografia: manter a dupla original já adotada pelo app, Space Grotesk para títulos e DM Sans para texto. As fontes estão carregadas no navegador nas capturas finais.
+- Superfícies: reduzir bordas e peso visual dos cartões; manter molduras leves, imagens quadradas e centralizadas, raio macio e elevação discreta ao passar o mouse.
+- Fluxo: a página volta a rolar naturalmente; a sidebar pode rolar se seus filtros excederem a altura disponível. Em 390 px, a grade usa duas colunas e o drawer de filtros segue acessível.
+- Governança: as mudanças são visuais. Textos aprovados, hierarquia comercial, produtos, preços, descontos, links e estados existentes permanecem iguais.
+- Evidência: capturas finais desktop 1024 × 768 e 1280 × 900 e mobile 390 × 844, com e sem filtros abertos, na pasta `product-results` das evidências visuais deste chat. Todos os cenários visuais de `/ofertas` passaram; a suíte global manteve duas divergências dos snapshots da home em larguras extremas, sem atualização de snapshots.

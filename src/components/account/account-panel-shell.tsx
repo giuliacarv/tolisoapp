@@ -217,7 +217,7 @@ export function AccountPanelShell({
                 </span>
                 <span className="font-display tracking-[-0.055em]">Tô Liso.</span>
               </Link>
-              <div className="relative grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,1fr)_minmax(17rem,0.82fr)] md:items-center lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:gap-8">
+              <div className="relative grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,1fr)_minmax(17rem,0.82fr)] md:items-center lg:grid-cols-[minmax(0,1fr)_minmax(21rem,0.72fr)] lg:gap-8">
                 <div className="min-w-0">
                   <span className="inline-flex w-fit items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
                     <span aria-hidden className="h-px w-5 bg-primary" />
@@ -266,12 +266,12 @@ export function AccountPanelShell({
                     </div>
                   </div>
                   {fullName ? (
-                    <p className="relative mt-2 flex items-start gap-1.5 break-all text-xs leading-relaxed text-muted-foreground">
+                    <p className="relative mt-2 flex items-start gap-1.5 break-words text-xs leading-relaxed text-muted-foreground">
                       <Mail className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                       <span className="min-w-0">{email}</span>
                     </p>
                   ) : null}
-                  <div className="relative mt-4 flex flex-wrap gap-2">
+                  <div className="relative mt-4 flex flex-wrap gap-2 lg:gap-1">
                     <button
                       type="button"
                       onClick={() => onSelectSection("perfil")}
@@ -325,7 +325,7 @@ export function AccountPanelShell({
 
                 <DialogContent
                   aria-describedby={undefined}
-                  className="theme-solaris sol-inner-page fixed inset-y-0 left-0 top-0 z-50 h-full max-h-dvh w-80 max-w-[88vw] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-[1.5rem] border-r border-border bg-card p-5 text-foreground shadow-float sm:rounded-r-[1.5rem]"
+                  className="theme-solaris sol-inner-page content-start fixed inset-y-0 left-0 top-0 z-50 h-full max-h-dvh w-80 max-w-[88vw] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-[1.5rem] border-r border-border bg-card p-5 text-foreground shadow-float sm:rounded-r-[1.5rem]"
                 >
                   <div className="mb-4 border-b border-border pb-3 pr-10">
                     <DialogTitle className="text-base font-extrabold text-foreground">

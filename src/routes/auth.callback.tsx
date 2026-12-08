@@ -17,6 +17,28 @@ export const Route = createFileRoute("/auth/callback")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
+        if (url.searchParams.get("admin_login") === "1") {
+          const code = url.searchParams.get("code");
+          if (url.searchParams.has("error") || !code) {
+            return callbackRedirect("/admin/login?authError=1");
+          }
+
+          try {
+            const { verifyAdminLoginCallbackOp } = await import("@/services/admin-auth.server");
+            const result = await verifyAdminLoginCallbackOp(code);
+            if (!result.ok) {
+              return callbackRedirect(
+                result.reason === "forbidden"
+                  ? "/admin/login?authError=forbidden"
+                  : "/admin/login?authError=1",
+              );
+            }
+            return callbackRedirect("/admin");
+          } catch {
+            return callbackRedirect("/admin/login?authError=1");
+          }
+        }
+
         if (url.searchParams.get("oauth") === "google") {
           const source = url.searchParams.get("source") === "signup" ? "signup" : "signin";
           const failureDestination =
