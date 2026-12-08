@@ -41,6 +41,7 @@ function SignUpPage() {
 
   return (
     <AuthShell
+      tab="criar"
       eyebrow="Seu espaço no Tô Liso"
       title="Guarde seus achados. Leve com você."
       description="Crie sua conta para sincronizar seu perfil, favoritos e histórico nos dispositivos em que entrar."
