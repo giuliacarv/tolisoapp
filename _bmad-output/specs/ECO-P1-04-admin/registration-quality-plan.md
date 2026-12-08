@@ -134,3 +134,16 @@ Para cada fix: adicionar um teste de comportamento, ver a falha esperada, implem
 - TypeScript, lint global e `git diff --check` passaram após o ajuste do runner; Graphify foi atualizado. O diff check reporta apenas avisos de normalização LF/CRLF. A suíte visual completa não foi reexecutada após este ajuste; a última rodada ampla anterior ficou em 192/194, com as duas falhas no teste de API key já cobertas pela reexecução focada 2/2.
 - Nenhuma escrita, migration ou chamada ao Supabase foi feita nesta revalidação. O gate de homologação do método 1 permanece **NÃO PASSOU**; métodos 2–5 continuam pausados. Política formal de retenção e medição com operador real seguem pendentes.
 - Ao retomar a validação ampla, já havia runners Playwright/Vite ativos nas portas 8087 e 8089, variando de três a nove processos. Não iniciei uma terceira suíte nem encerrei processos alheios; a suíte completa segue pendente até o checkout ficar livre.
+
+## Rechecagem do checkout após falha do Vite — 07/12/2026
+
+- A execução ampla posterior enumerou 204 testes e encerrou com falhas de infraestrutura/transformação, incluindo `ERR_CONNECTION_REFUSED`. O Vite informou marcadores de merge temporários em `src/routes/ofertas.index.tsx` e `src/services/extraction/ai-enrichment.server.ts`; por isso, essa rodada não é evidência de falha funcional dos formulários.
+- Após a resolução local dos marcadores, passaram `bunx tsc --noEmit`, `bun run lint`, Vitest (41 arquivos/256 testes), `bun run build`, `graphify update .` e `git diff --check`. Os três casos focados de cupom executados em desktop passaram; a sessão do comando deixou de estar disponível antes de recuperar o resultado mobile. Como havia outros servidores/execuções no checkout compartilhado, não iniciei runner adicional nem interrompi processos alheios.
+- A última suíte visual ampla completa aprovada segue sendo 194/194, registrada acima; a retestagem visual posterior permanece inconclusiva até o checkout ficar livre. Nenhum snapshot foi atualizado nem houve escrita/migration Supabase nesta rechecagem.
+- A homologação Supabase/owner e a jornada completa do método 1 continuam pendentes. O gate permanece **NÃO PASSOU**; métodos 2–5 e a fatia preparatória 00 continuam pausados. Retenção formal da auditoria e medição com operador também seguem pendentes.
+
+## Validação após conciliação das sessões locais — 07/12/2026
+
+- TypeScript, lint, build Netlify e Vitest completo passaram (41 arquivos/256 testes). A rodada Playwright focada de cartões, cupons e IA passou 16/16 em desktop/mobile.
+- No teste responsivo de 280/1920 px, 16/18 cenários passaram: todos os checks de overflow passaram, mas os screenshots da home diferiram das baselines depois da espera pelo carregamento das imagens. Snapshots não foram atualizados; a diferença exige revisão visual antes de nova decisão.
+- Não houve escrita/migration Supabase, chamada real a provedor, push ou deploy. A suíte visual global não foi repetida após a integração.

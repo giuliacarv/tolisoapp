@@ -45,6 +45,53 @@ async function waitForHomeReadiness(page: import("@playwright/test").Page) {
   await expect(page.locator('#sol-cupons [role="alert"]')).toHaveCount(0);
 }
 
+async function waitForHomeImages(page: import("@playwright/test").Page) {
+  const missingImages = await page.locator("#sol-ofertas").evaluate(async (section) => {
+    const images = Array.from(section.querySelectorAll("img"));
+    images.forEach((image) => {
+      image.loading = "eager";
+    });
+
+    await Promise.all(
+      images.map(
+        (image) =>
+          new Promise<void>((resolve) => {
+            const finish = () => {
+              window.clearTimeout(timeout);
+              image.removeEventListener("load", finish);
+              image.removeEventListener("error", finish);
+              resolve();
+            };
+
+            if (image.complete) {
+              resolve();
+              return;
+            }
+
+            const timeout = window.setTimeout(finish, 10_000);
+            image.addEventListener("load", finish, { once: true });
+            image.addEventListener("error", finish, { once: true });
+            if (image.complete) finish();
+          }),
+      ),
+    );
+
+    await Promise.all(
+      images.map((image) =>
+        image.naturalWidth > 0 ? image.decode().catch(() => undefined) : Promise.resolve(),
+      ),
+    );
+
+    return images
+      .filter((image) => image.naturalWidth === 0)
+      .map((image) => image.currentSrc || image.src);
+  });
+
+  expect(missingImages, "As imagens dos cards da home devem carregar antes do screenshot").toEqual(
+    [],
+  );
+}
+
 /**
  * Lista os elementos que ultrapassam a largura da viewport.
  *
@@ -102,6 +149,7 @@ test.describe("regressão responsiva nos extremos", () => {
   test("home permanece visualmente estável no extremo", async ({ page }, testInfo) => {
     await gotoStable(page, "/");
     await waitForHomeReadiness(page);
+    await waitForHomeImages(page);
 
     await expect(page).toHaveScreenshot(`home-${testInfo.project.name}.png`, {
       fullPage: true,

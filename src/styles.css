@@ -12,8 +12,8 @@
  */
 
 @theme inline {
-  --font-sans: "DM Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope", "DM Sans", ui-sans-serif, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
@@ -177,7 +177,7 @@
   }
 }
 
-/* Tipografia Solaris: títulos Manrope e texto DM Sans, com leitura confortável. */
+/* Tipografia Solaris: títulos Space Grotesk e texto DM Sans, com leitura confortável. */
 .theme-solaris :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
   font-weight: 600;
@@ -283,7 +283,7 @@
     0 1px 2px oklch(0.18 0.02 265 / 0.04), 0 6px 16px -6px oklch(0.18 0.02 265 / 0.06);
   --admin-card-shadow-hover:
     0 2px 6px oklch(0.18 0.02 265 / 0.06), 0 12px 24px -8px oklch(0.18 0.02 265 / 0.09);
-  font-family: "Manrope", var(--font-sans);
+  font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   background-image: radial-gradient(
     ellipse 85% 42% at 55% -12%,

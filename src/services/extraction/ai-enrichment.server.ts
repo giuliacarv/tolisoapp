@@ -349,6 +349,10 @@ function resolveProviderModel(providerId: AiProviderId, panelModel?: string | nu
   );
 }
 
+function usesOpenAiReasoningRequestParameters(model: string): boolean {
+  return /^(?:gpt-(?:[5-9]|[1-9]\d)(?:[.-]|$)|o\d)/i.test(model);
+}
+
 function parsePositiveNumber(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;
   const parsed = Number(raw);
@@ -1045,7 +1049,8 @@ export async function runOptionalAiEnrichment(
     };
   }
   const isGemini = active.id === "gemini";
-  const isOpenAi = active.id === "openai";
+  const usesReasoningParameters =
+    active.id === "openai" && usesOpenAiReasoningRequestParameters(active.model);
   const endpoint = isGemini ? buildGeminiNativeEndpoint(active.model) : active.endpoint;
   const headers: Record<string, string> = isGemini
     ? { "Content-Type": "application/json", "x-goog-api-key": active.apiKey ?? "" }
@@ -1062,8 +1067,8 @@ export async function runOptionalAiEnrichment(
       }
     : {
         model: active.model,
-        ...(isOpenAi ? {} : { temperature: 0.2 }),
-        ...(isOpenAi ? { max_completion_tokens: 700 } : { max_tokens: 700 }),
+        ...(usesReasoningParameters ? {} : { temperature: 0.2 }),
+        ...(usesReasoningParameters ? { max_completion_tokens: 700 } : { max_tokens: 700 }),
         response_format: { type: "json_object" },
         messages,
       };
@@ -1326,7 +1331,8 @@ export async function testAiProviderConnection(
 
   const startedAt = Date.now();
   const isGemini = active.id === "gemini";
-  const isOpenAi = active.id === "openai";
+  const usesReasoningParameters =
+    active.id === "openai" && usesOpenAiReasoningRequestParameters(active.model);
   const endpoint = isGemini ? buildGeminiNativeEndpoint(active.model) : active.endpoint;
   const headers: Record<string, string> = isGemini
     ? { "Content-Type": "application/json", "x-goog-api-key": active.apiKey ?? "" }
@@ -1342,8 +1348,8 @@ export async function testAiProviderConnection(
       }
     : {
         model: active.model,
-        ...(isOpenAi ? {} : { temperature: 0 }),
-        ...(isOpenAi ? { max_completion_tokens: 20 } : { max_tokens: 20 }),
+        ...(usesReasoningParameters ? {} : { temperature: 0 }),
+        ...(usesReasoningParameters ? { max_completion_tokens: 20 } : { max_tokens: 20 }),
         messages: [
           { role: "system", content: 'Responda apenas JSON: {"ok":true}' },
           { role: "user", content: "ping" },

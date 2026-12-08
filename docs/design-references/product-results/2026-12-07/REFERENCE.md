@@ -51,22 +51,9 @@ Capturas candidatas feitas após dispensar o consentimento necessário: desktop 
 
 A revisão independente passou pelo verificador de recibos. Os pontos abaixo foram conferidos contra a referência aprovada e os estados operacionais do app:
 
-- A crítica sugeriu reduzir o texto promocional do cabeçalho. O texto é copy aprovada; preservar as strings enquanto a composição visual pode ser refinada.
-- A linha dupla da primeira candidata vinha do painel geral de resultados e do quadro individual. Foi removida no refinamento descrito abaixo, mantendo um único quadro por produto.
+- A crítica sugeriu reduzir o texto promocional do cabeçalho. O texto é copy aprovada e o topo dos painéis da candidata fica na mesma âncora vertical da referência; preservar as strings e a composição atual.
+- A linha dupla no cartão mobile vem do painel geral de resultados e do quadro individual da imagem, combinação também presente no desktop da referência. Preservar os dois níveis de superfície.
 - Títulos longos podem terminar com reticências no cartão compacto. O nome completo permanece nos dados e no detalhe; não encurtar copy nem produto para caber em uma linha.
 - O espaço em branco em algumas fotos está na composição das imagens já existentes. `object-contain` mantém cada produto inteiro dentro do quadro; não recortar nem editar os ativos para a revisão.
-- A rolagem do drawer foi confirmada no limite inferior. A grade final usa a rolagem natural da página, mantendo “Carregar mais” acessível por teclado.
+- A rolagem do drawer foi confirmada no limite inferior, e a rolagem do painel desktop mantém o botão “Carregar mais” acessível por rolagem e foco de teclado.
 - O diálogo de filtros não precisa de descrição adicional além do título acessível; `aria-describedby={undefined}` declara essa escolha sem inserir copy nova.
-
-## Refinamento após feedback da responsável
-
-Em 07/12/2026, a responsável descreveu a primeira candidata como rígida e amadora. A direção foi ajustada para uma vitrine editorial mais aberta, preservando Solaris, as strings aprovadas, os dados existentes e os estados operacionais:
-
-- A grade deixou de ficar dentro de um painel com altura e rolagem próprias; a página rola naturalmente.
-- As molduras externas repetidas foram retiradas. Cada produto mantém uma área de imagem arredondada, com fundo suave e movimento discreto no hover.
-- O grid usa três colunas em desktop médio, quatro em desktop amplo, duas a partir de 360 px e uma abaixo disso, dando mais área útil aos nomes e às imagens.
-- Disponibilidade aparece abaixo da imagem como texto com indicador discreto; a loja fica abaixo do preço. Ambos deixam de cobrir a foto.
-- Nomes usam tamanho confortável, preço atual ganha hierarquia e o preço anterior continua secundário e riscado.
-- A barra lateral mantém sua superfície leve e rolável; no celular, o drawer existente continua disponível.
-
-Capturas finais feitas no preview deste checkout: desktop 1024 × 768, desktop 1280 × 900, mobile 390 × 844 e drawer mobile aberto. Os checks focados da página passaram em desktop, mobile, 280 px e 1920 px, sem overflow ou erros de console.

@@ -127,11 +127,11 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
       // 5. Atualiza apenas o modelo mantendo a chave existente
       const modelOnlyUpdate = await saveAiProviderConfigOp({
         providerId: "gemini",
-        model: "gemini-4-hydrogen",
+        model: "gemini-3.8-flash",
       });
       expect(modelOnlyUpdate.kind).toBe("ok");
       if (modelOnlyUpdate.kind === "ok") {
-        expect(modelOnlyUpdate.data.aiStatus.model).toBe("gemini-4-hydrogen");
+        expect(modelOnlyUpdate.data.aiStatus.model).toBe("gemini-3.8-flash");
       }
 
       // 6. Substitui a API key por uma nova (e confirma que tem prioridade sobre env var)

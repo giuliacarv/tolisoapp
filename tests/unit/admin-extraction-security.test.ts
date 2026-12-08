@@ -1079,6 +1079,20 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
     });
     expect(requestBodies[1]).not.toHaveProperty("temperature");
     expect(requestBodies[1]).not.toHaveProperty("max_tokens");
+
+    process.env.OPENAI_MODEL = "gpt-4o-mini";
+    const legacyConnectionTest = await testAiProviderConnection(
+      mockOpenAiFetch,
+      "openai",
+      paidOpenAi,
+    );
+    expect(legacyConnectionTest.ok).toBe(true);
+    expect(requestBodies[2]).toMatchObject({
+      model: "gpt-4o-mini",
+      temperature: 0,
+      max_tokens: 20,
+    });
+    expect(requestBodies[2]).not.toHaveProperty("max_completion_tokens");
   });
 
   it("no modo automático, pula provedor cloud sem tarifa quando há opção gratuita configurada", () => {

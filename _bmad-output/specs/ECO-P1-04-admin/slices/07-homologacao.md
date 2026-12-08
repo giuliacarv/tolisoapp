@@ -1,6 +1,6 @@
 # 07 — Homologação e entrega
 
-Status: parcial. Suíte local e fluxos remotos de autenticação, rascunho, autorização e conflito verificados; schema isolado, RLS, buckets e RPC de salvar/reler/conflito também foram testados. Publicar, atualizar e pausar pelo app em ambiente isolado continuam pendentes. Contratos globais e gates: [plano](../README.md).
+Status: parcial. Suíte local e fronteiras de banco/RPC no projeto isolado foram verificadas, incluindo schema, RLS, buckets e salvar/reler/conflito transacional com claims SQL simuladas. Uma sessão Auth assinada válida e os fluxos autenticados de rascunho/autorização não estão homologados nesta evidência. Publicar, atualizar e pausar pelo app em ambiente isolado também permanecem pendentes. Contratos globais e gates: [plano](../README.md).
 
 Contrato: a responsável consegue operar a jornada completa e os consumidores recebem somente conteúdo elegível, com evidência de cada fronteira.
 
