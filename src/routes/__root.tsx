@@ -14,7 +14,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
-import { SiteThemeToggle } from "@/components/site-theme-toggle";
 import { GlobalHeader, MobileSiteNavigation } from "@/components/home3/global-navigation";
 import { SITE_NAME } from "@/config/site";
 
@@ -75,6 +74,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap",
+      },
+      {
+        rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "512x512" },
@@ -89,8 +92,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const publicTheme = !/^\/admin(?:\/|$)/.test(pathname);
+
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={publicTheme ? "t-feira" : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -137,7 +143,6 @@ function RootComponent() {
         /* Admin remains on its existing independent shell. */
         <Outlet />
       )}
-      {!isAdminPage ? <SiteThemeToggle /> : null}
       {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
       <Toaster
         position="top-center"
