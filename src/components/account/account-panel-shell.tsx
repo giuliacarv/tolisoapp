@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { Fragment, useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -111,7 +111,7 @@ export function AccountPanelShell({
         aria-current={active ? "page" : undefined}
         onClick={() => selectAndClose(section.id)}
         className={cn(
-          "group flex min-h-11 w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-all",
+          "group flex min-h-11 w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-all focus-visible:[--focus-ring:var(--foreground)]",
           active
             ? "border border-primary/15 bg-primary/10 text-[var(--sol-strong)] shadow-xs"
             : "text-foreground hover:bg-secondary",
@@ -204,19 +204,55 @@ export function AccountPanelShell({
                 aria-hidden
                 className="pointer-events-none absolute -right-9 -top-16 size-48 rounded-full border border-primary/10"
               />
-              <Link
-                to="/"
-                aria-label="Tô Liso — início"
-                className="mb-4 inline-flex items-center gap-2 rounded-xl text-sm font-bold text-foreground lg:hidden"
-              >
-                <span
-                  aria-hidden
-                  className="grid size-8 place-items-center rounded-lg bg-ink text-primary"
+              <div className="relative z-10 mb-5 flex min-w-0 items-center justify-between gap-3 lg:hidden">
+                <Link
+                  to="/"
+                  aria-label="Tô Liso — início"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl text-sm font-bold text-foreground"
                 >
-                  <Sparkles className="size-3.5" strokeWidth={2.4} />
-                </span>
-                <span className="font-display tracking-[-0.055em]">Tô Liso.</span>
-              </Link>
+                  <span
+                    aria-hidden
+                    className="grid size-8 place-items-center rounded-lg bg-ink text-primary"
+                  >
+                    <Sparkles className="size-3.5" strokeWidth={2.4} />
+                  </span>
+                  <span className="font-display tracking-[-0.055em]">Tô Liso.</span>
+                </Link>
+
+                <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Abrir todas as seções do painel"
+                        className="sol-pill-ghost min-h-10 shrink-0 px-3.5 text-xs sm:text-sm"
+                      >
+                        <Menu className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+                        <span>Menu</span>
+                      </button>
+                    </DialogTrigger>
+                    <p
+                      className="hidden max-w-24 truncate text-sm font-semibold text-muted-foreground min-[360px]:block"
+                      aria-live="polite"
+                    >
+                      {activeDef.label}
+                      {activeDef.status === "planned" ? " · Em breve" : ""}
+                    </p>
+                  </div>
+
+                  <DialogContent
+                    aria-describedby={undefined}
+                    className="theme-solaris sol-inner-page content-start fixed inset-y-0 left-0 top-0 z-50 h-full max-h-dvh w-80 max-w-[88vw] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-[1.5rem] border-r border-border bg-card p-5 text-foreground shadow-float sm:rounded-r-[1.5rem]"
+                  >
+                    <div className="mb-4 border-b border-border pb-3 pr-10">
+                      <DialogTitle className="text-base font-extrabold text-foreground">
+                        Seções da conta
+                      </DialogTitle>
+                    </div>
+                    <nav aria-label="Menu completo da conta">{sidebarNavContent}</nav>
+                  </DialogContent>
+                </Dialog>
+              </div>
               <div className="relative grid gap-4 sm:gap-6 md:grid-cols-[minmax(0,1fr)_minmax(17rem,0.82fr)] md:items-center lg:grid-cols-[minmax(0,1fr)_minmax(21rem,0.72fr)] lg:gap-8">
                 <div className="min-w-0">
                   <span className="inline-flex w-fit items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]">
@@ -245,7 +281,7 @@ export function AccountPanelShell({
                   className="relative isolate overflow-hidden rounded-[1.5rem] border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-sm sm:p-5"
                 >
                   <ShoppingBag
-                    className="pointer-events-none absolute -right-3 -top-4 size-24 rotate-12 text-primary/[0.07]"
+                    className="pointer-events-none absolute -right-3 -top-4 size-24 rotate-12 text-primary/[0.07] max-[359px]:hidden"
                     strokeWidth={1.2}
                     aria-hidden
                   />
@@ -260,7 +296,7 @@ export function AccountPanelShell({
                       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                         Seu perfil
                       </p>
-                      <p className="mt-1 break-words text-base font-extrabold leading-snug text-foreground sm:text-lg">
+                      <p className="mt-1 break-words text-sm font-extrabold leading-snug text-foreground min-[360px]:text-base sm:text-lg">
                         {fullName || email}
                       </p>
                     </div>
@@ -268,14 +304,22 @@ export function AccountPanelShell({
                   {fullName ? (
                     <p className="relative mt-2 flex items-start gap-1.5 break-words text-xs leading-relaxed text-muted-foreground">
                       <Mail className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
-                      <span className="min-w-0">{email}</span>
+                      <span className="min-w-0">
+                        {email.split(/([.@_+-])/).map((part, index) => (
+                          <Fragment key={index}>
+                            {part}
+                            {/[.@_+-]/.test(part) ? <wbr /> : null}
+                            {part === "@" ? <br className="min-[320px]:hidden" /> : null}
+                          </Fragment>
+                        ))}
+                      </span>
                     </p>
                   ) : null}
-                  <div className="relative mt-4 flex flex-wrap gap-2 lg:gap-1">
+                  <div className="relative mt-4 flex flex-wrap gap-2 lg:gap-1 max-[319px]:flex-col max-[319px]:gap-1.5">
                     <button
                       type="button"
                       onClick={() => onSelectSection("perfil")}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/[0.07] px-3.5 text-xs font-bold text-[var(--sol-strong)] transition-colors hover:bg-primary/[0.12] sm:text-sm"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/[0.07] px-3.5 text-xs font-bold text-[var(--sol-strong)] transition-colors hover:bg-primary/[0.12] max-[319px]:w-full max-[319px]:justify-center sm:text-sm"
                     >
                       <UserRound className="size-4" strokeWidth={2} aria-hidden />
                       Editar perfil
@@ -285,7 +329,7 @@ export function AccountPanelShell({
                       type="button"
                       disabled={isMutating}
                       aria-busy={isLoggingOut}
-                      className="sol-pill-ghost min-h-10 px-3.5 text-xs sm:text-sm"
+                      className="sol-pill-ghost min-h-10 px-3.5 text-xs max-[319px]:w-full max-[319px]:justify-center sm:text-sm"
                       onClick={onLogout}
                     >
                       {isLoggingOut ? (
@@ -301,41 +345,6 @@ export function AccountPanelShell({
             </header>
 
             <div className="p-4 sm:p-6 lg:p-8">
-              {/* Navegação móvel/tablet: seção atual + gaveta acessível */}
-              <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                <div className="mb-5 flex min-w-0 items-center gap-3 lg:hidden">
-                  <DialogTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Abrir todas as seções do painel"
-                      className="sol-pill-ghost shrink-0 px-3.5 text-xs sm:text-sm"
-                    >
-                      <Menu className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-                      <span>Menu</span>
-                    </button>
-                  </DialogTrigger>
-                  <p
-                    className="min-w-0 truncate text-sm font-semibold text-muted-foreground"
-                    aria-live="polite"
-                  >
-                    {activeDef.label}
-                    {activeDef.status === "planned" ? " · Em breve" : ""}
-                  </p>
-                </div>
-
-                <DialogContent
-                  aria-describedby={undefined}
-                  className="theme-solaris sol-inner-page content-start fixed inset-y-0 left-0 top-0 z-50 h-full max-h-dvh w-80 max-w-[88vw] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-[1.5rem] border-r border-border bg-card p-5 text-foreground shadow-float sm:rounded-r-[1.5rem]"
-                >
-                  <div className="mb-4 border-b border-border pb-3 pr-10">
-                    <DialogTitle className="text-base font-extrabold text-foreground">
-                      Seções da conta
-                    </DialogTitle>
-                  </div>
-                  <nav aria-label="Menu completo da conta">{sidebarNavContent}</nav>
-                </DialogContent>
-              </Dialog>
-
               <div className="min-w-0 space-y-6">
                 <p className="sr-only" role="status" aria-live="polite">
                   Seção ativa: {activeDef.label}

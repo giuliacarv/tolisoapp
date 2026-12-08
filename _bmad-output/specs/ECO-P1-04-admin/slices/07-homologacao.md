@@ -1,6 +1,6 @@
 # 07 — Homologação e entrega
 
-Status: parcial. Suíte local e fronteiras de banco/RPC no projeto isolado foram verificadas, incluindo schema, RLS, buckets e salvar/reler/conflito transacional com claims SQL simuladas. Uma sessão Auth assinada válida e os fluxos autenticados de rascunho/autorização não estão homologados nesta evidência. Publicar, atualizar e pausar pelo app em ambiente isolado também permanecem pendentes. Contratos globais e gates: [plano](../README.md).
+Status: parcial. Suíte local e fronteiras de banco/RPC no projeto isolado foram verificadas, incluindo schema, RLS, buckets e salvar/reler/conflito transacional com claims SQL simuladas. Sessão Auth autenticada, autorização owner e persistência/reabertura de rascunho manual foram comprovadas no projeto isolado. Revisão comercial, publicação, edição mantendo a versão pública, pausa e leitura pública após a publicação ainda não foram demonstradas pelo app em sessão isolada. Contratos globais e gates: [plano](../README.md).
 
 Contrato: a responsável consegue operar a jornada completa e os consumidores recebem somente conteúdo elegível, com evidência de cada fronteira.
 
@@ -29,3 +29,12 @@ Delegado: organização do guia e probes. Mantêm-se verdes todas as jornadas ex
 - Produção ficou somente leitura nesta etapa. Nenhuma migration em produção, publicação, deploy, commit ou push. A publicação/edição/pausa via interface não foi demonstrada.
 - Para concluir a jornada pelo app é necessário um host de homologação isolado configurado com a chave secreta específica do projeto de teste. A `SUPABASE_SECRET_KEY` de produção já cadastrada na Netlify não autentica outro projeto. O conector Supabase não disponibiliza segredos; não tentei substituir nem expor a chave de produção. O plano Free não permite criar branch; não foi feito upgrade.
 - Advisories restantes registrados em [estado atual](../../../current-state.md): init plan opcional para `auth.uid()`, avisos de funções SECURITY DEFINER do histórico (com checagem de titularidade) e proteção contra senhas vazadas desabilitada em produção; o bloqueio RLS sem policy no workspace privado é intencional.
+
+## Sessão e cadastro manual autenticados — 08/12/2026
+
+- No projeto isolado `toliso-favorites-validation` (`qphnnxlrhkjpdvetwtlr`), a sessão owner abriu `/admin` no host local. O endereço de retorno do magic link usado nesta sessão foi corrigido manualmente para o callback local permitido; portanto, a sessão real foi demonstrada, mas a emissão de um novo link já respeitando a configuração local ainda não foi comprovada. A nova solicitação ficou limitada por rate limit.
+- O atalho do cabeçalho, a ação rápida da visão geral e `Cadastro manual` na Central de Captura abriram o mesmo formulário, sem erro de validação prematuro. A página de captura salvou um rascunho exclusivamente sintético (`QA HOMOLOGAÇÃO NÃO COMERCIAL`), navegou ao editor e o conteúdo foi recuperado após recarregar. O registro permaneceu privado, sem preço, loja, validade ou URL comercial e sem publicação.
+- O editor indicou as pendências necessárias para revisão/publicação; a prévia privada informou que visitantes não veem o rascunho. A homologação não cobre revisão e publicação pelo app nesta rodada.
+- Validações locais: TypeScript, ESLint, Vitest (43 arquivos/275 testes), build Netlify, Graphify e Playwright visual completo (208/208; desktop, mobile, 280 px e 1920 px) passaram. Os snapshots não foram atualizados.
+- `bun run test:admin:remote` terminou antes de iniciar servidor ou chamar a rede: faltam `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` do projeto isolado no arquivo local dedicado `.env.admin-validation.local`. O ensaio foi ajustado para usar e-mails aleatórios `.invalid` e limpar apenas usuários que ele mesmo cria; nenhuma chave foi copiada da Netlify.
+- Produção permaneceu intocada: sem migrations, publicação, alterações de dados, deploy, commit ou push.

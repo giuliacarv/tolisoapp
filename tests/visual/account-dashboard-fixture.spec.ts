@@ -37,14 +37,17 @@ async function openFixture(page: Page): Promise<void> {
     "tests/visual/fixtures/account-dashboard.html",
   ).replaceAll("\\", "/");
   const fixtureModulePath = fixturePath.replace(/\.html$/, "-fixture.tsx");
+  const fixtureUrl = `/@fs/${encodeURI(fixturePath)}`;
   const moduleResponse = await page.request.get(`/@fs/${encodeURI(fixtureModulePath)}`, {
     timeout: 30_000,
   });
   expect(moduleResponse.ok(), "fixture React module compiles before navigation").toBe(true);
+  const documentResponse = await page.request.get(fixtureUrl, { timeout: 30_000 });
+  expect(documentResponse.ok(), "fixture HTML is available before navigation").toBe(true);
 
-  const response = await page.goto(`/@fs/${encodeURI(fixturePath)}`, {
-    waitUntil: "load",
-    timeout: 30_000,
+  const response = await page.goto(fixtureUrl, {
+    waitUntil: "commit",
+    timeout: 15_000,
   });
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "Minha conta." })).toBeVisible({
@@ -102,6 +105,16 @@ test("fixture visual da conta renderiza a visão geral e o drawer sem overflow",
   await page.setViewportSize({ width: 390, height: 844 });
   await capture(page, testInfo, "account-dashboard-390-overview.png");
   const trigger = page.getByRole("button", { name: "Abrir todas as seções do painel" });
+  const headingBox = await page
+    .getByRole("heading", { level: 1, name: "Minha conta." })
+    .boundingBox();
+  const triggerBox = await trigger.boundingBox();
+  if (!headingBox || !triggerBox) throw new Error("Cabeçalho ou menu móvel ausente.");
+  expect(
+    triggerBox.y + triggerBox.height,
+    "menu móvel deve ficar acima do título principal",
+  ).toBeLessThan(headingBox.y);
+  await expect(page.locator('header p[aria-live="polite"]')).toBeVisible();
   await trigger.focus();
   await trigger.press("Enter");
   const drawer = page.getByRole("dialog");
@@ -123,9 +136,21 @@ test("fixture visual da conta renderiza a visão geral e o drawer sem overflow",
 
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(trigger).toBeFocused();
+  await trigger.evaluate((button) => button.blur());
 
   await page.setViewportSize({ width: 280, height: 720 });
   await capture(page, testInfo, "account-dashboard-280-overview.png");
+  const narrowHeadingBox = await page
+    .getByRole("heading", { level: 1, name: "Minha conta." })
+    .boundingBox();
+  const narrowTriggerBox = await trigger.boundingBox();
+  if (!narrowHeadingBox || !narrowTriggerBox)
+    throw new Error("Cabeçalho ou menu móvel não cabe em 280 px.");
+  expect(
+    narrowTriggerBox.y + narrowTriggerBox.height,
+    "menu móvel deve continuar acima do título em telas estreitas",
+  ).toBeLessThan(narrowHeadingBox.y);
+  await expect(page.locator('header p[aria-live="polite"]')).toBeHidden();
 
   for (const width of [280, 390, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });

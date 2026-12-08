@@ -5,8 +5,8 @@
  * expirando, extrações incompletas, duplicidades e retomada de rascunhos.
  */
 
-import { useRef, useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,9 +23,9 @@ import {
 
 import { DraftStatusBadge, VisibilityBadge } from "@/components/admin/admin-badges";
 import { useAdminOutlet } from "@/components/admin/admin-context";
+import { ManualDraftDialog } from "@/components/admin/manual-draft-dialog";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { diagnosePublicVisibility, evaluateOfferReadiness } from "@/domain/admin/offer-validation";
-import { createManualDraft } from "@/services/admin-service";
 import { formatBRL, formatDateBR } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/")({
@@ -154,10 +154,8 @@ function Stat({
 }
 
 function AdminOverviewPage() {
-  const { snapshot, refresh, onSwitchLocalPersona, switchingPersona } = useAdminOutlet();
-  const navigate = useNavigate();
-  const [creatingManual, setCreatingManual] = useState(false);
-  const [manualError, setManualError] = useState<string | null>(null);
+  const { snapshot, onSwitchLocalPersona, switchingPersona } = useAdminOutlet();
+  const [manualOpen, setManualOpen] = useState(false);
 
   const { metrics, operator, captures, drafts, publishedOffers, stores, categories } = snapshot;
   const storeMap = new Map(stores.map((s) => [s.id, s]));
@@ -220,29 +218,6 @@ function AdminOverviewPage() {
     },
   ];
 
-  const manualRequestId = useRef(crypto.randomUUID());
-
-  async function handleStartManual() {
-    setCreatingManual(true);
-    setManualError(null);
-    try {
-      const res = await createManualDraft({ data: { requestId: manualRequestId.current } });
-      if (res.kind === "ok") {
-        await refresh();
-        await navigate({ to: "/admin/ofertas/$id", params: { id: res.data.id } });
-        manualRequestId.current = crypto.randomUUID();
-      } else {
-        setManualError(res.message);
-      }
-    } catch {
-      setManualError(
-        "Não foi possível abrir o rascunho. Tente novamente; a tentativa será retomada com segurança.",
-      );
-    } finally {
-      setCreatingManual(false);
-    }
-  }
-
   return (
     <AdminShell
       operator={operator}
@@ -255,12 +230,11 @@ function AdminOverviewPage() {
         <>
           <button
             type="button"
-            disabled={creatingManual}
-            onClick={() => void handleStartManual()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary disabled:opacity-50"
+            onClick={() => setManualOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary"
           >
             <Plus className="size-4" aria-hidden />
-            {creatingManual ? "Criando…" : "Cadastro manual"}
+            Cadastro manual
           </button>
           <Link
             to="/admin/captura"
@@ -272,14 +246,7 @@ function AdminOverviewPage() {
         </>
       }
     >
-      {manualError ? (
-        <p
-          role="alert"
-          className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-        >
-          {manualError}
-        </p>
-      ) : null}
+      {manualOpen ? <ManualDraftDialog open onOpenChange={setManualOpen} /> : null}
       <div className="mx-auto max-w-7xl space-y-6">
         <section
           aria-label="Resumo operacional"
@@ -412,12 +379,7 @@ function AdminOverviewPage() {
                         aria-hidden
                       />
                     </Link>
-                    <button
-                      type="button"
-                      disabled={creatingManual}
-                      onClick={() => void handleStartManual()}
-                      className={`${row} disabled:opacity-50`}
-                    >
+                    <button type="button" onClick={() => setManualOpen(true)} className={row}>
                       <span className={ico}>
                         <FileEdit className="size-4" aria-hidden />
                       </span>

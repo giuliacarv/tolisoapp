@@ -19,8 +19,8 @@ const prefix = `TOLISO HOMOLOGACAO ${randomUUID()}`;
 const password = `${randomBytes(24).toString("base64url")}aA1!`;
 // Keep the app's allowlist intact. This separate-project fixture is created confirmed
 // by the admin API (no email is sent) and removed afterward; no production account changes.
-const ownerEmail = "giuliajcarva@gmail.com";
-const memberEmail = `validation-${randomUUID()}@example.invalid`;
+const ownerEmail = `owner-validation-${randomUUID()}@example.invalid`;
+const memberEmail = `member-validation-${randomUUID()}@example.invalid`;
 const fixtureEmails = new Set([ownerEmail, memberEmail]);
 const users: string[] = [];
 let ownerId = "";
@@ -113,14 +113,17 @@ async function manual(page: Page, name: string, loseResponse = false) {
 }
 
 test.beforeAll(async () => {
-  const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
-  if (error)
+  let existingFixtureIds: string[];
+  try {
+    existingFixtureIds = await findFixtureUserIds();
+  } catch {
     throw new Error(
       "Chave de homologação inválida ou projeto indisponível. Nenhuma fixture foi criada.",
     );
-  if (data.users.length)
+  }
+  if (existingFixtureIds.length)
     throw new Error(
-      "Ensaio recusado: o projeto de homologação contém contas. Revise-as antes de executar este ensaio exclusivo.",
+      "Ensaio recusado: os endereços aleatórios desta execução já existem no projeto de homologação.",
     );
   const baseline = await admin.from("products").select("id,name,current_price,status").order("id");
   if (baseline.error) throw new Error("Não foi possível registrar o catálogo anterior ao ensaio.");

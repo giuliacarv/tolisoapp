@@ -26,6 +26,7 @@ import {
 import { CaptureStatusBadge } from "@/components/admin/admin-badges";
 import { useAdminOutlet } from "@/components/admin/admin-context";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { ManualDraftDialog } from "@/components/admin/manual-draft-dialog";
 import { ProductReusePicker } from "@/components/admin/product-reuse-picker";
 import { parseCaptureInput } from "@/domain/extraction/text-parser";
 import type { CaptureItemRecord } from "@/domain/admin/types";
@@ -86,6 +87,7 @@ function AdminCapturePage() {
   const [filter, setFilter] = useState<QueueFilter>(
     () => snapshot.workspaceSettings.capture.defaultQueueFilter,
   );
+  const [manualOpen, setManualOpen] = useState(false);
   const [reuseOpen, setReuseOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
   const [bookmarkletCopied, setBookmarkletCopied] = useState(false);
@@ -276,8 +278,14 @@ function AdminCapturePage() {
   }
 
   async function handleCreateManual(catalogProductId?: string) {
+    if (!catalogProductId) {
+      setFeedback(null);
+      setManualOpen(true);
+      return;
+    }
+
     setSubmitting(true);
-    const key = catalogProductId ?? "blank";
+    const key = catalogProductId;
     const requestId = manualRequestIds.current.get(key) ?? crypto.randomUUID();
     manualRequestIds.current.set(key, requestId);
     try {
@@ -790,6 +798,7 @@ function AdminCapturePage() {
         </section>
       </div>
 
+      {manualOpen ? <ManualDraftDialog open onOpenChange={setManualOpen} /> : null}
       <ProductReusePicker
         open={reuseOpen}
         onClose={() => setReuseOpen(false)}
