@@ -1,5 +1,12 @@
 # Gate do cadastro manual — continuação de 08/12/2026
 
+## Rechecagem de isolamento Supabase — 08/12/2026
+
+- A URL em .env.local pertence ao projeto principal rgheplnxfngudbezgykg; a URL em .env.admin-validation.local pertence ao QA qphnnxlrhkjpdvetwtlr. Um servidor local aberto inicialmente na porta 8099 usou .env.local e os logs Auth do projeto principal registraram quatro POST /otp HTTP 200 (11:12:41, 11:18:41, 11:19:44 e 11:24:56 UTC). Não foi possível confirmar entrega, nenhum link foi aberto e nenhuma gravação comercial foi feita. O servidor foi encerrado.
+- Novo servidor local, porta 8118, recebeu somente URL/chave pública do projeto QA e não recebeu segredo/service role. A sessão QA já existente abriu /admin como Gestor (Owner); após recarga, o rascunho privado sintético drf_b275dce1-f69 voltou com título e dez pendências. Esta rodada confirmou retomada/persistência de leitura, não login OTP novo nem nova gravação.
+- A revisão listou os requisitos pendentes e manteve os botões de confirmação e publicação desativados. A janela foi fechada sem alterar dados. A chave privada QA continua ausente e o runner remoto não pode executar; não copiar segredo do projeto principal. O gate de publicação segue NÃO PASSOU até uma oferta real com evidência autorizada.
+- A configuração e a sessão não foram usadas para revisar, publicar ou pausar os registros QA preexistentes. Nenhuma migration, alteração em produção, deploy, commit ou push ocorreu.
+
 ## Resultado da suíte visual global
 
 Após as execuções parciais registradas abaixo, `bun run test:visual` passou na suíte completa atual, incluindo o fixture de conta com os asserts geométricos. O `.last-run.json` indicava `passed` e nenhuma falha imediatamente após a execução; o artefato temporário não foi mantido. O gate remoto do método 1 segue pendente porque falta `SUPABASE_SECRET_KEY` QA e o runner não reutiliza contas preexistentes. Uma sessão owner validou visualmente a criação e recarga de um rascunho privado sintético no QA; não houve publicação nem escrita em produção.

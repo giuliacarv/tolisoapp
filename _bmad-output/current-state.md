@@ -1,5 +1,12 @@
 # Estado atual e retomada
 
+## Homologação Supabase — correção de isolamento — 08/12/2026
+
+- A configuração local comum .env.local aponta para o projeto principal rgheplnxfngudbezgykg; o projeto isolado de homologação é qphnnxlrhkjpdvetwtlr e está descrito em .env.admin-validation.local. Um servidor iniciado na porta 8099 carregou a configuração comum. Os logs Auth do projeto principal registraram quatro POST /otp com HTTP 200 às 11:12:41, 11:18:41, 11:19:44 e 11:24:56 UTC. A API aceitou as solicitações; a entrega das mensagens não foi verificada e os links não foram abertos. O servidor foi encerrado. Não houve escrita no catálogo, migration, publicação ou deploy.
+- O servidor foi reiniciado isoladamente na porta 8118 com URL e chave pública de qphnnxlrhkjpdvetwtlr, sem chave privada, sem chave service role e com sandbox local desativado. A sessão QA existente abriu o workspace como Gestor (Owner); o rascunho sintético privado drf_b275dce1-f69 foi recuperado após recarregar. Nenhum campo foi alterado ou salvo nesta verificação.
+- A tela de revisão apresentou dez pendências comerciais, manteve Confirmar conferência e Publicar na vitrine desativados e foi fechada sem alterações. O projeto QA conserva registros anteriores; nenhum foi editado ou removido.
+- Não foi comprovado um novo OTP nesta rodada. A chave privada específica de QA continua ausente, então o runner bun run test:admin:remote segue bloqueado; isso não impede a leitura do workspace pela sessão autenticada. O gate de publicação permanece NÃO PASSOU até existir uma oferta real com origem, preço, validade, destino e permissões verificáveis. Não preencher dados inventados.
+
 ## Publicação GitHub e retirada do acesso Lovable — 08/12/2026
 
 - A Giulia reiterou a autorização de publicação e exigiu que alterações/exclusões feitas no Lovable não atinjam o GitHub. Informou que não possui nem pretende contratar GitHub Pro; o repositório existente permanece público para preservar as regras remotas de branches no plano gratuito, em vez do padrão privado da skill. Fluxo exclusivo continua `aprovar → main`, sem merge por agentes.

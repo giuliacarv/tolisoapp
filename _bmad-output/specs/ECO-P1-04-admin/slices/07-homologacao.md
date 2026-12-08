@@ -1,5 +1,11 @@
 # 07 — Homologação e entrega
 
+## Rechecagem de ambiente — 08/12/2026
+
+- .env.local aponta para o projeto principal rgheplnxfngudbezgykg; .env.admin-validation.local aponta para o projeto isolado qphnnxlrhkjpdvetwtlr. O servidor aberto inicialmente em 8099 carregou .env.local e originou quatro requisições Auth POST /otp HTTP 200 no projeto principal. As mensagens não foram abertas, não há confirmação independente de entrega, o servidor foi encerrado e não houve escrita comercial.
+- A sessão local isolada em 8118 recebeu a URL e a chave pública de QA, sem chave privada/service role. A sessão owner existente abriu /admin e recuperou após recarga o rascunho sintético privado drf_b275dce1-f69. A revisão listou dez bloqueios e deixou confirmação/publicação desativadas; a janela foi fechada sem alterações.
+- A emissão de um novo OTP não foi homologada nesta rodada. O segredo de QA continua ausente e o runner automatizado segue bloqueado. Não usar o segredo do projeto principal. O gate de publicação exige uma oferta real e evidência comercial autorizada; não criar dados fictícios para contornar as pendências.
+
 Status: parcial. Suíte local e fronteiras de banco/RPC no projeto isolado foram verificadas, incluindo schema, RLS, buckets e salvar/reler/conflito transacional com claims SQL simuladas. Sessão Auth autenticada, autorização owner e persistência/reabertura de rascunho manual foram comprovadas no projeto isolado. Revisão comercial, publicação, edição mantendo a versão pública, pausa e leitura pública após a publicação ainda não foram demonstradas pelo app em sessão isolada. Contratos globais e gates: [plano](../README.md).
 
 Contrato: a responsável consegue operar a jornada completa e os consumidores recebem somente conteúdo elegível, com evidência de cada fronteira.
