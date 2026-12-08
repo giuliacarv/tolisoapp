@@ -111,8 +111,15 @@ test.describe("consistência do design system Solaris", () => {
 
       const contrast = await page.evaluate(() => {
         const targets = Array.from(
-          document.querySelectorAll<HTMLElement>('[data-sol-overline], [class*="bg-primary/10"]'),
-        ).filter((element) => element.textContent?.trim());
+          document.querySelectorAll<HTMLElement>(
+            '[data-sol-overline], [class*="bg-primary/10"], .tl-btn, .tl-chip, .hd-chip, .hd-link, .cr-pill, .bnav a, nav[aria-label="Acesso à conta"] a, button[type="submit"]',
+          ),
+        ).filter(
+          (element) =>
+            element.textContent?.trim() &&
+            element.checkVisibility() &&
+            !element.matches(":disabled, [aria-disabled='true']"),
+        );
         const context = document.createElement("canvas").getContext("2d");
         if (!context) throw new Error("Canvas 2D indisponível para medir cores");
 
@@ -216,8 +223,9 @@ test.describe("consistência do design system Solaris", () => {
 
       await gotoStable(page, route);
 
-      await expect(page.locator(".theme-solaris").first()).toBeVisible();
-      await expect(page.locator("header").first()).toBeVisible();
+      await expect(page.locator(".theme-solaris").filter({ visible: true }).first()).toBeVisible();
+      // Telas de conta desenham o próprio topo no celular.
+      await expect(page.getByTestId("global-header")).toHaveCount(1);
       await expect(page.locator("footer").first()).toBeVisible();
 
       const legacyCount = await page
@@ -238,37 +246,19 @@ test.describe("consistência do design system Solaris", () => {
     await gotoStable(page, "/");
 
     const categories = page.locator("#sol-categorias");
-    await expect(page.getByLabel("Buscar ofertas")).toBeVisible();
-    await expect(
-      categories.getByRole("heading", { name: "Escolha por onde começar" }),
-    ).toBeVisible();
+    await expect(categories.getByRole("heading", { name: "Garimpe por categoria" })).toBeVisible();
     await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(0);
     await expect(categories.getByText(/^\d+ ofertas?$/)).toHaveCount(0);
-    const categoryCards = categories.locator("button[aria-pressed]");
     const productCards = page.locator("#sol-ofertas article");
-    if (process.env.PW_LIVE_BACKEND === "1") {
-      for (let index = 0; index < (await categoryCards.count()); index += 1) {
-        await expect(categoryCards.nth(index).getByText(/^\d+ produtos?$/)).toHaveCount(1);
-      }
-    } else {
-      await expect(categoryCards).toHaveCount(6);
+    if (process.env.PW_LIVE_BACKEND !== "1") {
+      await expect(categories.getByRole("navigation").getByRole("link")).toHaveCount(5);
+      await expect(productCards).toHaveCount(5);
       await expect(
-        categories.getByText("Encontre os achados disponíveis por categoria."),
-      ).toBeVisible();
-      for (let index = 0; index < (await categoryCards.count()); index += 1) {
-        await expect(categoryCards.nth(index).getByText(/^\d+ produtos?$/)).toHaveCount(1);
-      }
-
-      await expect(productCards).toHaveCount(10);
-      await expect(productCards.locator("button[disabled]")).toHaveCount(10);
-      await expect(productCards.getByRole("button", { name: "Oferta expirada" })).toHaveCount(9);
-      await expect(productCards.getByRole("button", { name: "Indisponível" })).toHaveCount(1);
+        productCards
+          .locator("button[disabled]")
+          .filter({ hasText: /Oferta expirada|Indisponível/ }),
+      ).toHaveCount(5);
       await expect(page.locator("#sol-ofertas [role=status]")).toHaveCount(0);
-      await expect(
-        page.getByText(
-          "Produtos em promoção, condições especiais e oportunidades selecionadas para quem gosta de fazer bons negócios.",
-        ),
-      ).toHaveCount(0);
     }
 
     await expect(page.getByRole("region", { name: "Exemplos de lojas" })).toHaveCount(0);

@@ -17,7 +17,7 @@ test("busca global abre o catálogo com o termo aplicado", async ({ page }, test
   const header = page.getByTestId("global-header");
 
   if (testInfo.project.name === "mobile") {
-    await header.getByRole("button", { name: "Buscar produto ou loja" }).click();
+    await expect(header.getByRole("searchbox")).toBeVisible();
   }
 
   const searchForm = header.getByRole("search", { name: "Buscar produto ou loja" });
@@ -29,64 +29,59 @@ test("busca global abre o catálogo com o termo aplicado", async ({ page }, test
   await expect(page.locator("#busca-catalogo")).toHaveValue("fone bluetooth");
 });
 
-test("menu de categorias usa categorias carregadas no catálogo", async ({ page }, testInfo) => {
+test("categorias levam ao catálogo carregado", async ({ page }, testInfo) => {
   await gotoStable(page, "/");
-  const header = page.getByTestId("global-header");
 
   if (testInfo.project.name === "mobile") {
-    await header.getByRole("button", { name: "Abrir menu" }).click();
-    await header.getByRole("button", { name: "Categorias" }).click();
-  } else {
-    const categoryTrigger = header.getByRole("button", { name: "Categorias" });
-    await expect(categoryTrigger).toBeEnabled();
-    await categoryTrigger.click();
-    await expect(categoryTrigger).toHaveAttribute("aria-expanded", "true");
+    await page
+      .getByRole("navigation", { name: "Navegação móvel" })
+      .getByRole("link", { name: "Categorias" })
+      .click();
+    await expect(page).toHaveURL(/\/categorias$/);
+    return;
   }
 
-  const categoryLinks = header.getByRole("region", { name: "Categorias" }).getByRole("link");
-  await expect(categoryLinks.first()).toBeVisible();
-  await categoryLinks.first().click();
+  const header = page.getByTestId("global-header");
+  const trigger = header.getByRole("button", { name: "Categorias", exact: true });
+  await expect(trigger).toBeEnabled();
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-  await expect(page).toHaveURL(/\/ofertas\?q=/);
-  await expect(page.locator("#busca-catalogo")).not.toHaveValue("");
+  const links = header.getByRole("region", { name: "Todas as categorias" }).getByRole("link");
+  await expect(links.first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await links.first().click();
+  await expect(page).toHaveURL(/\/(?:ofertas|categorias)/);
 });
 
-test("contador e gaveta usam os mesmos favoritos da página", async ({ page }) => {
+test("contador do carrinho usa os mesmos favoritos da página", async ({ page }, testInfo) => {
   await gotoStable(page, "/ofertas");
-  const productCard = page.getByRole("article").first();
-  const favoriteButton = productCard.getByRole("button", {
-    name: /^Adicionar .+ aos favoritos$/,
-  });
+  const favoriteButton = page
+    .getByRole("article")
+    .first()
+    .getByRole("button", { name: /^Adicionar .+ aos favoritos$/ });
   await expect(favoriteButton).toBeVisible();
   const label = await favoriteButton.getAttribute("aria-label");
   const productName = label?.match(/^Adicionar (.+) aos favoritos$/)?.[1];
   expect(productName).toBeTruthy();
 
   await favoriteButton.click();
-  const savedTrigger = page.getByTestId("global-header").getByRole("button", {
-    name: "Favoritos, 1 item",
-  });
-  await expect(savedTrigger).toBeVisible();
-  await savedTrigger.click();
+  const area =
+    testInfo.project.name === "mobile"
+      ? page.getByRole("navigation", { name: "Navegação móvel" })
+      : page.getByTestId("global-header");
+  await area.getByRole("link", { name: "Carrinho, 1 item" }).click();
 
-  const drawer = page.getByRole("dialog", { name: "Achados guardados" });
-  await expect(drawer.getByRole("heading", { name: productName! })).toBeVisible();
-  const detailsLink = drawer.getByRole("link", { name: "Ver detalhes" });
-  if (await detailsLink.count()) {
-    await expect(detailsLink).toBeVisible();
-  } else {
-    await expect(drawer.getByText(/Oferta expirada|Indisponível/)).toBeVisible();
-  }
-  await expect(drawer.getByRole("button", { name: /Cupons/ })).toHaveCount(0);
-  await drawer.getByRole("button", { name: `Remover ${productName} dos favoritos` }).click();
+  await expect(page).toHaveURL(/\/favoritos$/);
+  await expect(page.getByText(productName!).first()).toBeVisible();
+  await page.getByRole("button", { name: `Remover ${productName} dos favoritos` }).click();
 
-  await expect(
-    drawer.getByText("Encontrou algo que gostou? Guarde aqui para rever depois."),
-  ).toBeVisible();
-  await drawer.getByRole("button", { name: "Fechar" }).click();
-  await expect(
-    page.getByTestId("global-header").getByRole("button", { name: "Favoritos" }),
-  ).toBeVisible();
+  await expect(page.getByText("Nenhum achado guardado")).toBeVisible();
+  await expect(area.getByRole("link", { name: "Carrinho", exact: true })).toBeVisible();
 });
 
 test("navegação fixa não causa overflow entre breakpoints", async ({ page }) => {
@@ -104,32 +99,7 @@ test("navegação fixa não causa overflow entre breakpoints", async ({ page }) 
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
 
     const mobileNavigation = page.getByRole("navigation", { name: "Navegação móvel" });
-    if (width < 768) await expect(mobileNavigation).toBeVisible();
+    if (width < 1024) await expect(mobileNavigation).toBeVisible();
     else await expect(mobileNavigation).toBeHidden();
   }
-});
-
-test("header desktop compacta após rolagem", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "A compactação se aplica ao layout desktop.");
-  await gotoInteractive(page, "/");
-  const header = page.getByTestId("global-header");
-  await page.evaluate(() => window.scrollTo(0, 400));
-  await expect(header).toHaveAttribute("data-compact", "true");
-});
-
-test("menu móvel fecha com Escape e devolve o foco ao botão", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "Interação exclusiva do menu móvel.");
-  await gotoInteractive(page, "/");
-
-  const trigger = page
-    .getByTestId("global-header")
-    .locator('button[aria-controls="sol-mobile-menu"]');
-  await expect(trigger).toBeEnabled();
-  await trigger.focus();
-  await page.keyboard.press("Enter");
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Escape");
-
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toBeFocused();
 });

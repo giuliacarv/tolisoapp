@@ -1,32 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { gotoStable } from "./utils/stabilize";
 
-test("busca na home exibe links para consulta nas lojas", async ({ page }) => {
+test("busca do cabeçalho leva ao catálogo com links para consulta nas lojas", async ({ page }) => {
   await gotoStable(page, "/");
-  await page.getByRole("textbox", { name: "Buscar ofertas" }).fill("fone bluetooth");
-  await page.locator("#sol-busca").getByRole("button", { name: "Buscar", exact: true }).click();
+  const form = page.getByTestId("global-header").getByRole("search");
+  await form.getByRole("searchbox").fill("busca-sem-correspondencia-toliso");
+  await form.getByRole("button", { name: "Buscar", exact: true }).click();
 
-  const offers = page.locator("#sol-ofertas");
-  await expect(offers).toBeFocused();
-  const amazon = offers.getByRole("link", { name: "Buscar na Amazon" });
-  await expect(amazon).toHaveAttribute("href", /amazon\.com\.br\/s\?k=fone%20bluetooth/);
-  await expect(amazon).toHaveAttribute("target", "_blank");
-  await expect(offers.getByRole("link", { name: "Buscar no Mercado Livre" })).toBeVisible();
-});
-
-test("busca sem correspondência oculta cards e texto de ausência", async ({ page }) => {
-  await gotoStable(page, "/");
-  await page
-    .getByRole("textbox", { name: "Buscar ofertas" })
-    .fill("busca-sem-correspondencia-toliso");
-  await page.locator("#sol-busca").getByRole("button", { name: "Buscar", exact: true }).click();
-
-  const offers = page.locator("#sol-ofertas");
-  await expect(offers).toBeFocused();
-  await expect(offers.getByText(/Não encontramos ofertas para essa busca/)).toHaveCount(0);
-  await expect(offers.getByText(/achados disponíveis/)).toHaveCount(0);
-  await expect(offers.getByRole("button", { name: "Limpar filtros" })).toBeVisible();
-  await expect(offers.getByRole("link", { name: "Buscar na Amazon" })).toBeVisible();
+  await expect(page).toHaveURL(/\/ofertas\?q=/);
+  await expect(
+    page.locator('[aria-label="Pesquisar nas lojas"]').getByRole("link", {
+      name: "Pesquisar na Amazon",
+    }),
+  ).toHaveAttribute("href", /amazon\.com\.br\/s\?k=busca-sem-correspondencia-toliso/);
 });
 
 test("catálogo sem correspondências mantém busca nas lojas sem estado de ausência", async ({
@@ -34,8 +20,8 @@ test("catálogo sem correspondências mantém busca nas lojas sem estado de aus�
 }) => {
   await gotoStable(page, "/ofertas");
   const term = "busca-sem-correspondencia-toliso";
-  const catalogSearch = page.getByRole("search", { name: "Buscar no catálogo de ofertas" });
-  await catalogSearch.getByRole("searchbox", { name: /Busque por produto/ }).fill(term);
+  const catalogSearch = page.getByRole("search").filter({ visible: true }).last();
+  await catalogSearch.getByRole("searchbox").fill(term);
   await catalogSearch.getByRole("button", { name: "Buscar", exact: true }).click();
 
   await expect(page.getByText("Pesquisar nas lojas", { exact: true })).toBeVisible();
@@ -52,13 +38,12 @@ test("catálogo sem correspondências mantém busca nas lojas sem estado de aus�
 });
 
 test("catálogo simbólico aparece sem reativar produtos vencidos", async ({ page }) => {
-  await gotoStable(page, "/");
+  await gotoStable(page, "/ofertas");
   const productCard = page
     .getByRole("article")
     .filter({ hasText: "Fone Bluetooth com cancelamento de ruído ANC Pro 5" });
   await expect(productCard).toBeVisible();
   await expect(productCard.getByRole("button", { name: "Oferta expirada" })).toBeDisabled();
-  await expect(page.locator("#sol-categorias button[aria-pressed]")).toHaveCount(6);
   await expect(page.getByRole("button", { name: /Simular resgate/i })).toHaveCount(0);
 });
 

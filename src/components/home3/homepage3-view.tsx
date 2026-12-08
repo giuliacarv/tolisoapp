@@ -228,6 +228,7 @@ function Ticker({ products }: { products: Product[] }) {
 function CategoryBlocks({ categories }: { categories: Category[] }) {
   return (
     <section
+      id="sol-categorias"
       aria-labelledby="home-categories"
       className={cn(WRAP, "order-6 flex flex-col gap-3.5 lg:order-3 lg:gap-9")}
     >
@@ -447,7 +448,7 @@ export function Homepage3View() {
     filtered.every((product) => product.verified && !product.symbolicFallback);
 
   return (
-    <div className="theme-solaris tl bg-[var(--ground)] text-[var(--ink)]">
+    <div className="theme-solaris tl overflow-x-clip bg-[var(--ground)] text-[var(--ink)]">
       <main
         id="sol-conteudo"
         tabIndex={-1}
@@ -457,6 +458,7 @@ export function Homepage3View() {
         <Ticker products={ranked} />
 
         <section
+          id="sol-cupons"
           aria-labelledby="home-coupons"
           className={cn("order-3 lg:order-5 lg:block lg:px-4", working.length === 0 && "hidden")}
         >
@@ -501,6 +503,7 @@ export function Homepage3View() {
         </section>
 
         <section
+          id="sol-ofertas"
           aria-labelledby="home-offers"
           className="on-white-lg order-4 lg:bg-[var(--surface)] lg:py-[88px]"
         >
