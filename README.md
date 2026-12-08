@@ -264,6 +264,11 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+08/12/2026 · Codex · Republicação das evidências de Auth QA: magic links,
+limites de envio e pendências de configuração. Lote somente documental;
+homologação administrativa permanece pendente. O lote anterior foi
+incorporado à `main` pelo [PR #5](https://github.com/giuliacarv/tolisoapp/pull/5).
+
 08/12/2026 · Codex · Atualizações publicadas na `aprovar`; acesso de escrita
 do Lovable ao projeto removido e verificado. `main` depende da aprovação da
 Giulia pelo PR, sem contratação de GitHub Pro.
