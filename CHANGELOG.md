@@ -2,6 +2,15 @@
 
 ## [2026-12-08]
 
+### ✨ Redesign Feira nas telas públicas
+
+- Tokens, fontes, marca e componentes novos; início, ofertas, cupons,
+  categorias, carrinho, conta, entrar, cadastro e como funciona refeitos.
+  O admin mantém o tema anterior e o alternador de tema escuro público saiu.
+- Carrinho e resgate com créditos guardados no navegador, por conta. Visitantes
+  precisam de uma conta para resgatar. Não há regra de crédito no servidor.
+- Pendências: logos oficiais das lojas, compra de créditos e backend de créditos.
+
 ### Affiliate Link Engine
 
 - O editor oferece detecção de marketplace, geração de link, inserção manual e cadastro sem monetização. O salvamento recupera gerações compatíveis e invalida a associação quando a origem muda.
