@@ -2,6 +2,15 @@
 
 ## [2026-12-08]
 
+### ✨ Navegação e tema — lote preservado
+
+- Navegação global, busca integrada ao catálogo, gaveta de itens salvos,
+  alternador de tema e ajustes dos shells de conta/Auth preservados das
+  sessões de implementação, junto à especificação e testes visuais focados.
+- Fonte de dados, regras comerciais e homologações remotas mantêm os limites
+  documentados; o estado de implementação não é promovido a concluído apenas
+  pelo envio ao GitHub. Gates e resultado constam no PR correspondente.
+
 ### 📝 Republicação das evidências de QA
 
 - Exemplo de ambiente QA documenta `ADMIN_SECRETS_ENCRYPTION_KEY` vazia,
