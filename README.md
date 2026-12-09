@@ -24,7 +24,6 @@
   <a href="#documentação">Documentação</a>
 </p>
 
-
 ## Redesign PescaOferta — referência aprovada
 
 O novo pacote `pescaoferta-design.zip` substitui o handoff `toliso-design` como referência de design. Consulte o [índice do pacote, tokens e pendências](pescaoferta-design/README.md). A interface implementada permanece Solaris até a migração validada.
@@ -262,6 +261,10 @@ Cada tarefa pode ter sua própria branch, integrada na `aprovar` por merge; a `m
 ## 🗞️ Atualizações
 
 09/12/2026 · Codex · Login público sem novo aceite de termos. A área de conta mantém o cabeçalho da loja e aceita ativação por e-mail com WhatsApp, com bônus até o sétimo dia. Configuração remota e entrega de e-mail ainda pendentes.
+
+09/12/2026 · Claude · Home em widescreen: seções na altura da tela, cabeçalho compacto ao rolar,
+carrossel infinito de achados, modal de produto novo e faixa com os logos das lojas em preto a 40%.
+/ofertas com 3 colunas e rolagem infinita até 50 itens; login a 90% da largura. Sem deploy de produção.
 
 09/12/2026 · Claude · O site passa a se chamar pescapromo.com nos textos e metadados.
 Logos, selos e a imagem de compartilhamento ainda usam a marca Tô Liso.
