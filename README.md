@@ -264,6 +264,11 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+09/12/2026 · Claude · Baselines Linux da home (280 e 1920 px) alinhadas ao
+redesign Feira; o teste de extração Steam deixou de depender de DNS real. O
+lote anterior entrou na `main` pelo [PR #12](https://github.com/giuliacarv/tolisoapp/pull/12).
+Sem deploy, migration ou escrita de dados.
+
 08/12/2026 · Claude · Redesign Feira aplicado nas telas públicas, com carrinho, créditos e resgate.
 Os créditos ficam só no navegador, sem regra no servidor, e a compra de créditos aparece como em breve.
 
