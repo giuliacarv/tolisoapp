@@ -62,7 +62,7 @@ export const Route = createFileRoute("/entrar")({
         : undefined,
   }),
   head: () => {
-    const title = "Entrar | pescapromo.com";
+    const title = "Entrar | PescaOferta";
     const description = "Entre na sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {

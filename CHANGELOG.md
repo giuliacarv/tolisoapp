@@ -2,6 +2,12 @@
 
 ## [2026-12-09]
 
+### 🏷️ Nome PescaOferta
+
+- O nome público passa a ser PescaOferta (pescaoferta.com) em textos, rodapé, painel e testes, no lugar de pescapromo.com.
+- /ofertas: corrige hooks de densidade da grade que ficaram dentro de `onPatch` após a mesclagem.
+- A publicação no cPanel por token de API aceita CPANEL_APP_ROOT absoluto.
+
 ### 🎛️ Densidade da grade de ofertas
 
 - Colunas automáticas pela largura real do contêiner e por uma largura máxima de card (380 px): 2 no celular, 3 no notebook, 4 em 27" Full HD e 5 a 6 em telas maiores.

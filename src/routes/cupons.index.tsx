@@ -16,7 +16,7 @@ import {
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
 
 import { SITE_URL } from "@/config/site";
-const TITLE = "Pesquisa de cupons e promoções | pescapromo.com";
+const TITLE = "Pesquisa de cupons e promoções | PescaOferta";
 const DESCRIPTION =
   "Acesse páginas públicas das lojas para pesquisar cupons, promoções e condições de compra.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;

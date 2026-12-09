@@ -143,7 +143,7 @@ export function AuthShell({
                 aria-hidden
               />
               <span>
-                Use uma senha exclusiva para sua conta pescapromo.com. A gente nunca pede dados de
+                Use uma senha exclusiva para sua conta PescaOferta. A gente nunca pede dados de
                 pagamento.
               </span>
             </p>

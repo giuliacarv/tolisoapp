@@ -100,11 +100,7 @@ const cartLabel = (count: number | null) =>
 
 function Logo({ className }: { className: string }) {
   return (
-    <Link
-      to="/"
-      aria-label="pescapromo.com, início"
-      className="flex min-h-11 shrink-0 items-center"
-    >
+    <Link to="/" aria-label="PescaOferta, início" className="flex min-h-11 shrink-0 items-center">
       <img src={brand.logo} alt="tô liso." className={cn("w-auto", className)} />
     </Link>
   );

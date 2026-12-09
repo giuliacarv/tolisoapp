@@ -296,7 +296,7 @@ export function AccountSavedSection({
             </h3>
             <p className="mx-auto mt-2 max-w-[44ch] text-sm text-muted-foreground">
               {isFavorites
-                ? "Quando você favoritar uma oferta no pescapromo.com, ela aparece aqui sincronizada com sua conta."
+                ? "Quando você favoritar uma oferta no PescaOferta, ela aparece aqui sincronizada com sua conta."
                 : "Os produtos que você abrir enquanto estiver conectado ficam registrados nesta lista."}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

@@ -112,7 +112,7 @@ describe("MFA account service", () => {
       qrCode: "data:image/svg+xml,test",
       secret: "test-secret",
     });
-    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: "totp", friendlyName: "pescapromo.com" });
+    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: "totp", friendlyName: "PescaOferta" });
   });
 
   it("verifies a pending factor using a challenge before marking enrollment complete", async () => {

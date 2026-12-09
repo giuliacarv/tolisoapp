@@ -199,7 +199,7 @@ export function AdminLoginView({ loginState }: AdminLoginViewProps) {
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink text-primary">
                 <Sparkles className="size-3.5" strokeWidth={2.4} aria-hidden />
               </span>
-              <span className="font-display font-bold tracking-[-0.055em]">pescapromo.com</span>
+              <span className="font-display font-bold tracking-[-0.055em]">PescaOferta</span>
             </span>
           </div>
 

@@ -41,7 +41,7 @@ const EXTERNAL_NOTICE =
 
 export const Route = createFileRoute("/ofertas/$slug")({
   head: ({ params }) => {
-    const title = "Detalhes da oferta | pescapromo.com";
+    const title = "Detalhes da oferta | PescaOferta";
     const description =
       "Confira preço, loja, validade e condições disponíveis para este produto antes de comprar.";
 
@@ -244,7 +244,7 @@ function ProductDetailContent({
               {product.verified && !unavailableReason ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
                   <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-                  Conferido pela equipe pescapromo.com
+                  Conferido pela equipe PescaOferta
                 </span>
               ) : (
                 <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">

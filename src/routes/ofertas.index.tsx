@@ -17,7 +17,7 @@ import { useProductModals } from "@/hooks/use-product-modals";
 import { autoColumns } from "@/lib/grid-density";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { SITE_URL } from "@/config/site";
-const TITLE = "Pesquisa de produtos nas lojas | pescapromo.com";
+const TITLE = "Pesquisa de produtos nas lojas | PescaOferta";
 const DESCRIPTION = "Pesquise produtos e consulte preços e condições diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
@@ -67,6 +67,18 @@ function CatalogPage() {
     });
   }
 
+  const [density, setDensity] = useGridDensityPreference();
+  const gridLayout = useGridLayout(density);
+  const densityControl = (className: string) => (
+    <GridDensityControl
+      value={gridLayout.active}
+      maxColumns={gridLayout.maxColumns}
+      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
+      onChange={setDensity}
+      className={className}
+    />
+  );
+
   // Props compartilhadas entre a barra lateral e o drawer: uma única
   // configuração evita que as duas versões divirjam com o tempo.
   const panelProps = {
@@ -82,17 +94,6 @@ function CatalogPage() {
         ...(normalizedTerm === undefined ? {} : { term: normalizedTerm }),
       });
       if (normalizedTerm !== undefined) {
-  const [density, setDensity] = useGridDensityPreference();
-  const gridLayout = useGridLayout(density);
-  const densityControl = (className: string) => (
-    <GridDensityControl
-      value={gridLayout.active}
-      maxColumns={gridLayout.maxColumns}
-      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
-      onChange={setDensity}
-      className={className}
-    />
-  );
         void navigate({ search: { q: normalizedTerm || undefined } });
       }
     },
@@ -108,7 +109,7 @@ function CatalogPage() {
       <section className="tl pb-4 pt-3 lg:pt-1">
         <Shell className="px-3">
           <div className="relative overflow-hidden rounded-[30px] bg-[var(--ink)] px-5 py-6 text-[var(--surface)] lg:rounded-[40px] lg:px-12 lg:py-10">
-            <span className="text-sm font-semibold">Garimpo pescapromo.com</span>
+            <span className="text-sm font-semibold">Garimpo PescaOferta</span>
             <h1 className="disp m-0 mt-3 max-w-[11ch] text-[34px] leading-[0.92] lg:max-w-[14ch] lg:text-[72px]">
               Quem disse que você precisa pagar preço cheio?
             </h1>
@@ -230,7 +231,7 @@ function CatalogPage() {
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
         <Shell className="px-3">
-                {densityControl("w-full justify-end")}
+          {densityControl("w-full justify-end")}
           <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">

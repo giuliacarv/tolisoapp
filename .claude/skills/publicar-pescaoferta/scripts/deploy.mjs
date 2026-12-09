@@ -37,7 +37,7 @@ async function loadConfig() {
   for (const key of ["CPANEL_HOST", "CPANEL_USER", "CPANEL_TOKEN", "CPANEL_APP_ROOT"]) {
     assert.ok(env[key], `Falta ${key} em _privado/cpanel.env`);
   }
-  const appRoot = env.CPANEL_APP_ROOT.replace(/^\/+|\/+$/g, "");
+  const appRoot = env.CPANEL_APP_ROOT.replace(/^\/+|\/+$/g, "").replace(new RegExp(`^home\\d*/${env.CPANEL_USER}/`), "");
   assert.ok(appRoot && !appRoot.includes("..") && appRoot !== "public_html", "CPANEL_APP_ROOT inválido");
   return {
     host: env.CPANEL_HOST.replace(/^https?:\/\//, "").replace(/\/$/, ""),
@@ -157,7 +157,7 @@ const user = await uapi("Variables", "get_user_information", { name: "home" }).c
 const home = user?.home ?? `/home/${config.user}`;
 const appRootAbs = `${home}/${config.appRoot}`;
 const releasesAbs = `${home}/${config.releases}`;
-const KNOWN = new Set(["app.cjs", "package.json", "dist", "tmp", "node_modules", "package-lock.json", ".htaccess", "stderr.log"]);
+const KNOWN = new Set(["app.cjs", "package.json", "dist", "tmp", "node_modules", "package-lock.json", ".htaccess", "stderr.log", "public", "THIRD-PARTY-SRVX-LICENSE.txt"]);
 
 const active = await list(appRootAbs);
 assert.ok(active, `Pasta ativa ${config.appRoot} não encontrada no cPanel`);

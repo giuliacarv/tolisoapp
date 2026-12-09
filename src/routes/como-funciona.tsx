@@ -12,7 +12,7 @@ const STEPS = [
   {
     title: "A gente garimpa.",
     description: "Procuramos ofertas e cupons em diferentes lojas.",
-    who: "pescapromo.com",
+    who: "PescaOferta",
   },
   {
     title: "Você escolhe.",
@@ -44,7 +44,7 @@ const DOES_NOT = [
 
 export const Route = createFileRoute("/como-funciona")({
   head: () => {
-    const title = "Como funciona | pescapromo.com";
+    const title = "Como funciona | PescaOferta";
     const description =
       "Veja como pesquisar produtos, consultar lojas externas e confirmar as condições antes da compra.";
 
@@ -112,7 +112,7 @@ function StepsSection() {
         Etapas simples, sem letras miúdas
       </h2>
       <p className={LEAD}>
-        Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o pescapromo.com
+        Cada etapa mostra exatamente o que acontece de um lado e do outro: o que o PescaOferta
         organiza e o que fica sob responsabilidade da loja.
       </p>
       <ol className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-3 lg:gap-6">
@@ -185,14 +185,14 @@ function ScopeSection() {
         Confira as regras antes de comprar.
       </p>
       <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
-        <ScopeList title="O que o pescapromo.com faz" items={DOES} />
-        <ScopeList title="O que o pescapromo.com não faz" items={DOES_NOT} negative />
+        <ScopeList title="O que o PescaOferta faz" items={DOES} />
+        <ScopeList title="O que o PescaOferta não faz" items={DOES_NOT} negative />
       </div>
 
       <div className="mt-6 flex flex-col gap-4 rounded-[28px] bg-[var(--tint)] p-7 sm:flex-row sm:items-center">
         <Tag className="size-7 shrink-0" aria-hidden />
         <div>
-          <h3 className="m-0 text-lg font-bold">Como o pescapromo.com se mantém</h3>
+          <h3 className="m-0 text-lg font-bold">Como o PescaOferta se mantém</h3>
           <p className="m-0 mt-1 text-sm">
             Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links de
             afiliado. Qualquer relação comercial futura será identificada antes do clique.
@@ -220,9 +220,7 @@ function CtaSection() {
             id="proximos-passos"
             className="disp m-0 max-w-[16ch] text-[40px] leading-[0.92] lg:text-[72px]"
           >
-            Antes de fechar o carrinho, abre o pescapromo
-            <wbr />
-            .com.
+            Antes de fechar o carrinho, abre o PescaOferta.
           </h2>
           <Link to="/ofertas" className="tl-btn tl-btn--pop mt-7">
             Encontrar meu próximo achado

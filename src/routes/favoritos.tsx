@@ -20,9 +20,9 @@ const LOCAL_ONLY_NOTICE = "Seus favoritos ficam neste dispositivo.";
 
 export const Route = createFileRoute("/favoritos")({
   head: () => {
-    const title = "Meu carrinho | pescapromo.com";
+    const title = "Meu carrinho | PescaOferta";
     const description =
-      "Veja os achados que você salvou e os produtos vistos recentemente no pescapromo.com.";
+      "Veja os achados que você salvou e os produtos vistos recentemente no PescaOferta.";
 
     return {
       meta: [

@@ -130,15 +130,7 @@ function Hero({ highlight }: { highlight: Product | undefined }) {
 
       <div className="relative flex min-h-[184px] flex-col justify-between overflow-hidden rounded-[26px] bg-[var(--sky)] p-3.5 text-[var(--ink)] lg:col-span-4 lg:min-h-0 lg:rounded-[40px] lg:bg-[var(--tint)] lg:p-[clamp(1.25rem,1.6vw,2rem)]">
         <span className="max-w-full self-start rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-bold lg:bg-[var(--sky)] lg:px-3.5 lg:py-1.5 lg:text-sm">
-          {highlight ? (
-            "Achado do dia"
-          ) : (
-            <>
-              Garimpo pescapromo
-              <wbr />
-              .com
-            </>
-          )}
+          {highlight ? "Achado do dia" : <>Garimpo PescaOferta</>}
         </span>
         {highlight ? (
           <>
@@ -569,7 +561,7 @@ function Trust() {
   );
 }
 
-/** Home do pescapromo.com — redesign v4 (tema Feira Festa). */
+/** Home do PescaOferta — redesign v4 (tema Feira Festa). */
 export function Homepage3View() {
   const products = useResource(productQueries.list());
   const coupons = useResource(couponQueries.list());
@@ -669,7 +661,7 @@ export function Homepage3View() {
             <div className="flex items-end justify-between gap-3 px-1 lg:px-0">
               <div className="flex flex-col gap-3">
                 <span className="hidden text-base font-semibold text-[var(--brand)] lg:block">
-                  Garimpo pescapromo.com
+                  Garimpo PescaOferta
                 </span>
                 <h2 id="home-offers" className={cn(H2_RESPONSIVE, "lg:max-w-[24ch]")}>
                   <span className="lg:hidden">

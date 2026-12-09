@@ -129,7 +129,7 @@ export function SignUpFields() {
                 />
               </FormControl>
               <FormLabel className="min-h-11 cursor-pointer text-sm font-normal leading-relaxed text-foreground">
-                Li e aceito os termos de uso e a política de privacidade do pescapromo.com.
+                Li e aceito os termos de uso e a política de privacidade do PescaOferta.
               </FormLabel>
             </div>
             <p className="flex flex-wrap gap-x-4 text-sm">

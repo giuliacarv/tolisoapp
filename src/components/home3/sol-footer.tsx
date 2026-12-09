@@ -144,7 +144,7 @@ export function SolFooter() {
             ))}
           </div>
           <p className="m-0 text-xs">
-            © {new Date().getFullYear()} pescapromo.com. Preços, estoque e condições são definidos
+            © {new Date().getFullYear()} PescaOferta. Preços, estoque e condições são definidos
             pelas lojas.
           </p>
         </div>

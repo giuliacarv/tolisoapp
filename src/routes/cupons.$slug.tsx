@@ -62,9 +62,9 @@ const STATUS_META: Record<
 
 export const Route = createFileRoute("/cupons/$slug")({
   head: ({ params }) => {
-    const title = "Detalhes do cupom | pescapromo.com";
+    const title = "Detalhes do cupom | PescaOferta";
     const description =
-      "Consulte benefício, condições, validade e status de verificação do cupom no pescapromo.com.";
+      "Consulte benefício, condições, validade e status de verificação do cupom no PescaOferta.";
 
     return {
       meta: [
@@ -119,7 +119,7 @@ function CouponNotFound() {
         Não encontramos esse cupom.
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Confira outros cupons publicados no pescapromo.com.
+        Confira outros cupons publicados no PescaOferta.
       </p>
       <Link to="/cupons" className="sol-pill mt-8 text-sm">
         <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />

@@ -3,7 +3,7 @@ export const SITE_URL =
   (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
 /** Public brand name used in page titles and shared metadata. */
-export const SITE_NAME = "pescapromo.com";
+export const SITE_NAME = "PescaOferta";
 
 const publicUrl = (value: string | undefined) =>
   value?.startsWith("https://") ? value : undefined;

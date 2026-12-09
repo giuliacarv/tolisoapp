@@ -12,8 +12,8 @@ import { categoryQueries, productQueries } from "@/services";
 export const Route = createFileRoute("/categorias")({
   head: () => ({
     meta: [
-      { title: "Categorias | pescapromo.com" },
-      { name: "description", content: "Garimpe por categoria no pescapromo.com." },
+      { title: "Categorias | PescaOferta" },
+      { name: "description", content: "Garimpe por categoria no PescaOferta." },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/categorias` }],
   }),

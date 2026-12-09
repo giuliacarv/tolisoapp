@@ -46,7 +46,7 @@ import type { Product } from "@/types";
 
 export const Route = createFileRoute("/minha-conta")({
   head: () => ({
-    meta: [{ title: "Minha conta | pescapromo.com" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Minha conta | PescaOferta" }, { name: "robots", content: "noindex" }],
   }),
   beforeLoad: async ({ location }) => {
     const account = await getAccount();

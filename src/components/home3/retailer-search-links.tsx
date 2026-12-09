@@ -11,7 +11,7 @@ export function RetailerSearchLinks({ term }: { term: string }) {
       <h3 className="text-base font-extrabold text-foreground">Pesquisar produtos nas lojas</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         Os resultados abaixo abrem a busca na loja. Confira preço, disponibilidade e condições antes
-        de comprar. Não são ofertas verificadas pelo pescapromo.com nem links de afiliados.
+        de comprar. Não são ofertas verificadas pelo PescaOferta nem links de afiliados.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         {links.map(({ name, url }) => (

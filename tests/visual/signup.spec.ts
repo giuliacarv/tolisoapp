@@ -7,7 +7,7 @@ test("cadastro aponta os requisitos ausentes e aceita o clique no texto dos term
   const submit = page.getByRole("button", { name: "Criar minha conta", exact: true });
   await expect(submit).toBeEnabled();
   const termsText = page.getByText(
-    "Li e aceito os termos de uso e a política de privacidade do pescapromo.com.",
+    "Li e aceito os termos de uso e a política de privacidade do PescaOferta.",
     { exact: true },
   );
   await termsText.click();
@@ -22,7 +22,7 @@ test("cadastro aponta os requisitos ausentes e aceita o clique no texto dos term
     page.getByText("É necessário aceitar os termos para continuar.", { exact: true }),
   ).toBeVisible();
   await page
-    .getByText("Li e aceito os termos de uso e a política de privacidade do pescapromo.com.", {
+    .getByText("Li e aceito os termos de uso e a política de privacidade do PescaOferta.", {
       exact: true,
     })
     .click();

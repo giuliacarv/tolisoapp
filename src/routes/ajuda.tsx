@@ -34,9 +34,9 @@ function filterFaq(
 
 export const Route = createFileRoute("/ajuda")({
   head: () => {
-    const title = "Central de ajuda | pescapromo.com";
+    const title = "Central de ajuda | PescaOferta";
     const description =
-      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com.";
+      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o PescaOferta.";
 
     return {
       meta: [
@@ -75,7 +75,7 @@ function HelpCenterPage() {
       <SolPageHero
         eyebrow="Suporte"
         title="Como podemos ajudar?"
-        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com."
+        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o PescaOferta."
       />
 
       <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">

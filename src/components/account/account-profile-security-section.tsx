@@ -168,9 +168,7 @@ export function AccountProfileSection({
               <h2 id="security-heading" className="text-lg font-extrabold text-foreground">
                 Acesso e segurança
               </h2>
-              <p className="text-xs text-muted-foreground">
-                Proteja sua entrada no pescapromo.com.
-              </p>
+              <p className="text-xs text-muted-foreground">Proteja sua entrada no PescaOferta.</p>
             </div>
           </div>
 
@@ -478,7 +476,7 @@ export function AccountPrivacySection({
                 Transparência e documentos
               </h2>
               <p className="text-xs text-muted-foreground">
-                Regras públicas e divulgação comercial do pescapromo.com.
+                Regras públicas e divulgação comercial do PescaOferta.
               </p>
             </div>
           </div>
