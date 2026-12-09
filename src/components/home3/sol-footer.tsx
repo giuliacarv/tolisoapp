@@ -4,6 +4,7 @@ import { ChevronDown, Instagram, MessageCircle } from "lucide-react";
 import { brand } from "@/components/brand/assets";
 import { CREDIT_QUEST_REWARDS } from "@/config/business-rules";
 import { INSTAGRAM_URL, WHATSAPP_GROUP_URL } from "@/config/site";
+import { NEWSLETTER_ENABLED } from "@/domain/newsletter";
 
 type FooterLink = { label: string; to?: string; href?: string };
 
@@ -24,6 +25,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Como ganhar créditos", to: "/minha-conta" },
       { label: "Sobre nós", to: "/sobre-nos" },
       ...(WHATSAPP_GROUP_URL ? [{ label: "Grupo do WhatsApp", href: WHATSAPP_GROUP_URL }] : []),
+      ...(NEWSLETTER_ENABLED ? [{ label: "Newsletter", to: "/newsletter" }] : []),
     ],
   },
   {
