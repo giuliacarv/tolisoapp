@@ -7,7 +7,24 @@
 - O container das telas públicas e do painel inicial do admin passa a ocupar 90% da largura da viewport a partir de 1024px, com teto de 180rem. Abaixo disso, o comportamento fluido anterior continua.
 - Limites fixos de largura em ofertas foram removidos. Só layout; nenhum texto foi alterado.
 
+### 🧪 Testes alinhados ao redesign
+
+- Baselines Linux da home em 280 e 1920 px atualizadas. O redesign Feira só
+  havia atualizado as referências win32; as Linux eram de 27/07/2026. O render
+  atual tem a mesma altura e o mesmo layout das referências win32 aprovadas.
+- Teste de extração via API da Steam injeta o DNS, como os demais casos, e
+  não falha mais sem rede.
+- Validações no commit `9ac568d`: Playwright 216/218 antes da atualização (as
+  2 falhas eram essas baselines); extremos responsivos 18/18 depois. Vitest
+  304/304, TypeScript, lint e build passaram no PR #12.
+
 ## [2026-12-08]
+
+### 🐛 Hidratação da home no site publicado
+
+- A hospedagem passou a injetar um comentário no `<head>`, e a home registrava o
+  erro #418 do React, refazendo a página no navegador. O JSON-LD saiu do
+  `<head>` para o corpo da home. Teste: `tests/visual/head-injection.spec.ts`.
 
 ### ✨ Redesign Feira nas telas públicas
 

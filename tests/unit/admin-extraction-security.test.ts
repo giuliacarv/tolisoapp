@@ -1293,6 +1293,7 @@ describe("Camada opcional de IA (Provedores Gratuitos, Locais e OpenAI)", () => 
       { rawInput: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/" },
       {
         stores: STORES,
+        dnsLookup: async () => ["93.184.216.34"],
         fetcher: async () =>
           new Response(
             JSON.stringify({

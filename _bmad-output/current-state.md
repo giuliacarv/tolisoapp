@@ -1,5 +1,28 @@
 # Estado atual e retomada
 
+## Lote 3 — release e hospedagem — 09/12/2026
+
+- Produção Netlify (`toliso-economizai`, equipe `giuliajcarva`): deploy `6b18a90abd4f63a388097d5a`, contexto `production`, título "Redesign Feira 7cfd51d", publicado em 09/12 às 01:04 UTC via CLI por outra sessão. A API não traz `commit_ref`/`branch`; o vínculo ao commit está só no título. Entre `7cfd51d` e a `main` atual (`219f1e8`) não há diferença em `src/`, `db/`, build ou dependências (só testes e documentação), então não foi feito novo deploy.
+- Smoke HTTP somente leitura em `https://toliso-economizai.netlify.app`: 200 em `/`, `/ofertas`, `/cupons`, `/categorias`, `/como-funciona`, `/favoritos`, `/ajuda`, `/contato`, `/privacidade`, `/termos`, `/cookies`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/admin/login`; `/minha-conta` → 307 `/entrar?next=%2Fminha-conta`; `/admin` → 307 `/admin/login`; rota inexistente → 404. `/carrinho` responde 404 e não existe como rota no código.
+- Navegador (Chromium, desktop 1366 e mobile 390): `/`, `/ofertas`, `/cupons`, `/categorias`, `/entrar` e `/admin/login` renderizaram o h1 esperado, sem overflow horizontal, sem erro de página nem resposta HTTP ≥ 400. Supabase público respondeu 200: 6 categorias, 2 lojas, 0 produtos, 0 cupons; a vitrine usa o fallback simbólico.
+- Cabeçalhos: HSTS com preload e `nosniff` presentes; `/admin/login` com `Cache-Control: private,no-store`. Faltam `X-Frame-Options`/`frame-ancestors` e `Referrer-Policy` nas páginas públicas; o código não usa iframe. Recomendação P2 para o próximo deploy.
+- Rollback: no painel Netlify do projeto, abrir Deploys, escolher o deploy anterior `6b18253f19f3ecfbe3e7db0f` (correção do `/admin`, 08/12) e usar "Publish deploy". Não envolve banco; migrations aditivas não são revertidas por rollback de deploy. Responsável: Giulia (conta `giuliajcarva`).
+- Bloqueado nesta sessão: a conexão Supabase disponível aqui pertence a outra organização e não contém `rgheplnxfngudbezgykg`. Por isso não foram feitos a migration `db/admin-affiliates.sql` em produção, a conferência de URLs de redirecionamento/callbacks do Auth nem a checagem de advisors. Também não foi possível confirmar domínio próprio; o canônico em uso é `toliso-economizai.netlify.app`.
+- Rede do ambiente de nuvem `tolisoapp_git`: liberados `toliso-economizai.netlify.app` e `rgheplnxfngudbezgykg.supabase.co` para smoke tests somente leitura.
+
+## Lote 1 concluído e Lote 2 incorporado — 09/12/2026
+
+- PR #12 (`aprovar → main`) foi mergeado em `9ac568d` com as duas execuções `quality` aprovadas no commit exato `3ab5b32`; `aprovar` foi levada por fast-forward ao mesmo commit. Sem deploy, migration ou escrita de dados; produção Netlify segue no deploy anterior.
+- Playwright completo em `9ac568d` (Chromium via `PW_CHROMIUM_PATH`): 216/218. O fixture da conta passou; a suspeita de fontes do registro abaixo não se confirmou como causa.
+- Causa das 2 falhas restantes: o commit `1641ab7` do redesign atualizou só `home-*-win32.png`; as baselines Linux eram de 27/07/2026. O render Linux atual tem altura idêntica às referências win32 (280×4308 e 1920×6225) e layout igual na comparação visual. As duas baselines Linux foram atualizadas; extremos responsivos 18/18.
+
+## Lote 1 — qualidade técnica da `aprovar` — 08/12/2026
+
+- Branch de trabalho: `claude/brave-turing-u5wruz`, no mesmo commit de `aprovar` (`528d761`). `origin/main` (`970359f`) é ancestral; `origin/fix/mvp-navigation-live-search-20261021` está contida em ambas e permanece preservada.
+- Correção: o teste de extração via API oficial da Steam em `tests/unit/admin-extraction-security.test.ts` não injetava `dnsLookup` e dependia de DNS real, falhando sem rede. Agora usa o mesmo DNS injetado dos demais casos. Sem mudança de código de produção.
+- Resultado: TypeScript, lint, build, Vitest (45 arquivos/295 testes), `check:agent-skills` (57) e `git diff --check` passaram.
+- Playwright (Chromium via `PW_CHROMIUM_PATH`, `--trace off`): 220 passaram, 2 pulados, 4 falharam. Falhas: `account-dashboard-fixture` em desktop e mobile (botões do perfil desalinhados em 1024 px) e os dois snapshots da home em 280/1920 px (altura diferente da baseline). Suspeita não comprovada: as fontes do Google Fonts não carregam no navegador do sandbox, alterando quebra de linha e altura. Nenhum snapshot foi atualizado. Reexecutar em ambiente com acesso às fontes antes de decidir se é regressão.
+
 ## Sincronização solicitada do checkout — 08/12/2026
 
 - As alterações locais de navegação, testes e documentação foram reunidas em um commit separado do Affiliate Link Engine. As exclusões locais de `.lovable/` acompanham a retirada do vínculo já documentada.
