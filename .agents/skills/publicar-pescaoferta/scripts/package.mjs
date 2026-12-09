@@ -126,6 +126,7 @@ try {
     VITE_SUPABASE_PUBLISHABLE_KEY: key,
     VITE_WHATSAPP_GROUP_URL: publicEnv.VITE_WHATSAPP_GROUP_URL ?? "",
     VITE_INSTAGRAM_URL: publicEnv.VITE_INSTAGRAM_URL ?? "",
+    VITE_NEWSLETTER_ENABLED: publicEnv.VITE_NEWSLETTER_ENABLED ?? "",
   });
   const configPath = join(source, "vite.config.ts");
   const config = await readFile(configPath, "utf8");
