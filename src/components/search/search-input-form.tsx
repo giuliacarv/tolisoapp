@@ -17,6 +17,11 @@ export interface SearchInputFormProps {
   inputLabel: string;
   placeholder: string;
   compact?: boolean;
+  /**
+   * `pill`: cápsula branca única, sem botão visível (redesign Feira, `cupons-mobile`).
+   * A lista já filtra a cada tecla; Enter continua enviando o formulário.
+   */
+  variant?: "default" | "pill";
   className?: string;
 }
 
@@ -34,6 +39,7 @@ export function SearchInputForm({
   inputLabel,
   placeholder,
   compact = false,
+  variant = "default",
   className,
 }: SearchInputFormProps) {
   const hydrated = useHydrated();
@@ -46,6 +52,39 @@ export function SearchInputForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(draft.trim());
+  }
+
+  if (variant === "pill") {
+    return (
+      <form
+        role="search"
+        aria-label={formLabel}
+        aria-busy={!hydrated}
+        onSubmit={handleSubmit}
+        className={cn(
+          "flex min-h-[52px] items-center gap-2.5 rounded-full bg-[var(--surface)] px-[18px] text-[var(--ink)] focus-within:shadow-[0_0_0_3px_var(--ink)]",
+          className,
+        )}
+      >
+        <Search className="size-5 shrink-0 text-[var(--ink-soft)]" strokeWidth={2} aria-hidden />
+        <label htmlFor={inputId} className="sr-only">
+          {inputLabel}
+        </label>
+        <input
+          id={inputId}
+          name={inputId}
+          type="search"
+          disabled={!hydrated}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            onSearch(event.target.value);
+          }}
+          placeholder={placeholder}
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-soft)]"
+        />
+      </form>
+    );
   }
 
   return (

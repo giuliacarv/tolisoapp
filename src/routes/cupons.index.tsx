@@ -95,7 +95,8 @@ function CouponsPage() {
                   <button
                     key={store.id}
                     type="button"
-                    className="slogo !min-h-11 shrink-0 cursor-pointer aria-pressed:!bg-[var(--ink)] aria-pressed:!text-[var(--surface)]"
+                    data-logo-slot={store.id}
+                    className="slogo !h-11 shrink-0 cursor-pointer !px-3.5 !text-[13px] aria-pressed:!shadow-[inset_0_0_0_2px_var(--ink)]"
                     aria-pressed={catalog.filters.storeIds.includes(store.id)}
                     onClick={() => catalog.toggle("storeIds", store.id)}
                   >
