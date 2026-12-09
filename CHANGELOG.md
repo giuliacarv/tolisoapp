@@ -2,6 +2,11 @@
 
 ## [2026-12-09]
 
+### 📐 Largura de 90% em desktop
+
+- O container das telas públicas e do painel inicial do admin passa a ocupar 90% da largura da viewport a partir de 1024px, com teto de 180rem. Abaixo disso, o comportamento fluido anterior continua.
+- Limites fixos de largura em ofertas foram removidos. Só layout; nenhum texto foi alterado.
+
 ### 🧪 Testes alinhados ao redesign
 
 - Baselines Linux da home em 280 e 1920 px atualizadas. O redesign Feira só

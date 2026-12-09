@@ -40,6 +40,8 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 
 ### ECO-P0-03 — Ligar hospedagem e domínio na conta autorizada
 
+- Atualização de 09/12/2026: produção no deploy `6b18a90abd4f63a388097d5a` ("Redesign Feira 7cfd51d"), com código de app igual à `main` `219f1e8`. Smoke HTTP e de navegador passaram (desktop/mobile) e o rollback está documentado em `current-state.md`. Migration de afiliados aplicada em QA e produção, com grants verificados. Pendentes: `commit_ref` nativo no deploy, domínio próprio, conferência das URLs de Auth no painel e ativação da proteção contra senhas vazadas.
+
 - Requisito: REQ-REL-01.
 - Problema/evidência: a equipe autorizada `giuliajcarva` e o projeto `toliso-economizai` estão disponíveis. Em 08/12/2026, o checkout completo foi enviado via CLI como deploy `6b17772f6cc978d4a60f3653`, mas a API identifica esse deploy como `deploy-preview`. A produção continua no deploy `6b16e61cf62ab1f656810b9f`, sem branch/commit de origem. A home do alias público carregou pela produção existente; o preview não foi promovido.
 - Status: PARCIAL — código local publicado; faltam vínculo verificável com branch/commit, confirmação do domínio canônico, homologação de Auth, variáveis/callbacks e rollback.

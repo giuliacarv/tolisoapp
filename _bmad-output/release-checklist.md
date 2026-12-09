@@ -25,7 +25,7 @@ Use este documento como gate. Cada item precisa de evidência registrada; pendê
 - [ ] Domínio, HTTPS, URL pública, variáveis de ambiente e callbacks Supabase revisados sem imprimir valores.
 - [ ] Build SSR e headers de sessão/cache verificados na origem final.
 - [ ] Smoke tests de rotas, catálogo, Auth e contas aprovados.
-- [ ] Rollback simples e responsável pela operação registrados.
+- [x] Rollback simples e responsável pela operação registrados (09/12/2026, `current-state.md`: republicar `6b18253f19f3ecfbe3e7db0f` no Netlify; responsável Giulia).
 
 ## Qualidade
 

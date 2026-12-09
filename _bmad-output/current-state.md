@@ -1,5 +1,21 @@
 # Estado atual e retomada
 
+## Lote 3 — release e hospedagem — 09/12/2026
+
+- Produção Netlify (`toliso-economizai`, equipe `giuliajcarva`): deploy `6b18a90abd4f63a388097d5a`, contexto `production`, título "Redesign Feira 7cfd51d", publicado em 09/12 às 01:04 UTC via CLI por outra sessão. A API não traz `commit_ref`/`branch`; o vínculo ao commit está só no título. Entre `7cfd51d` e a `main` atual (`219f1e8`) não há diferença em `src/`, `db/`, build ou dependências (só testes e documentação), então não foi feito novo deploy.
+- Smoke HTTP somente leitura em `https://toliso-economizai.netlify.app`: 200 em `/`, `/ofertas`, `/cupons`, `/categorias`, `/como-funciona`, `/favoritos`, `/ajuda`, `/contato`, `/privacidade`, `/termos`, `/cookies`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/admin/login`; `/minha-conta` → 307 `/entrar?next=%2Fminha-conta`; `/admin` → 307 `/admin/login`; rota inexistente → 404. `/carrinho` responde 404 e não existe como rota no código.
+- Navegador (Chromium, desktop 1366 e mobile 390): `/`, `/ofertas`, `/cupons`, `/categorias`, `/entrar` e `/admin/login` renderizaram o h1 esperado, sem overflow horizontal, sem erro de página nem resposta HTTP ≥ 400. Supabase público respondeu 200: 6 categorias, 2 lojas, 0 produtos, 0 cupons; a vitrine usa o fallback simbólico.
+- Cabeçalhos: HSTS com preload e `nosniff` presentes; `/admin/login` com `Cache-Control: private,no-store`. Faltam `X-Frame-Options`/`frame-ancestors` e `Referrer-Policy` nas páginas públicas; o código não usa iframe. Recomendação P2 para o próximo deploy.
+- Rollback: no painel Netlify do projeto, abrir Deploys, escolher o deploy anterior `6b18253f19f3ecfbe3e7db0f` (correção do `/admin`, 08/12) e usar "Publish deploy". Não envolve banco; migrations aditivas não são revertidas por rollback de deploy. Responsável: Giulia (conta `giuliajcarva`).
+- Continuação com o Supabase correto conectado (09/12/2026): a migration `admin_affiliates_runtime_20261209` (mesmo SQL de `db/admin-affiliates.sql`) foi aplicada primeiro no QA `qphnnxlrhkjpdvetwtlr` e depois em produção `rgheplnxfngudbezgykg`. Antes, a tabela não existia em nenhum dos dois. Depois: 1 linha, RLS ativa, grants só `service_role: SELECT, UPDATE` (sem `anon`/`authenticated`). O deploy atual já contém o código que usa a tabela.
+- Advisors de segurança da produção, sem crítico:
+  - (INFO) RLS sem policy em `admin_private.workspace` e `public.admin_affiliate_runtime`; é intencional, acesso só pelo backend.
+  - (WARN) RPCs `SECURITY DEFINER` executáveis por `authenticated` (`admin_commit_workspace`, `admin_load_workspace`, `import_recent_views`, `record_recent_view`); é desenho documentado, com checagem de `auth.uid()`/visibilidade no corpo.
+  - (WARN) Proteção contra senhas vazadas desativada no Auth; ativar no painel Supabase em Authentication → Policies/Password.
+- URLs de redirecionamento do Auth não são legíveis pela conexão MCP; conferir no painel (Authentication → URL Configuration): Site URL `https://toliso-economizai.netlify.app` e redirects `https://toliso-economizai.netlify.app/**`.
+- Registro anterior (antes da conexão correta): a conexão Supabase disponível aqui pertencia a outra organização e não contém `rgheplnxfngudbezgykg`. Por isso não foram feitos a migration `db/admin-affiliates.sql` em produção, a conferência de URLs de redirecionamento/callbacks do Auth nem a checagem de advisors. Também não foi possível confirmar domínio próprio; o canônico em uso é `toliso-economizai.netlify.app`.
+- Rede do ambiente de nuvem `tolisoapp_git`: liberados `toliso-economizai.netlify.app` e `rgheplnxfngudbezgykg.supabase.co` para smoke tests somente leitura.
+
 ## Lote 1 concluído e Lote 2 incorporado — 09/12/2026
 
 - PR #12 (`aprovar → main`) foi mergeado em `9ac568d` com as duas execuções `quality` aprovadas no commit exato `3ab5b32`; `aprovar` foi levada por fast-forward ao mesmo commit. Sem deploy, migration ou escrita de dados; produção Netlify segue no deploy anterior.
