@@ -438,17 +438,10 @@ export interface AdminDistributionSettings {
   readonly instagramCtaLine: string;
 }
 
-/** Faixa animada da home: produtos recentes (padrão) ou frase definida no admin. */
-export interface AdminVitrineSettings {
-  readonly tickerMode: "recent" | "custom";
-  readonly tickerText: string;
-}
-
 export interface AdminWorkspaceSettings {
   readonly editorial: AdminEditorialSettings;
   readonly capture: AdminCaptureSettings;
   readonly distribution: AdminDistributionSettings;
-  readonly vitrine: AdminVitrineSettings;
   readonly sourceRegistry: AdminSourceRegistrySettings;
 }
 

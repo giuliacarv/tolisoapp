@@ -267,7 +267,6 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
         whatsappFooterNote: "",
         instagramCtaLine: "",
       },
-      vitrine: { tickerMode: "recent", tickerText: "" },
       sourceRegistry: createDefaultSourceRegistrySettings(),
     };
     await expect(commit(2, editorSettingsMutation, editorId)).rejects.toThrow(/OWNER_REQUIRED/);

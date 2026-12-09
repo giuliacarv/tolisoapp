@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronRight, Eye, ShieldCheck, Tag } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { brand } from "@/components/brand/assets";
@@ -14,18 +13,17 @@ import { ProductModals } from "@/components/home/product-modals";
 import { getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { getProductUnavailableReason } from "@/domain/products/product-rules";
 import { useResource } from "@/hooks/use-async-resource";
-import { DEFAULT_HOME_TICKER, resolveTickerPhrases } from "@/domain/home/ticker";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { useWallet } from "@/hooks/use-wallet";
 import { formatBRL } from "@/lib/format";
 import { endingLabel } from "@/lib/relative-date";
 import { cn } from "@/lib/utils";
 import { categoryQueries, couponQueries, productQueries } from "@/services";
-import { getHomeTicker } from "@/services/home-ticker-service";
 import type { Category, Product } from "@/types";
 
 import { OfferCarousel } from "./offer-carousel";
 import { SolFooter } from "./sol-footer";
+import { StoreLogoCloud } from "./store-logo-cloud";
 
 const OFFER_FILTERS = [
   { id: "discount", label: "Maior desconto" },
@@ -223,36 +221,6 @@ function Hero({ highlight }: { highlight: Product | undefined }) {
   );
 }
 
-function Ticker({ phrases }: { phrases: string[] }) {
-  // Cada metade da trilha precisa cobrir a tela inteira para o laço não mostrar emenda.
-  const repeat = Math.max(1, Math.ceil(10 / phrases.length));
-  const half = Array.from({ length: repeat }, () => phrases).flat();
-  const duration = `${Math.max(24, half.length * 4)}s`;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="order-2 -mx-6 -my-1.5 -rotate-[3deg] overflow-hidden bg-[var(--ink)] py-[11px] text-[var(--surface)] lg:-mx-10 lg:my-0 lg:-rotate-2 lg:py-[18px]"
-    >
-      <div
-        className="tl-marquee disp flex whitespace-nowrap text-lg lg:text-[26px]"
-        style={{ "--marquee-duration": duration } as React.CSSProperties}
-      >
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0 gap-3 pr-3 lg:gap-[18px] lg:pr-[18px]">
-            {half.map((phrase, index) => (
-              <span key={index} className="inline-flex items-center gap-3 lg:gap-[18px]">
-                {phrase}
-                <span>✸</span>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Atalhos reais que completam o mosaico quando faltam categorias para fechar a grade. */
 const EXTRA_BLOCKS = [
   {
@@ -288,7 +256,7 @@ function extraBlockCount(smallCount: number) {
 }
 
 const TILE =
-  "group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl p-4 no-underline lg:rounded-[28px] lg:p-[clamp(1.1rem,1.4vw,1.75rem)]";
+  "group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl p-4 no-underline lg:rounded-[28px] lg:p-[clamp(1.25rem,1.7vw,2.25rem)]";
 const TILE_ARROW =
   "relative z-10 hidden size-11 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[var(--ink)] transition-transform group-hover:rotate-45 lg:grid";
 const GLYPH = "pointer-events-none absolute transition-transform duration-300 ease-out";
@@ -337,8 +305,12 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
                   : "min-h-[132px] lg:min-h-0",
               )}
             >
-              <span className="pointer-events-none absolute -bottom-1/4 -right-[18%] aspect-square w-[78%] rounded-full bg-white/15" />
-              <span className="relative z-10 flex max-w-[78%] flex-col gap-1.5 lg:max-w-[58%]">
+              <span
+                className={cn(
+                  "relative z-10 flex flex-col gap-2",
+                  main ? "max-w-[78%] lg:max-w-[50%]" : "max-w-[60%] lg:max-w-[54%]",
+                )}
+              >
                 <span
                   className={cn(
                     "disp leading-[0.95] [overflow-wrap:normal]",
@@ -352,7 +324,9 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
                 <span
                   className={cn(
                     "hidden font-medium opacity-85",
-                    main ? "max-w-[28ch] text-[clamp(15px,1vw,20px)] lg:block" : "text-sm xl:block",
+                    main
+                      ? "max-w-[28ch] text-[clamp(15px,1vw,20px)] leading-snug lg:block"
+                      : "text-[13px] leading-snug [@media(min-width:1280px)_and_(min-height:860px)]:line-clamp-2",
                   )}
                 >
                   {category.description}
@@ -377,12 +351,14 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
                   "-rotate-[10deg] group-hover:-rotate-[4deg] group-hover:scale-105",
                   main
                     ? "-bottom-[12%] -right-[6%] h-[96%] w-auto max-w-[58%]"
-                    : "-bottom-[18%] -right-[8%] h-[78%] w-auto max-w-[56%] lg:h-[105%]",
+                    : "bottom-[6%] right-[5%] h-[72%] w-auto max-w-[36%] lg:h-[78%]",
                 )}
               />
-              <span className={cn(TILE_ARROW, !main && "[@media(max-height:960px)]:!hidden")}>
-                <ArrowUpRight className="size-5" aria-hidden />
-              </span>
+              {main ? (
+                <span className={TILE_ARROW}>
+                  <ArrowUpRight className="size-5" aria-hidden />
+                </span>
+              ) : null}
             </Link>
           );
         })}
@@ -397,12 +373,11 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
               index < mobileExtras ? "flex" : "hidden lg:flex",
             )}
           >
-            <span className="pointer-events-none absolute -bottom-1/4 -right-[18%] aspect-square w-[78%] rounded-full bg-white/15" />
-            <span className="relative z-10 flex max-w-[78%] flex-col gap-1.5 lg:max-w-[62%]">
+            <span className="relative z-10 flex max-w-[60%] flex-col gap-2 lg:max-w-[54%]">
               <span className="disp text-[20px] leading-[0.95] lg:text-[clamp(24px,min(1.75vw,3.6svh),40px)]">
                 {block.label}
               </span>
-              <span className="hidden text-sm font-medium opacity-85 xl:block">
+              <span className="hidden text-[13px] font-medium leading-snug opacity-85 [@media(min-width:1280px)_and_(min-height:860px)]:line-clamp-2">
                 {block.description}
               </span>
             </span>
@@ -411,12 +386,9 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
               alt=""
               className={cn(
                 GLYPH,
-                "-bottom-[18%] -right-[10%] h-[78%] w-auto max-w-[56%] -rotate-[10deg] lg:h-[100%] group-hover:-rotate-[4deg] group-hover:scale-105",
+                "bottom-[6%] right-[5%] h-[72%] w-auto max-w-[36%] -rotate-[8deg] lg:h-[74%] group-hover:-rotate-[2deg] group-hover:scale-105",
               )}
             />
-            <span className={cn(TILE_ARROW, "[@media(max-height:960px)]:!hidden")}>
-              <ArrowUpRight className="size-5" aria-hidden />
-            </span>
           </Link>
         ))}
       </nav>
@@ -605,11 +577,6 @@ export function Homepage3View() {
   const wallet = useWallet();
   const modals = useProductModals();
   const [filter, setFilter] = useState<OfferFilter>("discount");
-  const ticker = useQuery({
-    queryKey: ["home-ticker"],
-    queryFn: () => getHomeTicker(),
-    staleTime: 5 * 60_000,
-  });
 
   const ranked = rankProducts(products.data ?? []);
   const highlight = ranked.find(
@@ -623,11 +590,6 @@ export function Homepage3View() {
   const working = (coupons.data ?? [])
     .filter((coupon) => getCouponStatus(coupon) === "validated")
     .slice(0, 4);
-  const tickerPhrases = resolveTickerPhrases(
-    ticker.data ?? DEFAULT_HOME_TICKER,
-    products.data ?? [],
-    isAvailable,
-  );
   const allVerified =
     filtered.length > 0 &&
     filtered.every((product) => product.verified && !product.symbolicFallback);
@@ -640,7 +602,7 @@ export function Homepage3View() {
         className="flex flex-col gap-7 px-3 pt-3.5 lg:gap-[clamp(3.5rem,10svh,7rem)] lg:px-0 lg:pt-2"
       >
         <Hero highlight={highlight} />
-        <Ticker phrases={tickerPhrases} />
+        <StoreLogoCloud className="order-2" />
 
         <section
           id="sol-cupons"

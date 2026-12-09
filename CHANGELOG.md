@@ -11,11 +11,14 @@
   a logo 30% cortada e o selo sobre o “o”.
 - Achados: carrossel infinito que avança um card por vez, card mais limpo e
   modal de produto refeito, maior.
-- Faixa da home: movimento contínuo. Por padrão mostra os produtos publicados
-  mais recentes. O texto pode ser personalizado em `/admin/configuracoes`
-  (seção “Faixa da home”). A leitura pública usa a função
-  `public.home_ticker()` (`db/home-ticker-public.sql`), aplicada no Supabase em
-  09/12/2026 e restrita a `tickerMode` e `tickerText`.
+- Faixa da home: a frase rolando deu lugar a uma faixa com os logos oficiais
+  das lojas (Mercado Livre, Shopee, Amazon, Magalu, TikTok Shop, SHEIN, Casas
+  Bahia e Americanas), em uma linha com bordas e marcas “+”, rolando sem fim.
+  A configuração da frase no admin foi removida. A função
+  `public.home_ticker()`, criada no mesmo dia, ficou sem uso e aguarda remoção
+  no Supabase.
+- Categorias sem o círculo claro atrás das ilustrações, com mais respiro nas
+  bordas e ilustrações inteiras dentro de cada card.
 - Ofertas: filtros sem rolagem interna, grade de 3 colunas com 15 itens por
   página, carregamento automático até 50 itens e botão “Ver mais” a partir daí.
 - “Vistos recentemente” com cards cerca de 30% menores. Login a 90% da largura.

@@ -18,7 +18,6 @@ import { CaptureSettingsSection } from "@/components/admin/settings/capture-sett
 import { CategoriesSettingsSection } from "@/components/admin/settings/categories-settings-section";
 import { CostsTelemetrySection } from "@/components/admin/settings/costs-telemetry-section";
 import { DistributionSettingsSection } from "@/components/admin/settings/distribution-settings-section";
-import { VitrineSettingsSection } from "@/components/admin/settings/vitrine-settings-section";
 import { EditorialSettingsSection } from "@/components/admin/settings/editorial-settings-section";
 import { GeneralSettingsSection } from "@/components/admin/settings/general-settings-section";
 import {
@@ -502,15 +501,6 @@ function AdminConfiguracoesRoute() {
 
             {activeSection === "distribuicao" ? (
               <DistributionSettingsSection
-                settings={snapshot.workspaceSettings}
-                canManage={canManage}
-                busy={busyKey === "workspace-settings"}
-                onSave={persistWorkspaceSettings}
-              />
-            ) : null}
-
-            {activeSection === "vitrine" ? (
-              <VitrineSettingsSection
                 settings={snapshot.workspaceSettings}
                 canManage={canManage}
                 busy={busyKey === "workspace-settings"}

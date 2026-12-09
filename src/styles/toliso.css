@@ -195,9 +195,9 @@
 .of2__media{position:relative;aspect-ratio:5/4;background:var(--tint);display:grid;place-items:center;margin:6px;border-radius:17px;overflow:hidden}
 .of2__media img{width:56%;height:auto;transition:transform .3s ease}
 .of2__off{position:absolute;left:10px;top:10px;padding:4px 8px;border-radius:999px;background:var(--pop);color:var(--on-pop);font-weight:800;font-stretch:80%;font-size:14px;line-height:1}
-.of2__save{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:999px;border:0;background:radial-gradient(circle,color-mix(in srgb,var(--surface) 88%,transparent) 0 17px,transparent 18px);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.of2__save{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:999px;border:0;background:radial-gradient(circle,var(--surface) 0 17px,transparent 17px);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .of2__save svg{width:18px;height:18px}
-.of2__save[aria-pressed="true"]{background:radial-gradient(circle,var(--ink) 0 17px,transparent 18px);color:var(--pop)}
+.of2__save[aria-pressed="true"]{background:radial-gradient(circle,var(--ink) 0 17px,transparent 17px);color:var(--pop)}
 .of2__hot{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink-soft);font-size:11px;font-weight:600}
 .of2__body{display:flex;flex-direction:column;gap:6px;padding:6px 14px 0}
 .of2__store{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:600;color:var(--ink-soft)}
@@ -366,7 +366,7 @@
 /* Carrossel de achados: largura de card e espaçamento compartilhados com a trilha. */
 .tl{--carousel-slide:clamp(14rem,15.6vw,22rem);--carousel-gap:clamp(.875rem,1vw,1.5rem)}
 
-@media (hover:hover){.of2:hover{transform:translateY(-3px);box-shadow:0 12px 24px -16px rgba(14,42,28,.45)}.of2:hover .of2__media img{transform:scale(1.04)}}
+@media (hover:hover){.of2:hover{transform:translateY(-3px);box-shadow:0 4px 0 0 var(--ink)}.of2:hover .of2__media img{transform:scale(1.04)}}
 .of2__store .slogo{height:20px;padding:0 7px;font-size:11px}
 
 /* Header compacto (desktop, depois de rolar): logo, busca e ações numa faixa só. */
