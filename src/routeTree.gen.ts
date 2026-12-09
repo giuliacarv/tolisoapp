@@ -18,6 +18,7 @@ import { Route as MinhaContaRouteImport } from './routes/minha-conta'
 import { Route as Homepage3RouteImport } from './routes/homepage3'
 import { Route as Homepage2RouteImport } from './routes/homepage2'
 import { Route as FavoritosRouteImport } from './routes/favoritos'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
@@ -92,6 +93,11 @@ const Homepage2Route = Homepage2RouteImport.update({
 const FavoritosRoute = FavoritosRouteImport.update({
   id: '/favoritos',
   path: '/favoritos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntrarRoute = EntrarRouteImport.update({
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/criar-conta': typeof CriarContaRoute
   '/design-system': typeof DesignSystemRoute
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/favoritos': typeof FavoritosRoute
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/criar-conta': typeof CriarContaRoute
   '/design-system': typeof DesignSystemRoute
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/favoritos': typeof FavoritosRoute
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
@@ -341,6 +349,7 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/design-system': typeof DesignSystemRoute
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/favoritos': typeof FavoritosRoute
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/design-system'
     | '/entrar'
+    | '/faq'
     | '/favoritos'
     | '/homepage2'
     | '/homepage3'
@@ -424,6 +434,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/design-system'
     | '/entrar'
+    | '/faq'
     | '/favoritos'
     | '/homepage2'
     | '/homepage3'
@@ -465,6 +476,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/design-system'
     | '/entrar'
+    | '/faq'
     | '/favoritos'
     | '/homepage2'
     | '/homepage3'
@@ -507,6 +519,7 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   DesignSystemRoute: typeof DesignSystemRoute
   EntrarRoute: typeof EntrarRoute
+  FaqRoute: typeof FaqRoute
   FavoritosRoute: typeof FavoritosRoute
   Homepage2Route: typeof Homepage2Route
   Homepage3Route: typeof Homepage3Route
@@ -588,6 +601,13 @@ declare module '@tanstack/react-router' {
       path: '/favoritos'
       fullPath: '/favoritos'
       preLoaderRoute: typeof FavoritosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrar': {
@@ -845,6 +865,7 @@ const rootRouteChildren: RootRouteChildren = {
   CriarContaRoute: CriarContaRoute,
   DesignSystemRoute: DesignSystemRoute,
   EntrarRoute: EntrarRoute,
+  FaqRoute: FaqRoute,
   FavoritosRoute: FavoritosRoute,
   Homepage2Route: Homepage2Route,
   Homepage3Route: Homepage3Route,
