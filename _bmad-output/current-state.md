@@ -1,5 +1,14 @@
 # Estado atual e retomada
 
+## Publicação da `main` `6d1fcdd` — 09/12/2026
+
+- PR #14 (`aprovar → main`) mergeado em `6d1fcdd` com as duas execuções `quality` aprovadas no commit exato `9dd19ec`; `aprovar` levada por fast-forward. Antes do PR: `tsc`, lint (0 erros), Vitest 46/304, build e Playwright completo 220/220 passaram.
+- Desvio de processo registrado: o commit `ce9b8da` (correção de hidratação da home) foi enviado direto na `main` por outra sessão, fora do fluxo `aprovar → main`. Ele já estava contido em `aprovar`.
+- Deploy de produção `6b18b756f4c7a80f5b5f6ece`, contexto `production`, com build no Netlify a partir do código enviado (`has_source_zip=true`), via conector Netlify da equipe `giuliajcarva`. A API não registra `commit_ref`; a correspondência com `6d1fcdd` foi verificada pelo CSS publicado (`styles-Uv6IOFCV.css`), idêntico ao build local e com as classes do layout de 90%. 15 de 23 assets têm hash idêntico; os demais variam pelas variáveis `VITE_*` do ambiente Netlify. O runtime da função passou de nodejs24.x para nodejs22.x, conforme `NODE_VERSION = "22"` em `netlify.toml`.
+- Smoke pós-deploy: 15 rotas públicas com 200; `/minha-conta` → 307 `/entrar?next=%2Fminha-conta`; `/admin` → 307 `/admin/login`; 404 em rota inexistente. No navegador (desktop/mobile), 6 páginas sem erro de console, sem HTTP ≥ 400 e sem overflow. Catálogo Supabase: 6 categorias, 2 lojas, 0 produtos, 0 cupons.
+- Rollback: republicar o deploy anterior `6b18ae24a812adcb60387cc9` ("Correcao hidratacao da home ce9b8da") em Deploys → Publish deploy.
+- Rede do ambiente `tolisoapp_git`: também liberados `mcp.netlify.com` e `api.netlify.com` para o upload do deploy.
+
 ## Lote 3 — release e hospedagem — 09/12/2026
 
 - Produção Netlify (`toliso-economizai`, equipe `giuliajcarva`): deploy `6b18a90abd4f63a388097d5a`, contexto `production`, título "Redesign Feira 7cfd51d", publicado em 09/12 às 01:04 UTC via CLI por outra sessão. A API não traz `commit_ref`/`branch`; o vínculo ao commit está só no título. Entre `7cfd51d` e a `main` atual (`219f1e8`) não há diferença em `src/`, `db/`, build ou dependências (só testes e documentação), então não foi feito novo deploy.
