@@ -1,6 +1,8 @@
 import { useQuery, type DataTag, type UseQueryOptions } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
+import { useHydrated } from "@/hooks/use-hydrated";
+
 import { toUserMessage } from "@/services";
 
 /** Estados obrigatórios de qualquer leitura assíncrona. */
@@ -49,6 +51,7 @@ export function useResource<T>(
   },
 ): AsyncResource<T> {
   const query = useQuery(options);
+  const hydrated = useHydrated();
   const queryKey = JSON.stringify(options.queryKey);
 
   const refetch = useCallback(() => {
@@ -61,15 +64,17 @@ export function useResource<T>(
     console.error("[useResource]", queryKey, query.error);
   }, [query.error, queryKey]);
 
-  const data = (query.data ?? null) as T | null;
+  const isPending = !hydrated || query.isPending;
+  const isError = hydrated && query.isError;
+  const data = (hydrated ? (query.data ?? null) : null) as T | null;
 
   return {
     data,
-    status: query.isError ? "error" : query.isPending ? "loading" : "success",
-    isLoading: query.isPending,
+    status: isError ? "error" : isPending ? "loading" : "success",
+    isLoading: isPending,
     isFetching: query.isFetching,
-    isEmpty: query.isSuccess && isEmptyResult(query.data),
-    error: query.isError ? toUserMessage(query.error) : null,
+    isEmpty: hydrated && query.isSuccess && isEmptyResult(query.data),
+    error: isError ? toUserMessage(query.error) : null,
     refetch,
   };
 }

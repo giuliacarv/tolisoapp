@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
-import { SolProductCard, SolProductSkeleton } from "./sol-product-card";
+import { OfferCard, OfferSkeleton } from "@/components/brand/offer-card";
 
 export interface SolProductGridProps {
   products: Product[];
@@ -25,9 +25,10 @@ export function SolProductGrid({
   compact = false,
   className,
 }: SolProductGridProps) {
-  const gridClassName = compact
-    ? "grid grid-cols-1 gap-x-3 gap-y-6 min-[360px]:grid-cols-2 lg:grid-cols-4"
-    : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3";
+  const gridClassName = cn(
+    "m-0 grid list-none grid-cols-1 gap-2.5 p-0 min-[340px]:grid-cols-2 lg:gap-4",
+    compact ? "lg:grid-cols-3" : "lg:grid-cols-4",
+  );
 
   if (isLoading) {
     return (
@@ -38,7 +39,7 @@ export function SolProductGrid({
         className={cn(gridClassName, className)}
       >
         {Array.from({ length: skeletonCount }).map((_, index) => (
-          <SolProductSkeleton key={`sol-grid-skeleton-${index}`} compact={compact} />
+          <OfferSkeleton key={`sol-grid-skeleton-${index}`} />
         ))}
       </div>
     );
@@ -53,7 +54,7 @@ export function SolProductGrid({
     <ul className={cn(gridClassName, className)}>
       {products.map((product) => (
         <li key={product.id} className="min-w-0">
-          <SolProductCard product={product} onDetails={onSelect} compact={compact} />
+          <OfferCard product={product} onDetails={onSelect} />
         </li>
       ))}
     </ul>

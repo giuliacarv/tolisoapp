@@ -1,3 +1,5 @@
+import { Cost } from "@/components/brand/parts";
+import { useRedeem } from "@/components/brand/redeem-context";
 import { productPriceLabel } from "@/domain/products/price-label";
 import { useMemo } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -159,6 +161,7 @@ function ProductDetailContent({
   );
   const unavailableReason = getProductUnavailableReason(product);
   const retailerLink = getProductRetailerLink(product);
+  const { redeemProduct } = useRedeem();
   const highlights = product.highlights ?? [];
   const hasComparableSavings = product.priceMode !== "free" && savings > 0;
 
@@ -243,15 +246,13 @@ function ProductDetailContent({
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               {retailerLink && !unavailableReason ? (
-                <a
-                  href={retailerLink.href}
-                  target="_blank"
-                  rel={retailerLink.rel}
-                  className="sol-pill w-full text-sm sm:w-auto sm:min-w-64"
+                <button
+                  type="button"
+                  className="sol-pill w-full gap-2 text-sm sm:w-auto sm:min-w-64"
+                  onClick={() => redeemProduct(product)}
                 >
-                  Ver oferta na loja
-                  <ExternalLink className="size-4" aria-hidden />
-                </a>
+                  Resgatar oferta <Cost value={product.creditsRequired} />
+                </button>
               ) : (
                 <button
                   type="button"

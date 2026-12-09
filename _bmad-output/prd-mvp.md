@@ -16,7 +16,7 @@ O MVP pode começar com ofertas verificadas de produtos e zero cupons, conforme 
 
 ## Fora do MVP ou demonstrativo
 
-- Créditos e saldo demonstrativo, pagamentos, resgates e validação operacional de cupons.
+- Pagamentos, compra de créditos, ledger no servidor e validação operacional de cupons.
 - Comparação automática de preços, inteligência artificial, alertas automáticos e fila offline/Realtime.
 - Formulário de contato ativo, coleta automática ou alegação de afiliação.
 - Conteúdo comercial de mock como dado publicável.
@@ -37,7 +37,7 @@ Em 03/12/2026, o usuário solicitou planejar um painel administrativo próprio (
 | REQ-PRIV-01 | Termos, privacidade e cookies devem corresponder ao comportamento real. Política provisória precisa de revisão jurídica antes de publicação; esta documentação não é parecer legal. |
 | REQ-REL-01 | Publicação exige conta Netlify autorizada, origem pública definida, variáveis corretas, callbacks do Supabase, HTTPS, smoke tests e rollback. Build verde isoladamente não satisfaz o requisito. |
 | REQ-OPS-01 | Conteúdo de catálogo tem fonte, autorização de uso, verificação de disponibilidade e validade, processo de atualização e evidência de expiração/remoção. |
-| REQ-CRED-01 | Não apresentar créditos, pagamentos ou resgates como operacionais. Liberar essa área exige produto, backend e autorização próprios; não faz parte deste MVP. |
+| REQ-CRED-01 | Decisão da Giulia em 08/12/2026: créditos, conquistas e resgate são permitidos na interface pública, com saldo no navegador, sem valor financeiro, até existir ledger no servidor. Compra de créditos e pagamentos seguem desabilitados. |
 | REQ-ADM-01 | Somente operadores explicitamente autorizados acessam dados e operações administrativos, com proteção de servidor e banco. Usuários comuns não se promovem. |
 | REQ-ADM-02 | Salvar e reabrir rascunhos incompletos, com falhas por campo, dados preservados e detecção de edição concorrente. Editar publicado mantém a versão pública até publicação explícita. |
 | REQ-ADM-03 | Publicar, pausar e arquivar com validação comercial, versão, autorização e auditoria em operação atômica; preservar IDs, URLs e referências existentes. |

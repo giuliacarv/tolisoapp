@@ -33,6 +33,9 @@ export interface ProductService {
 }
 
 async function loadProducts(): Promise<Product[]> {
+  if (import.meta.env.DEV && import.meta.env.VITE_DESIGN_PREVIEW === "true") {
+    return (await import("./design-preview")).previewProducts;
+  }
   const rows = await fetchPublicRows("products", liveProductRowSchema);
   if (rows === null || rows.length === 0) return getPublicFallbackProducts();
 

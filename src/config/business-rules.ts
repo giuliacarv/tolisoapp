@@ -5,7 +5,7 @@
  * Nada aqui persiste dados nem representa saldo real: são valores
  * demonstrativos usados apenas para compor a experiência visual.
  *
- * TODO(financeiro): estes valores seguem demonstrativos até existir um ledger
+ * TODO(financeiro): estes valores seguem até existir um ledger
  * de créditos com validação no servidor. O frontend nunca deve ser a
  * autoridade sobre saldo, custo ou resgate.
  */
@@ -91,3 +91,11 @@ export function describeProductCreditRange(): string {
 export function describeInitialBalance(): string {
   return formatCreditCount(INITIAL_CREDIT_BALANCE);
 }
+
+/** Conquistas do brandbook. Cadastro e e-mail contam sozinhos com a conta aberta. */
+export const CREDIT_QUEST_REWARDS = {
+  signup: 5,
+  email: 3,
+  whatsapp: 3,
+  instagram: 2,
+} as const;

@@ -4,9 +4,9 @@
  * Camada mínima sobre o `localStorage` para guardar apenas preferências de
  * navegação (favoritos e histórico de visualização).
  *
- * REGRA DE SEGURANÇA: aqui NUNCA devem ser gravados saldo, créditos, senhas,
- * códigos de cupom liberados, tokens de sessão ou dados de pagamento. Somente
- * identificadores públicos de produto (id/slug) são persistidos.
+ * REGRA DE SEGURANÇA: aqui NUNCA devem ser gravados senhas, códigos de cupom,
+ * tokens de sessão ou dados de pagamento. A exceção decidida em 08/12/2026 é a
+ * carteira de créditos (conquistas e resgates por ID, sem valor financeiro).
  *
  * Produtos reais de contas autenticadas usam o Supabase. IDs do fallback
  * simbólico ficam locais, em uma chave isolada por conta, porque não existem na
@@ -18,6 +18,10 @@ export const GUEST_FAVORITES_KEY = "economizai_guest_favorites";
 /** IDs simbólicos de contas autenticadas ficam locais e isolados por titular. */
 export function accountSymbolicFavoritesKey(userId: string): string {
   return `economizai_account_symbolic_favorites_${userId}`;
+}
+/** Carteira de créditos isolada por titular. */
+export function accountWalletKey(userId: string): string {
+  return `toliso_wallet_${userId}`;
 }
 export const GUEST_RECENTLY_VIEWED_KEY = "economizai_guest_recently_viewed";
 

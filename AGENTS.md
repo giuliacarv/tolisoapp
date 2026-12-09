@@ -24,7 +24,7 @@ Por decisão explícita do usuário em 01/12/2026, não usar Lovable: Cloud, fer
 
 ## Objetivo
 
-Entregar jornadas comerciais verificáveis, sem apresentar mocks de cupons ou créditos como recursos reais. Por decisão explícita da responsável em 04/12/2026, os produtos simbólicos já existentes podem ser usados como fallback visual também na interface pública, sem avisos de demonstração ou de ausência de ofertas. Não invente nem altere produtos, preços, descontos, validade, lojas ou URLs; mantenha identificáveis no código e nos testes como dados simbólicos, sem tratá-los como fonte comercial real. Antes de editar, ler o README e o módulo afetado.
+Entregar jornadas comerciais verificáveis, sem apresentar mocks de cupons como recursos reais. Por decisão da Giulia em 08/12/2026, créditos, conquistas e resgate podem ser exibidos e funcionar na interface pública (ver seção "Créditos e resgate"). Por decisão explícita da responsável em 04/12/2026, os produtos simbólicos já existentes podem ser usados como fallback visual também na interface pública, sem avisos de demonstração ou de ausência de ofertas. Não invente nem altere produtos, preços, descontos, validade, lojas ou URLs; mantenha identificáveis no código e nos testes como dados simbólicos, sem tratá-los como fonte comercial real. Antes de editar, ler o README e o módulo afetado.
 
 ## Stack e execução
 
@@ -33,15 +33,19 @@ React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind 4; gerenciador
 ## Camadas e limites
 
 - `src/domain/`: regras puras, sem dependência React ou mocks.
-- `src/services/`: fronteira de acesso a dados. Use o catálogo do backend quando houver registros; se não houver uma fonte configurada ou uma consulta bem-sucedida retornar zero produtos, use apenas o conjunto simbólico de produtos já existente. Erros de backend continuam distintos e não devem ser mascarados por fallback. Cupons e créditos simbólicos permanecem fora da superfície pública.
+- `src/services/`: fronteira de acesso a dados. Use o catálogo do backend quando houver registros; se não houver uma fonte configurada ou uma consulta bem-sucedida retornar zero produtos, use apenas o conjunto simbólico de produtos já existente. Erros de backend continuam distintos e não devem ser mascarados por fallback. Cupons simbólicos permanecem fora da superfície pública.
 - `src/hooks/`: orquestração; `src/components/`: apresentação; `src/routes/`: páginas.
 - `src/config/business-rules.ts`: fonte única das regras de apresentação dos créditos.
 - `/` renderiza `Homepage3View` (tema Solaris); não misturar temas alternativos.
 - Manter o contrato tipado dos serviços para futura integração de banco.
 - Não converter URLs de placeholder em links afiliados arbitrários ou renovar datas expiradas sem verificação da fonte.
-- Não anunciar autenticação, resgate, validação de cupom, comparação de preços ou IA como operacionais se não forem.
-- Não implementar débito de créditos, pagamentos ou sessão real no frontend isoladamente.
+- Não anunciar autenticação, validação de cupom, comparação de preços ou IA como operacionais se não forem.
+- Não implementar pagamentos ou sessão real no frontend isoladamente. A compra de créditos fica desabilitada ("em breve").
 - Toda ação deve mostrar requisitos ausentes, carregamento e resultado persistente. Em formulários de conta, indicar o campo inválido, preservar dados na falha e impedir envio nativo antes da hidratação; credenciais trafegam somente por POST, fora da URL.
+
+## Créditos e resgate
+
+Decisão da Giulia em 08/12/2026, que substitui a proibição anterior: créditos, conquistas e resgate de ofertas e cupons são permitidos na interface pública. Até existir um ledger no servidor, o saldo fica no navegador (por conta ou visitante), não tem valor financeiro e não é fonte de autoridade. Valores em `src/config/business-rules.ts`. Selos de verificação, contagens e "mais resgatado" só aparecem com dado real.
 
 ## Git e validação
 
@@ -113,6 +117,6 @@ A identidade verbal e a copy comercial aprovada são protegidas. Antes de altera
 
 O índice de superfícies está em [docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md](docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md). Leia o `COPY.md` e `PROMPT.md` da página correspondente antes de alterar texto. Preserve a redação, hierarquia e CTAs aprovados. O copybook é um banco de hipóteses, não autorização para substituir strings de controle. Não reescreva copy por iniciativa própria em refatorações, bugs, redesigns ou otimizações. Mudança semântica depende de aprovação explícita; registre desvios e evidência.
 
-A verdade operacional prevalece para recursos e jornadas. Por decisão editorial da responsável em 04/12/2026, não renderize estados DEMO/LIVE_EMPTY nem avisos de pré-lançamento ou ausência de ofertas. Os produtos simbólicos existentes podem ocupar a vitrine pública sem rótulos de demonstração; não acrescente ou altere dados simbólicos e não os use como prova de parceria, preço vigente ou disponibilidade real. Cupons, créditos, resgates, conta, suporte e demais capacidades devem continuar compatíveis com seu estado operacional. Loading e erro continuam distintos e acessíveis, com skeleton/status e retry; não mascare erro de backend com dados simbólicos. Nunca invente prova social, urgência, parceria ou funcionalidade; não habilite recursos para satisfazer copy. Preserve avisos materiais, acessibilidade, segurança, contratos, privacidade e políticas legais. Não altere negócio, banco ou autenticação em tarefa editorial. Em conflito, preserve comportamento seguro e registre no fluxo canônico. Valide os critérios em [docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md](docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md).
+A verdade operacional prevalece para recursos e jornadas. Por decisão editorial da responsável em 04/12/2026, não renderize estados DEMO/LIVE_EMPTY nem avisos de pré-lançamento ou ausência de ofertas. Os produtos simbólicos existentes podem ocupar a vitrine pública sem rótulos de demonstração; não acrescente ou altere dados simbólicos e não os use como prova de parceria, preço vigente ou disponibilidade real. Cupons, conta, suporte e demais capacidades devem continuar compatíveis com seu estado operacional; créditos e resgate seguem a seção "Créditos e resgate". Loading e erro continuam distintos e acessíveis, com skeleton/status e retry; não mascare erro de backend com dados simbólicos. Nunca invente prova social, urgência, parceria ou funcionalidade; não habilite recursos para satisfazer copy. Preserve avisos materiais, acessibilidade, segurança, contratos, privacidade e políticas legais. Não altere negócio, banco ou autenticação em tarefa editorial. Em conflito, preserve comportamento seguro e registre no fluxo canônico. Valide os critérios em [docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md](docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md).
 
 <!-- TOLISO_COPY_GOVERNANCE:END -->
