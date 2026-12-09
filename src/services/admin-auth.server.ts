@@ -29,7 +29,9 @@ import { getAiEnrichmentStatus } from "@/services/extraction/ai-enrichment.serve
 import { accountClient, accountConfiguration } from "./account.server";
 import { assertLocalAdminSandbox } from "./admin-environment.server";
 
-export const LOCAL_ADMIN_ROLE_COOKIE = "toliso_local_admin_role";
+export const LOCAL_ADMIN_ROLE_COOKIE = "pescaoferta_local_admin_role";
+/** Nome anterior (Tô Liso), aceito na leitura durante a transição de marca. */
+const LEGACY_LOCAL_ADMIN_ROLE_COOKIE = "toliso_local_admin_role";
 export { ADMIN_ALLOWED_EMAIL, isAllowedAdminEmail };
 
 export type LocalSandboxPersona = "owner" | "editor" | "consumer" | "anonymous";
@@ -56,7 +58,7 @@ export function setAdminNoStoreHeaders() {
 
 export function resolveLocalPersonaFromCookie(): LocalSandboxPersona {
   try {
-    const raw = getCookie(LOCAL_ADMIN_ROLE_COOKIE);
+    const raw = getCookie(LOCAL_ADMIN_ROLE_COOKIE) ?? getCookie(LEGACY_LOCAL_ADMIN_ROLE_COOKIE);
     if (raw === "owner" || raw === "editor" || raw === "consumer" || raw === "anonymous") {
       return raw;
     }

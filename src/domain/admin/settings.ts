@@ -28,12 +28,11 @@ export const DEFAULT_INSTAGRAM_CTA_LINE =
   "Confira todos os detalhes e condições pelo link da bio ou em {link}";
 
 export const DEFAULT_DISTRIBUTION_HASHTAGS: readonly string[] = [
-  "#ToLisoApp",
-  "#EconomizAI",
+  "#PescaOferta",
   "#OfertasVerificadas",
 ];
 
-export const DEFAULT_SEO_BRAND_SUFFIX = "EconomizAI";
+export const DEFAULT_SEO_BRAND_SUFFIX = "PescaOferta";
 
 export function createDefaultWorkspaceSettings(): AdminWorkspaceSettings {
   return {

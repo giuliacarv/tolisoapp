@@ -37,9 +37,9 @@ const EYEBROW = "m-0 mb-3 text-sm font-semibold text-[var(--brand)]";
 function BrandWordmark() {
   return (
     <>
-      pescapromo
+      Pesca
       <wbr />
-      .com
+      Oferta
     </>
   );
 }

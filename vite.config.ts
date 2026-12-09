@@ -10,9 +10,12 @@ export default defineConfig(({ mode, command }) => {
   const projectRoot = process.cwd();
   const isGoogleDriveRoot = process.platform === "win32" && /^g:\\meu drive\\/i.test(projectRoot);
   const isIsolatedVisualTestServer =
-    command === "serve" && process.env.TOLISO_PLAYWRIGHT_ISOLATED === "true";
-  const forcePolling = process.env.ECONOMIZAI_FS_POLLING === "1";
-  const customPort = Number(process.env.ECONOMIZAI_DEV_PORT);
+    command === "serve" &&
+    (process.env.PESCAOFERTA_PLAYWRIGHT_ISOLATED ?? process.env.TOLISO_PLAYWRIGHT_ISOLATED) ===
+      "true";
+  const forcePolling =
+    (process.env.PESCAOFERTA_FS_POLLING ?? process.env.ECONOMIZAI_FS_POLLING) === "1";
+  const customPort = Number(process.env.PESCAOFERTA_DEV_PORT ?? process.env.ECONOMIZAI_DEV_PORT);
   const devPort =
     Number.isInteger(customPort) && customPort > 0 && customPort <= 65_535 ? customPort : 8080;
   const watchOptions =

@@ -10,7 +10,9 @@
  * `consent.analytics` / `consent.marketing` antes de ser inicializada.
  */
 
-export const COOKIE_CONSENT_STORAGE_KEY = "economizai_cookie_consent";
+import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-migration";
+
+export const COOKIE_CONSENT_STORAGE_KEY = "pescaoferta_cookie_consent";
 
 /** Versão do texto/estrutura de consentimento; mudar força nova escolha. */
 export const COOKIE_CONSENT_VERSION = 1;
@@ -91,6 +93,7 @@ export function readConsent(): CookieConsent | null {
   if (typeof window === "undefined") return null;
 
   try {
+    migrateLegacyStorageKeys();
     const raw = window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
     if (!raw) return null;
 

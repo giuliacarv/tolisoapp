@@ -1,5 +1,5 @@
 /**
- * TIPOS DE DOMÍNIO — CENTRAL INTELIGENTE DE OPERAÇÕES (TOLISOAPP / ECONOMIZAI)
+ * TIPOS DE DOMÍNIO — CENTRAL INTELIGENTE DE OPERAÇÕES (PESCAOFERTA)
  * ---------------------------------------------------------------------------
  * Contratos puros e serializáveis compartilhados entre domínio, servidor e UI.
  */

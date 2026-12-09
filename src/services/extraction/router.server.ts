@@ -669,8 +669,8 @@ export async function runExtractionPipeline(
   ) {
     errorCode = "store_extraction_disabled";
     errorMessage = urlClassification.detectedStoreName
-      ? `Extração automática pelo servidor está desabilitada para ${urlClassification.detectedStoreName}. Ative a permissão e informe a referência em Configurações → Lojas, ou capture agora em 1 clique com o Bookmarklet 'Capturar no ToLisoApp' / Ctrl+A, Ctrl+C, Ctrl+V.`
-      : "Domínio não autorizado para leitura automática pelo servidor. Cadastre a loja com referência de permissão em Configurações → Lojas, ou use o Bookmarklet 'Capturar no ToLisoApp' / Ctrl+A, Ctrl+C, Ctrl+V.";
+      ? `Extração automática pelo servidor está desabilitada para ${urlClassification.detectedStoreName}. Ative a permissão e informe a referência em Configurações → Lojas, ou capture agora em 1 clique com o Bookmarklet 'Capturar no PescaOferta' / Ctrl+A, Ctrl+C, Ctrl+V.`
+      : "Domínio não autorizado para leitura automática pelo servidor. Cadastre a loja com referência de permissão em Configurações → Lojas, ou use o Bookmarklet 'Capturar no PescaOferta' / Ctrl+A, Ctrl+C, Ctrl+V.";
     steps.push(errorMessage);
   } else if (urlClassification?.valid && alreadyHasCore && !input.options?.forceFetch) {
     steps.push(

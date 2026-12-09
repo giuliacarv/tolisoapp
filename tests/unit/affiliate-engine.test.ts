@@ -221,7 +221,7 @@ describe("Motor e editor em persistência isolada", () => {
 
   beforeEach(async () => {
     role.value = "owner";
-    vi.stubEnv("TOLISO_MERCADOLIVRE_AUTO_APPROVED", "");
+    vi.stubEnv("PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED", "");
     vi.stubEnv("ADMIN_SECRETS_ENCRYPTION_KEY", "affiliate-integration-test-key-only");
     folder = await mkdtemp(join(tmpdir(), "toliso-affiliates-"));
     setLocalStatePathForTests(join(folder, "workspace.json"));
@@ -396,7 +396,7 @@ describe("Motor e editor em persistência isolada", () => {
     expect(await saveAffiliateSettingsOp({ ...settings, approved: true })).toMatchObject({
       ok: false,
     });
-    vi.stubEnv("TOLISO_MERCADOLIVRE_AUTO_APPROVED", "true");
+    vi.stubEnv("PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED", "true");
     expect(await saveAffiliateSettingsOp({ ...settings, approved: true })).toMatchObject({
       ok: true,
     });
@@ -419,7 +419,7 @@ describe("Motor e editor em persistência isolada", () => {
       evidence: "evidência sintética de QA",
       approved: false,
     };
-    vi.stubEnv("TOLISO_MERCADOLIVRE_AUTO_APPROVED", "true");
+    vi.stubEnv("PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED", "true");
     expect(await saveAffiliateSettingsOp(firstSettings)).toEqual({ ok: true });
     expect(await saveAffiliateSettingsOp({ ...firstSettings, approved: true })).toEqual({
       ok: true,
