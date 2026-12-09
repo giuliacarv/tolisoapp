@@ -21,7 +21,7 @@ import { getAdminContext } from "@/services/admin-service";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Central de Operações | ToLisoApp" },
+      { title: "Central de Operações | PescaOferta" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

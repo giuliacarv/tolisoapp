@@ -41,9 +41,23 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
     const statePath = join(dir, "operations.json");
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
-      vi.stubEnv("GEMINI_API_KEY", "");
-      vi.stubEnv("ADMIN_AI_ENRICHMENT_ENABLED", "");
-      vi.stubEnv("AI_PROVIDER", "");
+      // Isola o teste das chaves de IA presentes no ambiente de quem o executa.
+      for (const name of [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "CEREBRAS_API_KEY",
+        "OPENROUTER_API_KEY",
+        "MISTRAL_API_KEY",
+        "OPENAI_API_KEY",
+        "OLLAMA_API_KEY",
+        "OLLAMA_BASE_URL",
+        "AI_API_KEY",
+        "AI_BASE_URL",
+        "ADMIN_AI_ENRICHMENT_ENABLED",
+        "AI_PROVIDER",
+      ]) {
+        vi.stubEnv(name, "");
+      }
       setLocalStatePathForTests(statePath);
 
       const initialKey = "AIzaSyPanelTestKey000011112222";
