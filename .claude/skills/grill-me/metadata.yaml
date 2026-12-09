@@ -5,13 +5,13 @@ category: productivity
 tags:
 - produtividade
 - economia-de-tokens
-description: Aciona a skill grilling para investigar um plano ou decisão por perguntas
-  estruturadas.
+description: Entrevista o usuário, uma pergunta por vez, até não restar decisão
+  aberta no plano.
 how_it_helps: &id001
 - Ajuda a identificar decisões pendentes antes de executar um plano.
-- Encaminha a entrevista à skill complementar grilling.
-what_it_does: Aciona a skill grilling para investigar um plano ou decisão por perguntas
-  estruturadas.
+- Faz uma pergunta por vez, com resposta recomendada e alternativa.
+what_it_does: Entrevista o usuário, uma pergunta por vez, até não restar decisão
+  aberta no plano.
 differentiator: Ajuda a identificar decisões pendentes antes de executar um plano.
 use_cases: *id001
 source_url: https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me
@@ -30,7 +30,7 @@ prompt_examples:
 activation:
   keywords:
   - grill-me
+  - grill
   intents:
   - Preciso usar Entrevista para Refinar Planos
-dependencies:
-- grilling
+dependencies: []

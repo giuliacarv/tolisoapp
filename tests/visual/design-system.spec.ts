@@ -249,15 +249,17 @@ test.describe("consistência do design system Solaris", () => {
     await expect(categories.getByRole("heading", { name: "Garimpe por categoria" })).toBeVisible();
     await expect(categories.getByText("Exemplo", { exact: true })).toHaveCount(0);
     await expect(categories.getByText(/^\d+ ofertas?$/)).toHaveCount(0);
-    const productCards = page.locator("#sol-ofertas article");
+    // Ignora as cópias inertes do carrossel infinito e a grade oculta do outro breakpoint.
+    const productCards = page.locator("#sol-ofertas article:not([inert] article):visible");
     if (process.env.PW_LIVE_BACKEND !== "1") {
-      await expect(categories.getByRole("navigation").getByRole("link")).toHaveCount(5);
-      await expect(productCards).toHaveCount(5);
+      await expect(categories.locator('a[href^="/ofertas?q="]')).toHaveCount(6);
+      const cardCount = await productCards.count();
+      expect(cardCount).toBeGreaterThanOrEqual(4);
       await expect(
         productCards
           .locator("button[disabled]")
           .filter({ hasText: /Oferta expirada|Indisponível/ }),
-      ).toHaveCount(5);
+      ).toHaveCount(cardCount);
       await expect(page.locator("#sol-ofertas [role=status]")).toHaveCount(0);
     }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
@@ -10,7 +10,7 @@ import { Shell, SolPageShell } from "@/components/home3/shell";
 import { SolProductGrid } from "@/components/home3/sol-product-grid";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATALOG_SORT_OPTIONS, type CatalogSortId } from "@/domain/products/catalog-filters";
-import { CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
+import { CATALOG_AUTOLOAD_LIMIT, CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { SITE_URL } from "@/config/site";
@@ -219,7 +219,8 @@ function CatalogPage() {
           <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
-              <div className="sticky top-[var(--sticky-header-offset,6rem)] max-h-[calc(100dvh-var(--sticky-header-offset,6rem)-1.5rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-l)] bg-[var(--tint)] p-6">
+              {/* Todos os filtros visíveis, sem barra de rolagem interna. */}
+              <div className="rounded-[var(--radius-l)] bg-[var(--tint)] p-6">
                 <CatalogFiltersPanel {...panelProps} />
               </div>
             </aside>
@@ -307,15 +308,22 @@ function CatalogPage() {
               ) : null}
 
               {catalog.hasMore && !catalog.isLoading && !catalog.error ? (
-                <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={catalog.loadMore}
-                    className="sol-pill-ghost px-8 text-sm"
-                  >
-                    Carregar mais
-                  </button>
-                </div>
+                catalog.visibleProducts.length < CATALOG_AUTOLOAD_LIMIT ? (
+                  <AutoLoadSentinel
+                    key={catalog.visibleProducts.length}
+                    onVisible={catalog.loadMore}
+                  />
+                ) : (
+                  <div className="mt-8 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={catalog.loadMore}
+                      className="sol-pill-ghost px-8 text-sm"
+                    >
+                      Ver mais
+                    </button>
+                  </div>
+                )
               ) : null}
 
               {catalog.visibleProducts.length > 0 ? (
@@ -331,5 +339,29 @@ function CatalogPage() {
 
       <ProductModals modals={modals} />
     </SolPageShell>
+  );
+}
+
+/** Rolagem infinita: carrega o próximo lote quando o fim da grade se aproxima. */
+function AutoLoadSentinel({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const callback = useRef(onVisible);
+  callback.current = onVisible;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) callback.current();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} role="status" className="mt-8 text-center text-xs text-muted-foreground">
+      Carregando mais ofertas…
+    </div>
   );
 }

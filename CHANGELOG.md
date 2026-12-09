@@ -2,6 +2,29 @@
 
 ## [2026-12-09]
 
+### 🖥️ Home, ofertas e login em widescreen
+
+- Home: hero na altura da tela e seções principais na altura do viewport em
+  desktop. O cabeçalho fica compacto ao rolar. Categorias ganham subtítulo,
+  blocos extras, ilustrações novas e CTA central. A seção de confiança ganha um
+  mascote maior. Passos com o novo título. Cupons alinhados à busca. Rodapé com
+  a logo 30% cortada e o selo sobre o “o”.
+- Achados: carrossel infinito que avança um card por vez, card mais limpo e
+  modal de produto refeito, maior.
+- Faixa da home: a frase rolando deu lugar a uma faixa com os logos oficiais
+  das lojas (Mercado Livre, Shopee, Amazon, Magalu, TikTok Shop, SHEIN, Casas
+  Bahia e Americanas), em uma linha sem bordas, em preto a 40%, rolando sem
+  fim. Os SVGs têm a margem interna recortada e cada logo é dimensionado pela
+  área visual, para que nenhum pareça maior ou menor que os outros.
+  A configuração da frase no admin foi removida. A função
+  `public.home_ticker()`, criada no mesmo dia, ficou sem uso e aguarda remoção
+  no Supabase.
+- Categorias sem o círculo claro atrás das ilustrações, com mais respiro nas
+  bordas e ilustrações inteiras dentro de cada card.
+- Ofertas: filtros sem rolagem interna, grade de 3 colunas com 15 itens por
+  página, carregamento automático até 50 itens e botão “Ver mais” a partir daí.
+- “Vistos recentemente” com cards cerca de 30% menores. Login a 90% da largura.
+
 ### 💄 Ajustes de fidelidade ao pacote de design
 
 - Ofertas: barra de filtros no tamanho e nos controles da referência.
