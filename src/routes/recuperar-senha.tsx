@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
-import { SITE_URL } from "@/config/site";
+import { buildNoIndexHead } from "@/lib/seo";
 import { recoverPassword } from "@/services/account-service";
 import { useHydrated } from "@/hooks/use-hydrated";
 
@@ -43,25 +43,11 @@ export const Route = createFileRoute("/recuperar-senha")({
         ? true
         : undefined,
   }),
-  head: () => {
-    const title = "Recuperar senha | pescapromo.com";
-    const description = "Solicite instruções para redefinir sua senha.";
-
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { name: "robots", content: "noindex" },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/recuperar-senha` }],
-    };
-  },
+  head: () =>
+    buildNoIndexHead(
+      "Recuperar senha",
+      "Solicite instruções para redefinir sua senha na PescaOferta.",
+    ),
   component: RecoverPasswordPage,
 });
 

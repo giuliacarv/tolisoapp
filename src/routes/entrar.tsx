@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Eye, EyeOff, LoaderCircle, Mail } from "lucide-react";
+import { Check, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { z } from "zod";
 
 import { AuthShell, authInput, authLink, authButton } from "@/components/auth/auth-shell";
@@ -20,8 +20,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-import { SITE_URL } from "@/config/site";
-import { resendSignupConfirmation, signIn, verifyMfaChallenge } from "@/services/account-service";
+import { buildNoIndexHead } from "@/lib/seo";
+import { signIn, verifyMfaChallenge } from "@/services/account-service";
 import { mfaCodeSchema } from "@/domain/account";
 import { safeAccountReturn } from "@/domain/account";
 import { useAccount } from "@/hooks/use-account";
@@ -49,7 +49,16 @@ type SignInValues = z.infer<typeof signInSchema>;
 export const Route = createFileRoute("/entrar")({
   validateSearch: (
     search: Record<string, unknown> & SearchSchemaInput,
-  ): { next?: string; authError?: boolean; oauthError?: boolean; mfa?: boolean } => ({
+  ): {
+    next?: string;
+    authError?: boolean;
+    oauthError?: boolean;
+    mfa?: boolean;
+    activateWithPassword?: boolean;
+  } => ({
+    activateWithPassword: ["1", "true"].includes(String(search.activateWithPassword))
+      ? true
+      : undefined,
     next: search.next === undefined ? undefined : safeAccountReturn(search.next),
     mfa: search.mfa === "1" || search.mfa === 1 || search.mfa === true ? true : undefined,
     authError:
@@ -61,25 +70,11 @@ export const Route = createFileRoute("/entrar")({
         ? true
         : undefined,
   }),
-  head: () => {
-    const title = "Entrar | pescapromo.com";
-    const description = "Entre na sua conta para sincronizar perfil, favoritos e histórico.";
-
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { name: "robots", content: "noindex" },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/entrar` }],
-    };
-  },
+  head: () =>
+    buildNoIndexHead(
+      "Entrar",
+      "Entre na sua conta PescaOferta para sincronizar perfil, favoritos e histórico.",
+    ),
   component: SignInPage,
 });
 
@@ -92,12 +87,6 @@ function SignInPage() {
   const [mfaCode, setMfaCode] = useState("");
   const [mfaFeedback, setMfaFeedback] = useState<string | null>(null);
   const [isVerifyingMfa, setIsVerifyingMfa] = useState(false);
-  const [resendingConfirmation, setResendingConfirmation] = useState(false);
-  const [confirmationFeedback, setConfirmationFeedback] = useState<{
-    kind: "success" | "error";
-    message: string;
-  } | null>(null);
-
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     mode: "onSubmit",
@@ -164,34 +153,6 @@ function SignInPage() {
     }
   }
 
-  async function onResendConfirmation() {
-    if (resendingConfirmation || !(await form.trigger("email", { shouldFocus: true }))) return;
-    const email = form.getValues("email").trim();
-    setResendingConfirmation(true);
-    setConfirmationFeedback(null);
-    try {
-      await resendSignupConfirmation({
-        data: { email },
-        signal: AbortSignal.timeout(30_000),
-      });
-      setConfirmationFeedback({
-        kind: "success",
-        message:
-          "Solicitação registrada. Se a conta ainda precisa de confirmação, um novo código será enviado. Confira também o spam.",
-      });
-    } catch (error) {
-      setConfirmationFeedback({
-        kind: "error",
-        message: accountErrorMessage(
-          error,
-          "Não foi possível solicitar o reenvio. Tente novamente.",
-        ),
-      });
-    } finally {
-      setResendingConfirmation(false);
-    }
-  }
-
   return (
     <AuthShell
       tab={activeMfaFactorId ? undefined : "entrar"}
@@ -212,6 +173,11 @@ function SignInPage() {
       }
     >
       <Form {...form}>
+        {search.activateWithPassword ? (
+          <p role="status" className="mb-5 text-sm">
+            Entre com e-mail e senha para concluir a ativação da sua conta.
+          </p>
+        ) : null}
         {!activeMfaFactorId && search.oauthError ? (
           <p
             role="alert"
@@ -293,9 +259,7 @@ function SignInPage() {
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-5"
             noValidate
-            aria-busy={
-              !hydrated || account.isPending || form.formState.isSubmitting || resendingConfirmation
-            }
+            aria-busy={!hydrated || account.isPending || form.formState.isSubmitting}
           >
             {!hydrated ? <p role="status">Preparando formulário seguro…</p> : null}
             <noscript>Ative o JavaScript para entrar com segurança.</noscript>
@@ -327,10 +291,6 @@ function SignInPage() {
                     <FormControl>
                       <Input
                         {...field}
-                        onChange={(event) => {
-                          field.onChange(event);
-                          setConfirmationFeedback(null);
-                        }}
                         type="email"
                         inputMode="email"
                         autoComplete="email"
@@ -340,38 +300,11 @@ function SignInPage() {
                       />
                     </FormControl>
                     <FormMessage />
-                    <button
-                      type="button"
-                      onClick={onResendConfirmation}
-                      disabled={!hydrated || resendingConfirmation || form.formState.isSubmitting}
-                      className={cn(authLink, "mt-2 inline-flex items-center gap-2 text-fluid-xs")}
-                    >
-                      {resendingConfirmation ? (
-                        <LoaderCircle className="size-4 animate-spin" aria-hidden />
-                      ) : (
-                        <Mail className="size-4" aria-hidden />
-                      )}
-                      {resendingConfirmation
-                        ? "Solicitando reenvio…"
-                        : "Não recebeu o e-mail? Reenviar confirmação"}
-                    </button>
-                    <Link to="/confirmar-email" className={authLink}>
-                      Já tenho um código de confirmação
-                    </Link>
-                    {confirmationFeedback && (
-                      <p
-                        role={confirmationFeedback.kind === "error" ? "alert" : "status"}
-                        aria-live="polite"
-                        className={cn(
-                          "mt-2 text-sm leading-relaxed",
-                          confirmationFeedback.kind === "error"
-                            ? "text-destructive"
-                            : "text-foreground",
-                        )}
-                      >
-                        {confirmationFeedback.message}
-                      </p>
-                    )}
+                    {form.formState.errors.root?.message?.includes("cadastro anterior") ? (
+                      <Link to="/confirmar-email" className={authLink}>
+                        Solicitar link de confirmação
+                      </Link>
+                    ) : null}
                   </FormItem>
                 )}
               />

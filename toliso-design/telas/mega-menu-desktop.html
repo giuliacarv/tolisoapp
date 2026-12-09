@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tô Liso — Mega menu</title>
+
+<link rel="stylesheet" href="../design-system/toliso.css">
+</head>
+<body>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=Unbounded:wght@400..900&amp;family=Onest:wght@400..800&amp;family=Big+Shoulders+Display:wght@400..900&amp;family=Inter+Tight:wght@400..800&amp;family=Shrikhand&amp;family=DM+Sans:opsz,wght@9..40,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--ink)}a:hover{color:var(--brand)}
+</style>
+
+<div class="t-feira tl" style="position: relative; background: var(--ground); color: var(--ink); font-family: var(--font-sans); min-height: 780px; overflow: hidden">
+<header class="wrap" style="padding-block: 16px 8px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 28px; min-height: 52px">
+<a href="Main.dc.html" aria-label="Tô Liso, início" style="display: flex"><img src="../assets/svg/feira/logo.svg" alt="tô liso." style="height: 36px; width: auto"></a>
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: 4px">
+<a class="hd-link" href="Ofertas.dc.html">Ofertas</a>
+<a class="hd-link" href="MegaMenu.dc.html" aria-expanded="true" style="background: var(--ink); color: var(--surface)">Categorias <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+<a class="hd-link" href="Cupons.dc.html">Cupons</a>
+<a class="hd-link" href="ComoFunciona.dc.html">Como funciona</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+<a class="icon-btn" href="Carrinho.dc.html" aria-label="Carrinho, 3 itens" style="background: var(--surface)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge-n">3</span></a>
+<a class="hd-link" href="Entrar.dc.html">Entrar</a>
+<a class="tl-btn tl-btn--pop" href="Cadastro.dc.html" style="min-height: 48px; padding: 0 20px 0 14px"><span class="coin" aria-hidden="true"></span> Criar conta e ganhar 13 créditos</a>
+</div>
+</div>
+<div class="hd-band">
+<form role="search" action="Ofertas.dc.html" class="hd-search">
+<a class="hd-cat" href="MegaMenu.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg> Todas as categorias <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+<span style="color: var(--ink-soft); display: grid; padding-left: 8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+<label for="qd" style="position: absolute; left: -9999px">Buscar produto, loja ou cupom</label>
+<input id="qd" placeholder="O que você quer comprar hoje?">
+<button class="tl-btn" style="background: var(--ink); color: var(--surface); min-height: 50px; padding: 0 26px; font-size: 16px">Buscar</button>
+</form>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 14px; font-weight: 700; color: var(--on-brand); margin-right: 4px">Em alta</span><a class="hd-chip" href="Ofertas.dc.html"><span style="background: var(--sky)"></span>Air fryer</a><a class="hd-chip" href="Ofertas.dc.html"><span style="background: var(--candy)"></span>Fone bluetooth</a><a class="hd-chip" href="Ofertas.dc.html"><span style="background: var(--pop)"></span>Tênis de corrida</a><a class="hd-chip" href="Ofertas.dc.html"><span style="background: var(--grape)"></span>Cupom Shopee</a><a class="hd-chip" href="Ofertas.dc.html"><span style="background: var(--sky)"></span>Skincare</a>
+<a href="Cupons.dc.html" class="hd-today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg> 24 cupons conferidos hoje</a>
+</div>
+</div>
+</header>
+
+<div class="wrap" style="position: relative">
+<div style="position: absolute; left: clamp(20px, 5.5vw, 80px); right: clamp(20px, 5.5vw, 80px); top: 6px; z-index: 3">
+<div class="mega" role="region" aria-label="Todas as categorias">
+<nav class="mega__masters" aria-label="Categorias mestre"><a href="Categorias.dc.html" aria-current="true"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>Eletrônicos<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span>Casa e cozinha<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg></span>Beleza<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v11h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0Z"/></svg></span>Moda<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg></span>Esporte<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><path d="M16 11.5h.01M18 13.5h.01"/></svg></span>Games<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-2 9H5Z"/><path d="m8 10 3-6M16 10l-3-6"/></svg></span>Mercado<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="Categorias.dc.html"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="1.6"/><circle cx="16" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><path d="M12 12c-3 0-5 3-5 5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2c0-2-2-5-5-5Z"/></svg></span>Pets<span style="margin-left: auto; display: flex; opacity: .6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a></nav>
+<div class="mega__subs"><div><h3>Áudio</h3><ul><li><a href="Ofertas.dc.html">Fones bluetooth</a></li><li><a href="Ofertas.dc.html">Caixas de som</a></li><li><a href="Ofertas.dc.html">Soundbars</a></li></ul></div><div><h3>Celulares</h3><ul><li><a href="Ofertas.dc.html">Smartphones</a></li><li><a href="Ofertas.dc.html">Capas e películas</a></li><li><a href="Ofertas.dc.html">Carregadores</a></li></ul></div><div><h3>Computador</h3><ul><li><a href="Ofertas.dc.html">Teclados</a></li><li><a href="Ofertas.dc.html">Mouses</a></li><li><a href="Ofertas.dc.html">Monitores</a></li><li><a href="Ofertas.dc.html">Notebooks</a></li></ul></div><div><h3>Casa conectada</h3><ul><li><a href="Ofertas.dc.html">Assistentes de voz</a></li><li><a href="Ofertas.dc.html">Lâmpadas smart</a></li><li><a href="Ofertas.dc.html">Câmeras</a></li></ul></div><div><h3>TV e vídeo</h3><ul><li><a href="Ofertas.dc.html">Smart TVs</a></li><li><a href="Ofertas.dc.html">Streaming</a></li><li><a href="Ofertas.dc.html">Suportes</a></li></ul></div><div><h3>Acessórios</h3><ul><li><a href="Ofertas.dc.html">Power banks</a></li><li><a href="Ofertas.dc.html">Cabos</a></li><li><a href="Ofertas.dc.html">Smartwatches</a></li></ul></div></div>
+<aside class="mega__promo">
+<span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700">Achado da categoria</span>
+<img src="../assets/svg/feira/prod-fone.svg" alt="" style="width: 150px; align-self: center; transform: rotate(-8deg)">
+<strong style="font-size: 17px; line-height: 1.3">Fone bluetooth over-ear com cancelamento de ruído</strong>
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 32px; font-weight: 800; font-stretch: 80%">R$ 199</span><span class="of2__old">R$ 349</span></span>
+<a class="btn-res" href="Resgate.dc.html">Resgatar <span class="cost"><span class="coin" aria-hidden="true"></span> 1</span></a>
+</aside>
+</div></div>
+<div style="opacity: .35; pointer-events: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding-top: 8px">
+<div style="grid-column: span 8; height: 620px; border-radius: 40px; background: var(--brand)"></div>
+<div style="grid-column: span 4; height: 620px; border-radius: 40px; background: var(--sky)"></div>
+</div></div>
+</div>
+
+
+</body>
+</html>

@@ -17,14 +17,17 @@
 
 import { queryOptions } from "@tanstack/react-query";
 
+import { blogService } from "./blog-service";
 import { categoryService } from "./category-service";
 import { couponService, type CouponQuery } from "./coupon-service";
 import { productService, type ProductQuery } from "./product-service";
 import { storeService, type StoreQuery } from "./store-service";
+import type { PublicBlogPost } from "@/domain/blog";
 import type { Category, Coupon, Product, Store } from "@/types";
 
 const EMPTY_PRODUCTS: Product[] = [];
 const EMPTY_COUPONS: Coupon[] = [];
+const EMPTY_BLOG_POSTS: PublicBlogPost[] = [];
 
 /** Namespace das chaves — evita colisão e permite invalidação por prefixo. */
 export const queryKeys = {
@@ -32,6 +35,7 @@ export const queryKeys = {
   categories: ["categories"] as const,
   stores: ["stores"] as const,
   coupons: ["coupons"] as const,
+  blog: ["blog"] as const,
 };
 
 export const productQueries = {
@@ -88,6 +92,15 @@ export const categoryQueries = {
       queryKey: [...queryKeys.categories, "list"],
       queryFn: () => categoryService.list(),
     }),
+
+  bySlug: (slug: string) =>
+    queryOptions<Category | null>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
+      queryKey: [...queryKeys.categories, "slug", slug],
+      queryFn: () => categoryService.findBySlug(slug),
+    }),
 };
 
 export const storeQueries = {
@@ -128,5 +141,35 @@ export const couponQueries = {
       queryKey: [...queryKeys.coupons, "store", couponId, limit],
       queryFn: () =>
         couponId ? couponService.listByStore(couponId, limit) : Promise.resolve(EMPTY_COUPONS),
+    }),
+};
+
+export const blogQueries = {
+  list: () =>
+    queryOptions<PublicBlogPost[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
+      queryKey: [...queryKeys.blog, "list"],
+      queryFn: () => blogService.list(),
+    }),
+
+  bySlug: (slug: string) =>
+    queryOptions<PublicBlogPost | null>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
+      queryKey: [...queryKeys.blog, "slug", slug],
+      queryFn: () => blogService.findBySlug(slug),
+    }),
+
+  related: (postId: string | null, limit = 3) =>
+    queryOptions<PublicBlogPost[]>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
+      queryKey: [...queryKeys.blog, "related", postId, limit],
+      queryFn: () =>
+        postId ? blogService.listRelated(postId, limit) : Promise.resolve(EMPTY_BLOG_POSTS),
     }),
 };

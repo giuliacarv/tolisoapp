@@ -1,5 +1,11 @@
+{{ if eq .RedirectTo (printf "%s/confirmar-email?ativacao=1" .SiteURL) }}
+<h2>Ative sua conta no pescapromo.com</h2>
+<p>Abra o link e informe seu número de WhatsApp para concluir a ativação.</p>
+<p><a href="{{ .SiteURL }}/confirmar-email#ativacao={{ .TokenHash }}">Ativar minha conta</a></p>
+{{ else }}
 <h2>Código de acesso à sua conta pescapromo.com</h2>
 <p>Use este código na tela do pescapromo.com em que você solicitou a confirmação:</p>
 <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
 <p>Use apenas o código da mensagem mais recente. Não compartilhe este código com ninguém.</p>
 <p>Se você não solicitou esta confirmação, ignore esta mensagem.</p>
+{{ end }}

@@ -15,6 +15,8 @@
 
 ## Infraestrutura vigente
 
+Para publicar ou atualizar **pescaoferta.com no cPanel**, basta chamar a skill [`$publicar-pescaoferta`](.agents/skills/publicar-pescaoferta/SKILL.md). Ela conduz o login no Edge, o empacotamento da revisão publicada, o upload, a troca de versão e a verificação do site.
+
 Em 08/12/2026, o acesso de escrita do GitHub App `lovable.dev` ao
 `giuliacarv/tolisoapp` foi removido: a instalação passou para repositórios
 selecionados, sem este projeto. A lista de apps do repositório foi conferida
@@ -49,21 +51,7 @@ Decisão da Giulia em 08/12/2026, que substitui a proibição anterior: crédito
 
 ## Git e validação
 
-Por decisão da Giulia em 08/12/2026, somente `main` e `aprovar` são permitidas.
-Leia [RULES_GITHUB.md](RULES_GITHUB.md) antes de commit, push, PR ou edição do README.
-Trabalhe exclusivamente na `aprovar`; é proibido criar outras branches, inclusive
-branches de agentes, sessões ou worktrees. Não dê push direto na `main`.
-Por autorização condicional da Giulia em 08/12/2026, agentes podem incorporar
-`aprovar → main` por PR quando a `main` atual for ancestral da `aprovar`, o lote
-contiver melhorias/correções identificadas, não houver conflitos e os gates do
-commit exato passarem; registre testes e limites. Após merge, sincronize
-`aprovar` por fast-forward de `origin/main` e publique `aprovar`; as duas podem
-ficar iguais até a próxima evolução. Não usar essa autorização para deploy,
-migration ou escrita de dados. Preserve branches antigas até
-decisão explícita de remoção. Identifique commits com `Agente: Codex` (ou o agente
-utilizado), preserve alterações anteriores separadamente e publique os checkpoints
-autorizados na `aprovar`. Ative as proteções locais: `git config core.hooksPath .githooks`.
-Esta regra substitui orientações antigas que sugerem branches por tarefa ou agente.
+Fluxo de Git (decisão da Giulia em 09/12/2026, que revoga a regra de 08/12 de usar só `main` e `aprovar`): `main` é a versão oficial e não recebe push direto; `aprovar` é a branch de integração. Cada tarefa pode ter sua branch (`objetivo/tarefa-DD-MM-AA`, ou a branch designada pela ferramenta) e entra na `aprovar` por merge, uma de cada vez. Siga a skill `git-orchestrator`. Merge `aprovar → main` só por PR, com aprovação da Giulia para o commit exato. Não reescreva histórico publicado (sem force push, reset ou rebase de commits publicados) e preserve branches antigas até decisão explícita de remoção. Identifique commits com o agente utilizado e preserve alterações anteriores separadamente. Deploy, migration e escrita de dados reais continuam exigindo autorização específica.
 
 Desenvolver correções significativas em branches e PRs. Preservar blocos Lovable no AGENTS.md e não reescrever histórico publicado. Não atualizar snapshots para esconder regressões.
 

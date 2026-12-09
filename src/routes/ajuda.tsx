@@ -1,220 +1,204 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { LifeBuoy, Search, X } from "lucide-react";
 
-import { Shell, SolHeading, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
+import { FaqAccordionList } from "@/components/faq/faq-accordion-list";
+import { FaqCategoryCards } from "@/components/faq/faq-category-cards";
+import { FaqClosingSections } from "@/components/faq/faq-closing-sections";
+import { FaqHero } from "@/components/faq/faq-hero";
+import { FaqQuickAnswers } from "@/components/faq/faq-quick-answers";
+import { FaqSidebar } from "@/components/faq/faq-sidebar";
+import { Shell, SolPageShell } from "@/components/home3/shell";
+import { SITE_NAME } from "@/config/site";
+import { FAQ_CATEGORIES, FAQ_ENTRIES, type FaqCategory } from "@/data/faq";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { FAQ_CATEGORIES, FAQ_ENTRIES, type FaqCategory, type FaqEntry } from "@/data/faq";
-import { normalizeText } from "@/domain/products/filters";
-import { cn } from "@/lib/utils";
+  buildFaqStructuredData,
+  countFaqByCategory,
+  filterFaqEntries,
+  parseFaqCategory,
+} from "@/domain/faq/faq-filters";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { buildPageHead } from "@/lib/seo";
 
-import { SITE_URL } from "@/config/site";
+const TITLE = `Central de Ajuda e Perguntas Frequentes | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Tire suas dúvidas sobre ofertas, cupons de desconto, créditos, conta e compras nas lojas na Central de Ajuda da PescaOferta. Respostas claras e diretas.";
+const FAQ_STRUCTURED_DATA = buildFaqStructuredData(FAQ_ENTRIES);
+const FEATURED_ENTRIES = FAQ_ENTRIES.filter((entry) => entry.featured);
+const VALID_FAQ_IDS = new Set(FAQ_ENTRIES.map((entry) => entry.id));
 
-/** Filtro local: combina termo normalizado (sem acento/caixa) e categoria. */
-function filterFaq(
-  entries: readonly FaqEntry[],
-  term: string,
-  category: FaqCategory | null,
-): FaqEntry[] {
-  const normalizedTerm = normalizeText(term);
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
 
-  return entries.filter((entry) => {
-    if (category && entry.category !== category) return false;
-    if (!normalizedTerm) return true;
-
-    const index = normalizeText(`${entry.question} ${entry.answer} ${entry.category}`);
-    return index.includes(normalizedTerm);
-  });
+function scrollToElement(id: string) {
+  if (typeof window === "undefined") return;
+  const element = document.getElementById(id);
+  if (!element) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 
 export const Route = createFileRoute("/ajuda")({
-  head: () => {
-    const title = "Central de ajuda | pescapromo.com";
-    const description =
-      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com.";
-
+  validateSearch: (search: Record<string, unknown>) => {
+    const q = typeof search.q === "string" ? search.q.trim().slice(0, 120) : "";
+    const categoria = parseFaqCategory(search.categoria, FAQ_CATEGORIES);
     return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/ajuda` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/ajuda` }],
+      ...(q ? { q } : {}),
+      ...(categoria ? { categoria } : {}),
     };
   },
+  loaderDeps: ({ search }) => ({ q: search.q }),
+  loader: ({ deps }) => ({ hasSearchTerm: Boolean(deps.q) }),
+  head: ({ loaderData }) =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/ajuda",
+      ogType: "website",
+      noindex: loaderData?.hasSearchTerm ?? false,
+    }),
   component: HelpCenterPage,
 });
 
 function HelpCenterPage() {
-  const [term, setTerm] = useState("");
-  const [category, setCategory] = useState<FaqCategory | null>(null);
+  const hydrated = useHydrated();
+  const initialSearch = Route.useSearch();
+  const [term, setTerm] = useState(initialSearch.q ?? "");
+  const [category, setCategory] = useState<FaqCategory | null>(initialSearch.categoria ?? null);
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => filterFaq(FAQ_ENTRIES, term, category), [term, category]);
+  useEffect(() => {
+    if (initialSearch.q !== undefined) setTerm(initialSearch.q);
+    if (initialSearch.categoria !== undefined) setCategory(initialSearch.categoria);
+  }, [initialSearch.q, initialSearch.categoria]);
+
+  const results = useMemo(
+    () => filterFaqEntries(FAQ_ENTRIES, { term, category }),
+    [term, category],
+  );
+  const categoryCounts = useMemo(
+    () => countFaqByCategory(FAQ_ENTRIES, FAQ_CATEGORIES, term),
+    [term],
+  );
+  const totalTermMatches = useMemo(
+    () => Object.values(categoryCounts).reduce((sum, count) => sum + count, 0),
+    [categoryCounts],
+  );
   const hasFilters = term.trim().length > 0 || category !== null;
 
-  function clearFilters() {
+  // Preserva o termo digitado caso o usuário comece a buscar antes da hidratação SSR.
+  useEffect(() => {
+    const domValue = searchInputRef.current?.value;
+    if (domValue && !initialSearch.q) {
+      setTerm(domValue);
+    }
+  }, [initialSearch.q]);
+
+  // Abre automaticamente a pergunta correspondente quando a URL traz `#id`.
+  useEffect(() => {
+    function syncFromHash() {
+      const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!hashId || !VALID_FAQ_IDS.has(hashId)) return;
+      setOpenIds((previous) => (previous.includes(hashId) ? previous : [...previous, hashId]));
+      window.requestAnimationFrame(() => scrollToElement(hashId));
+    }
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
+  // Atalho `/` foca rapidamente o campo de busca quando o foco não está em outro campo.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isEditableElement(event.target)) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const clearFilters = useCallback(() => {
     setTerm("");
     setCategory(null);
-  }
+  }, []);
+
+  const handleQuickSearch = useCallback((label: string) => {
+    setCategory(null);
+    setTerm(label);
+    window.requestAnimationFrame(() => scrollToElement("perguntas-frequentes"));
+  }, []);
+
+  const handleJumpToEntry = useCallback((entryId: string) => {
+    setTerm("");
+    setCategory(null);
+    setOpenIds((previous) => (previous.includes(entryId) ? previous : [...previous, entryId]));
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${entryId}`);
+      window.requestAnimationFrame(() => scrollToElement(entryId));
+    }
+  }, []);
 
   return (
-    <SolPageShell>
-      <SolPageHero
-        eyebrow="Suporte"
-        title="Como podemos ajudar?"
-        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com."
+    <>
+      {/* JSON-LD no corpo, seguindo o padrão da home para preservar hidratação SSR. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: FAQ_STRUCTURED_DATA }}
       />
-
-      <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">
-        <Shell>
-          <SolHeading
-            eyebrow="Perguntas frequentes"
-            title={<span id="perguntas-frequentes">Encontre sua resposta.</span>}
-            description="Busque por palavra-chave ou filtre por categoria. A busca acontece localmente, sem enviar nada para servidores."
+      <SolPageShell>
+        <div className="tl pb-2" data-faq-ready={hydrated ? "true" : undefined}>
+          <FaqHero
+            term={term}
+            onTermChange={setTerm}
+            onQuickSearch={handleQuickSearch}
+            searchInputRef={searchInputRef}
           />
 
-          {/* Busca local */}
-          <div className="sol-band mt-8 max-w-2xl rounded-[1.25rem] p-2">
-            <label htmlFor="faq-search" className="sr-only">
-              Buscar nas perguntas frequentes
-            </label>
-            <div className="flex items-center gap-3 rounded-[0.875rem] bg-card px-5">
-              <Search
-                className="size-5 shrink-0 text-muted-foreground"
-                strokeWidth={2}
-                aria-hidden
-              />
-              <input
-                id="faq-search"
-                type="search"
-                value={term}
-                onChange={(event) => setTerm(event.target.value)}
-                placeholder="Buscar uma dúvida"
-                maxLength={120}
-                className="min-h-12 w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </div>
-          </div>
+          <FaqCategoryCards
+            selectedCategory={category}
+            counts={categoryCounts}
+            hasSearchTerm={term.trim().length > 0}
+            onSelectCategory={setCategory}
+          />
 
-          {/* Categorias */}
-          <div
-            className="mt-6 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filtrar por categoria"
-          >
-            <button
-              type="button"
-              onClick={() => setCategory(null)}
-              aria-pressed={category === null}
-              className={cn("sol-chip text-xs", category === null && "sol-chip-active")}
-            >
-              Todas
-            </button>
-            {FAQ_CATEGORIES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setCategory(item)}
-                aria-pressed={category === item}
-                className={cn("sol-chip text-xs", category === item && "sol-chip-active")}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+          {!hasFilters ? (
+            <FaqQuickAnswers entries={FEATURED_ENTRIES} onJumpToEntry={handleJumpToEntry} />
+          ) : null}
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <p className="text-xs font-semibold text-muted-foreground" aria-live="polite">
-              {results.length}{" "}
-              {results.length === 1 ? "pergunta encontrada" : "perguntas encontradas"}
-            </p>
-            {hasFilters ? (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-primary transition-colors hover:underline"
-              >
-                <X className="size-3.5" strokeWidth={2.2} aria-hidden />
-                Limpar filtros
-              </button>
-            ) : null}
-          </div>
+          <section className="tl pt-8 lg:pt-12" aria-labelledby="perguntas-frequentes">
+            <Shell className="!px-3 lg:!px-0">
+              <div className="grid items-start gap-6 lg:grid-cols-[272px_minmax(0,1fr)] xl:grid-cols-[296px_minmax(0,1fr)] xl:gap-8">
+                <FaqSidebar
+                  selectedCategory={category}
+                  counts={categoryCounts}
+                  totalMatches={totalTermMatches}
+                  onSelectCategory={setCategory}
+                />
 
-          {results.length > 0 ? (
-            <div className="sol-card mt-6 px-6 py-2 sm:px-8">
-              <Accordion type="single" collapsible>
-                {results.map((entry) => (
-                  <AccordionItem
-                    key={entry.id}
-                    value={entry.id}
-                    className="border-border last:border-b-0"
-                  >
-                    <AccordionTrigger className="min-h-14 py-5 text-left text-sm font-bold text-foreground hover:no-underline">
-                      <span className="pr-4">
-                        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary">
-                          {entry.category}
-                        </span>
-                        <span className="mt-1 block">{entry.question}</span>
-                      </span>
-                    </AccordionTrigger>
-                    <AccordionContent className="max-w-[70ch] pb-5 text-sm leading-relaxed text-pretty text-muted-foreground">
-                      {entry.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-          ) : (
-            <div className="sol-card mt-6 p-10 text-center">
-              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <LifeBuoy className="size-6" strokeWidth={2} aria-hidden />
-              </span>
-              <h3 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-foreground">
-                Não encontramos uma resposta para essa busca.
-              </h3>
-              <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
-                Tente outro termo ou limpe os filtros para ver todas as perguntas.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={clearFilters} className="sol-pill-ghost text-sm">
-                  Limpar filtros
-                </button>
+                <FaqAccordionList
+                  entries={results}
+                  term={term}
+                  selectedCategory={category}
+                  openIds={openIds}
+                  onOpenIdsChange={setOpenIds}
+                  onSelectCategory={setCategory}
+                  onClearFilters={clearFilters}
+                />
               </div>
-            </div>
-          )}
-        </Shell>
-      </SolSection>
+            </Shell>
+          </section>
 
-      <SolSection className="pt-0">
-        <Shell>
-          <div className="sol-band flex flex-col gap-6 rounded-[1.75rem] p-[clamp(1.75rem,4vw,3rem)] sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
-                Nosso atendimento ainda não está disponível por aqui.
-              </h2>
-              <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-white/85">
-                Enquanto preparamos o canal de atendimento, consulte as perguntas frequentes.
-              </p>
-            </div>
-            <a href="#perguntas-frequentes" className="sol-pill-ink shrink-0 text-sm">
-              Ver perguntas frequentes
-            </a>
-          </div>
-        </Shell>
-      </SolSection>
-    </SolPageShell>
+          <FaqClosingSections />
+        </div>
+      </SolPageShell>
+    </>
   );
 }

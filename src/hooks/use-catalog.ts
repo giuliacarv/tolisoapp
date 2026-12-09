@@ -12,7 +12,7 @@ import {
 } from "@/domain/products/catalog-filters";
 import { useResource } from "@/hooks/use-async-resource";
 import { categoryQueries, productQueries, storeQueries } from "@/services";
-import type { Product } from "@/types";
+import type { Category, Product, Store } from "@/types";
 
 /** Quantos itens são revelados a cada clique em "Carregar mais". */
 export const CATALOG_PAGE_SIZE = 8;
@@ -40,10 +40,28 @@ const EMPTY_PRODUCTS: readonly Product[] = [];
  * Toda a regra de filtragem vive em `@/domain/products/catalog-filters`; aqui
  * cuidamos apenas do estado de interface.
  */
-export function useCatalog(initialFilters: Partial<CatalogFilters> = {}) {
-  const productsResource = useResource(productQueries.list());
-  const categoriesResource = useResource(categoryQueries.list());
-  const storesResource = useResource(storeQueries.list({ activeOnly: true }));
+export interface UseCatalogInitialData {
+  readonly products?: Product[];
+  readonly categories?: Category[];
+  readonly stores?: Store[];
+}
+
+export function useCatalog(
+  initialFilters: Partial<CatalogFilters> = {},
+  initialData?: UseCatalogInitialData,
+) {
+  const productsResource = useResource({
+    ...productQueries.list(),
+    ...(initialData?.products !== undefined ? { initialData: initialData.products } : {}),
+  });
+  const categoriesResource = useResource({
+    ...categoryQueries.list(),
+    ...(initialData?.categories !== undefined ? { initialData: initialData.categories } : {}),
+  });
+  const storesResource = useResource({
+    ...storeQueries.list({ activeOnly: true }),
+    ...(initialData?.stores !== undefined ? { initialData: initialData.stores } : {}),
+  });
 
   const products = productsResource.data ?? EMPTY_PRODUCTS;
 

@@ -30,6 +30,7 @@ import { MegaMenu } from "./mega-menu";
 const MAIN_LINKS = [
   { label: "Ofertas", to: "/ofertas" },
   { label: "Cupons", to: "/cupons" },
+  { label: "Blog", to: "/blog" },
   { label: "Como funciona", to: "/como-funciona" },
 ] as const;
 
@@ -45,13 +46,14 @@ const SHORTCUTS = [
 const MOBILE_TITLES: Record<string, string> = {
   "/ofertas": "Ofertas",
   "/cupons": "Cupons",
+  "/blog": "Manual do Liso",
   "/categorias": "Categorias",
   "/favoritos": "Meu carrinho",
 };
 
 /** Telas de conta que desenham o próprio topo no celular. */
 const OWN_MOBILE_HEADER =
-  /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|minha-conta|auth)(?:\/|$)/;
+  /^\/(?:entrar|criar-conta|confirmar-email|recuperar-senha|redefinir-senha|auth)(?:\/|$)/;
 
 function isActiveRoute(pathname: string, to: string) {
   return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
@@ -193,6 +195,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
   };
 
   const [offers, ...rest] = MAIN_LINKS;
+  const isBlogRoute = pathname === "/blog" || pathname.startsWith("/blog/");
   const link = (item: (typeof MAIN_LINKS)[number]) => (
     <Link
       key={item.to}
@@ -205,7 +208,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
   );
 
   return (
-    <div ref={rootRef} className="wrap hidden flex-col gap-3 pb-2 pt-4 lg:flex">
+    <div ref={rootRef} className="wrap relative hidden flex-col gap-3 pb-2 pt-4 lg:flex">
       <div className="flex min-h-[52px] items-center gap-7">
         <Logo className="h-9" />
         <nav aria-label="Navegação principal" className="flex items-center gap-1">
@@ -264,62 +267,64 @@ function DesktopHeader({ pathname }: { pathname: string }) {
         </div>
       </div>
 
-      <div className="hd-band">
-        <form {...search.form} className="hd-search">
-          <button
-            type="button"
-            disabled={!hydrated}
-            className="hd-cat cursor-pointer border-0"
-            aria-expanded={menuOpen}
-            aria-controls="global-category-menu"
-            onClick={(event) => toggleMenu(event.currentTarget)}
-          >
-            <LayoutGrid className="size-4" aria-hidden /> Todas as categorias
-            <ChevronDown className="size-4" aria-hidden />
-          </button>
-          <Search className="ml-2 size-5 shrink-0 text-[var(--ink-soft)]" aria-hidden />
-          <input {...search.input} placeholder="O que você quer comprar hoje?" />
-          <button
-            type="submit"
-            className="tl-btn !min-h-[50px] !bg-[var(--ink)] !px-[26px] !text-base !text-[var(--surface)]"
-          >
-            Buscar
-          </button>
-        </form>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm font-bold text-[var(--on-brand)]">Busque por</span>
-          {SHORTCUTS.map((shortcut) => (
-            <Link
-              key={shortcut.label}
-              to="/ofertas"
-              search={{ q: shortcut.label }}
-              className="hd-chip"
+      {!isBlogRoute ? (
+        <div className="hd-band">
+          <form {...search.form} className="hd-search">
+            <button
+              type="button"
+              disabled={!hydrated}
+              className="hd-cat cursor-pointer border-0"
+              aria-expanded={menuOpen}
+              aria-controls="global-category-menu"
+              onClick={(event) => toggleMenu(event.currentTarget)}
             >
-              <span className={shortcut.dot} />
-              {shortcut.label}
-            </Link>
-          ))}
-          <CouponsToday />
-        </div>
-        {menuOpen ? (
-          // Véu abaixo do header, como na referência `mega-menu-desktop`; clicar fora fecha.
-          <div
-            aria-hidden="true"
-            onClick={() => setMenuOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-[var(--sticky-header-offset,8rem)] z-30 bg-[var(--ground)]/65"
-          />
-        ) : null}
-        {menuOpen ? (
-          <div
-            id="global-category-menu"
-            role="region"
-            aria-label="Todas as categorias"
-            className="absolute inset-x-0 top-full z-50 mt-3.5"
-          >
-            <MegaMenu onSelect={() => setMenuOpen(false)} />
+              <LayoutGrid className="size-4" aria-hidden /> Todas as categorias
+              <ChevronDown className="size-4" aria-hidden />
+            </button>
+            <Search className="ml-2 size-5 shrink-0 text-[var(--ink-soft)]" aria-hidden />
+            <input {...search.input} placeholder="O que você quer comprar hoje?" />
+            <button
+              type="submit"
+              className="tl-btn !min-h-[50px] !bg-[var(--ink)] !px-[26px] !text-base !text-[var(--surface)]"
+            >
+              Buscar
+            </button>
+          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-bold text-[var(--on-brand)]">Busque por</span>
+            {SHORTCUTS.map((shortcut) => (
+              <Link
+                key={shortcut.label}
+                to="/ofertas"
+                search={{ q: shortcut.label }}
+                className="hd-chip"
+              >
+                <span className={shortcut.dot} />
+                {shortcut.label}
+              </Link>
+            ))}
+            <CouponsToday />
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
+      {menuOpen ? (
+        // Véu abaixo do header, como na referência `mega-menu-desktop`; clicar fora fecha.
+        <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          className="fixed inset-x-0 bottom-0 top-[var(--sticky-header-offset,8rem)] z-30 bg-[var(--ground)]/65"
+        />
+      ) : null}
+      {menuOpen ? (
+        <div
+          id="global-category-menu"
+          role="region"
+          aria-label="Todas as categorias"
+          className="absolute inset-x-0 top-full z-50 mt-2"
+        >
+          <MegaMenu onSelect={() => setMenuOpen(false)} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -328,14 +333,14 @@ function CategoryRail() {
   const categories = useResource(categoryQueries.list());
   return (
     <nav aria-label="Categorias" className="rail -mx-3 px-3">
-      <Link to="/categorias" aria-current="page">
+      <Link to="/categorias">
         <span className="ri">
           <LayoutGrid className="size-4" aria-hidden />
         </span>
         Todas
       </Link>
       {(categories.data ?? []).map((category) => (
-        <Link key={category.id} to="/ofertas" search={{ q: category.label }}>
+        <Link key={category.id} to="/categorias/$slug" params={{ slug: category.slug }}>
           <span className="ri">
             <CategoryIcon name={category.iconName} />
           </span>
@@ -349,7 +354,13 @@ function CategoryRail() {
 function MobileHeader({ pathname }: { pathname: string }) {
   const router = useRouter();
   const search = useSearchForm();
-  const title = MOBILE_TITLES[pathname];
+  const isBlogArticle = pathname.startsWith("/blog/") && pathname !== "/blog/";
+  const isCategoryDetail = pathname.startsWith("/categorias/") && pathname !== "/categorias/";
+  const title = isBlogArticle
+    ? "Manual do Liso"
+    : isCategoryDetail
+      ? "Categorias"
+      : MOBILE_TITLES[pathname];
 
   if (OWN_MOBILE_HEADER.test(pathname)) return null;
 
@@ -358,11 +369,26 @@ function MobileHeader({ pathname }: { pathname: string }) {
       <div className="flex items-center gap-2 px-3 pt-3 lg:hidden">
         <button
           type="button"
-          aria-label="Voltar"
-          className="icon-btn"
-          onClick={() =>
-            window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/" })
+          aria-label={
+            isBlogArticle
+              ? "Voltar ao Manual do Liso"
+              : isCategoryDetail
+                ? "Voltar às categorias"
+                : "Voltar"
           }
+          className="icon-btn"
+          onClick={() => {
+            if (isBlogArticle) {
+              void router.navigate({ to: "/blog" });
+              return;
+            }
+            if (isCategoryDetail) {
+              void router.navigate({ to: "/categorias" });
+              return;
+            }
+            if (window.history.length > 1) router.history.back();
+            else void router.navigate({ to: "/" });
+          }}
         >
           <ChevronLeft className="size-5" aria-hidden />
         </button>
@@ -474,7 +500,7 @@ export function MobileSiteNavigation() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const count = useCartCount();
 
-  if (OWN_MOBILE_HEADER.test(pathname) && pathname !== "/minha-conta") return null;
+  if (OWN_MOBILE_HEADER.test(pathname)) return null;
 
   return (
     <nav

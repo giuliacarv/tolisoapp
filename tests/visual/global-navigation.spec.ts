@@ -3,7 +3,15 @@ import { expect, test } from "@playwright/test";
 import { gotoInteractive, gotoStable } from "./utils/stabilize";
 
 test("header global aparece uma vez nas rotas públicas e de conta", async ({ page }) => {
-  for (const path of ["/", "/ofertas", "/cupons", "/favoritos", "/como-funciona", "/entrar"]) {
+  for (const path of [
+    "/",
+    "/ofertas",
+    "/cupons",
+    "/favoritos",
+    "/como-funciona",
+    "/sobre-nos",
+    "/entrar",
+  ]) {
     await gotoInteractive(page, path);
     await expect(page.getByTestId("global-header")).toHaveCount(1);
   }

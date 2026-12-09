@@ -16,7 +16,12 @@ import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
 import { GlobalHeader, MobileSiteNavigation } from "@/components/home3/global-navigation";
-import { SITE_NAME } from "@/config/site";
+import { SITE_NAME, SITE_THEME_COLOR } from "@/config/site";
+
+const PUBLIC_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap";
+const ADMIN_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap";
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
@@ -59,8 +64,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: SITE_THEME_COLOR },
       { name: "author", content: SITE_NAME },
-      { name: "robots", content: "index, follow" },
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
@@ -71,18 +80,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap",
-      },
-      {
-        rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "512x512" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
 
@@ -100,6 +102,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR" className={publicTheme ? "t-feira" : undefined}>
       <head>
         <HeadContent />
+        <link rel="stylesheet" href={publicTheme ? PUBLIC_FONTS_HREF : ADMIN_FONTS_HREF} />
       </head>
       <body>
         {children}

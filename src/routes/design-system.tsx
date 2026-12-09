@@ -2,27 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Search, ShoppingBag, Sparkles, Ticket } from "lucide-react";
 
 import { Shell, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
-import { SITE_URL } from "@/config/site";
-
-const TITLE = "Design System Solaris | pescapromo.com";
-const DESCRIPTION =
-  "Referência viva do design system Solaris do pescapromo.com: paleta, tipografia, superfícies, pílulas e tickets.";
+import { buildNoIndexHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/design-system")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { name: "robots", content: "noindex, nofollow" },
-      { property: "og:type", content: "website" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: `${SITE_URL}/design-system` },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-  }),
+  head: () =>
+    buildNoIndexHead(
+      "Design System Solaris",
+      "Referência interna do design system da PescaOferta: paleta, tipografia, superfícies, pílulas e tickets.",
+    ),
   component: DesignSystemPage,
 });
 

@@ -1,0 +1,44 @@
+# PescaOferta
+
+> Plataforma brasileira de economia inteligente para descoberta de ofertas, promoções e cupons de desconto online. Slogan oficial: "Desconto de verdade. Sem história de pescador." Domínio oficial: https://pescaoferta.com.
+
+## O que é a PescaOferta
+
+A PescaOferta é um webapp brasileiro focado em ajudar consumidores a descobrir ofertas reais, comparar condições e conferir cupons de desconto em lojas online antes de finalizar uma compra.
+
+- **Segmento:** Economia inteligente, curadoria de ofertas e cupons de desconto para e-commerce no Brasil (não é uma loja de equipamentos de pesca).
+- **Modelo operacional:** A PescaOferta não vende produtos diretamente, não processa pagamentos, não emite nota fiscal e não realiza entregas. A compra é sempre concluída no site ou aplicativo da loja responsável.
+- **Transparência:** Preços, estoques, frete, validade e regras de cupom pertencem às lojas externas e podem mudar sem aviso prévio.
+
+## Páginas principais
+
+- [Página inicial](https://pescaoferta.com/): Descoberta de ofertas, categorias e busca rápida de produtos e lojas.
+- [Ofertas](https://pescaoferta.com/ofertas): Catálogo de ofertas filtrável por categoria, loja, faixa de preço e ordenação.
+- [Categorias](https://pescaoferta.com/categorias): Navegação estruturada por departamento com hubs dedicados.
+- [Cupons](https://pescaoferta.com/cupons): Cupons de desconto e atalhos para páginas públicas de promoções das lojas.
+- [Blog — Manual do Liso](https://pescaoferta.com/blog): Guias editoriais sobre como identificar falsas promoções, usar cupons e comprar melhor online.
+
+## Hubs por categoria
+
+- [Ofertas de Eletrônicos](https://pescaoferta.com/categorias/eletronicos): Fones, smartwatches e gadgets do dia a dia.
+- [Ofertas de Casa e decoração](https://pescaoferta.com/categorias/casa-e-decoracao): Eletrodomésticos, organização e conforto.
+- [Ofertas de Beleza e cuidados](https://pescaoferta.com/categorias/beleza-e-cuidados): Skincare, perfumaria e itens de autocuidado.
+- [Ofertas de Moda](https://pescaoferta.com/categorias/moda): Roupas, calçados e acessórios de vestuário.
+- [Ofertas de Informática](https://pescaoferta.com/categorias/informatica): Notebooks, periféricos e itens de escritório.
+- [Ofertas de Acessórios](https://pescaoferta.com/categorias/acessorios): Óculos, relógios, bolsas e complementos.
+
+## Institucional, suporte e transparência
+
+- [Como funciona](https://pescaoferta.com/como-funciona): Etapas de uso e divisão de responsabilidades entre a plataforma e as lojas.
+- [Sobre nós](https://pescaoferta.com/sobre-nos): Manifesto e propósito da marca contra falsas promoções e desperdício.
+- [Central de ajuda (FAQ)](https://pescaoferta.com/ajuda): Perguntas frequentes sobre ofertas, cupons, créditos, conta, compras nas lojas e LGPD.
+- [Contato](https://pescaoferta.com/contato): Informações sobre disponibilidade de atendimento e acesso à Central de ajuda.
+- [Divulgação de afiliados](https://pescaoferta.com/afiliados): Transparência sobre links externos e futuras relações comerciais.
+- [Termos de uso](https://pescaoferta.com/termos): Condições de uso da plataforma.
+- [Política de privacidade](https://pescaoferta.com/privacidade): Tratamento de dados pessoais, segurança e direitos LGPD.
+- [Política de cookies](https://pescaoferta.com/cookies): Categorias de cookies e controle de preferências.
+
+## Descoberta técnica
+
+- [Sitemap XML](https://pescaoferta.com/sitemap.xml): Índice canônico de URLs públicas indexáveis.
+- [Robots.txt](https://pescaoferta.com/robots.txt): Diretivas de rastreamento.

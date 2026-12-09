@@ -30,6 +30,7 @@ import type {
   AiProviderId,
 } from "@/services/extraction/ai-enrichment.server";
 import type { PersistedAiConfig } from "@/services/extraction/ai-secrets.server";
+import type { AdminBlogPostRecord } from "@/domain/blog";
 import type {
   AdminCategoryRecord,
   AdminCouponRecord,
@@ -62,6 +63,7 @@ export interface LocalOperationsState {
   publishedOffers: PublishedOfferRecord[];
   coupons: AdminCouponRecord[];
   couponDrafts?: AdminCouponRecord[];
+  blogPosts?: AdminBlogPostRecord[];
   media: CatalogMediaRecord[];
   events: CatalogEventRecord[];
   idempotency: Record<
@@ -228,6 +230,7 @@ export function createInitialLocalState(): LocalOperationsState {
     drafts: [],
     publishedOffers: [],
     coupons: [],
+    blogPosts: [],
     media: [],
     events: [],
     idempotency: {},
@@ -264,6 +267,31 @@ export function getLocalAiSecretsKeyPath(): string | null {
   return join(dirname(getLocalStatePath()), ".ai-secrets.key");
 }
 
+/**
+ * Leitura pública somente-leitura dos posts do sandbox local quando
+ * `ADMIN_LOCAL_SANDBOX=true` em desenvolvimento/teste sem Supabase configurado.
+ */
+export async function readLocalSandboxBlogPosts(): Promise<readonly AdminBlogPostRecord[]> {
+  if (!customStatePathOverride && accountConfiguration().kind !== "missing") {
+    return [];
+  }
+  if (!customStatePathOverride) {
+    try {
+      assertLocalAdminSandbox();
+    } catch {
+      return [];
+    }
+  }
+  try {
+    const content = await readFile(getLocalStatePath(), "utf8");
+    const parsed = JSON.parse(content) as Partial<LocalOperationsState>;
+    return Array.isArray(parsed.blogPosts) ? parsed.blogPosts : [];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+}
+
 let writeQueue: Promise<unknown> = Promise.resolve();
 
 export async function readOperationsState(): Promise<LocalOperationsState> {
@@ -284,6 +312,7 @@ export async function readOperationsState(): Promise<LocalOperationsState> {
       "publishedOffers",
       "coupons",
       "couponDrafts",
+      "blogPosts",
       "media",
       "events",
     ] as const) {
@@ -311,6 +340,7 @@ export async function readOperationsState(): Promise<LocalOperationsState> {
       drafts: parsed.drafts ?? [],
       publishedOffers: parsed.publishedOffers ?? [],
       coupons: parsed.coupons ?? [],
+      blogPosts: parsed.blogPosts ?? [],
       media: parsed.media ?? [],
       events: parsed.events ?? [],
       idempotency: parsed.idempotency ?? {},

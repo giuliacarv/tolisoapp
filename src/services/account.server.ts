@@ -1,12 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
+import { createHmac } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import {
   getCookies,
   setCookie,
   setResponseHeader,
   getRequestUrl,
+  getRequestHeader,
+  getRequestIP,
 } from "@tanstack/react-start/server";
 import { resolvePublicCatalogConfig } from "./catalog-connection";
+import { accountActivation } from "@/domain/account";
 
 export function accountConfiguration() {
   return resolvePublicCatalogConfig({
@@ -42,7 +46,9 @@ export function accountClient() {
   });
 }
 
-export async function requireAccount(options: { allowMfaPending?: boolean } = {}) {
+export async function requireAccount(
+  options: { allowMfaPending?: boolean; allowOverdue?: boolean } = {},
+) {
   const client = accountClient();
   // getUser verifies the session with Auth; never authorize from a client-supplied user id.
   const { data, error } = await client.auth.getUser();
@@ -55,6 +61,8 @@ export async function requireAccount(options: { allowMfaPending?: boolean } = {}
     if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2")
       throw new Error("Confirme sua identidade em duas etapas para acessar sua conta.");
   }
+  if (!options.allowOverdue && accountActivation(data.user)?.overdue)
+    throw new Error("O prazo de ativação terminou. Ative sua conta para continuar.");
   return { client, user: data.user };
 }
 
@@ -63,6 +71,22 @@ export function accountCallback(next = "/minha-conta") {
   const url = new URL("/auth/callback", origin);
   url.searchParams.set("next", next);
   return url.toString();
+}
+
+export function accountEmailLink(activation: boolean) {
+  const origin = import.meta.env.VITE_SITE_URL || getRequestUrl().origin;
+  return new URL(
+    activation ? "/confirmar-email?ativacao=1" : "/confirmar-email",
+    origin,
+  ).toString();
+}
+
+export async function sendActivationLink(email: string) {
+  const { error } = await temporaryAccountClient().auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: accountEmailLink(true) },
+  });
+  if (error) throw new Error("Não foi possível enviar o link. Aguarde um pouco e tente novamente.");
 }
 
 export function googleAccountCallback(next: string, source: "signin" | "signup") {
@@ -128,13 +152,21 @@ export function accountAdminClient() {
     throw new Error("A conta ainda não está conectada ao Supabase independente.");
 
   const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret)
-    throw new Error(
-      "A exclusão da conta não está configurada. Configure a chave privada no servidor.",
-    );
+  if (!secret) throw new Error("O serviço de contas está sem a chave privada do servidor.");
 
   setResponseHeader("Cache-Control", "private, no-store");
   return createClient(config.config.base, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+export async function reserveConsumerSignup(admin: ReturnType<typeof accountAdminClient>) {
+  const ip = process.env.SITE_ID
+    ? (getRequestHeader("x-nf-client-connection-ip") ?? "unknown")
+    : (getRequestIP() ?? "unknown");
+  const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const requestKey = createHmac("sha256", secret).update(ip).digest("hex");
+  const { data, error } = await admin.rpc("reserve_consumer_signup", { request_key: requestKey });
+  checkAccountError(error);
+  if (data !== true) throw new Error("Muitas tentativas de cadastro. Aguarde e tente novamente.");
 }

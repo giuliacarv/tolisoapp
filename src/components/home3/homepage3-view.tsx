@@ -19,7 +19,7 @@ import { formatBRL } from "@/lib/format";
 import { endingLabel } from "@/lib/relative-date";
 import { cn } from "@/lib/utils";
 import { categoryQueries, couponQueries, productQueries } from "@/services";
-import type { Category, Product } from "@/types";
+import type { Category, Coupon, Product } from "@/types";
 
 import { SolFooter } from "./sol-footer";
 
@@ -259,8 +259,8 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
           return (
             <Link
               key={category.id}
-              to="/ofertas"
-              search={{ q: category.label }}
+              to="/categorias/$slug"
+              params={{ slug: category.slug }}
               className={cn(
                 "relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl p-4 no-underline lg:p-6",
                 art.tone,
@@ -430,11 +430,26 @@ function Trust() {
   );
 }
 
+export interface Homepage3InitialData {
+  readonly products?: Product[];
+  readonly coupons?: Coupon[];
+  readonly categories?: Category[];
+}
+
 /** Home do pescapromo.com — redesign v4 (tema Feira Festa). */
-export function Homepage3View() {
-  const products = useResource(productQueries.list());
-  const coupons = useResource(couponQueries.list());
-  const categories = useResource(categoryQueries.list());
+export function Homepage3View({ initialData }: { readonly initialData?: Homepage3InitialData }) {
+  const products = useResource({
+    ...productQueries.list(),
+    ...(initialData?.products !== undefined ? { initialData: initialData.products } : {}),
+  });
+  const coupons = useResource({
+    ...couponQueries.list(),
+    ...(initialData?.coupons !== undefined ? { initialData: initialData.coupons } : {}),
+  });
+  const categories = useResource({
+    ...categoryQueries.list(),
+    ...(initialData?.categories !== undefined ? { initialData: initialData.categories } : {}),
+  });
   const wallet = useWallet();
   const modals = useProductModals();
   const [filter, setFilter] = useState<OfferFilter>("discount");

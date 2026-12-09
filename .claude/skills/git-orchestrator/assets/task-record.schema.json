@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Registro de tarefa do git-orchestrator",
+  "type": "object",
+  "required": [
+    "id",
+    "branch",
+    "status",
+    "created_at",
+    "history"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "branch com '/' trocado por '__'"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "objective": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "DISCOVERED",
+        "CLASSIFIED",
+        "RECOVERY_REQUIRED",
+        "READY",
+        "IN_PROGRESS",
+        "HANDOFF_REQUIRED",
+        "PAUSED",
+        "VALIDATING",
+        "VALIDATION_FAILED",
+        "COMMITTED",
+        "PUSHED",
+        "READY_FOR_INTEGRATION",
+        "INTEGRATING",
+        "CONFLICT",
+        "AWAITING_APPROVAL",
+        "APPROVED",
+        "MERGED",
+        "DEPLOYED",
+        "DEPLOY_FAILED",
+        "CLEANUP_ELIGIBLE",
+        "ARCHIVED",
+        "BLOCKED"
+      ]
+    },
+    "blocked_from": {
+      "type": "string"
+    },
+    "base_ref": {
+      "type": "string"
+    },
+    "base_sha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "worktree": {
+      "type": "string"
+    },
+    "repo_root": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_agent": {
+      "type": "string"
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "awaiting_sha": {
+      "type": "string"
+    },
+    "pending": {
+      "type": "array"
+    },
+    "decisions": {
+      "type": "array"
+    },
+    "done": {
+      "type": "array"
+    },
+    "next": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

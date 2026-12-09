@@ -76,6 +76,8 @@ export interface Product {
   creditsRequired: number;
   featured: boolean;
   verified: boolean;
+  /** ISO 8601 — data real da última conferência humana (`products.verified_at`), quando existir. */
+  verifiedAt?: string;
   /** ISO 8601. */
   expiresAt: string;
   /** ISO 8601 — data de publicação da oferta. */

@@ -16,43 +16,83 @@ import { useGridDensityPreference, useGridLayout } from "@/hooks/use-grid-densit
 import { useProductModals } from "@/hooks/use-product-modals";
 import { autoColumns } from "@/lib/grid-density";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
-import { SITE_URL } from "@/config/site";
-const TITLE = "Pesquisa de produtos nas lojas | pescapromo.com";
-const DESCRIPTION = "Pesquise produtos e consulte preços e condições diretamente nas lojas.";
-const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
+import { SITE_NAME } from "@/config/site";
+import { categoryQueries, productQueries, storeQueries } from "@/services";
+import {
+  buildPageHead,
+  buildWebPageStructuredData,
+  formatPageTitle,
+  truncateSeoText,
+} from "@/lib/seo";
+
+const TITLE = `Ofertas e Promoções por Loja e Categoria | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Explore ofertas e promoções online na PescaOferta. Filtre por categoria, loja ou preço, salve seus achados e confira as condições direto na loja oficial.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "CollectionPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/ofertas",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Ofertas", path: "/ofertas" },
+  ],
+});
 
 export const Route = createFileRoute("/ofertas/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: `${SITE_URL}/ofertas` },
-      { property: "og:image", content: OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/ofertas` }],
-  }),
   validateSearch: (search: Record<string, unknown>) => {
     const q = typeof search.q === "string" ? search.q.trim().slice(0, 120) : "";
     return q ? { q } : {};
+  },
+  loaderDeps: ({ search }) => ({ q: search.q }),
+  loader: async ({ context, deps }) => {
+    const [products, categories, stores] = await Promise.all([
+      context.queryClient.ensureQueryData(productQueries.list()).catch(() => undefined),
+      context.queryClient.ensureQueryData(categoryQueries.list()).catch(() => undefined),
+      context.queryClient
+        .ensureQueryData(storeQueries.list({ activeOnly: true }))
+        .catch(() => undefined),
+    ]);
+    return { searchTerm: deps.q ?? "", products, categories, stores };
+  },
+  head: ({ loaderData }) => {
+    const term = loaderData?.searchTerm ?? "";
+    if (term) {
+      return buildPageHead({
+        title: formatPageTitle(`Busca: ${truncateSeoText(term, 34)}`, 60),
+        description: `Resultados de busca para "${truncateSeoText(term, 60)}" na ${SITE_NAME}. Confira preços e condições diretamente nas lojas.`,
+        path: "/ofertas",
+        noindex: true,
+      });
+    }
+    return buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/ofertas",
+      ogType: "website",
+    });
   },
   component: CatalogPage,
 });
 
 function CatalogPage() {
   const { q } = Route.useSearch();
-  const catalog = useCatalog({ term: q ?? "" });
+  const { products, categories, stores } = Route.useLoaderData();
+  const catalog = useCatalog({ term: q ?? "" }, { products, categories, stores });
   const navigate = Route.useNavigate();
   const modals = useProductModals();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [density, setDensity] = useGridDensityPreference();
+  const gridLayout = useGridLayout(density);
+  const densityControl = (className: string) => (
+    <GridDensityControl
+      value={gridLayout.active}
+      maxColumns={gridLayout.maxColumns}
+      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
+      onChange={setDensity}
+      className={className}
+    />
+  );
 
   const patchCatalog = catalog.patch;
   useEffect(() => {
@@ -82,17 +122,6 @@ function CatalogPage() {
         ...(normalizedTerm === undefined ? {} : { term: normalizedTerm }),
       });
       if (normalizedTerm !== undefined) {
-  const [density, setDensity] = useGridDensityPreference();
-  const gridLayout = useGridLayout(density);
-  const densityControl = (className: string) => (
-    <GridDensityControl
-      value={gridLayout.active}
-      maxColumns={gridLayout.maxColumns}
-      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
-      onChange={setDensity}
-      className={className}
-    />
-  );
         void navigate({ search: { q: normalizedTerm || undefined } });
       }
     },
@@ -105,6 +134,7 @@ function CatalogPage() {
 
   return (
     <SolPageShell mainId="catalogo">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <section className="tl pb-4 pt-3 lg:pt-1">
         <Shell className="px-3">
           <div className="relative overflow-hidden rounded-[30px] bg-[var(--ink)] px-5 py-6 text-[var(--surface)] lg:rounded-[40px] lg:px-12 lg:py-10">
@@ -200,6 +230,7 @@ function CatalogPage() {
                     ))}
                   </select>
                 </div>
+                {densityControl("w-full justify-end")}
               </div>
             </div>
           </div>
@@ -230,7 +261,6 @@ function CatalogPage() {
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
         <Shell className="px-3">
-                {densityControl("w-full justify-end")}
           <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">

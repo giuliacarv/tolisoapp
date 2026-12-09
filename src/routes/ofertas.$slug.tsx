@@ -2,7 +2,7 @@ import { Cost } from "@/components/brand/parts";
 import { useRedeem } from "@/components/brand/redeem-context";
 import { productPriceLabel } from "@/domain/products/price-label";
 import { useMemo, useRef, type ComponentType } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -34,33 +34,83 @@ import { formatBRL, formatDateBR } from "@/lib/format";
 import { productQueries } from "@/services";
 import type { Product } from "@/types";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { evaluateOfferSeoPolicy } from "@/domain/seo";
+import { applySsrRobotsHeader, markSsrBackendUnavailable } from "@/lib/seo-http";
+import {
+  buildPageHead,
+  buildProductDetailStructuredData,
+  formatPageTitle,
+  truncateSeoText,
+} from "@/lib/seo";
 
 const EXTERNAL_NOTICE =
   "A compra, o pagamento, a entrega, a garantia e o atendimento são realizados pela loja indicada.";
 
 export const Route = createFileRoute("/ofertas/$slug")({
-  head: ({ params }) => {
-    const title = "Detalhes da oferta | pescapromo.com";
-    const description =
-      "Confira preço, loja, validade e condições disponíveis para este produto antes de comprar.";
+  loader: async ({ context, params }) => {
+    let initialProduct: Product | null = null;
+    try {
+      initialProduct = await context.queryClient.ensureQueryData(
+        productQueries.bySlug(params.slug),
+      );
+    } catch {
+      markSsrBackendUnavailable();
+      return { initialProduct: null as Product | null, loadError: true };
+    }
+    if (!initialProduct) {
+      throw notFound();
+    }
+    const seoDecision = evaluateOfferSeoPolicy(initialProduct);
+    if (!seoDecision.indexable) {
+      applySsrRobotsHeader(seoDecision.robots === "noindex, nofollow" ? "noindex, nofollow" : "noindex, follow");
+    }
+    return { initialProduct, loadError: false };
+  },
+  head: ({ params, loaderData }) => {
+    const product = loaderData?.initialProduct ?? null;
+    const loadError = loaderData?.loadError ?? false;
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "product" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/ofertas/${params.slug}` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/ofertas/${params.slug}` }],
-    };
+    if (!product && !loadError) {
+      return buildPageHead({
+        title: `Oferta não encontrada | ${SITE_NAME}`,
+        description: `Esta oferta não está disponível ou o endereço não foi encontrado na ${SITE_NAME}. Explore outras ofertas online.`,
+        path: `/ofertas/${params.slug}`,
+        noindex: true,
+      });
+    }
+
+    if (product) {
+      const seoDecision = evaluateOfferSeoPolicy(product);
+      const title = formatPageTitle(`${product.name} — ${product.store}`, 60);
+      const description = product.symbolicFallback
+        ? truncateSeoText(
+            `${product.name} (${product.category}) em ${product.store}. Confira detalhes, validade e condições disponíveis antes de comprar na ${SITE_NAME}.`,
+            158,
+          )
+        : truncateSeoText(
+            `${product.name} em ${product.store}: ${product.description || `confira preço, validade e condições de compra na ${SITE_NAME}.`}`,
+            158,
+          );
+
+      return buildPageHead({
+        title,
+        description,
+        path: `/ofertas/${params.slug}`,
+        ogType: seoDecision.emitCommercialSchema ? "product" : "website",
+        image: product.symbolicFallback ? undefined : product.image,
+        imageAlt: product.name,
+        noindex: !seoDecision.indexable,
+      });
+    }
+
+    return buildPageHead({
+      title: `Detalhes da oferta | ${SITE_NAME}`,
+      description: `Confira preço, loja, validade e condições disponíveis para este produto antes de comprar na ${SITE_NAME}.`,
+      path: `/ofertas/${params.slug}`,
+      ogType: "website",
+      noindex: true,
+    });
   },
   component: ProductDetailPage,
   errorComponent: () => (
@@ -88,9 +138,13 @@ function PageShell({ children }: { children: React.ReactNode }) {
 
 function ProductDetailPage() {
   const { slug } = Route.useParams();
+  const { initialProduct, loadError } = Route.useLoaderData();
   const modals = useProductModals();
 
-  const product = useResource(productQueries.bySlug(slug));
+  const product = useResource({
+    ...productQueries.bySlug(slug),
+    ...(loadError ? {} : { initialData: initialProduct }),
+  });
 
   const currentId = product.data?.id ?? null;
 
@@ -199,6 +253,8 @@ function ProductDetailContent({
     [product.originalPrice, product.currentPrice],
   );
   const unavailableReason = getProductUnavailableReason(product);
+  const seoDecision = useMemo(() => evaluateOfferSeoPolicy(product), [product]);
+  const showVerifiedBadge = Boolean(seoDecision.freshness?.shouldShowVerifiedBadge) && !unavailableReason;
   const retailerLink = getProductRetailerLink(product);
   const { redeemProduct } = useRedeem();
   const highlights = product.highlights ?? [];
@@ -207,9 +263,11 @@ function ProductDetailContent({
 
   const canRedeem = Boolean(retailerLink) && !unavailableReason;
   const priceLabel = productPriceLabel(product);
+  const structuredData = useMemo(() => buildProductDetailStructuredData(product), [product]);
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       {/* Navegação de retorno — nunca deixa o usuário sem saída. */}
       <Link to="/ofertas" className="sol-pill-ghost text-sm">
         <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
@@ -241,7 +299,7 @@ function ProductDetailContent({
                 />
                 {product.store}
               </span>
-              {product.verified && !unavailableReason ? (
+              {showVerifiedBadge ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
                   <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
                   Conferido pela equipe pescapromo.com
@@ -252,7 +310,9 @@ function ProductDetailContent({
                     ? "Oferta expirada"
                     : unavailableReason === "unavailable"
                       ? "Indisponível"
-                      : "Verificação pendente"}
+                      : seoDecision.freshnessState === "stale_sla"
+                        ? "Rechecagem pendente"
+                        : "Verificação pendente"}
                 </span>
               )}
             </div>

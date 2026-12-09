@@ -17,6 +17,12 @@ import {
 } from "./affiliate-engine.server";
 import { mercadoAffiliateUpdateSchema } from "@/domain/admin/affiliate-updates";
 import { prepareMercadoAffiliateUpdatesOp } from "./affiliate-updates.server";
+import { adminBlogPostInputSchema, blogStatusSchema } from "@/domain/blog";
+import {
+  deleteAdminBlogDraftOp,
+  saveAdminBlogPostOp,
+  setAdminBlogPostStatusOp,
+} from "./admin-blog.server";
 import { ADMIN_COUPON_FIELD_LIMITS } from "@/domain/admin/coupons";
 import { offerDraftPayloadSchema } from "@/domain/admin/offer-validation";
 import { adminWorkspaceSettingsSchema } from "@/domain/admin/settings";
@@ -413,3 +419,27 @@ export const saveOperatingCosts = createServerFn({ method: "POST" })
 export const saveWorkspaceSettings = createServerFn({ method: "POST" })
   .validator(adminWorkspaceSettingsSchema)
   .handler(async ({ data }) => saveWorkspaceSettingsOp(data));
+
+export const saveAdminBlogPost = createServerFn({ method: "POST" })
+  .validator(adminBlogPostInputSchema)
+  .handler(async ({ data }) => saveAdminBlogPostOp(data));
+
+export const setAdminBlogPostStatus = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      id: z.string().min(1).max(80),
+      expectedVersion: z.number().int().positive(),
+      status: blogStatusSchema,
+      reason: z.string().max(400).optional(),
+    }),
+  )
+  .handler(async ({ data }) => setAdminBlogPostStatusOp(data));
+
+export const deleteAdminBlogDraft = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      id: z.string().min(1).max(80),
+      expectedVersion: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => deleteAdminBlogDraftOp(data));

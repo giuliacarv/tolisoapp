@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ACCOUNT_TERMS_VERSION, safeAccountReturn } from "@/domain/account";
+import { ACCOUNT_TERMS_VERSION, accountActivation, safeAccountReturn } from "@/domain/account";
 
 function callbackRedirect(location: string) {
   return new Response(null, {
@@ -48,13 +48,15 @@ export const Route = createFileRoute("/auth/callback")({
           try {
             const {
               accountClient,
+              accountAdminClient,
+              sendActivationLink,
               clearGoogleOAuthTermsAcceptance,
               readGoogleOAuthTermsAcceptance,
             } = await import("@/services/account.server");
             const acceptedAt = readGoogleOAuthTermsAcceptance();
             clearGoogleOAuthTermsAcceptance();
 
-            if (url.searchParams.has("error") || !code || !acceptedAt) {
+            if (url.searchParams.has("error") || !code || (source === "signup" && !acceptedAt)) {
               return callbackRedirect(failureDestination);
             }
 
@@ -64,15 +66,34 @@ export const Route = createFileRoute("/auth/callback")({
               return callbackRedirect(failureDestination);
             }
 
-            const { error: consentError } = await client.auth.updateUser({
-              data: {
-                terms_version: ACCOUNT_TERMS_VERSION,
-                terms_accepted_at: acceptedAt,
-              },
-            });
-            if (consentError) {
+            const existingConsent = typeof data.user.user_metadata.terms_accepted_at === "string";
+            const hasPasswordIdentity = data.user.identities?.some(
+              ({ provider }) => provider === "email",
+            );
+            if (hasPasswordIdentity && accountActivation(data.user)?.pending) {
               await client.auth.signOut({ scope: "local" });
-              return callbackRedirect(failureDestination);
+              return callbackRedirect("/entrar?activateWithPassword=1");
+            }
+            if (!existingConsent && !hasPasswordIdentity) {
+              if (source === "signin") {
+                await client.auth.signOut({ scope: "local" });
+                return callbackRedirect("/criar-conta?googleSignup=1");
+              }
+              const { error: consentError } = await accountAdminClient().auth.admin.updateUserById(
+                data.user.id,
+                {
+                  app_metadata: { activation_required: true, activation_started_at: acceptedAt },
+                  user_metadata: {
+                    terms_version: ACCOUNT_TERMS_VERSION,
+                    terms_accepted_at: acceptedAt,
+                  },
+                },
+              );
+              if (consentError) {
+                await client.auth.signOut({ scope: "local" });
+                return callbackRedirect(failureDestination);
+              }
+              if (data.user.email) await sendActivationLink(data.user.email).catch(() => undefined);
             }
 
             return callbackRedirect(safeAccountReturn(url.searchParams.get("next")));

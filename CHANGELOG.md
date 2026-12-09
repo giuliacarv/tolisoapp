@@ -2,6 +2,12 @@
 
 ## [2026-12-09]
 
+### Login e ativação da conta pública
+
+- Cadastro com termos e acesso imediato. Link por e-mail e número de WhatsApp concluem a ativação. O bônus de 3 créditos vale para ativações feitas em até 7 dias.
+- Login público sem aceite de termos e cabeçalho da loja visível em Minha conta no celular.
+- SQL e templates preparados para homologação no Supabase.
+
 ### 🎛️ Densidade da grade de ofertas
 
 - Colunas automáticas pela largura real do contêiner e por uma largura máxima de card (380 px): 2 no celular, 3 no notebook, 4 em 27" Full HD e 5 a 6 em telas maiores.

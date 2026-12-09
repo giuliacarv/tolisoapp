@@ -1,6 +1,39 @@
 import { z } from "zod";
 
 export const ACCOUNT_TERMS_VERSION = "2026-12-01";
+export const ACCOUNT_ACTIVATION_DAYS = 7;
+
+export const whatsappSchema = z
+  .string()
+  .trim()
+  .max(24)
+  .regex(/^\+?[\d ()-]+$/, "Informe um número de WhatsApp válido.")
+  .transform((value) => value.replace(/\D/g, ""))
+  .pipe(z.string().regex(/^[1-9]\d{9,14}$/, "Informe o DDD e o número do WhatsApp."));
+
+export const emailLinkTokenSchema = z.string().regex(/^[a-zA-Z0-9_-]{32,128}$/);
+
+export function accountActivation(
+  account: {
+    created_at: string;
+    app_metadata: Record<string, unknown>;
+  },
+  now = Date.now(),
+) {
+  if (account.app_metadata?.activation_required !== true) return null;
+  const started = account.app_metadata.activation_started_at;
+  const deadline =
+    Date.parse(typeof started === "string" ? started : account.created_at) +
+    ACCOUNT_ACTIVATION_DAYS * 86_400_000;
+  const activated = account.app_metadata.activated_at;
+  const activatedAt = typeof activated === "string" ? Date.parse(activated) : NaN;
+  return {
+    deadline: new Date(deadline).toISOString(),
+    pending: !Number.isFinite(activatedAt),
+    overdue: !Number.isFinite(activatedAt) && now > deadline,
+    rewardEarned: Number.isFinite(activatedAt) && activatedAt <= deadline,
+  };
+}
 
 export const emailSchema = z.string().trim().email("Informe um e-mail válido.").max(255);
 export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);

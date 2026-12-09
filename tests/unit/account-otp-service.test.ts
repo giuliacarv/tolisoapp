@@ -13,7 +13,7 @@ const auth = vi.hoisted(() => ({
   },
 }));
 const authenticatedAuth = vi.hoisted(() => ({ updateUser: vi.fn() }));
-const clients = vi.hoisted(() => ({ temporary: vi.fn(), require: vi.fn() }));
+const clients = vi.hoisted(() => ({ temporary: vi.fn(), require: vi.fn(), admin: vi.fn() }));
 
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
@@ -36,15 +36,23 @@ vi.mock("../../src/services/account.server", () => ({
   temporaryAccountClient: clients.temporary,
   requireAccount: clients.require,
   accountClient: vi.fn(),
+  accountAdminClient: clients.admin,
   accountConfiguration: vi.fn(),
   accountCallback: vi.fn(),
   checkAccountError: vi.fn(),
 }));
 
-import { changePassword, confirmSignup, updatePassword } from "../../src/services/account-service";
+import {
+  activateAccount,
+  changePassword,
+  confirmSignup,
+  updatePassword,
+} from "../../src/services/account-service";
+import { accountActivation } from "../../src/domain/account";
 
 const code = { email: "person@example.invalid", token: "123456" };
 const reset = { ...code, password: "new-test-password" };
+const link = { token: "a".repeat(56) };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -75,8 +83,8 @@ beforeEach(() => {
 
 describe("confirmation and recovery server boundaries", () => {
   it("verifies signup with the email purpose without returning a session", async () => {
-    await expect(confirmSignup({ data: code })).resolves.toEqual({ ok: true });
-    expect(auth.verifyOtp).toHaveBeenCalledWith({ ...code, type: "email" });
+    await expect(confirmSignup({ data: link })).resolves.toEqual({ ok: true });
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: link.token, type: "signup" });
     expect(clients.require).not.toHaveBeenCalled();
     expect(auth.updateUser).not.toHaveBeenCalled();
   });
@@ -126,7 +134,7 @@ describe("confirmation and recovery server boundaries", () => {
       data: { user: { email: code.email, email_confirmed_at: null }, session: null },
       error: null,
     });
-    await expect(confirmSignup({ data: code })).rejects.toThrow();
+    await expect(confirmSignup({ data: link })).rejects.toThrow();
   });
 
   it("requires an authenticator code before resetting a password for an MFA account", async () => {
@@ -230,5 +238,68 @@ describe("confirmation and recovery server boundaries", () => {
     ).rejects.toThrow("A senha atual não confere.");
     expect(auth.updateUser).not.toHaveBeenCalled();
     expect(authenticatedAuth.updateUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("activation reward and email proof", () => {
+  const user = {
+    id: "user-1",
+    email: code.email,
+    created_at: "2026-12-01T12:00:00Z",
+    app_metadata: { activation_required: true },
+  };
+  const signupLink = { ...link, whatsapp: "(11) 91234-5678" };
+
+  it("allows seven days and awards the credit only within the window", () => {
+    const deadline = Date.parse("2026-12-08T12:00:00Z");
+    expect(accountActivation(user, deadline)?.overdue).toBe(false);
+    expect(accountActivation(user, deadline + 1)?.overdue).toBe(true);
+    for (const [time, rewardEarned] of [
+      [deadline, true],
+      [deadline + 1, false],
+    ] as const) {
+      expect(
+        accountActivation(
+          {
+            ...user,
+            app_metadata: { ...user.app_metadata, activated_at: new Date(time).toISOString() },
+          },
+          time,
+        ),
+      ).toMatchObject({ pending: false, overdue: false, rewardEarned });
+    }
+  });
+
+  it("requires WhatsApp and refuses a link for another account", async () => {
+    await expect(activateAccount({ data: { ...link, whatsapp: "" } })).rejects.toThrow();
+    expect(clients.require).not.toHaveBeenCalled();
+    clients.require.mockResolvedValue({ user });
+    auth.verifyOtp.mockResolvedValue({
+      data: { user: { id: "other", email: code.email }, session: { access_token: "test" } },
+      error: null,
+    });
+    await expect(activateAccount({ data: signupLink })).rejects.toThrow("Link inválido");
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(clients.admin).not.toHaveBeenCalled();
+  });
+
+  it("records activation and the normalized WhatsApp only after verifying a matching link", async () => {
+    clients.require.mockResolvedValue({ user });
+    auth.verifyOtp.mockResolvedValue({
+      data: { user, session: { access_token: "test" } },
+      error: null,
+    });
+    const rpc = vi.fn().mockResolvedValue({ data: "2026-12-03T12:00:00Z", error: null });
+    clients.admin.mockReturnValue({ rpc });
+    await expect(activateAccount({ data: signupLink })).resolves.toEqual({
+      ok: true,
+      rewardEarned: true,
+    });
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: link.token, type: "magiclink" });
+    expect(rpc).toHaveBeenCalledWith("complete_consumer_activation", {
+      account_id: user.id,
+      verified_email: user.email,
+      whatsapp: "11912345678",
+    });
   });
 });

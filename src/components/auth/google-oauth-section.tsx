@@ -1,8 +1,6 @@
-import { useId, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 
-import { authLink } from "@/components/auth/auth-shell";
 import { useAccount } from "@/hooks/use-account";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { accountErrorMessage } from "@/lib/account-feedback";
@@ -26,21 +24,15 @@ export function GoogleOAuthSection({
 }: GoogleOAuthSectionProps) {
   const hydrated = useHydrated();
   const account = useAccount();
-  const termsId = useId();
-  const [localTermsAccepted, setLocalTermsAccepted] = useState(false);
-  const [termsError, setTermsError] = useState(false);
   const [starting, setStarting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (account.isPending || account.isError || !account.data?.configured) return null;
 
-  const hasAcceptedTerms = source === "signin" ? localTermsAccepted : acceptedTerms;
-
   async function onContinueWithGoogle() {
     if (starting || disabled) return;
-    if (!hasAcceptedTerms) {
-      if (onTermsRequired) await onTermsRequired();
-      else setTermsError(true);
+    if (source === "signup" && !acceptedTerms) {
+      await onTermsRequired?.();
       return;
     }
 
@@ -48,7 +40,7 @@ export function GoogleOAuthSection({
     setErrorMessage(null);
     try {
       const result = await startGoogleOAuth({
-        data: { next, source, acceptedTerms: true },
+        data: source === "signup" ? { next, source, acceptedTerms: true } : { next, source },
         signal: AbortSignal.timeout(30_000),
       });
       window.location.assign(result.url);
@@ -71,43 +63,6 @@ export function GoogleOAuthSection({
         <span className="text-xs font-medium text-muted-foreground">ou</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-
-      {source === "signin" ? (
-        <div className="space-y-2">
-          <div className="flex items-start gap-3">
-            <input
-              id={termsId}
-              type="checkbox"
-              checked={localTermsAccepted}
-              disabled={!hydrated || starting || disabled}
-              onChange={(event) => {
-                setLocalTermsAccepted(event.target.checked);
-                setTermsError(false);
-              }}
-              className="mt-1 size-5 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed"
-            />
-            <label
-              htmlFor={termsId}
-              className="min-h-11 cursor-pointer text-sm leading-relaxed text-foreground"
-            >
-              Li e aceito os termos de uso e a política de privacidade do pescapromo.com.
-            </label>
-          </div>
-          <p className="flex flex-wrap gap-x-4 pl-8 text-sm">
-            <Link to="/termos" className={authLink}>
-              Ler termos de uso
-            </Link>
-            <Link to="/privacidade" className={authLink}>
-              Ler política de privacidade
-            </Link>
-          </p>
-          {termsError ? (
-            <p role="alert" className="pl-8 text-sm text-destructive">
-              É necessário aceitar os termos para continuar.
-            </p>
-          ) : null}
-        </div>
-      ) : null}
 
       <button
         type="button"
