@@ -15,6 +15,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Ofertas", to: "/ofertas" },
       { label: "Cupons", to: "/cupons" },
       { label: "Categorias", to: "/categorias" },
+      { label: "Blog", to: "/blog" },
     ],
   },
   {
@@ -22,6 +23,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "Como funciona", to: "/como-funciona" },
       { label: "Como ganhar créditos", to: "/minha-conta" },
+      { label: "Sobre nós", to: "/sobre-nos" },
       ...(WHATSAPP_GROUP_URL ? [{ label: "Grupo do WhatsApp", href: WHATSAPP_GROUP_URL }] : []),
       ...(NEWSLETTER_ENABLED ? [{ label: "Newsletter", to: "/newsletter" }] : []),
     ],

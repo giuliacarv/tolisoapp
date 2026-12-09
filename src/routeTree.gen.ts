@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as SobreNosRouteImport } from './routes/sobre-nos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
@@ -35,9 +36,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OfertasIndexRouteImport } from './routes/ofertas.index'
 import { Route as CuponsIndexRouteImport } from './routes/cupons.index'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as OfertasSlugRouteImport } from './routes/ofertas.$slug'
 import { Route as CuponsSlugRouteImport } from './routes/cupons.$slug'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
@@ -46,6 +49,7 @@ import { Route as AdminDistribuicaoRouteImport } from './routes/admin.distribuic
 import { Route as AdminCuponsRouteImport } from './routes/admin.cupons'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
 import { Route as AdminCapturaRouteImport } from './routes/admin.captura'
+import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminAtividadeRouteImport } from './routes/admin.atividade'
 import { Route as AdminOfertasIndexRouteImport } from './routes/admin.ofertas.index'
 import { Route as ApiAdminMediaIdRouteImport } from './routes/api.admin-media.$id'
@@ -54,6 +58,11 @@ import { Route as AdminOfertasIdRouteImport } from './routes/admin.ofertas.$id'
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreNosRoute = SobreNosRouteImport.update({
+  id: '/sobre-nos',
+  path: '/sobre-nos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -181,6 +190,11 @@ const CuponsIndexRoute = CuponsIndexRouteImport.update({
   path: '/cupons/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -194,6 +208,11 @@ const OfertasSlugRoute = OfertasSlugRouteImport.update({
 const CuponsSlugRoute = CuponsSlugRouteImport.update({
   id: '/cupons/$slug',
   path: '/cupons/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -234,6 +253,11 @@ const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
 const AdminCapturaRoute = AdminCapturaRouteImport.update({
   id: '/captura',
   path: '/captura',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBlogRoute = AdminBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAtividadeRoute = AdminAtividadeRouteImport.update({
@@ -281,8 +305,10 @@ export interface FileRoutesByFullPath {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nos': typeof SobreNosRoute
   '/termos': typeof TermosRoute
   '/admin/atividade': typeof AdminAtividadeRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/captura': typeof AdminCapturaRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/cupons': typeof AdminCuponsRoute
@@ -291,9 +317,11 @@ export interface FileRoutesByFullPath {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/cupons/': typeof CuponsIndexRoute
   '/ofertas/': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -323,8 +351,10 @@ export interface FileRoutesByTo {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nos': typeof SobreNosRoute
   '/termos': typeof TermosRoute
   '/admin/atividade': typeof AdminAtividadeRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/captura': typeof AdminCapturaRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/cupons': typeof AdminCuponsRoute
@@ -333,9 +363,11 @@ export interface FileRoutesByTo {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/cupons': typeof CuponsIndexRoute
   '/ofertas': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -367,8 +399,10 @@ export interface FileRoutesById {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nos': typeof SobreNosRoute
   '/termos': typeof TermosRoute
   '/admin/atividade': typeof AdminAtividadeRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/captura': typeof AdminCapturaRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/cupons': typeof AdminCuponsRoute
@@ -377,9 +411,11 @@ export interface FileRoutesById {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin_/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/cupons/': typeof CuponsIndexRoute
   '/ofertas/': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -412,8 +448,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/sitemap.xml'
+    | '/sobre-nos'
     | '/termos'
     | '/admin/atividade'
+    | '/admin/blog'
     | '/admin/captura'
     | '/admin/configuracoes'
     | '/admin/cupons'
@@ -422,9 +460,11 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin/login'
     | '/auth/callback'
+    | '/blog/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin/'
+    | '/blog/'
     | '/cupons/'
     | '/ofertas/'
     | '/admin/ofertas/$id'
@@ -454,8 +494,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/sitemap.xml'
+    | '/sobre-nos'
     | '/termos'
     | '/admin/atividade'
+    | '/admin/blog'
     | '/admin/captura'
     | '/admin/configuracoes'
     | '/admin/cupons'
@@ -464,9 +506,11 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin/login'
     | '/auth/callback'
+    | '/blog/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin'
+    | '/blog'
     | '/cupons'
     | '/ofertas'
     | '/admin/ofertas/$id'
@@ -497,8 +541,10 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/sitemap.xml'
+    | '/sobre-nos'
     | '/termos'
     | '/admin/atividade'
+    | '/admin/blog'
     | '/admin/captura'
     | '/admin/configuracoes'
     | '/admin/cupons'
@@ -507,9 +553,11 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin_/login'
     | '/auth/callback'
+    | '/blog/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin/'
+    | '/blog/'
     | '/cupons/'
     | '/ofertas/'
     | '/admin/ofertas/$id'
@@ -541,11 +589,14 @@ export interface RootRouteChildren {
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SobreNosRoute: typeof SobreNosRoute
   TermosRoute: typeof TermosRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   CuponsSlugRoute: typeof CuponsSlugRoute
   OfertasSlugRoute: typeof OfertasSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   CuponsIndexRoute: typeof CuponsIndexRoute
   OfertasIndexRoute: typeof OfertasIndexRoute
   ApiAdminMediaIdRoute: typeof ApiAdminMediaIdRoute
@@ -558,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/termos'
       fullPath: '/termos'
       preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre-nos': {
+      id: '/sobre-nos'
+      path: '/sobre-nos'
+      fullPath: '/sobre-nos'
+      preLoaderRoute: typeof SobreNosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -735,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CuponsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -754,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/cupons/$slug'
       fullPath: '/cupons/$slug'
       preLoaderRoute: typeof CuponsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -812,6 +884,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCapturaRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/blog': {
+      id: '/admin/blog'
+      path: '/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AdminBlogRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/atividade': {
       id: '/admin/atividade'
       path: '/atividade'
@@ -845,6 +924,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAtividadeRoute: typeof AdminAtividadeRoute
+  AdminBlogRoute: typeof AdminBlogRoute
   AdminCapturaRoute: typeof AdminCapturaRoute
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminCuponsRoute: typeof AdminCuponsRoute
@@ -858,6 +938,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAtividadeRoute: AdminAtividadeRoute,
+  AdminBlogRoute: AdminBlogRoute,
   AdminCapturaRoute: AdminCapturaRoute,
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminCuponsRoute: AdminCuponsRoute,
@@ -895,11 +976,14 @@ const rootRouteChildren: RootRouteChildren = {
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SobreNosRoute: SobreNosRoute,
   TermosRoute: TermosRoute,
   AdminLoginRoute: AdminLoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  BlogSlugRoute: BlogSlugRoute,
   CuponsSlugRoute: CuponsSlugRoute,
   OfertasSlugRoute: OfertasSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   CuponsIndexRoute: CuponsIndexRoute,
   OfertasIndexRoute: OfertasIndexRoute,
   ApiAdminMediaIdRoute: ApiAdminMediaIdRoute,

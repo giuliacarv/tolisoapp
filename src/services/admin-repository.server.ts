@@ -4,6 +4,7 @@ import { requireAdminOperator } from "./admin-auth.server";
 import { createEmptyOfferDraftPayload } from "@/domain/admin/offer-validation";
 import type { LocalOperationsState } from "./admin-store.server";
 import type { AdminCategoryRecord } from "@/domain/admin/types";
+import { isBlogCategoryId } from "@/domain/blog";
 
 /** Privileged credentials never cross the server-function boundary. RPCs are service-role-only. */
 export function adminDatabaseClient() {
@@ -46,6 +47,7 @@ export async function loadRemoteOperationsState(initial: LocalOperationsState) {
     categories: [],
     publishedOffers: [],
     coupons: [],
+    blogPosts: [],
   };
   state.stores = stores.map((s) => ({
     id: s.id,
@@ -130,6 +132,33 @@ export async function loadRemoteOperationsState(initial: LocalOperationsState) {
     createdAt: c.created_at,
     updatedAt: c.updated_at,
   }));
+  const blogResult = await client.from("blog_posts").select("*");
+  if (!blogResult.error && Array.isArray(blogResult.data)) {
+    state.blogPosts = blogResult.data.map((b) => ({
+      id: b.id,
+      slug: b.slug,
+      title: b.title,
+      excerpt: b.excerpt ?? "",
+      contentMarkdown: b.content_markdown ?? "",
+      category: isBlogCategoryId(b.category) ? b.category : "comprar-melhor",
+      tags: Array.isArray(b.tags) ? b.tags : [],
+      coverImageUrl: b.cover_image_url ?? "",
+      coverImageAlt: b.cover_image_alt ?? "",
+      authorName: b.author_name ?? "",
+      seoTitle: b.seo_title ?? "",
+      seoDescription: b.seo_description ?? "",
+      featured: Boolean(b.featured),
+      status: b.status === "published" || b.status === "archived" ? b.status : "draft",
+      version: Number(b.public_version ?? 1),
+      readingTimeMinutes: Number(b.reading_time_minutes ?? 1),
+      publishedAt: b.published_at ?? null,
+      archivedAt: b.archived_at ?? null,
+      createdAt: b.created_at,
+      updatedAt: b.updated_at,
+      createdBy: "bootstrap",
+      updatedBy: "bootstrap",
+    }));
+  }
   return { revision: 0, state };
 }
 

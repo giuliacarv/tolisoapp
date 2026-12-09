@@ -9,6 +9,7 @@ const SOLARIS_ROUTES = [
   "/favoritos",
   "/creditos",
   "/como-funciona",
+  "/sobre-nos",
   "/ajuda",
   "/contato",
   "/termos",
@@ -28,6 +29,7 @@ const CONTRAST_ROUTES = [
   "/termos",
   "/design-system",
   "/contato",
+  "/sobre-nos",
   "/ofertas/fone-bluetooth-anc-pro-5",
   "/cupons/amazon-10-off-itens-selecionados",
   "/pagina-inexistente",
@@ -336,5 +338,60 @@ test.describe("consistência do design system Solaris", () => {
       page.getByRole("main").getByRole("link", { name: "Ver perguntas frequentes" }),
     ).toHaveAttribute("href", "/ajuda");
     await expect(page.getByRole("main").locator("form")).toHaveCount(0);
+  });
+
+  test("/sobre-nos é acessível pelo rodapé e exibe o manifesto aprovado com links reais", async ({
+    page,
+  }, testInfo) => {
+    await gotoStable(page, "/");
+
+    const footer = page.locator("footer").first();
+    if (testInfo.project.name === "mobile") {
+      await footer.locator("summary", { hasText: "O clube" }).click();
+    }
+    await footer.getByRole("link", { name: "Sobre nós" }).click();
+
+    await expect(page).toHaveURL(/\/sobre-nos$/);
+    await expect(page).toHaveTitle(/Sobre nós/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/sobre-nos$/);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(jsonLd).toContain('"AboutPage"');
+    expect(jsonLd).toContain('"BreadcrumbList"');
+
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", { level: 1, name: "Nascemos porque pagar caro já deu." }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("heading", { level: 2, name: "A vida já é cara demais." }),
+    ).toBeVisible();
+    await expect(
+      main.getByText(
+        "Estamos construindo uma comunidade de pessoas de verdade, procurando oportunidades para outras pessoas de verdade.",
+      ),
+    ).toBeVisible();
+    await expect(
+      main.getByText(
+        "Nossa proposta é garimpar ofertas, encontrar cupons, analisar condições e compartilhar achados para que você tenha mais informação na hora de comprar.",
+      ),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("heading", {
+        level: 2,
+        name: "Todo mundo fica liso. Só não precisa pagar caro.",
+      }),
+    ).toBeVisible();
+    await expect(main.getByRole("link", { name: "Encontrar meu próximo achado" })).toHaveAttribute(
+      "href",
+      "/ofertas",
+    );
+    await expect(main.getByRole("link", { name: "Conhecer o Clube" })).toHaveAttribute(
+      "href",
+      "/como-funciona",
+    );
+    await expect(
+      main.getByText(/demonstração|demonstrativ|pré-lançamento|EconomizAI/i),
+    ).toHaveCount(0);
   });
 });

@@ -17,6 +17,8 @@ Para publicar ou atualizar **pescaoferta.com no cPanel**, use a skill [`$publica
 
 ## Infraestrutura vigente
 
+Para publicar ou atualizar **pescaoferta.com no cPanel**, basta chamar a skill [`$publicar-pescaoferta`](.agents/skills/publicar-pescaoferta/SKILL.md). Ela conduz o login no Edge, o empacotamento da revisão publicada, o upload, a troca de versão e a verificação do site.
+
 Em 08/12/2026, o acesso de escrita do GitHub App `lovable.dev` ao
 `giuliacarv/tolisoapp` foi removido: a instalação passou para repositórios
 selecionados, sem este projeto. A lista de apps do repositório foi conferida
