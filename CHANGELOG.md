@@ -15,6 +15,12 @@
 
 ## [2026-12-08]
 
+### 🐛 Hidratação da home no site publicado
+
+- A hospedagem passou a injetar um comentário no `<head>`, e a home registrava o
+  erro #418 do React, refazendo a página no navegador. O JSON-LD saiu do
+  `<head>` para o corpo da home. Teste: `tests/visual/head-injection.spec.ts`.
+
 ### ✨ Redesign Feira nas telas públicas
 
 - Tokens, fontes, marca e componentes novos; início, ofertas, cupons,

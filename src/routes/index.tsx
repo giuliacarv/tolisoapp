@@ -6,6 +6,14 @@ import { SITE_URL } from "@/config/site";
 const TITLE = "Tô Liso | Pesquisa de produtos";
 const DESCRIPTION = "Pesquise produtos e consulte preços e condições diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
+const STRUCTURED_DATA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Tô Liso",
+  url: `${SITE_URL}/`,
+  description: DESCRIPTION,
+  inLanguage: "pt-BR",
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,23 +39,17 @@ export const Route = createFileRoute("/")({
       },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Tô Liso",
-          url: `${SITE_URL}/`,
-          description: DESCRIPTION,
-          inLanguage: "pt-BR",
-        }),
-      },
-    ],
   }),
   component: Index,
 });
 
+// O JSON-LD fica no corpo, não no <head>: a hospedagem injeta texto no <head>, e o
+// React perderia a hidratação ao procurar ali um <script> inline.
 function Index() {
-  return <Homepage3View />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      <Homepage3View />
+    </>
+  );
 }
