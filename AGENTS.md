@@ -1,5 +1,7 @@
 <!-- LOVABLE:BEGIN -->
 
+Para publicar ou atualizar **pescaoferta.com no cPanel**, use a skill [`$publicar-pescaoferta`](.agents/skills/publicar-pescaoferta/SKILL.md). Ela empacota a revisão da main, publica pelo token de API do cPanel (com o Edge como plano B), troca a versão com rollback e verifica o site. O Netlify fica só para testes sensíveis.
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits

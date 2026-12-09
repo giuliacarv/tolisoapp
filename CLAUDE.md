@@ -1,5 +1,7 @@
 # Claude Code project adapter
 
+Para publicar ou atualizar **pescaoferta.com no cPanel**, use a skill [`/publicar-pescaoferta`](.claude/skills/publicar-pescaoferta/SKILL.md). Ela empacota a revisão da main, publica pelo token de API do cPanel (com o Edge como plano B), troca a versão com rollback e verifica o site. O Netlify fica só para testes sensíveis.
+
 Follow the repository-root [AGENTS.md](AGENTS.md) as the shared project policy. It is the source of truth for architecture, security, Git, and product constraints.
 
 ## Infraestrutura e deploy
