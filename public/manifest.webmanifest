@@ -1,0 +1,24 @@
+{
+  "name": "PescaOferta — Ofertas, Descontos e Cupons Online",
+  "short_name": "PescaOferta",
+  "description": "Desconto de verdade. Sem história de pescador. Ofertas, promoções e cupons de lojas online para você decidir melhor antes de comprar.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#0B6B3E",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

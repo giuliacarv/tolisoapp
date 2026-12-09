@@ -23,7 +23,7 @@ const ART: Record<CategoryIconName, { tone: string; glyph: string }> = {
   smartphone: { tone: "bg-[var(--sky)] text-[var(--on-sky)]", glyph: brand.prodFone },
   home: { tone: "bg-[var(--candy)] text-[var(--on-candy)]", glyph: brand.prodAirfryer },
   sparkles: { tone: "bg-[var(--grape)] text-[var(--on-grape)]", glyph: brand.prodSerum },
-  shirt: { tone: "bg-[var(--pop)] text-[var(--on-pop)]", glyph: brand.prodTenis },
+  shirt: { tone: "bg-[var(--brand)] text-[var(--on-brand)]", glyph: brand.prodTenis },
   laptop: { tone: "bg-[var(--ink)] text-[var(--surface)]", glyph: brand.prodTeclado },
   watch: { tone: "bg-[var(--tint)] text-[var(--ink)]", glyph: brand.lisoSacou },
 };

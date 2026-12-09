@@ -5,7 +5,9 @@ import {
   emailChangeSchema,
   loginSchema,
   registrationSchema,
-  accountCodeSchema,
+  accountActivation,
+  emailLinkTokenSchema,
+  whatsappSchema,
   resetPasswordSchema,
   changePasswordSchema,
   accountDeletionSchema,
@@ -22,6 +24,9 @@ import {
   temporaryAccountClient,
   accountConfiguration,
   accountCallback,
+  accountEmailLink,
+  sendActivationLink,
+  reserveConsumerSignup,
   googleAccountCallback,
   setGoogleOAuthTermsAcceptance,
   requireAccount,
@@ -131,6 +136,7 @@ export const getAccount = createServerFn({ method: "GET" }).handler(async () => 
           id: data.user.id,
           email: data.user.email ?? "",
           name: String(data.user.user_metadata.full_name ?? ""),
+          activation: accountActivation(data.user),
         }
       : null,
     mfaRequired: mfa.required,
@@ -146,7 +152,7 @@ export const signIn = createServerFn({ method: "POST" })
     if (error)
       throw new Error(
         error.code === "email_not_confirmed"
-          ? "Confirme seu e-mail antes de entrar."
+          ? "Seu cadastro anterior ainda precisa de confirmação. Solicite um link de confirmação."
           : "Não foi possível entrar. Confira e-mail e senha e tente novamente.",
       );
     const mfa = await readMfaRequirement(client);
@@ -236,11 +242,14 @@ export const disableMfa = createServerFn({ method: "POST" })
 
 export const startGoogleOAuth = createServerFn({ method: "POST" })
   .validator(
-    z.object({
-      next: z.string().max(2048).optional(),
-      source: z.enum(["signin", "signup"]),
-      acceptedTerms: z.literal(true),
-    }),
+    z.discriminatedUnion("source", [
+      z.object({ next: z.string().max(2048).optional(), source: z.literal("signin") }),
+      z.object({
+        next: z.string().max(2048).optional(),
+        source: z.literal("signup"),
+        acceptedTerms: z.literal(true),
+      }),
+    ]),
   )
   .handler(async ({ data }) => {
     const { data: oauth, error } = await accountClient().auth.signInWithOAuth({
@@ -253,31 +262,49 @@ export const startGoogleOAuth = createServerFn({ method: "POST" })
     if (error || !oauth.url)
       throw new Error("Não foi possível iniciar o acesso com o Google. Tente novamente.");
 
-    setGoogleOAuthTermsAcceptance(new Date().toISOString());
+    if (data.source === "signup") setGoogleOAuthTermsAcceptance(new Date().toISOString());
     return { url: oauth.url };
   });
 
 export const signUp = createServerFn({ method: "POST" })
   .validator(registrationSchema)
   .handler(async ({ data }) => {
-    const { data: result, error } = await accountClient().auth.signUp({
+    const unavailable =
+      "Não foi possível concluir o cadastro. Tente entrar ou recuperar sua senha se já possui uma conta.";
+    if (isAllowedAdminEmail(data.email)) throw new Error(unavailable);
+    const admin = accountAdminClient();
+    await reserveConsumerSignup(admin);
+    const { error } = await admin.auth.admin.createUser({
       email: data.email,
       password: data.password,
-      options: {
-        emailRedirectTo: accountCallback(),
-        data: {
-          full_name: data.fullName,
-          terms_version: ACCOUNT_TERMS_VERSION,
-          terms_accepted_at: new Date().toISOString(),
-        },
+      email_confirm: true,
+      app_metadata: { activation_required: true },
+      user_metadata: {
+        full_name: data.fullName,
+        terms_version: ACCOUNT_TERMS_VERSION,
+        terms_accepted_at: new Date().toISOString(),
       },
     });
-    if (error)
-      throw new Error(
-        "Não foi possível concluir o cadastro. Tente novamente mais tarde ou recupere sua senha se já possui uma conta.",
-      );
-    return { signedIn: Boolean(result.session) };
+    if (error) throw new Error(unavailable);
+
+    const { data: session, error: loginError } = await accountClient().auth.signInWithPassword({
+      email: data.email,
+      password: data.password,
+    });
+    if (!loginError && session.session && session.user?.email) {
+      // The account remains usable even if delivery fails. Minha conta offers a retry.
+      await sendActivationLink(session.user.email).catch(() => undefined);
+    }
+    return { signedIn: !loginError && Boolean(session.session) };
   });
+
+export const requestAccountActivation = createServerFn({ method: "POST" }).handler(async () => {
+  const { user } = await requireAccount({ allowOverdue: true });
+  if (!user.email || !accountActivation(user)?.pending)
+    throw new Error("Não há ativação pendente para esta conta.");
+  await sendActivationLink(user.email);
+  return { ok: true };
+});
 
 export const resendSignupConfirmation = createServerFn({ method: "POST" })
   .validator(z.object({ email: emailSchema }))
@@ -285,7 +312,7 @@ export const resendSignupConfirmation = createServerFn({ method: "POST" })
     const { error } = await accountClient().auth.resend({
       type: "signup",
       email: data.email,
-      options: { emailRedirectTo: accountCallback() },
+      options: { emailRedirectTo: accountEmailLink(false) },
     });
     if (error)
       throw new Error(
@@ -392,14 +419,53 @@ export const changePassword = createServerFn({ method: "POST" })
   });
 
 export const confirmSignup = createServerFn({ method: "POST" })
-  .validator(accountCodeSchema)
+  .validator(z.object({ token: emailLinkTokenSchema }))
   .handler(async ({ data }) => {
     const client = temporaryAccountClient();
-    const { data: result, error } = await client.auth.verifyOtp({ ...data, type: "email" });
+    const { data: result, error } = await client.auth.verifyOtp({
+      token_hash: data.token,
+      type: "signup",
+    });
     if (error || !result.user?.email_confirmed_at)
-      throw new Error("Código inválido ou expirado. Solicite uma nova confirmação.");
+      throw new Error("Link inválido ou expirado. Solicite uma nova confirmação.");
     await client.auth.signOut({ scope: "local" });
     return { ok: true };
+  });
+
+export const activateAccount = createServerFn({ method: "POST" })
+  .validator(z.object({ token: emailLinkTokenSchema, whatsapp: whatsappSchema }))
+  .handler(async ({ data }) => {
+    const { user } = await requireAccount({ allowOverdue: true });
+    const activation = accountActivation(user);
+    if (!activation || !user.email) throw new Error("Não há ativação pendente para esta conta.");
+    if (!activation.pending) return { ok: true, rewardEarned: activation.rewardEarned };
+
+    const verifier = temporaryAccountClient();
+    const { data: verified, error } = await verifier.auth.verifyOtp({
+      token_hash: data.token,
+      type: "magiclink",
+    });
+    if (verified.session) await verifier.auth.signOut({ scope: "local" });
+    if (
+      error ||
+      !verified.session ||
+      verified.user?.id !== user.id ||
+      verified.user.email !== user.email
+    )
+      throw new Error("Link inválido ou expirado. Solicite um novo link na sua conta.");
+
+    const { data: activatedAt, error: updateError } = await accountAdminClient().rpc(
+      "complete_consumer_activation",
+      {
+        account_id: user.id,
+        verified_email: user.email,
+        whatsapp: data.whatsapp,
+      },
+    );
+    checkAccountError(updateError);
+    if (typeof activatedAt !== "string")
+      throw new Error("Não foi possível ativar a conta. Recarregue a página e tente novamente.");
+    return { ok: true, rewardEarned: Date.parse(activatedAt) <= Date.parse(activation.deadline) };
   });
 
 export const getProfile = createServerFn({ method: "GET" }).handler(async () => {
@@ -684,7 +750,12 @@ export const exportAccountData = createServerFn({ method: "POST" }).handler(asyn
       id: user.id,
       email: user.email ?? "",
       createdAt: user.created_at ?? null,
-      emailConfirmedAt: user.email_confirmed_at ?? null,
+      emailConfirmedAt: accountActivation(user)
+        ? (user.app_metadata.activated_at ?? null)
+        : (user.email_confirmed_at ?? null),
+      ...(typeof user.user_metadata?.activation_whatsapp === "string"
+        ? { whatsapp: user.user_metadata.activation_whatsapp }
+        : {}),
       termsVersion:
         typeof user.user_metadata?.terms_version === "string"
           ? user.user_metadata.terms_version

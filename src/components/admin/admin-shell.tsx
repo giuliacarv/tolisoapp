@@ -12,6 +12,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
   ArrowUpRight,
+  BookOpenText,
   Box,
   Cpu,
   Inbox,
@@ -112,6 +113,11 @@ export function AdminShell({
           to: "/admin/cupons",
           label: "Cupons",
           icon: Ticket,
+        },
+        {
+          to: "/admin/blog",
+          label: "Blog",
+          icon: BookOpenText,
         },
       ],
     },

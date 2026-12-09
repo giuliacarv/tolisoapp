@@ -34,33 +34,69 @@ import { formatBRL, formatDateBR } from "@/lib/format";
 import { productQueries } from "@/services";
 import type { Product } from "@/types";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import {
+  buildPageHead,
+  buildProductDetailStructuredData,
+  formatPageTitle,
+  truncateSeoText,
+} from "@/lib/seo";
 
 const EXTERNAL_NOTICE =
   "A compra, o pagamento, a entrega, a garantia e o atendimento são realizados pela loja indicada.";
 
 export const Route = createFileRoute("/ofertas/$slug")({
-  head: ({ params }) => {
-    const title = "Detalhes da oferta | pescapromo.com";
-    const description =
-      "Confira preço, loja, validade e condições disponíveis para este produto antes de comprar.";
+  loader: async ({ context, params }) => {
+    try {
+      const initialProduct = await context.queryClient.ensureQueryData(
+        productQueries.bySlug(params.slug),
+      );
+      return { initialProduct, loadError: false };
+    } catch {
+      return { initialProduct: null as Product | null, loadError: true };
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const product = loaderData?.initialProduct ?? null;
+    const loadError = loaderData?.loadError ?? false;
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "product" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/ofertas/${params.slug}` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/ofertas/${params.slug}` }],
-    };
+    if (!product && !loadError) {
+      return buildPageHead({
+        title: `Oferta não encontrada | ${SITE_NAME}`,
+        description: `Esta oferta não está disponível ou o endereço não foi encontrado na ${SITE_NAME}. Explore outras ofertas online.`,
+        path: `/ofertas/${params.slug}`,
+        noindex: true,
+      });
+    }
+
+    if (product) {
+      const title = formatPageTitle(`${product.name} — ${product.store}`, 60);
+      const description = product.symbolicFallback
+        ? truncateSeoText(
+            `${product.name} (${product.category}) em ${product.store}. Confira detalhes, validade e condições disponíveis antes de comprar na ${SITE_NAME}.`,
+            158,
+          )
+        : truncateSeoText(
+            `${product.name} em ${product.store}: ${product.description || `confira preço, validade e condições de compra na ${SITE_NAME}.`}`,
+            158,
+          );
+
+      return buildPageHead({
+        title,
+        description,
+        path: `/ofertas/${params.slug}`,
+        ogType: "product",
+        image: product.symbolicFallback ? undefined : product.image,
+        imageAlt: product.name,
+      });
+    }
+
+    return buildPageHead({
+      title: `Detalhes da oferta | ${SITE_NAME}`,
+      description: `Confira preço, loja, validade e condições disponíveis para este produto antes de comprar na ${SITE_NAME}.`,
+      path: `/ofertas/${params.slug}`,
+      ogType: "product",
+    });
   },
   component: ProductDetailPage,
   errorComponent: () => (
@@ -207,9 +243,11 @@ function ProductDetailContent({
 
   const canRedeem = Boolean(retailerLink) && !unavailableReason;
   const priceLabel = productPriceLabel(product);
+  const structuredData = useMemo(() => buildProductDetailStructuredData(product), [product]);
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       {/* Navegação de retorno — nunca deixa o usuário sem saída. */}
       <Link to="/ofertas" className="sol-pill-ghost text-sm">
         <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
@@ -420,7 +458,6 @@ function ProductDetailContent({
               onSelect={modals.openDetails}
               isLoading={relatedLoading}
               skeletonCount={4}
-              className="sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4"
             />
           </div>
         </section>

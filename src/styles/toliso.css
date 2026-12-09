@@ -211,10 +211,17 @@
 .btn-res{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:0;border-radius:999px;background:var(--brand);color:var(--on-brand);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn-res .cost{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border-radius:999px;background:var(--brand-deep);font-size:13px}
 .btn-res .cost .coin{font-size:16px}
-.of2--list{flex-direction:row;align-items:stretch}
-.of2--list .of2__media{width:120px;flex:0 0 auto;aspect-ratio:auto;margin:8px 0 8px 8px}
-.of2--list .of2__body{flex:1;padding:12px 12px 0}
-.of2--list .of2__actions{padding:8px 0 0}
+.of2--list{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+.of2--list .of2__media{width:clamp(96px,26vw,176px);flex:0 0 auto;align-self:flex-start;margin:8px 0 8px 8px}
+.of2--list .of2__body{flex:1 1 0;min-width:0;padding:12px 12px 0;justify-content:center}
+.of2--list .of2__title{min-height:0;font-size:16px}
+.of2--list .of2__actions{flex:1 1 100%;padding:10px 10px 12px;margin-top:0}
+@media (min-width:640px){
+  .of2--list{flex-wrap:nowrap;align-items:center}
+  .of2--list .of2__media{align-self:center;margin:10px 0 10px 10px}
+  .of2--list .of2__body{padding:12px 16px}
+  .of2--list .of2__actions{flex:0 0 auto;min-width:11.5rem;padding:12px 16px 12px 0}
+}
 
 /* coupon card v2 */
 .cp2{position:relative;display:flex;flex-direction:column;background:var(--surface);border-radius:24px;overflow:hidden;min-width:0}
@@ -307,9 +314,11 @@
 @media (min-width:1024px){
   .on-white-lg .of2{background:var(--tint)}
   .on-white-lg .of2__media{background:var(--surface)}
-  .coupon-band .cp2{background:var(--surface)}
+  .coupon-band .cp2{background:var(--surface);color:var(--ink)}
   .coupon-band .cp2__code{background:var(--tint)}
-  .coupon-band .cp2__cut::before,.coupon-band .cp2__cut::after{background:var(--pop)}
+  .coupon-band .cp2__cut::before,.coupon-band .cp2__cut::after{background:var(--brand)}
+  .coupon-band .tl-btn--pop{box-shadow:0 4px 0 0 var(--brand-deep)}
+  .coupon-band .tl-btn--pop:hover{box-shadow:0 6px 0 0 var(--brand-deep)}
 }
 .cp2__logo.slogo{width:auto;min-width:64px;height:44px;justify-content:center;border-radius:14px;font-size:12px;padding:0 10px;background:var(--surface);color:var(--ink)}
 .foot-col{display:flex;flex-direction:column;gap:10px;min-width:0}

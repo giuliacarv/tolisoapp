@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 360.0 340.0" width="360" height="340">
+<circle cx="168.0" cy="196.0" r="112.0" fill="#C8F03A"/>
+<ellipse cx="132.2" cy="191.5" rx="11.2" ry="16.8" fill="#16113B"/>
+<ellipse cx="203.8" cy="191.5" rx="11.2" ry="16.8" fill="#16113B"/>
+<path d="M129.9 234.1 Q165.8 261.0 210.6 227.4" fill="none" stroke="#16113B" stroke-width="12.3" stroke-linecap="round"/>
+<g fill="#FFFFFF"><path d="M136.45882352941177 70.00000000000003V27.176470588235304L190.4 7.000000000000057L244.34117647058827 27.176470588235304V70.00000000000003L190.4 50.2352941176471Z" transform="rotate(-14 190.4 57.6)"/></g>
+<circle cx="203.8" cy="191.5" r="54" fill="#FF8CC8"/>
+<ellipse cx="203.8" cy="191.5" rx="20.2" ry="30.2" fill="#16113B"/>
+<circle cx="203.8" cy="191.5" r="54" fill="none" stroke="#16113B" stroke-width="14"/>
+<line x1="246.3" y1="233.9" x2="308.3" y2="295.9" stroke="#16113B" stroke-width="24" stroke-linecap="round"/>
+<line x1="276.3" y1="263.9" x2="308.3" y2="295.9" stroke="#C8F03A" stroke-width="24" stroke-linecap="round"/>
+<path d="M50 68 Q55.04 80.96 68 86 Q55.04 91.04 50 104 Q44.96 91.04 32 86 Q44.96 80.96 50 68 Z" fill="#C8F03A"/>
+<path d="M318 53 Q321.64 62.36 331 66 Q321.64 69.64 318 79 Q314.36 69.64 305 66 Q314.36 62.36 318 53 Z" fill="#FF8CC8"/>
+<path d="M40 251 Q43.08 258.92 51 262 Q43.08 265.08 40 273 Q36.92 265.08 29 262 Q36.92 258.92 40 251 Z" fill="#FF8CC8"/>
+</svg>

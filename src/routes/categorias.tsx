@@ -4,19 +4,34 @@ import { useState } from "react";
 
 import { categoryArt, CategoryIcon } from "@/components/brand/category-visual";
 import { SolFooter } from "@/components/home3/sol-footer";
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
 import { useResource } from "@/hooks/use-async-resource";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { categoryQueries, productQueries } from "@/services";
 
+const TITLE = `Categorias de Ofertas, Promoções e Achados | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Navegue pelas categorias de ofertas da PescaOferta: tecnologia, casa, beleza, moda e muito mais. Encontre descontos reais e confira condições nas lojas.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "CollectionPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/categorias",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Categorias", path: "/categorias" },
+  ],
+});
+
 export const Route = createFileRoute("/categorias")({
-  head: () => ({
-    meta: [
-      { title: "Categorias | pescapromo.com" },
-      { name: "description", content: "Garimpe por categoria no pescapromo.com." },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/categorias` }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/categorias",
+      ogType: "website",
+    }),
   component: CategoriesPage,
 });
 
@@ -31,6 +46,7 @@ function CategoriesPage() {
 
   return (
     <div className="theme-solaris tl bg-[var(--ground)] text-[var(--ink)]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <main id="sol-conteudo" tabIndex={-1} className="mx-auto w-full max-w-[1280px] lg:px-20">
         <h1 className="disp sr-only m-0 lg:not-sr-only lg:py-8 lg:text-[48px]">Categorias</h1>
 

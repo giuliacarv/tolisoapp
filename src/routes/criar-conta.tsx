@@ -3,36 +3,23 @@ import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-r
 import { AuthShell, authLink } from "@/components/auth/auth-shell";
 
 import { SignUpForm } from "@/components/auth/signup-form";
-import { SITE_URL } from "@/config/site";
+import { buildNoIndexHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/criar-conta")({
   validateSearch: (
     search: Record<string, unknown> & SearchSchemaInput,
-  ): { oauthError?: boolean } => ({
+  ): { oauthError?: boolean; googleSignup?: boolean } => ({
+    googleSignup: ["1", "true"].includes(String(search.googleSignup)) ? true : undefined,
     oauthError:
       search.oauthError === "1" || search.oauthError === 1 || search.oauthError === true
         ? true
         : undefined,
   }),
-  head: () => {
-    const title = "Criar conta | pescapromo.com";
-    const description = "Crie sua conta para sincronizar perfil, favoritos e histórico.";
-
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { name: "robots", content: "noindex" },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/criar-conta` }],
-    };
-  },
+  head: () =>
+    buildNoIndexHead(
+      "Criar conta",
+      "Crie sua conta PescaOferta para sincronizar perfil, favoritos e histórico.",
+    ),
   component: SignUpPage,
 });
 
@@ -54,6 +41,12 @@ function SignUpPage() {
         </>
       }
     >
+      {search.googleSignup ? (
+        <p role="status" className="mb-5 text-sm">
+          Para criar sua conta com o Google, aceite os termos e a política de privacidade e continue
+          com o Google nesta tela.
+        </p>
+      ) : null}
       <SignUpForm oauthError={Boolean(search.oauthError)} />
     </AuthShell>
   );

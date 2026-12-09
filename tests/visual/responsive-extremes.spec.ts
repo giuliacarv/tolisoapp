@@ -22,6 +22,7 @@ const ROUTES = [
   "/ofertas",
   "/cupons",
   "/como-funciona",
+  "/sobre-nos",
   "/favoritos",
   "/creditos",
   "/ajuda",

@@ -5,7 +5,8 @@ import { brand } from "@/components/brand/assets";
 
 import { SolPageShell } from "@/components/home3/shell";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 
 /** Etapas disponíveis hoje, da busca à consulta na loja. */
 const STEPS = [
@@ -42,29 +43,28 @@ const DOES_NOT = [
   "Não controla alterações realizadas pelas lojas",
 ];
 
-export const Route = createFileRoute("/como-funciona")({
-  head: () => {
-    const title = "Como funciona | pescapromo.com";
-    const description =
-      "Veja como pesquisar produtos, consultar lojas externas e confirmar as condições antes da compra.";
+const TITLE = `Como Funciona a ${SITE_NAME} | Ofertas e Cupons Online`;
+const DESCRIPTION =
+  "Entenda como a PescaOferta organiza ofertas, cupons e buscas em lojas online, como verificar condições e por que a compra acontece direto na loja oficial.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "WebPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/como-funciona",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Como funciona", path: "/como-funciona" },
+  ],
+});
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/como-funciona` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/como-funciona` }],
-    };
-  },
+export const Route = createFileRoute("/como-funciona")({
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/como-funciona",
+      ogType: "website",
+    }),
   component: HowItWorksPage,
 });
 
@@ -76,6 +76,7 @@ const LEAD = "m-0 mt-4 max-w-[60ch] text-[15px] text-[var(--ink-soft)] lg:text-[
 function HowItWorksPage() {
   return (
     <SolPageShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <div className="tl flex flex-col gap-14 pb-4 pt-6 lg:gap-24 lg:pt-14">
         <HowHero />
         <StepsSection />

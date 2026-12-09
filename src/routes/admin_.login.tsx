@@ -1,15 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { AdminLoginView } from "@/components/admin/admin-login-view";
+import { buildNoIndexHead } from "@/lib/seo";
 import { getAdminLoginState } from "@/services/admin-service";
 
 export const Route = createFileRoute("/admin_/login")({
-  head: () => ({
-    meta: [
-      { title: "Entrar no painel | ToLisoApp" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  head: () => buildNoIndexHead("Entrar no painel"),
   beforeLoad: async () => {
     const loginState = await getAdminLoginState();
     if (loginState.authenticated && loginState.authorized) {

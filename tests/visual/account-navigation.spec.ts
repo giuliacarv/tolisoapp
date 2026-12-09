@@ -148,3 +148,45 @@ for (const scenario of [
     expect(new URL(page.url()).search).toBe("");
   });
 }
+
+test("aceite de termos aparece somente no cadastro público", async ({ page }) => {
+  await gotoStable(page, "/entrar");
+  await expect(page.getByRole("checkbox", { name: /aceito os termos/i })).toHaveCount(0);
+  await expect(page.getByLabel(/código de confirmação/i)).toHaveCount(0);
+  await gotoStable(page, "/criar-conta");
+  await expect(page.getByRole("checkbox", { name: /aceito os termos/i })).toBeVisible();
+});
+
+test("Minha conta autenticada mantém o cabeçalho da loja", async ({ page }) => {
+  await page.route("**/_serverFn/**", async (route) => {
+    await route.fulfill({
+      json: {
+        result: {
+          configured: true,
+          mfaRequired: false,
+          user: {
+            id: "fixture-account",
+            email: "header@example.invalid",
+            name: "Conta teste",
+            activation: null,
+          },
+          favorites: [],
+          recent: [],
+          fullName: "Conta teste",
+        },
+      },
+    });
+  });
+
+  await gotoStable(page, "/");
+  const header = page.getByTestId("global-header");
+  await header
+    .getByRole("link", { name: "Minha conta", exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(page).toHaveURL(/\/minha-conta$/);
+  await expect(
+    header.getByRole("button", { name: "Buscar", exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Minha conta", exact: true })).toBeAttached();
+});

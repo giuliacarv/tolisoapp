@@ -23,7 +23,13 @@ import { cn } from "@/lib/utils";
 import { couponQueries } from "@/services";
 import type { Coupon, CouponStatus } from "@/types";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import {
+  buildPageHead,
+  buildWebPageStructuredData,
+  formatPageTitle,
+  truncateSeoText,
+} from "@/lib/seo";
 
 const CHANGE_NOTICE =
   "Cupons podem ser alterados ou encerrados pelas lojas sem aviso prévio. Consulte as condições antes de concluir sua compra.";
@@ -61,27 +67,49 @@ const STATUS_META: Record<
 };
 
 export const Route = createFileRoute("/cupons/$slug")({
-  head: ({ params }) => {
-    const title = "Detalhes do cupom | pescapromo.com";
-    const description =
-      "Consulte benefício, condições, validade e status de verificação do cupom no pescapromo.com.";
+  loader: async ({ context, params }) => {
+    try {
+      const initialCoupon = await context.queryClient.ensureQueryData(
+        couponQueries.bySlug(params.slug),
+      );
+      return { initialCoupon, loadError: false };
+    } catch {
+      return { initialCoupon: null as Coupon | null, loadError: true };
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const coupon = loaderData?.initialCoupon ?? null;
+    const loadError = loaderData?.loadError ?? false;
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/cupons/${params.slug}` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/cupons/${params.slug}` }],
-    };
+    if (!coupon && !loadError) {
+      return buildPageHead({
+        title: `Cupom não encontrado | ${SITE_NAME}`,
+        description: `Este cupom não está disponível ou o endereço não foi encontrado na ${SITE_NAME}. Explore outros cupons e promoções online.`,
+        path: `/cupons/${params.slug}`,
+        noindex: true,
+      });
+    }
+
+    if (coupon) {
+      const title = formatPageTitle(`Cupom ${coupon.store}: ${coupon.title}`, 60);
+      const description = truncateSeoText(
+        `Cupom ${coupon.store} na ${SITE_NAME}: ${coupon.description || "confira benefício, regras, validade e condições de uso antes de comprar."}`,
+        158,
+      );
+      return buildPageHead({
+        title,
+        description,
+        path: `/cupons/${params.slug}`,
+        ogType: "article",
+      });
+    }
+
+    return buildPageHead({
+      title: `Detalhes do cupom | ${SITE_NAME}`,
+      description: `Consulte benefício, condições, validade e status de verificação do cupom na ${SITE_NAME}.`,
+      path: `/cupons/${params.slug}`,
+      ogType: "article",
+    });
   },
   component: CouponDetailPage,
   errorComponent: () => (
@@ -230,8 +258,21 @@ function CouponDetailContent({ coupon, siblings, siblingsLoading }: CouponDetail
         ? formatBRL(coupon.discountValue)
         : formatDiscountLabel(coupon);
 
+  const structuredData = buildWebPageStructuredData({
+    type: "WebPage",
+    title: `Cupom ${coupon.store}: ${coupon.title}`,
+    description: truncateSeoText(coupon.description, 158),
+    path: `/cupons/${coupon.slug}`,
+    breadcrumbs: [
+      { name: "Início", path: "/" },
+      { name: "Cupons", path: "/cupons" },
+      { name: coupon.title, path: `/cupons/${coupon.slug}` },
+    ],
+  });
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <Link to="/cupons" className="sol-pill-ghost text-sm">
         <ArrowLeft className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
         Voltar para os cupons

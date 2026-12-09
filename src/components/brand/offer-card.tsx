@@ -24,9 +24,12 @@ const isIllustration = (src: string) => /\.svg($|\?)|image\/svg/.test(src);
 export function OfferCard({
   product,
   onDetails,
+  layout = "grid",
 }: {
   product: Product;
   onDetails?: (product: Product, trigger?: HTMLElement) => void;
+  /** `list` = card horizontal para a densidade de 1 coluna. */
+  layout?: "grid" | "list";
 }) {
   const favorites = useFavorites();
   const { redeemProduct } = useRedeem();
@@ -40,7 +43,7 @@ export function OfferCard({
     : `Adicionar ${product.name} aos favoritos`;
 
   return (
-    <article className="of2 h-full min-w-0">
+    <article className={cn("of2 h-full min-w-0", layout === "list" && "of2--list")}>
       <div className="of2__media overflow-hidden">
         {product.image ? (
           <img
@@ -129,9 +132,9 @@ export function OfferCard({
   );
 }
 
-export function OfferSkeleton() {
+export function OfferSkeleton({ layout = "grid" }: { layout?: "grid" | "list" }) {
   return (
-    <div className="of2 h-full" aria-hidden="true">
+    <div className={cn("of2 h-full", layout === "list" && "of2--list")} aria-hidden="true">
       <div className="of2__media animate-pulse" />
       <div className="of2__body gap-2">
         <div className="h-4 w-16 animate-pulse rounded-full bg-[var(--tint)]" />

@@ -36,9 +36,23 @@ export function useWallet() {
   const userId = account.data?.user?.id;
   const { ids: entries, set } = useLocalIdList(accountWalletKey(userId ?? "signed-out"));
   const signedIn = Boolean(userId);
+  const activation = account.data?.user?.activation;
   const wallet = useMemo(
-    () => buildWallet({ quests: QUESTS, signedIn, entries }),
-    [signedIn, entries],
+    () =>
+      buildWallet({
+        quests: QUESTS.map((quest) =>
+          quest.id === "email" &&
+          activation &&
+          !activation.rewardEarned &&
+          (activation.overdue || !activation.pending)
+            ? { ...quest, available: false }
+            : quest,
+        ),
+        signedIn,
+        entries,
+        activationReward: activation?.rewardEarned ?? true,
+      }),
+    [signedIn, entries, activation],
   );
 
   const claimQuest = useCallback(

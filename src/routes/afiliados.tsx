@@ -3,7 +3,8 @@ import { BadgePercent } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
@@ -73,51 +74,53 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export const Route = createFileRoute("/afiliados")({
-  head: () => {
-    const title = "Divulgação de afiliados | pescapromo.com";
-    const description =
-      "Entenda como funcionam os links de pesquisa e como eventuais relações comerciais serão identificadas.";
+const TITLE = `Divulgação de Afiliados e Transparência | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Entenda como funcionam os links externos da PescaOferta e como eventuais relações comerciais de afiliados são identificadas antes do clique.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "WebPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/afiliados",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Divulgação de afiliados", path: "/afiliados" },
+  ],
+});
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/afiliados` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/afiliados` }],
-    };
-  },
+export const Route = createFileRoute("/afiliados")({
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/afiliados",
+      ogType: "article",
+    }),
   component: AffiliateDisclosurePage,
 });
 
 function AffiliateDisclosurePage() {
   return (
-    <LegalPage
-      eyebrow="Transparência"
-      title="Divulgação de afiliados"
-      description="Você merece saber como funcionam os links e as relações comerciais do Clube."
-      updatedAt={UPDATED_AT}
-      sections={SECTIONS}
-      intro={
-        <div className="sol-card flex items-start gap-4 border border-primary/25 p-6">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-            <BadgePercent className="size-5" strokeWidth={2.2} aria-hidden />
-          </span>
-          <p className="text-sm leading-relaxed text-pretty text-foreground">
-            Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links de
-            afiliados.
-          </p>
-        </div>
-      }
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      <LegalPage
+        eyebrow="Transparência"
+        title="Divulgação de afiliados"
+        description="Você merece saber como funcionam os links e as relações comerciais do Clube."
+        updatedAt={UPDATED_AT}
+        sections={SECTIONS}
+        intro={
+          <div className="sol-card flex items-start gap-4 border border-primary/25 p-6">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <BadgePercent className="size-5" strokeWidth={2.2} aria-hidden />
+            </span>
+            <p className="text-sm leading-relaxed text-pretty text-foreground">
+              Nesta etapa, os atalhos de pesquisa abrem páginas públicas das lojas e não são links
+              de afiliados.
+            </p>
+          </div>
+        }
+      />
+    </>
   );
 }
