@@ -154,6 +154,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--sticky-header-offset, 8rem);
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
