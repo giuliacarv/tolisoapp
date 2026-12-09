@@ -87,7 +87,7 @@ export function SolDiscovery({
     <>
       <SolSection id="sol-busca" className="border-y border-border bg-secondary">
         <Shell>
-          <div className="relative isolate mx-auto grid max-w-[76rem] gap-7 overflow-hidden rounded-[1.5rem] border border-border/80 bg-card/80 p-[clamp(1.25rem,3.5vw,3rem)] shadow-soft lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+          <div className="relative isolate mx-auto grid w-full gap-7 overflow-hidden rounded-[1.5rem] border border-border/80 bg-card/80 p-[clamp(1.25rem,3.5vw,3rem)] shadow-soft lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
             <div className="relative">
               <p className="border-l-2 border-primary pl-3 text-xs font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
                 Encontre seu próximo achado

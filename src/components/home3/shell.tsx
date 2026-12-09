@@ -9,7 +9,7 @@ import { SolFooter } from "./sol-footer";
 export function Shell({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("mx-auto w-full max-w-[88rem] px-[clamp(1rem,4vw,2.75rem)]", className)}
+      className={cn("mx-auto w-full px-[clamp(1rem,4vw,2.75rem)] lg:w-[90%] lg:max-w-[180rem] lg:px-0", className)}
       {...props}
     />
   );

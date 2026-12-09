@@ -216,7 +216,7 @@ export function GlobalHeader() {
       data-compact={compact}
       className="theme-solaris sticky top-0 z-40 border-b border-border bg-card text-foreground"
     >
-      <div className="mx-auto w-full max-w-[88rem] px-[clamp(0.75rem,3vw,2.5rem)]">
+      <div className="mx-auto w-full px-[clamp(0.75rem,3vw,2.5rem)] lg:w-[90%] lg:max-w-[180rem] lg:px-0">
         <div
           className={cn(
             "flex min-h-16 items-center gap-2 py-2 transition-[min-height,padding] duration-200 sm:gap-3 lg:gap-5",

@@ -91,7 +91,7 @@ function CatalogPage() {
   return (
     <SolPageShell mainId="catalogo">
       <section className="pb-4 pt-6" data-sol-reveal>
-        <Shell className="max-w-[82rem] lg:px-[clamp(1rem,7vw,4.5rem)]">
+        <Shell>
           <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] md:gap-4">
             <div className="min-w-0 max-w-3xl">
               <span
@@ -221,7 +221,7 @@ function CatalogPage() {
       </section>
 
       <section className="pb-[clamp(4rem,8vw,7rem)] pt-1">
-        <Shell className="max-w-[82rem] lg:px-[clamp(1rem,7vw,4.5rem)]">
+        <Shell>
           <div className="grid items-start gap-6 lg:grid-cols-[13.25rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
