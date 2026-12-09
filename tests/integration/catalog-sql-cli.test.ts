@@ -41,7 +41,7 @@ function runCatalogCli(args: readonly string[]) {
 
 describe("CLI de SQL editorial do catálogo", () => {
   it("grava SQL de rascunho em UTF-8 para revisão", () => {
-    const directory = mkdtempSync(join(tmpdir(), "economizai-catalog-cli-"));
+    const directory = mkdtempSync(join(tmpdir(), "pescaoferta-catalog-cli-"));
     const manifestPath = join(directory, "manifest.json");
     const outputPath = join(directory, "review.sql");
 
@@ -62,7 +62,7 @@ describe("CLI de SQL editorial do catálogo", () => {
   });
 
   it("recusa manifesto vazio sem criar arquivo SQL", () => {
-    const directory = mkdtempSync(join(tmpdir(), "economizai-catalog-cli-"));
+    const directory = mkdtempSync(join(tmpdir(), "pescaoferta-catalog-cli-"));
     const manifestPath = join(directory, "manifest.json");
     const outputPath = join(directory, "review.sql");
 
@@ -79,7 +79,7 @@ describe("CLI de SQL editorial do catálogo", () => {
   });
 
   it("preserva o manifesto quando o caminho de saída coincide com a entrada", () => {
-    const directory = mkdtempSync(join(tmpdir(), "economizai-catalog-cli-"));
+    const directory = mkdtempSync(join(tmpdir(), "pescaoferta-catalog-cli-"));
     const manifestPath = join(directory, "manifest.json");
     const manifestJson = JSON.stringify(draftManifest);
 

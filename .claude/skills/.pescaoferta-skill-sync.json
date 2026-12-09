@@ -1,5 +1,5 @@
 {
-  "generator": "tolisoapp-agent-skill-sync",
+  "generator": "pescaoferta-agent-skill-sync",
   "source": ".agents/skills",
   "managedSkills": [
     "audit-decisions",
@@ -43,6 +43,7 @@
     "grill-me",
     "handoff-spec",
     "implement-spec",
+    "pescaoferta-engineering",
     "preview-shots",
     "programming",
     "refactor-change",
@@ -52,7 +53,6 @@
     "supabase-postgres-best-practices",
     "systematic-debugging",
     "test-driven-development",
-    "tolisoapp-engineering",
     "vercel-connect",
     "verification-before-completion",
     "webapp-testing",

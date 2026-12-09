@@ -1,4 +1,4 @@
--- Add after user-accounts.sql in the independent EconomizAI Supabase project.
+-- Add after user-accounts.sql in the independent pescaoferta.com Supabase project.
 -- Imports at most 12 currently public product ids previously kept in a guest browser.
 BEGIN;
 

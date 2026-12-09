@@ -8,7 +8,7 @@ test.describe("Login administrativo (/admin/login)", () => {
   }) => {
     await page.context().addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "anonymous",
         url: baseURL ?? "http://127.0.0.1:8080",
       },
@@ -31,7 +31,7 @@ test.describe("Login administrativo (/admin/login)", () => {
   }) => {
     await page.context().addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "anonymous",
         url: baseURL ?? "http://127.0.0.1:8080",
       },
@@ -58,7 +58,7 @@ test.describe("Login administrativo (/admin/login)", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     await context.addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "anonymous",
         url: baseURL ?? "http://127.0.0.1:8080",
       },
@@ -110,7 +110,7 @@ test.describe("Login administrativo (/admin/login)", () => {
   }) => {
     await page.context().addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "anonymous",
         url: baseURL ?? "http://127.0.0.1:8080",
       },
@@ -204,7 +204,7 @@ test.describe("Login administrativo (/admin/login)", () => {
     stepMock = "verify-ok";
     await page.context().addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "owner",
         url: baseURL ?? "http://127.0.0.1:8080",
       },

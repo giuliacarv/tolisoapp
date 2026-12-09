@@ -4,9 +4,9 @@ $projectDirectory = Split-Path -Parent $PSScriptRoot
 $desktopDirectory = [Environment]::GetFolderPath("Desktop")
 $startupDirectory = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup"
 $sourcePath = Join-Path $PSScriptRoot "start-local-app.pyw"
-$launcherPath = Join-Path $desktopDirectory "ToLisoApp Local.pyw"
-$shortcutPath = Join-Path $desktopDirectory "ToLisoApp Local.lnk"
-$startupShortcutPath = Join-Path $startupDirectory "ToLisoApp Local.lnk"
+$launcherPath = Join-Path $desktopDirectory "pescaoferta Local.pyw"
+$shortcutPath = Join-Path $desktopDirectory "pescaoferta Local.lnk"
+$startupShortcutPath = Join-Path $startupDirectory "pescaoferta Local.lnk"
 $pythonw = (Get-Command pythonw.exe -ErrorAction Stop).Source
 
 Copy-Item -LiteralPath $sourcePath -Destination $launcherPath -Force
@@ -18,7 +18,7 @@ foreach ($path in @($shortcutPath, $startupShortcutPath)) {
     $shortcut.TargetPath = $pythonw
     $shortcut.Arguments = '"' + $launcherPath + '"'
     $shortcut.WorkingDirectory = $projectDirectory
-    $shortcut.Description = "Inicia o ToLisoApp local para testes"
+    $shortcut.Description = "Inicia o pescaoferta.com local para testes"
     $shortcut.IconLocation = "$pythonw,0"
     $shortcut.Save()
 }

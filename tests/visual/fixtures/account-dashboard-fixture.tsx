@@ -78,8 +78,8 @@ const mountNode = document.getElementById("root");
 if (!mountNode) throw new Error("Fixture da conta sem elemento raiz.");
 
 const rootContainer = mountNode as HTMLDivElement & {
-  __tolisoAccountFixtureRoot?: ReturnType<typeof createRoot>;
+  __pescaofertaAccountFixtureRoot?: ReturnType<typeof createRoot>;
 };
-const root = rootContainer.__tolisoAccountFixtureRoot ?? createRoot(rootContainer);
-rootContainer.__tolisoAccountFixtureRoot = root;
+const root = rootContainer.__pescaofertaAccountFixtureRoot ?? createRoot(rootContainer);
+rootContainer.__pescaofertaAccountFixtureRoot = root;
 root.render(<RouterProvider router={router} />);

@@ -56,7 +56,7 @@ beforeEach(() => {
     user: { id: "authenticated-user", email: "person@example.invalid" },
   });
   mocks.accountCallback.mockReturnValue(
-    "https://toliso.example/auth/callback?next=%2Fminha-conta%23perfil",
+    "https://pescaoferta.example/auth/callback?next=%2Fminha-conta%23perfil",
   );
   mocks.auth.updateUser.mockResolvedValue({ error: null });
 });
@@ -88,7 +88,7 @@ describe("profile server boundary", () => {
     expect(mocks.auth.updateUser).toHaveBeenCalledWith(
       { email: "new@example.invalid" },
       {
-        emailRedirectTo: "https://toliso.example/auth/callback?next=%2Fminha-conta%23perfil",
+        emailRedirectTo: "https://pescaoferta.example/auth/callback?next=%2Fminha-conta%23perfil",
       },
     );
   });

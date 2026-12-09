@@ -1,10 +1,10 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "./styles/toliso.css";
+@import "./styles/pescaoferta.css";
 
 /*
- * Design System Solaris — identidade oficial do EconomizAI.
+ * Design System Solaris — identidade oficial do pescaoferta.com.
  *
  * Estética: laranja preciso, tinta azul-marinho, papel quente e tipografia
  * humana e clara. Cada superfície tem um papel e um nível de contraste.

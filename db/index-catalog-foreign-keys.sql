@@ -1,5 +1,5 @@
 -- Index foreign-key columns used by joins and ON DELETE CASCADE.
--- Apply to the independent EconomizAI Supabase project.
+-- Apply to the independent pescaoferta.com Supabase project.
 BEGIN;
 
 CREATE INDEX IF NOT EXISTS coupons_store_idx ON public.coupons(store_id);

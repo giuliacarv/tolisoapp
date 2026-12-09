@@ -1,5 +1,5 @@
 -- =============================================================================
--- TOLISOAPP / ECONOMIZAI — CENTRAL INTELIGENTE DE OPERAÇÕES (MIGRATION ADITIVA)
+-- pescaoferta.com — CENTRAL INTELIGENTE DE OPERAÇÕES (MIGRATION ADITIVA)
 -- =============================================================================
 -- Migration 100% aditiva e idempotente.
 -- NÃO recria tabelas públicas existentes (`stores`, `categories`, `products`, `coupons`).

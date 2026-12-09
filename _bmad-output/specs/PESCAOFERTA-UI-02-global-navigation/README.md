@@ -1,4 +1,4 @@
-# TOLISO-UI-02 — Navegação pública global
+# PESCAOFERTA-UI-02 — Navegação pública global
 
 ## Objetivo
 

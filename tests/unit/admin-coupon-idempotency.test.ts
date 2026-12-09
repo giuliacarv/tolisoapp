@@ -42,7 +42,7 @@ describe("Idempotência de criação de cupom", () => {
 
   beforeEach(async () => {
     process.env.ADMIN_LOCAL_SANDBOX = "true";
-    temporaryDirectory = await mkdtemp(join(tmpdir(), "toliso-admin-coupon-idempotency-"));
+    temporaryDirectory = await mkdtemp(join(tmpdir(), "pescaoferta-admin-coupon-idempotency-"));
     setLocalStatePathForTests(join(temporaryDirectory, "operations.json"));
     await mutateOperationsState((state) => {
       state.coupons = [];

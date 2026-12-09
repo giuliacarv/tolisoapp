@@ -27,7 +27,7 @@
 
 ### DEC-014 — Painel próprio para gerenciar o catálogo
 
-- Confirmada pelo usuário em 03/12/2026: painel administrativo dentro do próprio EconomizAI, com planejamento profissional. Não adotar Bling/Baserow para esta função nesta proposta.
+- Confirmada pelo usuário em 03/12/2026: painel administrativo dentro do próprio pescaoferta.com, com planejamento profissional. Não adotar Bling/Baserow para esta função nesta proposta.
 - Escopo desta passagem: planejamento e prévia conceitual, sem implementar funcionalidades, aplicar SQL remoto, conceder papel administrativo ou publicar.
 - Propostas técnicas documentadas, ainda sem homologação: rascunhos privados separados da versão pública; owner/editor; publicação transacional com revisão, concorrência e auditoria; identidade Solaris; execução em fatias na spec ECO-P1-04.
 - Mantidos: responsabilidade editorial do usuário, meta aproximada e cupons opcionais (DEC-012/013), fonte comercial ainda pendente. Painel não comprova direitos, preços ou disponibilidade.
@@ -51,8 +51,8 @@
 
 ### DEC-004 — Workspace canônico local
 
-- Decisão: esta sessão usa C:/Users/Usuário/Documents/ToLiso_Git.
-- Evidência: diretório de trabalho recebido; a localização exata G:/Meu Drive/ToLiso_Git não existe.
+- Decisão: esta sessão usa C:/Users/Usuário/Documents/pescaoferta_Git.
+- Evidência: diretório de trabalho recebido; a localização exata G:/Meu Drive/pescaoferta_Git não existe.
 - Limite: não procuramos nomes alternativos de projeto pelo disco inteiro nem apagamos a pasta histórica.
 
 ### DEC-005 — Claude recebe mirror de skills em vez de symlink

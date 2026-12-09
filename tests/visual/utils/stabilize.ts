@@ -76,7 +76,7 @@ export async function gotoStable(page: Page, path: string): Promise<void> {
   // conteúdo e intercepta cliques, tornando as capturas não determinísticas.
   await page.addInitScript(() => {
     window.localStorage.setItem(
-      "economizai_cookie_consent",
+      "pescaoferta_cookie_consent",
       JSON.stringify({
         essential: true,
         preferences: true,

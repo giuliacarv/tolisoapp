@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 /**
- * SHELL OPERACIONAL — CENTRAL INTELIGENTE DE OPERAÇÕES (TOLISOAPP / ECONOMIZAI)
+ * SHELL OPERACIONAL — CENTRAL INTELIGENTE DE OPERAÇÕES (pescaoferta.com)
  * ---------------------------------------------------------------------------
  * Identidade Solaris aplicada a densidade de produto SaaS profissional:
  * sidebar fixa no desktop, gaveta acessível no mobile, cabeçalho contextual

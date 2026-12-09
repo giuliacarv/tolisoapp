@@ -31,7 +31,7 @@ categorias e lojas, pesquisa externa e favoritos, com uma base técnica para ope
 com curadoria humana. A compra acontece na loja responsável.
 
 O código combina uma experiência pública sem cadastro obrigatório com uma área de conta e um
-painel de operação editorial. **EconomizAI** é o nome legado presente em documentos, variáveis
+painel de operação editorial. **pescaoferta.com** é o nome legado presente em documentos, variáveis
 e identificadores internos; a marca pública é Tô Liso.
 
 | Descobrir                                               | Guardar                                                               | Operar                                                                           |
@@ -85,10 +85,10 @@ Abra **[http://127.0.0.1:8080](http://127.0.0.1:8080)**. Sem configuração Supa
 pública usa os produtos simbólicos existentes. Para testar autenticação e dados remotos,
 configure o ambiente abaixo.
 
-Se a porta estiver ocupada, defina `ECONOMIZAI_DEV_PORT` antes de iniciar o servidor:
+Se a porta estiver ocupada, defina `PESCAOFERTA_DEV_PORT` antes de iniciar o servidor:
 
 ```powershell
-$env:ECONOMIZAI_DEV_PORT = "8081"
+$env:PESCAOFERTA_DEV_PORT = "8081"
 bun run dev
 ```
 
@@ -147,11 +147,11 @@ Contratos, fatias e evidências: [painel administrativo — ECO-P1-04](_bmad-out
 bun run build:local-launcher
 ```
 
-Gera `ToLisoApp Local.pyw`, um atalho na Área de Trabalho e um atalho na pasta Inicializar.
+Gera `pescaoferta.com Local.pyw`, um atalho na Área de Trabalho e um atalho na pasta Inicializar.
 O lançador inicia o servidor na porta 8080, abre o navegador e mostra controles para parar o
 processo e consultar o log. Ele respeita as variáveis públicas do `.env.local`.
 
-Para desativar a inicialização automática, remova `ToLisoApp Local.lnk` da pasta Inicializar.
+Para desativar a inicialização automática, remova `pescaoferta.com Local.lnk` da pasta Inicializar.
 
 </details>
 
@@ -304,7 +304,7 @@ Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 | Evoluir o painel administrativo       | [Especificação ECO-P1-04](_bmad-output/specs/ECO-P1-04-admin/README.md)                                          |
 | Entender a voz e os textos do produto | [Identidade verbal](docs/brand/01_BRAND_VOICE.md) e [mapa de copy](docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md) |
 | Validar uma entrega                   | [Matriz de testes](_bmad-output/test-matrix.md) e [checklist de lançamento](_bmad-output/release-checklist.md)   |
-| Desenvolver com agentes               | [AGENTS.md](AGENTS.md) e [skill de engenharia](.agents/skills/tolisoapp-engineering/SKILL.md)                    |
+| Desenvolver com agentes               | [AGENTS.md](AGENTS.md) e [skill de engenharia](.agents/skills/pescaoferta-engineering/SKILL.md)                    |
 
 ### Como contribuir
 

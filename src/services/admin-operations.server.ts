@@ -7,7 +7,7 @@ import { storePrivateEditorialImage, publishDraftMedia } from "./admin-storage.s
 import { isSafeHttpsUrl, matchesStoreUrl } from "@/domain/catalog-links";
 import { detectDuplicates } from "@/domain/extraction/duplicate-detector";
 /**
- * ORQUESTRAÇÃO SERVER-SIDE DA CENTRAL DE OPERAÇÕES (TOLISOAPP / ECONOMIZAI)
+ * ORQUESTRAÇÃO SERVER-SIDE DA CENTRAL DE OPERAÇÕES (pescaoferta.com)
  * ---------------------------------------------------------------------------
  * Expõe as capacidades operacionais puras de servidor (captura, extração,
  * fila, rascunhos, revisão, publicação atômica, pausa/arquivamento, produtos

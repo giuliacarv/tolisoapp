@@ -1,10 +1,10 @@
-# PRD — EconomizAI MVP
+# PRD — pescaoferta.com MVP
 
 Atualizado em 02/12/2026. Brownfield; descreve o produto existente e o menor lançamento verificável, sem tratar todos os elementos da interface como operacionais.
 
 ## Produto
 
-EconomizAI ajuda pessoas no Brasil a encontrar ofertas e cupons válidos em lojas. Essa proposta é inferida das rotas, conteúdo e cadastro de catálogo. Os documentos existentes não estabelecem uma persona formal, uma regra comercial de monetização nem um acordo de afiliação. Não declare parceria ou comissão sem evidência.
+pescaoferta.com ajuda pessoas no Brasil a encontrar ofertas e cupons válidos em lojas. Essa proposta é inferida das rotas, conteúdo e cadastro de catálogo. Os documentos existentes não estabelecem uma persona formal, uma regra comercial de monetização nem um acordo de afiliação. Não declare parceria ou comissão sem evidência.
 
 ## Escopo mínimo do lançamento
 

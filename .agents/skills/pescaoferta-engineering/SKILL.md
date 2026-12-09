@@ -1,9 +1,9 @@
 ---
-name: tolisoapp-engineering
-description: "Use for requests to continue, inspect, plan, build, debug, test, review, audit, resume, hand off, or prepare the EconomizAI MVP. Routes work through the shared project context, BMAD, DZHNG, and the existing quality gates."
+name: pescaoferta-engineering
+description: "Use for requests to continue, inspect, plan, build, debug, test, review, audit, resume, hand off, or prepare the pescaoferta.com MVP. Routes work through the shared project context, BMAD, DZHNG, and the existing quality gates."
 ---
 
-# Tolisoapp Engineering
+# pescaoferta.com Engineering
 
 Use this as the project entry point. It routes a task to the existing product, implementation, and QA workflows without recreating their methods.
 

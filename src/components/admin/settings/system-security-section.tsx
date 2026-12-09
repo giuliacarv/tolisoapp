@@ -58,7 +58,7 @@ export function SystemSecuritySection({ snapshot }: SystemSecuritySectionProps) 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `toliso-admin-config-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `pescaoferta-admin-config-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();

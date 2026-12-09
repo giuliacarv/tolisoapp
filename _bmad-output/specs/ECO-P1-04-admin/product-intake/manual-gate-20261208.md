@@ -38,7 +38,7 @@ Esse cenário está preparado e tem compilação e guardas locais; **não foi ho
 
 - Leitura inicial do projeto isolado, anterior à aplicação da migration de validação: zero usuários Auth, zero operadores, um produto anterior e workspace privado existente sem linhas. Essa contagem foi substituída pela leitura mais recente; nenhuma linha de negócio/Auth foi alterada.
 - Produção: um owner ativo com e-mail confirmado correspondente à allowlist, workspace privado existente e zero produtos/cupons. Isso confirma o registro administrativo, **não** uma sessão Auth nem o ciclo de cadastro.
-- Netlify: site `toliso-economizai`, equipe autorizada `giuliajcarva`, deploy pronto já existente. Esta consulta não associa o deploy ao código desta branch nem publica alterações.
+- Netlify: site `pescaoferta-pescaoferta`, equipe autorizada `giuliajcarva`, deploy pronto já existente. Esta consulta não associa o deploy ao código desta branch nem publica alterações.
 
 Rechecagem local: teardown do ensaio coberto; TypeScript global, lint sem avisos, Vitest 43/275, build, Graphify e diff-check passaram. O teste PGlite do contrato administrativo passou 4/4. Cadastro manual e extremos tinham passado 18/18 cada. O fixture da conta passou 2/2 antes da inclusão dos asserts geométricos; a tentativa posterior expirou no boot do servidor e não exercitou os novos asserts. A suíte visual global não foi repetida. A pré-condição do runner continua bloqueada porque faltam as chaves exigidas e o projeto tem contas preexistentes; `--list` não iniciou servidor nem fez chamada remota. As migrations de produção e QA e seus grants já foram confirmados por leitura.
 

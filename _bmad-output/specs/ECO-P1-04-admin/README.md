@@ -1,4 +1,4 @@
-# Painel administrativo do EconomizAI
+# Painel administrativo do pescaoferta.com
 
 Atualização de escopo em 07/12/2026: [plano dos cinco métodos de cadastro afiliado](product-intake/README.md). O painel já tem implementação local parcial, conforme `verification.md` e backlog; os parágrafos iniciais de 03/12 abaixo são históricos. Para a nova extensão, retomar `product-intake/README.md` e sua fatia 00, reaproveitando manual/captura/editor. Não recomeçar a fundação do painel por este texto histórico. Nenhuma nova implementação nesta passagem.
 

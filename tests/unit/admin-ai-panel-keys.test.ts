@@ -37,7 +37,7 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
   });
 
   it("salva, criptografa, altera e remove API key pelo painel sem expor segredo ao navegador nem no disco", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "toliso-ai-keys-"));
+    const dir = await mkdtemp(join(tmpdir(), "pescaoferta-ai-keys-"));
     const statePath = join(dir, "operations.json");
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
@@ -163,7 +163,7 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
   });
 
   it("persiste modelo e tarifas atuais do OpenAI associados à mesma configuração", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "toliso-ai-openai-pricing-"));
+    const dir = await mkdtemp(join(tmpdir(), "pescaoferta-ai-openai-pricing-"));
     const statePath = join(dir, "operations.json");
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
@@ -222,7 +222,7 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
     expect(validateProviderBaseUrlInput("ollama", "http://169.254.169.254/v1").ok).toBe(false);
     expect(validateProviderBaseUrlInput("ollama", "http://remote.example.com/v1").ok).toBe(false);
 
-    const dir = await mkdtemp(join(tmpdir(), "toliso-ai-custom-"));
+    const dir = await mkdtemp(join(tmpdir(), "pescaoferta-ai-custom-"));
     const statePath = join(dir, "operations.json");
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
@@ -272,7 +272,7 @@ describe("Gestão de API keys de LLM no painel (/admin/ia)", () => {
   });
 
   it("bloqueia o teste pago quando a reserva pelo teto de tokens excede o orçamento local", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "toliso-ai-budget-"));
+    const dir = await mkdtemp(join(tmpdir(), "pescaoferta-ai-budget-"));
     const statePath = join(dir, "operations.json");
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");

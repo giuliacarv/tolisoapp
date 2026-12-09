@@ -11,7 +11,7 @@
 
 <!-- LOVABLE:END -->
 
-# EconomizAI | Regras para agentes de desenvolvimento
+# pescaoferta.com | Regras para agentes de desenvolvimento
 
 ## Infraestrutura vigente
 
@@ -87,7 +87,7 @@ Relatar o que foi executado, passou, falhou e não pôde ser testado. Conferir l
 
 - Fonte canônica de requisitos, status e backlog: [\_bmad-output/README.md](./_bmad-output/README.md). Não mantenha um segundo PRD ou backlog.
 - Retomada: leia o índice, current-state.md e a tarefa ativa em backlog.md; carregue skills específicas só depois de identificar o tipo de trabalho.
-- Use BMAD para produto e decisões; DZHNG para specs e execução verificável; a skill tolisoapp-engineering faz o roteamento.
+- Use BMAD para produto e decisões; DZHNG para specs e execução verificável; a skill pescaoferta-engineering faz o roteamento.
 - Mudanças significativas ficam na branch/worktree atual e passam pelos gates proporcionais. Nenhum workflow externo autoriza commit automático, push, merge, migration, alteração de dados reais, mudança de conta ou deploy.
 - .agents/skills é a fonte das skills. Claude Code recebe uma cópia verificável em .claude/skills: execute bun run sync:agent-skills após atualizar skills e bun run check:agent-skills antes do handoff.
 - vercel-connect é incompatível com a hospedagem escolhida; use Netlify somente quando a tarefa e a conta autorizada permitirem.
@@ -109,7 +109,7 @@ Rules:
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - Keep graphify-out/ local; it contains generated graph data and machine-specific cache files and is ignored by Git.
 
-<!-- TOLISO_COPY_GOVERNANCE:BEGIN -->
+<!-- PESCAOFERTA_COPY_GOVERNANCE:BEGIN -->
 
 ## Governança editorial Tô Liso — obrigatória
 
@@ -119,4 +119,4 @@ O índice de superfícies está em [docs/copywriting/00_MAPA_DE_IMPLEMENTACAO.md
 
 A verdade operacional prevalece para recursos e jornadas. Por decisão editorial da responsável em 04/12/2026, não renderize estados DEMO/LIVE_EMPTY nem avisos de pré-lançamento ou ausência de ofertas. Os produtos simbólicos existentes podem ocupar a vitrine pública sem rótulos de demonstração; não acrescente ou altere dados simbólicos e não os use como prova de parceria, preço vigente ou disponibilidade real. Cupons, conta, suporte e demais capacidades devem continuar compatíveis com seu estado operacional; créditos e resgate seguem a seção "Créditos e resgate". Loading e erro continuam distintos e acessíveis, com skeleton/status e retry; não mascare erro de backend com dados simbólicos. Nunca invente prova social, urgência, parceria ou funcionalidade; não habilite recursos para satisfazer copy. Preserve avisos materiais, acessibilidade, segurança, contratos, privacidade e políticas legais. Não altere negócio, banco ou autenticação em tarefa editorial. Em conflito, preserve comportamento seguro e registre no fluxo canônico. Valide os critérios em [docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md](docs/copywriting/04_QA_E_CRITERIOS_DE_ACEITE.md).
 
-<!-- TOLISO_COPY_GOVERNANCE:END -->
+<!-- PESCAOFERTA_COPY_GOVERNANCE:END -->

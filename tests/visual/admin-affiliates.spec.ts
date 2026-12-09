@@ -6,7 +6,7 @@ const settingsPath = "/admin/configuracoes?secao=afiliados";
 test.beforeEach(async ({ page, baseURL }) => {
   await page
     .context()
-    .addCookies([{ name: "toliso_local_admin_role", value: "owner", url: baseURL! }]);
+    .addCookies([{ name: "pescaoferta_local_admin_role", value: "owner", url: baseURL! }]);
 });
 
 async function openDraft(page: Page, name: string) {

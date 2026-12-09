@@ -41,7 +41,7 @@ describe("Validação de cupom no servidor", () => {
 
   beforeEach(async () => {
     process.env.ADMIN_LOCAL_SANDBOX = "true";
-    temporaryDirectory = await mkdtemp(join(tmpdir(), "toliso-admin-coupon-validation-"));
+    temporaryDirectory = await mkdtemp(join(tmpdir(), "pescaoferta-admin-coupon-validation-"));
     setLocalStatePathForTests(join(temporaryDirectory, "operations.json"));
     await mutateOperationsState((state) => {
       state.coupons = [];

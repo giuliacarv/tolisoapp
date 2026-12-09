@@ -245,8 +245,8 @@ export function setLocalStatePathForTests(filePath: string | null) {
 
 function getLocalStatePath(): string {
   if (customStatePathOverride) return customStatePathOverride;
-  if (process.env.TOLISO_ADMIN_STATE_PATH?.trim()) {
-    return resolve(process.env.TOLISO_ADMIN_STATE_PATH.trim());
+  if (process.env.PESCAOFERTA_ADMIN_STATE_PATH?.trim()) {
+    return resolve(process.env.PESCAOFERTA_ADMIN_STATE_PATH.trim());
   }
   return resolve(process.cwd(), ".local-admin-data", "operations.json");
 }

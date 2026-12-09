@@ -510,13 +510,13 @@ function AdminCapturePage() {
                 setFeedback({
                   kind: "ok",
                   message:
-                    "Arraste o botão 'Capturar no ToLisoApp' para a barra de favoritos do seu navegador (ou use 'Copiar código do favorito').",
+                    "Arraste o botão 'Capturar no pescaoferta.com' para a barra de favoritos do seu navegador (ou use 'Copiar código do favorito').",
                 });
               }}
               className="inline-flex min-h-9 cursor-grab items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95"
             >
               <Bookmark className="size-3.5" aria-hidden />
-              Capturar no ToLisoApp
+              Capturar no pescaoferta.com
             </a>
             <button
               type="button"

@@ -22,7 +22,7 @@ Base: inspeção do código/documentação da branch e leitura somente de metada
 | Contato | Solicitar suporte | FORA DO MVP / desativado | A interface informa indisponibilidade; não existe operação persistente comprovada. |
 | Termos, privacidade e cookies | Informar usuário e preferências | PARCIAL | Conteúdo existe; Política de Privacidade é provisória e aguarda revisão jurídica. |
 | Operação editorial | Cadastrar e expirar itens reais | PARCIAL | Manifesto e gerador SQL local existem; não há painel administrativo. Nenhuma escrita remota será feita sem autorização. |
-| Netlify e domínio público | Servir release SSR em conta autorizada | PARCIAL | A equipe `giuliajcarva` contém o site `toliso-economizai` com deploy `ready`; smoke HTTPS das rotas passou. O deploy não informa branch/commit; domínio canônico, Auth autenticado, variáveis/callbacks e rollback ainda não foram comprovados. Ver `current-state.md`. |
+| Netlify e domínio público | Servir release SSR em conta autorizada | PARCIAL | A equipe `giuliajcarva` contém o site `pescaoferta-pescaoferta` com deploy `ready`; smoke HTTPS das rotas passou. O deploy não informa branch/commit; domínio canônico, Auth autenticado, variáveis/callbacks e rollback ainda não foram comprovados. Ver `current-state.md`. |
 | IA, preço comparativo, alertas | Expansões de produto | FORA DO MVP | Não anunciar nem manter como fluxo funcional de lançamento. |
 
 ## Leitura de status

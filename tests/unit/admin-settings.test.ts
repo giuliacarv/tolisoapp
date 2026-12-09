@@ -35,9 +35,9 @@ import {
 
 describe("Domínio de configurações administrativas", () => {
   it("normaliza hashtags e rejeita URLs não-HTTPS ou janela de revisão acima de 7 dias", () => {
-    expect(parseHashtagsInput("#TôLiso, economizai #ofertas #toliso")).toEqual([
-      "#ToLiso",
-      "#economizai",
+    expect(parseHashtagsInput("#PescaOférta, outra #ofertas #pescaoferta")).toEqual([
+      "#PescaOferta",
+      "#outra",
       "#ofertas",
     ]);
 
@@ -61,12 +61,12 @@ describe("Domínio de configurações administrativas", () => {
       ...defaults,
       distribution: {
         ...defaults.distribution,
-        publicSiteBaseUrl: "https://toliso.example.com/",
+        publicSiteBaseUrl: "https://pescaoferta.example.com/",
       },
     });
     expect(okUrl.success).toBe(true);
     if (okUrl.success) {
-      expect(okUrl.data.distribution.publicSiteBaseUrl).toBe("https://toliso.example.com");
+      expect(okUrl.data.distribution.publicSiteBaseUrl).toBe("https://pescaoferta.example.com");
     }
   });
 
@@ -140,7 +140,7 @@ describe("Domínio de configurações administrativas", () => {
       status: "published",
       verifiedAt: new Date().toISOString(),
       settings: {
-        publicSiteBaseUrl: "https://app.toliso.example",
+        publicSiteBaseUrl: "https://app.pescaoferta.example",
         seoBrandSuffix: "Tô Liso",
         defaultHashtags: ["#OfertaDoDia", "#TechBR"],
         whatsappFooterNote: "_Verifique o valor final no checkout._",
@@ -148,10 +148,10 @@ describe("Domínio de configurações administrativas", () => {
       },
     });
 
-    expect(pack.whatsapp).toContain("https://app.toliso.example/ofertas/monitor-ultrawide-29");
+    expect(pack.whatsapp).toContain("https://app.pescaoferta.example/ofertas/monitor-ultrawide-29");
     expect(pack.whatsapp).toContain("_Verifique o valor final no checkout._");
     expect(pack.instagram).toContain(
-      "Link direto: https://app.toliso.example/ofertas/monitor-ultrawide-29",
+      "Link direto: https://app.pescaoferta.example/ofertas/monitor-ultrawide-29",
     );
     expect(pack.instagram).toContain("#OfertaDoDia #TechBR");
     expect(pack.seo.title).toContain("| Tô Liso");
@@ -183,7 +183,7 @@ describe("Persistência e integração de configurações no servidor", () => {
 
   beforeEach(() => {
     process.env.ADMIN_LOCAL_SANDBOX = "true";
-    tempDir = mkdtempSync(join(tmpdir(), "toliso-settings-test-"));
+    tempDir = mkdtempSync(join(tmpdir(), "pescaoferta-settings-test-"));
     setLocalStatePathForTests(join(tempDir, "operations.json"));
   });
 

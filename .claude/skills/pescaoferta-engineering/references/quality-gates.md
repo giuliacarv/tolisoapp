@@ -1,4 +1,4 @@
-# Quality gates do EconomizAI
+# Quality gates do pescaoferta.com
 
 Use a Matriz de Testes em _bmad-output/test-matrix.md como fonte canônica. Para mudanças de aplicação, leia o README e o módulo afetado antes de editar.
 

@@ -97,7 +97,7 @@ export function AccountProfileSection({
       const dateTag = payload.exportedAt.slice(0, 10);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `toliso-meus-dados-${dateTag}.json`;
+      link.download = `pescaoferta-meus-dados-${dateTag}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();

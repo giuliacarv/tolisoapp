@@ -1,6 +1,6 @@
 /*
  * Tô Liso — tema Feira Festa (redesign v4).
- * Gerado a partir do pacote de design aprovado (toliso.css + tokens.json).
+ * Gerado a partir do pacote de design aprovado (pescaoferta.css + tokens.json).
  * Vale só no site público: a classe .t-feira fica no <html> fora do /admin.
  */
 :root.t-feira,.t-feira .theme-solaris:not(.admin-pro){--ground:#F7F5EF;--surface:#FFFFFF;--tint:#F0EBDF;--candy:#FF9BD2;--on-candy:#0E2A1C;--grape:#6A4CFF;--on-grape:#FFFFFF;--ink:#0E2A1C;--ink-soft:#3F5A4A;--line:#E2DBCB;--brand:#0B6B3E;--brand-deep:#084F2E;--on-brand:#F4F8EE;--pop:#C5F02E;--pop-deep:#9CC51A;--on-pop:#0E2A1C;--coin:#FF5A1F;--coin-deep:#D9430F;--sky:#A8DCEF;--on-sky:#0E2A1C;--danger:#B42318;--shadow-sticker:0 4px 0 0 #0E2A1C;--shadow-lift:0 10px 0 -4px #E2DBCB}

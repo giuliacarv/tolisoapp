@@ -15,15 +15,15 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
-DEFAULT_PROJECT_DIRECTORY = Path(r"C:\Users\Usuário\Documents\ToLiso_Git")
+DEFAULT_PROJECT_DIRECTORY = Path(r"C:\Users\Usuário\Documents\pescaoferta_Git")
 PROJECT_DIRECTORY = Path(
-    os.environ.get("TOLISOAPP_PROJECT_DIR", str(DEFAULT_PROJECT_DIRECTORY))
+    os.environ.get("PESCAOFERTA_PROJECT_DIR", str(DEFAULT_PROJECT_DIRECTORY))
 ).resolve()
 PORT = 8080
 APP_URL = f"http://127.0.0.1:{PORT}/"
 STARTUP_TIMEOUT_SECONDS = 120
 LOCAL_DIRECTORY = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
-LOG_PATH = LOCAL_DIRECTORY / "ToLisoApp" / "dev-server.log"
+LOG_PATH = LOCAL_DIRECTORY / "pescaoferta" / "dev-server.log"
 
 
 def find_bun() -> str | None:
@@ -36,12 +36,12 @@ def find_bun() -> str | None:
 
 def project_is_ready() -> bool:
     try:
-        request = Request(APP_URL, headers={"User-Agent": "ToLisoAppLocalLauncher/1.0"})
+        request = Request(APP_URL, headers={"User-Agent": "pescaofertaLocalLauncher/1.0"})
         with urlopen(request, timeout=1.5) as response:
             if response.status != 200 or "text/html" not in response.headers.get("Content-Type", ""):
                 return False
             html = response.read(100_000).decode("utf-8", errors="ignore").lower()
-            return "economizai" in html or "theme-solaris" in html
+            return "pescaoferta" in html or "theme-solaris" in html
     except (OSError, URLError, TimeoutError):
         return False
 
@@ -59,7 +59,7 @@ def start_server(bun_executable: str, log_file) -> subprocess.Popen:
     environment = os.environ.copy()
     environment.update(
         {
-            "ECONOMIZAI_DEV_PORT": str(PORT),
+            "PESCAOFERTA_DEV_PORT": str(PORT),
             # Vite loads VITE_* from .env.local; configured Auth can be exercised locally.
         }
     )
@@ -87,7 +87,7 @@ def stop_server(process: subprocess.Popen) -> None:
 
 def smoke_test(bun_executable: str) -> int:
     if project_is_ready():
-        print(f"ToLisoApp já está respondendo em {APP_URL}")
+        print(f"pescaoferta.com já está respondendo em {APP_URL}")
         return 0
 
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ def smoke_test(bun_executable: str) -> int:
 class LocalAppLauncher:
     def __init__(self) -> None:
         self.root = tk.Tk()
-        self.root.title("ToLisoApp Local")
+        self.root.title("pescaoferta Local")
         self.root.geometry("430x225")
         self.root.resizable(False, False)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -125,7 +125,7 @@ class LocalAppLauncher:
 
         content = ttk.Frame(self.root, padding=18)
         content.pack(fill="both", expand=True)
-        ttk.Label(content, text="ToLisoApp local", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(content, text="pescaoferta.com local", font=("Segoe UI", 16, "bold")).pack(anchor="w")
         ttk.Label(content, text=f"Catálogo demonstrativo · {APP_URL}").pack(anchor="w", pady=(3, 12))
         self.status = tk.StringVar(value="Preparando para iniciar...")
         ttk.Label(content, textvariable=self.status, wraplength=390).pack(anchor="w")
@@ -181,7 +181,7 @@ class LocalAppLauncher:
 
             LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
             self.log_file = LOG_PATH.open("a", encoding="utf-8")
-            self.log_file.write("\n--- ToLisoApp Local iniciado ---\n")
+            self.log_file.write("\n--- pescaoferta Local iniciado ---\n")
             self.log_file.flush()
             self.server_process = start_server(bun_executable, self.log_file)
             if self.closing:

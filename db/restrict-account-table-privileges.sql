@@ -1,5 +1,5 @@
 -- Remove inherited/default table privileges that bypass row-level protections.
--- Apply after user-accounts.sql in the independent EconomizAI Supabase project.
+-- Apply after user-accounts.sql in the independent pescaoferta.com Supabase project.
 BEGIN;
 
 REVOKE ALL PRIVILEGES ON TABLE

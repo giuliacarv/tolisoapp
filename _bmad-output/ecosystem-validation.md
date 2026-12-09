@@ -8,7 +8,7 @@ Atualizado em 02/12/2026. Este documento separa descoberta configurada de execu�
 | --- | --- | --- | --- |
 | 1 | Recuperar o contexto após nova sessão | `AGENTS.md` direciona para `_bmad-output/README.md` e `current-state.md`; backlog é único e tem próximo passo identificado. | Ainda não foi feito um handoff em sessão nova. |
 | 2 | BMAD reconhecer o monorepo brownfield e Solaris | Usuário confirmou `repo_topology=monorepo` e `design_system=src/styles.css`; `setup.py --status` retorna `current=true`, versões Core Tools/Method 7.1.0 e sem questões/duplicatas. | A checagem remota de atualização do módulo Method foi interrompida por WinError 10054; a cópia instalada está current no setup local. |
-| 3 | Roteamento local por tipo de tarefa | `$tolisoapp-engineering` define rotas para audit, plano, build, fix, test, review, release, retomada e handoff; `quick_validate.py` reportou `Skill is valid!`. | A rota não foi invocada em uma nova sessão agente. |
+| 3 | Roteamento local por tipo de tarefa | `$pescaoferta-engineering` define rotas para audit, plano, build, fix, test, review, release, retomada e handoff; `quick_validate.py` reportou `Skill is valid!`. | A rota não foi invocada em uma nova sessão agente. |
 | 4 | Descobrir skills compartilhadas no Claude Code | `bun run sync:agent-skills` foi executado duas vezes e reportou 57 skills em cada execução; `.claude/skills` é pasta real no Windows. | Cópia completa, não symlink; editar somente `.agents/skills/`. |
 | 5 | Detectar deriva entre a fonte e o espelho Claude | `bun run check:agent-skills` passou: 57 skills, SHA-256 idêntico em todos os arquivos. | Prova conteúdo local, não runtime de uma sessão Claude. |
 | 6 | Descoberta pelo Codex | `.agents/skills/` e `AGENTS.md` são os caminhos documentados; versões locais observadas: Codex CLI 0.167.2 e Bun 1.4.5. | Nenhuma sessão nova foi aberta para testar ativação por prompt. |
@@ -19,7 +19,7 @@ Atualizado em 02/12/2026. Este documento separa descoberta configurada de execu�
 
 ## Validação executada
 
-- `python C:\Users\Usuário\.codex\skills\.system\skill-creator\scripts\quick_validate.py .agents/skills/tolisoapp-engineering` — passou.
+- `python C:\Users\Usuário\.codex\skills\.system\skill-creator\scripts\quick_validate.py .agents/skills/pescaoferta-engineering` — passou.
 - BMAD `setup.py --status` — `current=true`, sem problemas nem perguntas pendentes; consulta de atualização do Method não respondeu na rede.
 - `bun run sync:agent-skills` — executado duas vezes; 57 bundles espelhados nas duas.
 - `bun run check:agent-skills` — passou, hashes SHA-256 idênticos.

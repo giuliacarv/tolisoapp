@@ -88,7 +88,7 @@
   extras, exigir PR na `main` e preservar histórico das branches permitidas.
 - Hooks locais de commit/push, padrões de proteção de segredos, modelo de PR
   e verificação contínua na `aprovar` preparados.
-- Acesso de escrita do Lovable ao `tolisoapp` retirado e verificado no GitHub.
+- Acesso de escrita do Lovable ao `pescaoferta.com` retirado e verificado no GitHub.
   A instalação foi salva com 52 outros repositórios selecionados, conforme
   orientação da Giulia de encerrar a seleção. Novos repositórios não ganham
   acesso automático; este projeto permanece fora da seleção.

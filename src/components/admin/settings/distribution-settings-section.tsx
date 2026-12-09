@@ -149,7 +149,7 @@ export function DistributionSettingsSection({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, publicSiteBaseUrl: e.target.value }))
                 }
-                placeholder="https://economizai-i6yg.netlify.app"
+                placeholder="https://pescaoferta.com"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs text-foreground disabled:opacity-60"
               />
               <p className="mt-1 text-[0.7rem] text-muted-foreground">
@@ -173,7 +173,7 @@ export function DistributionSettingsSection({
                 disabled={!canManage || busy}
                 value={draft.seoBrandSuffix}
                 onChange={(e) => setDraft((prev) => ({ ...prev, seoBrandSuffix: e.target.value }))}
-                placeholder="EconomizAI"
+                placeholder="pescaoferta.com"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-input bg-background px-3 text-xs text-foreground disabled:opacity-60"
               />
               <p className="mt-1 text-[0.7rem] text-muted-foreground">
@@ -194,7 +194,7 @@ export function DistributionSettingsSection({
                 disabled={!canManage || busy}
                 value={hashtagsText}
                 onChange={(e) => setHashtagsText(e.target.value)}
-                placeholder="#ToLisoApp #EconomizAI #OfertasVerificadas"
+                placeholder="#pescaoferta #OfertasVerificadas"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs text-foreground disabled:opacity-60"
               />
               {effectiveDraft.defaultHashtags.length > 0 ? (

@@ -9,7 +9,7 @@ test.describe("Cadastro editorial de cupons", () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await page.context().addCookies([
       {
-        name: "toliso_local_admin_role",
+        name: "pescaoferta_local_admin_role",
         value: "owner",
         url: baseURL ?? "http://127.0.0.1:8080",
       },

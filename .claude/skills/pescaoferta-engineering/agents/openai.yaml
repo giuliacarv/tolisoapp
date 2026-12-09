@@ -1,0 +1,4 @@
+interface:
+  display_name: "pescaoferta.com Engineering"
+  short_description: "Roteia requisitos, implementação e QA do pescaoferta.com"
+  default_prompt: "Use $pescaoferta-engineering. Recupere o estado em _bmad-output/README.md e escolha o workflow adequado sem duplicar o PRD ou backlog."

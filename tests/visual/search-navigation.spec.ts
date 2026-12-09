@@ -4,7 +4,7 @@ import { gotoStable } from "./utils/stabilize";
 test("busca do cabeçalho leva ao catálogo com links para consulta nas lojas", async ({ page }) => {
   await gotoStable(page, "/");
   const form = page.getByTestId("global-header").getByRole("search");
-  await form.getByRole("searchbox").fill("busca-sem-correspondencia-toliso");
+  await form.getByRole("searchbox").fill("busca-sem-correspondencia-pescaoferta");
   await form.getByRole("button", { name: "Buscar", exact: true }).click();
 
   await expect(page).toHaveURL(/\/ofertas\?q=/);
@@ -12,14 +12,14 @@ test("busca do cabeçalho leva ao catálogo com links para consulta nas lojas", 
     page.locator('[aria-label="Pesquisar nas lojas"]').getByRole("link", {
       name: "Pesquisar na Amazon",
     }),
-  ).toHaveAttribute("href", /amazon\.com\.br\/s\?k=busca-sem-correspondencia-toliso/);
+  ).toHaveAttribute("href", /amazon\.com\.br\/s\?k=busca-sem-correspondencia-pescaoferta/);
 });
 
 test("catálogo sem correspondências mantém busca nas lojas sem estado de ausência", async ({
   page,
 }) => {
   await gotoStable(page, "/ofertas");
-  const term = "busca-sem-correspondencia-toliso";
+  const term = "busca-sem-correspondencia-pescaoferta";
   const catalogSearch = page.getByRole("search").filter({ visible: true }).last();
   await catalogSearch.getByRole("searchbox").fill(term);
   await catalogSearch.getByRole("button", { name: "Buscar", exact: true }).click();

@@ -28,7 +28,7 @@ Correção a avaliar pelo administrador: assegurar Message-ID único e válido p
 
 Assunto: Mensagens SMTP autenticadas chegam ao Gmail sem Message-ID
 
-Identificamos ausência de Message-ID nos e-mails transacionais do EconomizAI, remetente app1@grupometha.com.br, enviados pelo Supabase via SMTP autenticado ao servidor pro119.dnspro.com.br (186.209.113.107). O Gmail acrescenta um identificador contendo SMTPIN_ADDED_MISSING@mx.google.com. SPF, DKIM e DMARC passam e o transporte usa TLS 1.3; PTR/A também conferem.
+Identificamos ausência de Message-ID nos e-mails transacionais do pescaoferta.com, remetente app1@grupometha.com.br, enviados pelo Supabase via SMTP autenticado ao servidor pro119.dnspro.com.br (186.209.113.107). O Gmail acrescenta um identificador contendo SMTPIN_ADDED_MISSING@mx.google.com. SPF, DKIM e DMARC passam e o transporte usa TLS 1.3; PTR/A também conferem.
 
 Exemplos para localizar nos logs Exim, em 03/12/2026 (BRT):
 

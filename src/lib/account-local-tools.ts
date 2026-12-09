@@ -4,7 +4,7 @@ import {
   type AccountToolsState,
 } from "@/domain/account-tools";
 
-const STORAGE_PREFIX = "toliso_user_tools_v1:";
+const STORAGE_PREFIX = "pescaoferta_user_tools_v1:";
 
 type Listener = () => void;
 const listeners = new Map<string, Set<Listener>>();

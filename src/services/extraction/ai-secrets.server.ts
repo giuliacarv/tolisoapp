@@ -55,7 +55,7 @@ export interface AiRuntimeConfigOverrides {
 }
 
 const ENCRYPTED_PREFIX = "enc:v1:";
-const HKDF_SALT = Buffer.from("toliso-admin-ai-secrets-v1", "utf8");
+const HKDF_SALT = Buffer.from("pescaoferta-admin-ai-secrets-v1", "utf8");
 const HKDF_INFO = Buffer.from("aes-256-gcm", "utf8");
 const MAX_AI_PRICE_PER_MILLION_USD = 1_000_000;
 

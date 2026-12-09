@@ -31,7 +31,7 @@
 - [ ] Headline/CTA aprovados preservados; alterações semânticas explicitamente autorizadas.
 - [ ] Não criar ou alterar produtos simbólicos, nem inventar preço, economia, volume, parceria, depoimento, validade, status, escassez, ranking ou funcionalidade. Não converter registros simbólicos em alegações de disponibilidade/preço real, dados estruturados ou metadados comerciais.
 - [ ] Economia em reais só se preço e referência válidos, mesma variante/condição; porcentagem coerente; frete/parcelamento/cupom explicados quando aplicável.
-- [ ] Legado EconomizAI mapeado em UI/SEO/OG e assets; allowlist justificada (jurídico, histórico, interno). Não renomear contratos por busca/replace global.
+- [ ] Legado pescaoferta.com mapeado em UI/SEO/OG e assets; allowlist justificada (jurídico, histórico, interno). Não renomear contratos por busca/replace global.
 - [ ] Ações reais mantidas, rotas e links íntegros, estados e textos acessíveis, layouts sem overflow no mobile.
 - [ ] Metadados canonical/OG/Twitter/JSON-LD/sitemap/noindex corretos; nenhum dado estruturado fictício.
 - [ ] Políticas jurídicas não tiveram alteração material não aprovada; nenhum tracker novo ou dado pessoal exposto.

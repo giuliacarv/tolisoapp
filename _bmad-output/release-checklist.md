@@ -20,7 +20,7 @@ Use este documento como gate. Cada item precisa de evidência registrada; pendê
 
 ## Hospedagem
 
-- [x] Equipe Netlify `giuliajcarva` autorizada; o site `toliso-economizai` tem deploy de produção `ready` (07/12/2026).
+- [x] Equipe Netlify `giuliajcarva` autorizada; o site `pescaoferta-pescaoferta` tem deploy de produção `ready` (07/12/2026).
 - [ ] Confirmar domínio/site canônico e vínculo do deploy ao commit/branch exato desta release.
 - [ ] Domínio, HTTPS, URL pública, variáveis de ambiente e callbacks Supabase revisados sem imprimir valores.
 - [ ] Build SSR e headers de sessão/cache verificados na origem final.

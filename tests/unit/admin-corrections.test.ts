@@ -123,7 +123,7 @@ describe("Regressões da auditoria administrativa", () => {
 
   it("vincula a revisão do cupom à versão comercial e permite repetir cadastro manual", async () => {
     vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
-    const directory = await mkdtemp(join(tmpdir(), "toliso-coupon-review-"));
+    const directory = await mkdtemp(join(tmpdir(), "pescaoferta-coupon-review-"));
     try {
       setLocalStatePathForTests(join(directory, "state.json"));
       const first = await createManualDraftOp({
@@ -217,7 +217,7 @@ describe("Regressões da auditoria administrativa", () => {
   });
 
   it("corrupção nunca é convertida em estado vazio nem sobrescrita por mutação", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "toliso-corruption-"));
+    const directory = await mkdtemp(join(tmpdir(), "pescaoferta-corruption-"));
     const path = join(directory, "state.json");
     try {
       setLocalStatePathForTests(path);
@@ -237,7 +237,7 @@ describe("Regressões da auditoria administrativa", () => {
 
   it("reserva a captura antes de processar: repetição concorrente não duplica nem refaz o lote", async () => {
     vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
-    const directory = await mkdtemp(join(tmpdir(), "toliso-capture-idem-"));
+    const directory = await mkdtemp(join(tmpdir(), "pescaoferta-capture-idem-"));
     try {
       setLocalStatePathForTests(join(directory, "state.json"));
       const input = { rawInput: "Produto exemplo por R$ 50,00", requestId: "same-operation" };
@@ -265,7 +265,7 @@ describe("Regressões da auditoria administrativa", () => {
 
   it("conferência via servidor recusa checklist falso antes de gravar evidência", async () => {
     vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
-    const directory = await mkdtemp(join(tmpdir(), "toliso-review-checks-"));
+    const directory = await mkdtemp(join(tmpdir(), "pescaoferta-review-checks-"));
     try {
       setLocalStatePathForTests(join(directory, "state.json"));
       const created = await createManualDraftOp({

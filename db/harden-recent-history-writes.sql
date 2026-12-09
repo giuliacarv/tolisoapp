@@ -1,5 +1,5 @@
 -- Keep recent-history retention and timestamps under database control.
--- Apply to the independent EconomizAI Supabase project after account setup.
+-- Apply to the independent pescaoferta.com Supabase project after account setup.
 BEGIN;
 
 REVOKE INSERT, UPDATE ON TABLE public.user_recent_views FROM PUBLIC, anon, authenticated;

@@ -14,16 +14,16 @@
  */
 
 /** Chave histórica estável para favoritos mantidos por visitantes neste navegador. */
-export const GUEST_FAVORITES_KEY = "economizai_guest_favorites";
+export const GUEST_FAVORITES_KEY = "pescaoferta_guest_favorites";
 /** IDs simbólicos de contas autenticadas ficam locais e isolados por titular. */
 export function accountSymbolicFavoritesKey(userId: string): string {
-  return `economizai_account_symbolic_favorites_${userId}`;
+  return `pescaoferta_account_symbolic_favorites_${userId}`;
 }
 /** Carteira de créditos isolada por titular. */
 export function accountWalletKey(userId: string): string {
-  return `toliso_wallet_${userId}`;
+  return `pescaoferta_wallet_${userId}`;
 }
-export const GUEST_RECENTLY_VIEWED_KEY = "economizai_guest_recently_viewed";
+export const GUEST_RECENTLY_VIEWED_KEY = "pescaoferta_guest_recently_viewed";
 
 /** Limite do histórico "Vistos recentemente". */
 export const RECENTLY_VIEWED_LIMIT = 12;

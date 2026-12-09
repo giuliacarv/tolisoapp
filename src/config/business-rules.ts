@@ -1,5 +1,5 @@
 /**
- * CONFIGURAÇÃO CENTRAL DE REGRAS COMERCIAIS — EconomizAI
+ * CONFIGURAÇÃO CENTRAL DE REGRAS COMERCIAIS — pescaoferta.com
  * ---------------------------------------------------------------------------
  * Fonte única de verdade para todos os números de negócio da interface.
  * Nada aqui persiste dados nem representa saldo real: são valores

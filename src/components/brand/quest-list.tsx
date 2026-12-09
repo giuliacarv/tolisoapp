@@ -15,7 +15,7 @@ const QUEST_COPY: Record<QuestId, { title: string; hint: string; icon: typeof Ma
     hint: "Achados do dia no seu celular",
     icon: MessageCircle,
   },
-  instagram: { title: "Seguir no Instagram", hint: "@toliso", icon: Instagram },
+  instagram: { title: "Seguir no Instagram", hint: "@pescaoferta", icon: Instagram },
 };
 
 /** Conquistas que dão créditos. `onlyPending` mostra só o que ainda dá para fazer. */

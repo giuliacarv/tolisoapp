@@ -144,7 +144,7 @@ describe("Segurança de extração (SSRF, DNS rebinding, redirects, limites, ant
 describe("Classificador de URL, parser de textos promocionais e extrator HTML", () => {
   it("canonicaliza URL Amazon removendo tracking, preservando detecção de afiliado e extraindo ASIN", () => {
     const res = classifyAndCanonicalizeUrl(
-      "https://www.amazon.com.br/Fone-JBL/dp/B09XS7JWHH/?tag=toliso-20&utm_source=wa",
+      "https://www.amazon.com.br/Fone-JBL/dp/B09XS7JWHH/?tag=pescaoferta-20&utm_source=wa",
       STORES,
     );
     expect(res.valid).toBe(true);
@@ -1411,7 +1411,7 @@ describe("Melhorias de captura prática (permissão de loja, slugs, Ctrl+A/C/V e
     expect(res.status).toBe("partial");
     expect(res.errorCode).toBe("store_extraction_disabled");
     expect(res.errorMessage).toContain("Amazon Brasil");
-    expect(res.errorMessage).toContain("Capturar no ToLisoApp");
+    expect(res.errorMessage).toContain("Capturar no pescaoferta.com");
   });
 
   it("bloqueia extração de domínios ainda não cadastrados e não faz requisição", async () => {
@@ -1434,7 +1434,7 @@ describe("Melhorias de captura prática (permissão de loja, slugs, Ctrl+A/C/V e
   });
 
   it("trata colagem rica Ctrl+A/C/V com vários links de rodapé como 1 único item preservando pastedHtml", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "toliso-paste-"));
+    const dir = await mkdtemp(join(tmpdir(), "pescaoferta-paste-"));
     try {
       vi.stubEnv("ADMIN_LOCAL_SANDBOX", "true");
       setLocalStatePathForTests(join(dir, "ops.json"));
@@ -1488,7 +1488,7 @@ describe("Melhorias de captura prática (permissão de loja, slugs, Ctrl+A/C/V e
   });
 
   it("gera Bookmarklet atualizado e decodifica hash #clip= ignorando originalPrice órfão", () => {
-    const href = buildCaptureBookmarkletHref("https://admin.toliso.example/");
+    const href = buildCaptureBookmarkletHref("https://admin.pescaoferta.example/");
     expect(href.startsWith("javascript:")).toBe(true);
     expect(href).toContain("priceToPay");
     expect(href).toContain("a-price-whole");

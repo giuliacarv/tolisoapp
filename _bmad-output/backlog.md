@@ -43,7 +43,7 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 - Atualização de 09/12/2026: produção no deploy `6b18a90abd4f63a388097d5a` ("Redesign Feira 7cfd51d"), com código de app igual à `main` `219f1e8`. Smoke HTTP e de navegador passaram (desktop/mobile) e o rollback está documentado em `current-state.md`. Migration de afiliados aplicada em QA e produção, com grants verificados. Pendentes: `commit_ref` nativo no deploy, domínio próprio, conferência das URLs de Auth no painel e ativação da proteção contra senhas vazadas.
 
 - Requisito: REQ-REL-01.
-- Problema/evidência: a equipe autorizada `giuliajcarva` e o projeto `toliso-economizai` estão disponíveis. Em 08/12/2026, o checkout completo foi enviado via CLI como deploy `6b17772f6cc978d4a60f3653`, mas a API identifica esse deploy como `deploy-preview`. A produção continua no deploy `6b16e61cf62ab1f656810b9f`, sem branch/commit de origem. A home do alias público carregou pela produção existente; o preview não foi promovido.
+- Problema/evidência: a equipe autorizada `giuliajcarva` e o projeto `pescaoferta-pescaoferta` estão disponíveis. Em 08/12/2026, o checkout completo foi enviado via CLI como deploy `6b17772f6cc978d4a60f3653`, mas a API identifica esse deploy como `deploy-preview`. A produção continua no deploy `6b16e61cf62ab1f656810b9f`, sem branch/commit de origem. A home do alias público carregou pela produção existente; o preview não foi promovido.
 - Status: PARCIAL — código local publicado; faltam vínculo verificável com branch/commit, confirmação do domínio canônico, homologação de Auth, variáveis/callbacks e rollback.
 - Dependências: associar a release publicada ao commit/branch exatos e confirmar o domínio canônico. Testes autenticados requerem sessão controlada; segredos permanecem somente no servidor.
 - Escopo: site Netlify correto, variáveis permitidas, origem pública, callbacks Auth, HTTPS, cache e rollback.
@@ -67,7 +67,7 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 
 ## P1 — importantes antes da liberação
 
-### TOLISO-COPY-01 — Reestruturação editorial do Tô Liso
+### PESCAOFERTA-COPY-01 — Reestruturação editorial do Tô Liso
 
 - Origem: dossiê `TOLISO_DOSSIE_COPY_V1`, aprovado pela responsável; executado localmente em 04/12/2026.
 - Status: implementação local concluída. O follow-up visual premium foi validado localmente em 04/12; nenhum deploy foi feito.
@@ -77,7 +77,7 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 - Validação final do follow-up visual: TypeScript, lint global, build, `git diff --check` e Graphify PASS; Playwright: 56/56 design system/admin, 6/6 home/login/produto, 2/2 contraste, 2/2 snapshots dos extremos responsivos. Os baselines 280/1920 foram atualizados após revisão visual independente por causa do redesign de marca intencional; XS é stress test, não referência tipográfica. A execução mais ampla de Vitest no fluxo teve 9 falhas/173 casos e não foi repetida para esta etapa sem alterações de domínio.
 - Publicação: nenhuma. O checkout contém outras mudanças locais anteriores de Auth/admin e não foi preparado commit seletivo nesta tarefa.
 
-### TOLISO-UI-01 — Redesign visual premium
+### PESCAOFERTA-UI-01 — Redesign visual premium
 
 - Origem: solicitação explícita da responsável para aplicar a skill `top-design` ao site inteiro; trabalho local em 04/12/2026.
 - Status: concluído localmente; pendente apenas da decisão da responsável de publicar junto com o restante do trabalho. Sem push, merge ou deploy.
@@ -138,7 +138,7 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 - Escopo: arquivos de contexto, skill de roteamento, espelho Claude, auditoria e verificações locais.
 - Aceite: sync idempotente, check por hash limpo, referências sem links quebrados, status BMAD current, testes do projeto relatados sem afirmar compatibilidade de agentes não iniciados.
 - Testes: duas sincronizações e `bun run check:agent-skills` passaram com 57 bundles e SHA-256 idêntico; BMAD `current=true`; `quick_validate.py` passou; links locais passaram. `tsc`, lint, 14 arquivos/75 testes Vitest, build client/SSR e Playwright completo (94) passaram. Após o fix do hero, 34 testes visuais direcionados passaram. Nenhum snapshot foi atualizado.
-- Fluxo/agente: tolisoapp-engineering / Codex.
+- Fluxo/agente: pescaoferta-engineering / Codex.
 - Resultado/evidências: arquivos listados em `_bmad-output/README.md`; grafo atualizado; status Git e lockfile conferidos. Compatibilidade runtime de novas sessões Claude/Antigravity segue não testada; catálogo REST segue bloqueado por ausência de configuração local.
 
 ### ECO-P1-04 — Painel administrativo do catálogo
@@ -211,13 +211,13 @@ Atualização de 08/12: a conferência de origem revelou que .env.local aponta p
 
 ## P2 — melhorias não bloqueadoras
 
-### TOLISO-UI-02 — Navegação pública global
+### PESCAOFERTA-UI-02 — Navegação pública global
 
 - Requisito: unificar header, busca, atalhos de favoritos e navegação móvel no root visual do app; disponibilizar a mesma navegação na área autenticada sem alterar Auth ou layout administrativo.
 - Status: IMPLEMENTADA LOCAL em 08/12/2026. Auditoria confirmou fontes existentes para favoritos (`useFavorites`), cupons salvos por conta (`useAccountTools`), busca de produtos (`useCatalog`) e catálogo de categorias. Não existe fonte operacional para notificações ou resgates. Gates e limitações estão registrados em `current-state.md` e no spec.
 - Limites: buscar apenas produtos/lojas via filtros existentes de `/ofertas`; não criar autocomplete/histórico ou busca agrupada sem fonte real. O drawer reflete favoritos existentes e cupons já salvos, sem nova base. Navegação móvel usa Favoritos em vez de Resgates, que não é operacional. Ocultar destinos sem rota, e manter `/admin` isolado.
 - Aceite: header único em páginas elegíveis e `/minha-conta`; Home, ofertas, cupons, categorias e conta navegam para destinos existentes; contador/drawer refletem favoritos da fonte atual; abas de cupons leem o estado local da conta; itens expirados são identificados; busca global aplica filtros reais; sidebar local da conta permanece; mobile sem sobreposição em 360/390/768/1024/1440/1920 px.
-- Spec: `specs/TOLISO-UI-02-global-navigation/README.md`.
+- Spec: `specs/PESCAOFERTA-UI-02-global-navigation/README.md`.
 
 ### ECO-P2-02 — Atualizar o painel do usuário em `/minha-conta`
 

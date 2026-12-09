@@ -23,7 +23,7 @@ describe("persistência protegida do registro de fontes", () => {
 
   beforeEach(() => {
     process.env.ADMIN_LOCAL_SANDBOX = "true";
-    tempDir = mkdtempSync(join(tmpdir(), "toliso-source-registry-test-"));
+    tempDir = mkdtempSync(join(tmpdir(), "pescaoferta-source-registry-test-"));
     setLocalStatePathForTests(join(tempDir, "operations.json"));
   });
 

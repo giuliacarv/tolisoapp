@@ -6,7 +6,7 @@ import { getAdminLoginState } from "@/services/admin-service";
 export const Route = createFileRoute("/admin_/login")({
   head: () => ({
     meta: [
-      { title: "Entrar no painel | ToLisoApp" },
+      { title: "Entrar no painel | pescaoferta.com" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

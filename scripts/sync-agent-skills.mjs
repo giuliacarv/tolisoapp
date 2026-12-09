@@ -17,7 +17,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const sourceRoot = path.join(projectRoot, ".agents", "skills");
 const claudeRoot = path.join(projectRoot, ".claude");
 const mirrorRoot = path.join(claudeRoot, "skills");
-const markerPath = path.join(mirrorRoot, ".tolisoapp-skill-sync.json");
+const markerPath = path.join(mirrorRoot, ".pescaoferta-skill-sync.json");
 const mode = process.argv[2];
 
 function fail(message) {
@@ -94,7 +94,7 @@ function readManifest() {
   if (lstatSync(markerPath).isSymbolicLink()) throw new Error("Manifesto não pode ser symlink.");
   const value = JSON.parse(readFileSync(markerPath, "utf8"));
   if (
-    value.generator !== "tolisoapp-agent-skill-sync" ||
+    value.generator !== "pescaoferta-agent-skill-sync" ||
     !Array.isArray(value.managedSkills) ||
     value.managedSkills.some((name) => typeof name !== "string" || !/^[a-z0-9-]+$/.test(name))
   ) {
@@ -190,7 +190,7 @@ function sync(sourceSkills) {
     markerPath,
     JSON.stringify(
       {
-        generator: "tolisoapp-agent-skill-sync",
+        generator: "pescaoferta-agent-skill-sync",
         source: ".agents/skills",
         managedSkills: sourceSkills,
       },

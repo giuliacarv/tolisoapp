@@ -50,7 +50,7 @@ const defaultShopee = {
   enabled: false,
   appId: "",
   secret: null,
-  subIds: ["toliso", "webapp"],
+  subIds: ["pescaoferta", "webapp"],
 };
 
 function configuration(state: AffiliateRuntime) {
@@ -61,7 +61,7 @@ function configuration(state: AffiliateRuntime) {
 }
 
 function mercadoApproved(config: { approved: boolean }) {
-  return config.approved && process.env.TOLISO_MERCADOLIVRE_AUTO_APPROVED === "true";
+  return config.approved && process.env.PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED === "true";
 }
 
 function capability(
@@ -107,7 +107,7 @@ export async function getAffiliateSettingsOp() {
               subIds: config.shopee.subIds,
             },
             mercadolivre: config.mercadolivre,
-            mercadoServerApproval: process.env.TOLISO_MERCADOLIVRE_AUTO_APPROVED === "true",
+            mercadoServerApproval: process.env.PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED === "true",
           }
         : null,
     };

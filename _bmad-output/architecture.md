@@ -24,7 +24,7 @@ O catálogo público usa stores, categories, products e coupons; catálogo vazio
 
 Auth é processada por funções de servidor, PKCE/cookies HttpOnly e callback interno permitido. Segredos não entram em VITE_* nem no Git. A configuração pública local vive em arquivo ignorado, quando disponível.
 
-## Navegação global Solaris — TOLISO-UI-02
+## Navegação global Solaris — PESCAOFERTA-UI-02
 
 - `src/routes/__root.tsx` compõe `GlobalHeader` antes do conteúdo e `MobileSiteNavigation` no mobile para páginas públicas, Auth e área da conta. Rotas `/admin/*` mantêm o shell administrativo e ficam fora da navegação pública. Skip link, preferências globais, tema e notificações continuam no root.
 - `src/components/home3/global-navigation.tsx` reaproveita a identidade Solaris, `AccountLink`, `useFavorites`, categorias de `categoryQueries.list()` e navegação para as rotas existentes. O header fica sticky e reduz a altura após rolagem; não mostra faixa sem campanha ativa.
@@ -39,7 +39,7 @@ O editor e as configurações do catálogo usam funções TanStack Start protegi
 
 ## Execução e qualidade
 
-Vite constrói cliente e servidor para o adaptador Netlify. scripts/dev-server.ts executa Vite através do Bun; vite.config.ts ativa polling apenas na raiz histórica G:Meu Drive ou mediante ECONOMIZAI_FS_POLLING=1. Esta execução usa C:/Users/Usuário/Documents/ToLiso_Git; o caso de instabilidade do Drive não se reproduziu como condição deste workspace.
+Vite constrói cliente e servidor para o adaptador Netlify. scripts/dev-server.ts executa Vite através do Bun; vite.config.ts ativa polling apenas na raiz histórica G:Meu Drive ou mediante PESCAOFERTA_FS_POLLING=1. Esta execução usa C:/Users/Usuário/Documents/pescaoferta_Git; o caso de instabilidade do Drive não se reproduziu como condição deste workspace.
 
 Vitest cobre tests/unit e tests/integration. Playwright cobre tests/visual com snapshots bloqueados para atualização automática. Cenários visuais usam catálogo de demonstração explicitamente isolado, salvo quando PW_LIVE_BACKEND=1 for solicitado. Build não prova jornada autenticada nem catálogo comercial.
 

@@ -29,7 +29,7 @@ import { getAiEnrichmentStatus } from "@/services/extraction/ai-enrichment.serve
 import { accountClient, accountConfiguration } from "./account.server";
 import { assertLocalAdminSandbox } from "./admin-environment.server";
 
-export const LOCAL_ADMIN_ROLE_COOKIE = "toliso_local_admin_role";
+export const LOCAL_ADMIN_ROLE_COOKIE = "pescaoferta_local_admin_role";
 export { ADMIN_ALLOWED_EMAIL, isAllowedAdminEmail };
 
 export type LocalSandboxPersona = "owner" | "editor" | "consumer" | "anonymous";
@@ -133,7 +133,10 @@ export async function getAdminOperatorContext(): Promise<AdminOperatorContext> {
       authorized: true,
       mode: "local-sandbox",
       userId: role === "owner" ? "local-owner-graziela" : "local-editor-auxiliar",
-      email: role === "owner" ? "graziela.local@toliso.invalid" : "editor.local@toliso.invalid",
+      email:
+        role === "owner"
+          ? "graziela.local@pescaoferta.invalid"
+          : "editor.local@pescaoferta.invalid",
       displayName: role === "owner" ? "Graziela (Gestora · Local)" : "Editor Auxiliar (Local)",
       role,
       canPublish: role === "owner",

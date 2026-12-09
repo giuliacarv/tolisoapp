@@ -15,7 +15,7 @@ const publicClient = () =>
   createClient(env.url, env.publicKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-const prefix = `TOLISO HOMOLOGACAO ${randomUUID()}`;
+const prefix = `pescaoferta.com HOMOLOGACAO ${randomUUID()}`;
 const password = `${randomBytes(24).toString("base64url")}aA1!`;
 // Keep the app's allowlist intact. This separate-project fixture is created confirmed
 // by the admin API (no email is sent) and removed afterward; no production account changes.
@@ -278,7 +278,7 @@ test("cadastro manual com sessões assinadas, publicação isolada, autorizaçã
   await fresh.locator("#offer-store").selectOption("str_amazon");
   await fresh.locator("#offer-category").selectOption("eletronicos");
   await fresh.locator("#offer-current-price").fill("50");
-  const fixtureUrl = `https://www.amazon.com.br/dp/TOLISO-VALIDATION-${firstId}`;
+  const fixtureUrl = `https://www.amazon.com.br/dp/PESCAOFERTA-VALIDATION-${firstId}`;
   await fresh.locator("#offer-source-url").fill(fixtureUrl);
   await fresh.locator("#offer-destination-url").fill(fixtureUrl);
   await fresh

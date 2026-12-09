@@ -74,7 +74,7 @@ export function googleAccountCallback(next: string, source: "signin" | "signup")
   return url.toString();
 }
 
-const googleOAuthTermsCookie = "toliso_google_oauth_terms";
+const googleOAuthTermsCookie = "pescaoferta_google_oauth_terms";
 const googleOAuthTermsCookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax" as const,

@@ -263,7 +263,7 @@ describe("Backend administrativo PostgreSQL: persistência, publicação, RLS e 
       distribution: {
         publicSiteBaseUrl: "",
         seoBrandSuffix: "Tô Liso",
-        defaultHashtags: ["#ToLisoApp"],
+        defaultHashtags: ["#pescaoferta"],
         whatsappFooterNote: "",
         instagramCtaLine: "",
       },

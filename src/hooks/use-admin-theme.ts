@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 
 export type AdminTheme = "light" | "dark";
 
-const STORAGE_KEY = "toliso-admin-theme";
-const SYNC_EVENT = "toliso-admin-theme-change";
+const STORAGE_KEY = "pescaoferta-admin-theme";
+const SYNC_EVENT = "pescaoferta-admin-theme-change";
 
 function readInitialClientTheme(): AdminTheme {
   if (typeof window === "undefined") return "light";

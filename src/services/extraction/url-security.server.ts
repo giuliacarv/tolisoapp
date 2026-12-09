@@ -649,7 +649,7 @@ export async function safeFetchDocument(
             code: "auth_or_login_wall",
             status,
             message:
-              "Esta loja exigiu verificação de conta/login para leitura pelo servidor (ex.: Mercado Livre). Use o botão 'Capturar no ToLisoApp' (1 clique na aba do produto) ou copie e cole a página (Ctrl+A, Ctrl+C, Ctrl+V) para capturar título, preço e todas as fotos instantaneamente.",
+              "Esta loja exigiu verificação de conta/login para leitura pelo servidor (ex.: Mercado Livre). Use o botão 'Capturar no pescaoferta.com' (1 clique na aba do produto) ou copie e cole a página (Ctrl+A, Ctrl+C, Ctrl+V) para capturar título, preço e todas as fotos instantaneamente.",
           };
         }
         currentUrl = validatedNext.normalizedUrl;
@@ -687,7 +687,7 @@ export async function safeFetchDocument(
         status,
         message:
           "A página exigiu verificação de acesso ou bloqueou a leitura automática (HTTP " +
-          `${status}). Use o Bookmarklet 'Capturar no ToLisoApp' (1 clique na aba do produto), cole a página (Ctrl+A, Ctrl+C, Ctrl+V) ou preencha manualmente.`,
+          `${status}). Use o Bookmarklet 'Capturar no pescaoferta.com' (1 clique na aba do produto), cole a página (Ctrl+A, Ctrl+C, Ctrl+V) ou preencha manualmente.`,
       };
     }
 
@@ -752,7 +752,7 @@ export async function safeFetchDocument(
         code: "captcha_or_blocked",
         status,
         message:
-          "A página retornou um desafio CAPTCHA ou proteção anti-bot. Use o botão 'Capturar no ToLisoApp' na aba do produto ou cole o conteúdo da página (Ctrl+A, Ctrl+C, Ctrl+V).",
+          "A página retornou um desafio CAPTCHA ou proteção anti-bot. Use o botão 'Capturar no pescaoferta.com' na aba do produto ou cole o conteúdo da página (Ctrl+A, Ctrl+C, Ctrl+V).",
       };
     }
 
@@ -762,7 +762,7 @@ export async function safeFetchDocument(
         code: "auth_or_login_wall",
         status,
         message:
-          "A página redirecionou para uma tela de verificação ou login. Use o botão 'Capturar no ToLisoApp' (1 clique na aba do produto) ou copie e cole a página (Ctrl+A, Ctrl+C, Ctrl+V).",
+          "A página redirecionou para uma tela de verificação ou login. Use o botão 'Capturar no pescaoferta.com' (1 clique na aba do produto) ou copie e cole a página (Ctrl+A, Ctrl+C, Ctrl+V).",
       };
     }
 

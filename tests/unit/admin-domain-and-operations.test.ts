@@ -235,7 +235,7 @@ describe("Ciclo operacional completo (captura -> rascunho -> revisão -> publica
 
   beforeEach(async () => {
     process.env.ADMIN_LOCAL_SANDBOX = "true";
-    tempDir = mkdtempSync(join(tmpdir(), "toliso-admin-test-"));
+    tempDir = mkdtempSync(join(tmpdir(), "pescaoferta-admin-test-"));
     setLocalStatePathForTests(join(tempDir, "operations.json"));
     await mutateOperationsState((s) => {
       s.stores = s.stores.map((v) => ({
@@ -356,7 +356,7 @@ describe("Ciclo operacional completo (captura -> rascunho -> revisão -> publica
         imageRightsConfirmed: true,
         permissionReference: "Autorização de teste isolado",
         expiresAt: futureExpiry,
-        affiliateUrl: "https://www.amazon.com.br/dp/B0TEST1234?tag=toliso-20",
+        affiliateUrl: "https://www.amazon.com.br/dp/B0TEST1234?tag=pescaoferta-20",
       },
     });
     expect(saved.kind).toBe("ok");
@@ -402,7 +402,7 @@ describe("Ciclo operacional completo (captura -> rascunho -> revisão -> publica
     expect(pub1.kind).toBe("ok");
     if (pub1.kind !== "ok") return;
     expect(pub1.data.offer.publicVersion).toBe(1);
-    expect(pub1.data.offer.payload.affiliateUrl).toContain("tag=toliso-20");
+    expect(pub1.data.offer.payload.affiliateUrl).toContain("tag=pescaoferta-20");
 
     // Repetição idêntica com mesmo requestId retorna o mesmo resultado sem duplicar
     const pubRetry = await publishOfferDraftOp({

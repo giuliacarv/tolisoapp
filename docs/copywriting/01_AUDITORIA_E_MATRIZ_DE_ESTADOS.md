@@ -17,7 +17,7 @@ Fonte: branch `main` consultada via GitHub (rotas/componentes listados no mapa);
 | “Um saldo simples, sem assinatura escondida” | Objeção negativa e crédito demo | Prévia de créditos / bloco real condicionado |
 | “Monetização futura” | Informação operacional | Disclosure em Afiliados; fora do hero |
 | “Fonte identificada” | Linguagem de sistema | Saiba onde você está comprando |
-| EconomizAI em SEO/header/footer | Marca legada pública | Tô Liso, após conferir ativos e identidade jurídica |
+| pescaoferta.com em SEO/header/footer | Marca legada pública | Tô Liso, após conferir ativos e identidade jurídica |
 
 Arquivos observados: `src/routes/index.tsx`, `src/components/home3/homepage3-view.tsx`, `sol-hero.tsx`, `sol-discovery.tsx`, `sol-offers.tsx`, `sol-coupons.tsx`, `sol-steps.tsx`, `sol-credits.tsx`, `sol-trust.tsx`, `sol-header.tsx`, `sol-footer.tsx`, `sol-ticker.tsx`; `src/data/how-it-works.ts`; `src/services/live-catalog-source.ts`; rotas de catálogo, conta, suporte e políticas.
 
