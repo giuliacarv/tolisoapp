@@ -257,7 +257,7 @@ function AdminAiIntegrationsRoute() {
     {
       title: "Endpoints compatíveis",
       description:
-        "O endpoint pode ser gratuito ou pago. O ToLisoApp não consegue confirmar a tarifa do serviço apontado.",
+        "O endpoint pode ser gratuito ou pago. O PescaOferta não consegue confirmar a tarifa do serviço apontado.",
       providers: aiStatus.catalog.filter((provider) => provider.id === "custom"),
     },
     {
@@ -779,7 +779,7 @@ function AdminAiIntegrationsRoute() {
                 Provedores reconhecidos pelo serviço
               </h2>
               <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                A lista mostra somente adaptadores já existentes no ToLisoApp. Chaves salvas pelo
+                A lista mostra somente adaptadores já existentes no PescaOferta. Chaves salvas pelo
                 painel têm prioridade sobre variáveis de ambiente para o mesmo provedor.
               </p>
             </div>

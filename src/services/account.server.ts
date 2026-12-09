@@ -98,7 +98,9 @@ export function googleAccountCallback(next: string, source: "signin" | "signup")
   return url.toString();
 }
 
-const googleOAuthTermsCookie = "toliso_google_oauth_terms";
+const googleOAuthTermsCookie = "pescaoferta_google_oauth_terms";
+/** Nome anterior (Tô Liso), aceito na leitura durante a transição de marca. */
+const legacyGoogleOAuthTermsCookie = "toliso_google_oauth_terms";
 const googleOAuthTermsCookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax" as const,
@@ -114,7 +116,8 @@ export function setGoogleOAuthTermsAcceptance(acceptedAt: string) {
 }
 
 export function readGoogleOAuthTermsAcceptance() {
-  const value = getCookies()[googleOAuthTermsCookie];
+  const cookies = getCookies();
+  const value = cookies[googleOAuthTermsCookie] ?? cookies[legacyGoogleOAuthTermsCookie];
   if (!value) return null;
 
   const timestamp = Date.parse(value);
@@ -125,6 +128,10 @@ export function readGoogleOAuthTermsAcceptance() {
 
 export function clearGoogleOAuthTermsAcceptance() {
   setCookie(googleOAuthTermsCookie, "", {
+    ...googleOAuthTermsCookieOptions(),
+    maxAge: 0,
+  });
+  setCookie(legacyGoogleOAuthTermsCookie, "", {
     ...googleOAuthTermsCookieOptions(),
     maxAge: 0,
   });

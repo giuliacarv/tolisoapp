@@ -261,7 +261,7 @@ export function CaptureSettingsSection({
               className="inline-flex min-h-9 cursor-grab items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-sm active:cursor-grabbing"
             >
               <Bookmark className="size-3.5" aria-hidden />
-              Capturar no ToLisoApp
+              Capturar no PescaOferta
             </a>
             <button
               type="button"

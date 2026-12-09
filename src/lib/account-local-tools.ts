@@ -3,8 +3,9 @@ import {
   accountToolsStateSchema,
   type AccountToolsState,
 } from "@/domain/account-tools";
+import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-migration";
 
-const STORAGE_PREFIX = "toliso_user_tools_v1:";
+const STORAGE_PREFIX = "pescaoferta_user_tools_v1:";
 
 type Listener = () => void;
 const listeners = new Map<string, Set<Listener>>();
@@ -21,6 +22,7 @@ export function readAccountToolsState(userId: string | undefined): AccountToolsS
   if (!userId || !isBrowser()) return EMPTY_ACCOUNT_TOOLS_STATE;
   const key = getAccountToolsStorageKey(userId);
   try {
+    migrateLegacyStorageKeys();
     const raw = window.localStorage.getItem(key);
     if (!raw) return EMPTY_ACCOUNT_TOOLS_STATE;
     const parsed: unknown = JSON.parse(raw);

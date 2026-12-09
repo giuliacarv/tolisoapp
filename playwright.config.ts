@@ -104,10 +104,10 @@ export default defineConfig({
       ...isolatedLlmEnvironment,
       ADMIN_LOCAL_SANDBOX: "true",
       ADMIN_AI_ENRICHMENT_ENABLED: "false",
-      TOLISO_PLAYWRIGHT_ISOLATED: "true",
-      ...(isolatedAdminStatePath ? { TOLISO_MERCADOLIVRE_AUTO_APPROVED: "" } : {}),
-      ECONOMIZAI_DEV_PORT: new URL(BASE_URL).port || "8080",
-      ...(isolatedAdminStatePath ? { TOLISO_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
+      PESCAOFERTA_PLAYWRIGHT_ISOLATED: "true",
+      ...(isolatedAdminStatePath ? { PESCAOFERTA_MERCADOLIVRE_AUTO_APPROVED: "" } : {}),
+      PESCAOFERTA_DEV_PORT: new URL(BASE_URL).port || "8080",
+      ...(isolatedAdminStatePath ? { PESCAOFERTA_ADMIN_STATE_PATH: isolatedAdminStatePath } : {}),
       ...(process.env.PW_LIVE_BACKEND === "1"
         ? {
             // The live-backend opt-in forwards only public Auth/catalog config to the server.

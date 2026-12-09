@@ -3,7 +3,9 @@ import { expect, test, type Locator, type Page, type TestInfo } from "@playwrigh
 import { join, resolve } from "node:path";
 
 function capturePath(testInfo: TestInfo, filename: string): string {
-  const captureDirectory = process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
+  const captureDirectory =
+    process.env.PESCAOFERTA_ACCOUNT_VISUAL_CAPTURE_DIR ??
+    process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
   return captureDirectory ? join(captureDirectory, filename) : testInfo.outputPath(filename);
 }
 
@@ -13,7 +15,9 @@ async function capture(
   filename: string,
   fullPage = true,
 ): Promise<void> {
-  const captureDirectory = process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
+  const captureDirectory =
+    process.env.PESCAOFERTA_ACCOUNT_VISUAL_CAPTURE_DIR ??
+    process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
   const path = capturePath(testInfo, filename);
   if (captureDirectory) await mkdir(captureDirectory, { recursive: true });
   await page.screenshot({ path, fullPage });
@@ -24,7 +28,9 @@ async function captureElement(
   testInfo: TestInfo,
   filename: string,
 ): Promise<void> {
-  const captureDirectory = process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
+  const captureDirectory =
+    process.env.PESCAOFERTA_ACCOUNT_VISUAL_CAPTURE_DIR ??
+    process.env.TOLISO_ACCOUNT_VISUAL_CAPTURE_DIR;
   const path = capturePath(testInfo, filename);
   if (captureDirectory) await mkdir(captureDirectory, { recursive: true });
   await locator.screenshot({ path });

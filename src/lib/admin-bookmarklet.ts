@@ -1,5 +1,5 @@
 /**
- * BOOKMARKLET DE 1 CLIQUE — "CAPTURAR NO TOLISOAPP"
+ * BOOKMARKLET DE 1 CLIQUE — "CAPTURAR NO PESCAOFERTA"
  * ---------------------------------------------------------------------------
  * Roda na aba aberta do navegador da Graziela (DOM vivo, já renderizado e
  * autenticado no navegador dela — funciona em Mercado Livre, Amazon, KaBuM!,

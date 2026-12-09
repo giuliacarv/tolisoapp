@@ -1,5 +1,5 @@
 /*
- * Tô Liso — tema Feira Festa (redesign v4).
+ * PescaOferta — tema Feira Festa (redesign v4).
  * Gerado a partir do pacote de design aprovado (toliso.css + tokens.json).
  * Vale só no site público: a classe .t-feira fica no <html> fora do /admin.
  */
@@ -79,7 +79,7 @@
 }
 
 @layer components {
-/* Tô Liso — component styles. Colors, spacing and radii come from tokens.css. */
+/* PescaOferta — component styles. Colors, spacing and radii come from tokens.css. */
 .tl { font-family: var(--app-font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
 .tl *, .tl *::before, .tl *::after { box-sizing: border-box; }
 .display-xl, .display-l, .display-m, .price { font-stretch: 80%; font-optical-sizing: auto; }
