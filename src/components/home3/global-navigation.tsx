@@ -245,9 +245,9 @@ function DesktopHeader({ pathname }: { pathname: string }) {
             </>
           ) : (
             <>
-              <a href="/entrar" className="hd-link">
+              <Link to="/entrar" className="hd-link">
                 {account.isPending ? "Conta" : "Entrar"}
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={openSignUp}
@@ -367,9 +367,9 @@ function MobileHeader({ pathname }: { pathname: string }) {
           <Logo className="h-7" />
         </span>
         <CreditPill />
-        <a href="/minha-conta" className="icon-btn" aria-label="Minha conta">
+        <Link to="/minha-conta" className="icon-btn" aria-label="Minha conta">
           <UserRound className="size-5" aria-hidden />
-        </a>
+        </Link>
       </div>
       <form
         {...search.form}
@@ -390,12 +390,60 @@ function MobileHeader({ pathname }: { pathname: string }) {
   );
 }
 
+/** Âncoras `#id` da mesma página rolam com suavidade e respeitam o header fixo. */
+function useSmoothAnchors() {
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href*='#']");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname)
+        return;
+      if (!url.hash || url.hash === "#") return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.history.pushState(null, "", url.hash);
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+}
+
 /** Header público único: faixa de busca no desktop, topo compacto no celular. */
 export function GlobalHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const headerRef = useRef<HTMLElement>(null);
+
+  useSmoothAnchors();
+
+  // Publica a altura real do header fixo para as âncoras não ficarem escondidas atrás dele.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const publish = () =>
+      document.documentElement.style.setProperty(
+        "--sticky-header-offset",
+        `${header.offsetHeight + 8}px`,
+      );
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header data-testid="global-header" className="theme-solaris tl relative z-40 !bg-transparent">
+    <header
+      ref={headerRef}
+      data-testid="global-header"
+      className="theme-solaris tl sticky top-0 z-40 !bg-[var(--background)]"
+    >
       <MobileHeader pathname={pathname} />
       <DesktopHeader pathname={pathname} />
     </header>
