@@ -67,6 +67,18 @@ function CatalogPage() {
     });
   }
 
+  const [density, setDensity] = useGridDensityPreference();
+  const gridLayout = useGridLayout(density);
+  const densityControl = (className: string) => (
+    <GridDensityControl
+      value={gridLayout.active}
+      maxColumns={gridLayout.maxColumns}
+      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
+      onChange={setDensity}
+      className={className}
+    />
+  );
+
   // Props compartilhadas entre a barra lateral e o drawer: uma única
   // configuração evita que as duas versões divirjam com o tempo.
   const panelProps = {
@@ -82,17 +94,6 @@ function CatalogPage() {
         ...(normalizedTerm === undefined ? {} : { term: normalizedTerm }),
       });
       if (normalizedTerm !== undefined) {
-  const [density, setDensity] = useGridDensityPreference();
-  const gridLayout = useGridLayout(density);
-  const densityControl = (className: string) => (
-    <GridDensityControl
-      value={gridLayout.active}
-      maxColumns={gridLayout.maxColumns}
-      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
-      onChange={setDensity}
-      className={className}
-    />
-  );
         void navigate({ search: { q: normalizedTerm || undefined } });
       }
     },
@@ -230,7 +231,7 @@ function CatalogPage() {
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
         <Shell className="px-3">
-                {densityControl("w-full justify-end")}
+          <div className="mb-3 lg:hidden">{densityControl("w-full justify-end")}</div>
           <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
