@@ -15,19 +15,19 @@ export function ProductDetailSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="Carregando oferta"
-      className="grid gap-10 lg:grid-cols-2 lg:gap-12"
+      className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12"
     >
       <div className="flex flex-col gap-4">
         <div className="sol-card p-3">
           <div className="aspect-[4/3] w-full rounded-[1.5rem] bg-secondary motion-safe:animate-pulse" />
         </div>
         <div className="flex gap-3">
-          <Bar className="size-20 rounded-2xl" />
-          <Bar className="size-20 rounded-2xl" />
+          <Bar className="size-16 rounded-2xl sm:size-20" />
+          <Bar className="size-16 rounded-2xl sm:size-20" />
         </div>
       </div>
 
-      <div className="sol-card flex flex-col gap-4 p-6 sm:p-8">
+      <div className="sol-card flex flex-col gap-4 p-5 sm:p-8">
         <Bar className="h-6 w-40" />
         <Bar className="h-10 w-full" />
         <Bar className="h-10 w-3/4" />

@@ -1,12 +1,13 @@
 import { Cost } from "@/components/brand/parts";
 import { useRedeem } from "@/components/brand/redeem-context";
 import { productPriceLabel } from "@/domain/products/price-label";
-import { useMemo } from "react";
+import { useMemo, useRef, type ComponentType } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
   CalendarClock,
+  Check,
   ExternalLink,
   RefreshCcw,
   Store as StoreIcon,
@@ -17,6 +18,7 @@ import { Shell, SolHeading, SolPageShell } from "@/components/home3/shell";
 import { SolProductGrid } from "@/components/home3/sol-product-grid";
 import { FavoriteButton } from "@/components/product/favorite-button";
 import { ProductDetailSkeleton, ProductNotFound } from "@/components/product/product-detail-states";
+import { ProductBuyBar } from "@/components/product/product-buy-bar";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductShare } from "@/components/product/product-share";
 import {
@@ -77,7 +79,9 @@ export const Route = createFileRoute("/ofertas/$slug")({
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <SolPageShell>
-      <Shell className="py-[clamp(2rem,5vw,4rem)]">{children}</Shell>
+      <Shell className="pb-[clamp(6rem,8vw,4rem)] pt-4 sm:pt-[clamp(2rem,5vw,4rem)] lg:pb-16">
+        {children}
+      </Shell>
     </SolPageShell>
   );
 }
@@ -142,6 +146,41 @@ function ProductDetailPage() {
   );
 }
 
+/** Título de seção no padrão do design system: filete laranja + rótulo em caixa alta. */
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className="flex items-center gap-3 font-sans text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground"
+    >
+      <span aria-hidden className="h-px w-6 shrink-0 bg-primary" />
+      {children}
+    </h2>
+  );
+}
+
+function Fact({
+  icon: Icon,
+  label,
+  value,
+  wide = false,
+}: {
+  icon: ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
+  label: string;
+  value: string;
+  wide?: boolean;
+}) {
+  return (
+    <div className={`rounded-2xl bg-secondary px-4 py-3.5 ${wide ? "col-span-2" : ""}`}>
+      <dt className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <Icon className="size-3.5 shrink-0 text-primary" strokeWidth={2} aria-hidden />
+        {label}
+      </dt>
+      <dd className="mt-1.5 text-sm font-bold text-foreground">{value}</dd>
+    </div>
+  );
+}
+
 interface ProductDetailContentProps {
   product: Product;
   related: Product[];
@@ -164,6 +203,10 @@ function ProductDetailContent({
   const { redeemProduct } = useRedeem();
   const highlights = product.highlights ?? [];
   const hasComparableSavings = product.priceMode !== "free" && savings > 0;
+  const ctaRef = useRef<HTMLDivElement>(null);
+
+  const canRedeem = Boolean(retailerLink) && !unavailableReason;
+  const priceLabel = productPriceLabel(product);
 
   return (
     <>
@@ -173,128 +216,135 @@ function ProductDetailContent({
         Voltar para as ofertas
       </Link>
 
-      <article className="mt-7 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
-        <ProductGallery
-          image={product.image}
-          gallery={product.gallery}
-          name={product.name}
-          discountPercentage={product.discountPercentage}
-        />
+      <article className="mt-5 grid gap-6 sm:mt-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)]">
+          <ProductGallery
+            image={product.image}
+            gallery={product.gallery}
+            name={product.name}
+            discountPercentage={product.discountPercentage}
+          />
+        </div>
 
-        <div className="sol-card min-w-0 p-6 sm:p-8">
-          {/* Categoria, loja e verificação */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
-              {product.category}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
-              <StoreIcon className="size-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden />
-              {product.store}
-            </span>
-            {product.verified && !unavailableReason ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
-                <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-                Conferido pela equipe pescapromo.com
+        <div className="flex min-w-0 flex-col gap-5">
+          {/* Caixa de decisão: identidade, preço e ação principal */}
+          <div className="sol-card min-w-0 p-5 sm:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
+                {product.category}
               </span>
-            ) : (
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
-                {unavailableReason === "expired"
-                  ? "Oferta expirada"
-                  : unavailableReason === "unavailable"
-                    ? "Indisponível"
-                    : "Verificação pendente"}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
+                <StoreIcon
+                  className="size-3.5 shrink-0 text-primary"
+                  strokeWidth={2.2}
+                  aria-hidden
+                />
+                {product.store}
               </span>
-            )}
-          </div>
-
-          <h1 className="mt-4 text-[clamp(1.65rem,4vw,2.5rem)] text-balance text-foreground">
-            {product.name}
-          </h1>
-
-          {/* Bloco de preço */}
-          <dl className="mt-6 rounded-[1.5rem] bg-secondary p-5">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <dt className="sr-only">Preço atual</dt>
-              <dd className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-none tracking-[-0.04em] text-foreground">
-                {productPriceLabel(product)}
-              </dd>
-              {hasComparableSavings ? (
-                <>
-                  <dt className="sr-only">Preço de referência</dt>
-                  <dd className="text-sm text-muted-foreground line-through">
-                    {formatBRL(product.originalPrice)}
-                  </dd>
-                </>
-              ) : null}
-            </div>
-
-            {hasComparableSavings ? (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {product.discountPercentage > 0 ? (
-                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-                    -{product.discountPercentage}%
-                  </span>
-                ) : null}
-                <span className="rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
-                  R$ {formatBRL(savings)} a menos na compra
+              {product.verified && !unavailableReason ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
+                  <BadgeCheck className="size-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
+                  Conferido pela equipe pescapromo.com
                 </span>
-              </div>
-            ) : null}
-          </dl>
-
-          {/* Ação principal */}
-          <div className="mt-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              {retailerLink && !unavailableReason ? (
-                <button
-                  type="button"
-                  className="sol-pill w-full gap-2 text-sm sm:w-auto sm:min-w-64"
-                  onClick={() => redeemProduct(product)}
-                >
-                  Resgatar oferta <Cost value={product.creditsRequired} />
-                </button>
               ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="sol-pill-ghost w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground sm:w-auto sm:min-w-64"
-                >
-                  {unavailableReason
-                    ? formatUnavailableLabel(unavailableReason)
-                    : "Link da loja indisponível"}
-                </button>
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
+                  {unavailableReason === "expired"
+                    ? "Oferta expirada"
+                    : unavailableReason === "unavailable"
+                      ? "Indisponível"
+                      : "Verificação pendente"}
+                </span>
               )}
-
-              <FavoriteButton
-                productId={product.id}
-                productName={product.name}
-                symbolicFallback={product.symbolicFallback}
-                variant="label"
-                className="w-full justify-center sm:w-auto"
-              />
             </div>
 
-            <ProductShare title={product.name} text={`${product.name} — ${product.store}`} />
-          </div>
+            <h1 className="mt-4 text-[clamp(1.5rem,5.2vw,2.5rem)] font-semibold text-balance text-foreground">
+              {product.name}
+            </h1>
 
-          <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-secondary px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
-            <ExternalLink
-              className="mt-0.5 size-4 shrink-0 text-primary"
-              strokeWidth={2}
-              aria-hidden
-            />
-            <span>{EXTERNAL_NOTICE}</span>
-          </p>
+            {/* Bloco de preço em tinta Solaris: o número é o ponto focal */}
+            <dl className="relative isolate bg-[var(--brand-deep,var(--ink))] text-[var(--on-brand,var(--ink-foreground))] mt-5 overflow-hidden rounded-[1.25rem] p-5 sm:p-6">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-10 -top-12 -z-10 size-40 rounded-full border border-white/10"
+              />
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <dt className="sr-only">Preço atual</dt>
+                <dd className="font-display text-[clamp(2rem,9vw,3rem)] font-bold leading-none tracking-[-0.045em]">
+                  {priceLabel}
+                </dd>
+                {hasComparableSavings ? (
+                  <>
+                    <dt className="sr-only">Preço de referência</dt>
+                    <dd className="text-sm text-white/60 line-through">
+                      {formatBRL(product.originalPrice)}
+                    </dd>
+                  </>
+                ) : null}
+              </div>
+
+              {hasComparableSavings ? (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {product.discountPercentage > 0 ? (
+                    <span className="rounded-full bg-[var(--pop,var(--primary))] px-3 py-1 text-xs font-bold text-[var(--on-pop,var(--primary-foreground))]">
+                      -{product.discountPercentage}%
+                    </span>
+                  ) : null}
+                  <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[var(--pop,oklch(0.86_0.13_158))]">
+                    {formatBRL(savings)} a menos na compra
+                  </span>
+                </div>
+              ) : null}
+            </dl>
+
+            {/* Ação principal */}
+            <div className="mt-5 flex flex-col gap-3">
+              <div ref={ctaRef} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {canRedeem ? (
+                  <button
+                    type="button"
+                    className="sol-pill min-h-14 w-full gap-2 text-base sm:w-auto sm:min-w-64"
+                    onClick={() => redeemProduct(product)}
+                  >
+                    Resgatar oferta <Cost value={product.creditsRequired} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="sol-pill-ghost min-h-14 w-full cursor-not-allowed bg-secondary text-sm text-muted-foreground sm:w-auto sm:min-w-64"
+                  >
+                    {unavailableReason
+                      ? formatUnavailableLabel(unavailableReason)
+                      : "Link da loja indisponível"}
+                  </button>
+                )}
+
+                <FavoriteButton
+                  productId={product.id}
+                  productName={product.name}
+                  symbolicFallback={product.symbolicFallback}
+                  variant="label"
+                  className="w-full justify-center sm:w-auto"
+                />
+              </div>
+
+              <ProductShare title={product.name} text={`${product.name} — ${product.store}`} />
+            </div>
+
+            <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-secondary px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
+              <ExternalLink
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                strokeWidth={2}
+                aria-hidden
+              />
+              <span>{EXTERNAL_NOTICE}</span>
+            </p>
+          </div>
 
           {/* Descrição e características */}
-          <section className="mt-8 border-t border-border pt-6" aria-labelledby="sobre-a-oferta">
-            <h2
-              id="sobre-a-oferta"
-              className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
-            >
-              Sobre esse achado.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
+          <section className="sol-card p-5 sm:p-8" aria-labelledby="sobre-a-oferta">
+            <SectionTitle id="sobre-a-oferta">Sobre esse achado.</SectionTitle>
+            <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
               {product.description}
             </p>
 
@@ -303,11 +353,12 @@ function ProductDetailContent({
                 {highlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2 text-xs font-medium leading-relaxed text-foreground"
+                    className="flex items-start gap-2.5 rounded-2xl bg-secondary px-3.5 py-3 text-xs font-medium leading-relaxed text-foreground"
                   >
-                    <span
+                    <Check
+                      className="mt-0.5 size-4 shrink-0 text-primary"
+                      strokeWidth={2.4}
                       aria-hidden
-                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
                     />
                     {item}
                   </li>
@@ -317,54 +368,43 @@ function ProductDetailContent({
           </section>
 
           {/* Condições e datas */}
-          <section
-            className="mt-8 border-t border-border pt-6"
-            aria-labelledby="condicoes-da-oferta"
-          >
-            <h2
-              id="condicoes-da-oferta"
-              className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
-            >
+          <section className="sol-card p-5 sm:p-8" aria-labelledby="condicoes-da-oferta">
+            <SectionTitle id="condicoes-da-oferta">
               O que você precisa saber antes de comprar.
-            </h2>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{product.terms}</p>
+            </SectionTitle>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{product.terms}</p>
 
-            <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl bg-secondary px-4 py-3.5">
-                <dt className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                  <RefreshCcw
-                    className="size-3.5 shrink-0 text-primary"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                  Última atualização
-                </dt>
-                <dd className="mt-1.5 text-sm font-bold text-foreground">
-                  {formatDateBR(product.updatedAt ?? product.publishedAt)}
-                </dd>
-              </div>
-              <div className="rounded-2xl bg-secondary px-4 py-3.5">
-                <dt className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                  <CalendarClock
-                    className="size-3.5 shrink-0 text-primary"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                  Validade da oferta
-                </dt>
-                <dd className="mt-1.5 text-sm font-bold text-foreground">
-                  {formatDateBR(product.expiresAt)}
-                </dd>
-              </div>
+            <dl className="mt-5 grid grid-cols-2 gap-3">
+              <Fact icon={StoreIcon} label="Loja responsável" value={product.store} wide />
+              <Fact
+                icon={RefreshCcw}
+                label="Última atualização"
+                value={formatDateBR(product.updatedAt ?? product.publishedAt)}
+              />
+              <Fact
+                icon={CalendarClock}
+                label="Validade da oferta"
+                value={formatDateBR(product.expiresAt)}
+              />
             </dl>
 
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
               O preço pode ter mudado desde a última conferência. Confira frete, estoque e condições
               na loja.
             </p>
           </section>
         </div>
       </article>
+
+      {canRedeem ? (
+        <ProductBuyBar
+          watchRef={ctaRef}
+          productName={product.name}
+          priceLabel={priceLabel}
+          creditsRequired={product.creditsRequired}
+          onRedeem={() => redeemProduct(product)}
+        />
+      ) : null}
 
       {/* Produtos relacionados */}
       {relatedLoading || related.length > 0 ? (
