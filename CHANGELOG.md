@@ -2,6 +2,12 @@
 
 ## [2026-12-09]
 
+### 🎛️ Densidade da grade de ofertas
+
+- Colunas automáticas pela largura real do contêiner e por uma largura máxima de card (380 px): 2 no celular, 3 no notebook, 4 em 27" Full HD e 5 a 6 em telas maiores.
+- Seletor "Colunas" em /ofertas (Auto, 1 a 6), limitado ao que cabe na tela e lembrado no navegador. A opção 1 mostra cada oferta como card em lista.
+- Ofertas relacionadas e vistos recentemente usam a mesma regra automática.
+
 ### 🖥️ Home, ofertas e login em widescreen
 
 - Home: hero na altura da tela e seções principais na altura do viewport em

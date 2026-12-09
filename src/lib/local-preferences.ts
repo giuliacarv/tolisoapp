@@ -67,6 +67,30 @@ export function writeStringList(key: string, value: string[]): void {
   emit(key);
 }
 
+/** Lê um valor textual simples (preferências de interface, sem dados pessoais). */
+export function readString(key: string): string | null {
+  if (!isBrowser()) return null;
+
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** Grava um valor textual simples e notifica os assinantes. */
+export function writeString(key: string, value: string): void {
+  if (!isBrowser()) return;
+
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Modo privado / cota excedida: a preferência vale apenas nesta sessão.
+  }
+
+  emit(key);
+}
+
 export function subscribeToKey(key: string, listener: Listener): () => void {
   const set = listeners.get(key) ?? new Set<Listener>();
   set.add(listener);
