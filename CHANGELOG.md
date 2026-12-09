@@ -13,7 +13,9 @@
   modal de produto refeito, maior.
 - Faixa da home: a frase rolando deu lugar a uma faixa com os logos oficiais
   das lojas (Mercado Livre, Shopee, Amazon, Magalu, TikTok Shop, SHEIN, Casas
-  Bahia e Americanas), em uma linha com bordas e marcas “+”, rolando sem fim.
+  Bahia e Americanas), em uma linha sem bordas, em preto a 40%, rolando sem
+  fim. Os SVGs têm a margem interna recortada e cada logo é dimensionado pela
+  área visual, para que nenhum pareça maior ou menor que os outros.
   A configuração da frase no admin foi removida. A função
   `public.home_ticker()`, criada no mesmo dia, ficou sem uso e aguarda remoção
   no Supabase.
