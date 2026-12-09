@@ -1,8 +1,9 @@
 import { type ReactNode } from "react";
 import { useAccount } from "@/hooks/use-account";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ShieldCheck } from "lucide-react";
 
+import { brand } from "@/components/brand/assets";
 import { Shell } from "@/components/home3/shell";
 import { SolFooter } from "@/components/home3/sol-footer";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export interface AuthShellProps {
   /** Linha de apoio abaixo do cartão (links secundários). */
   footer?: ReactNode;
   className?: string;
+  /** Mostra o seletor Entrar / Criar conta com a opção atual marcada. */
+  tab?: "entrar" | "criar";
 }
 
 /**
@@ -32,6 +35,7 @@ export function AuthShell({
   children,
   footer,
   className,
+  tab,
 }: AuthShellProps) {
   const account = useAccount();
 
@@ -40,64 +44,61 @@ export function AuthShell({
       <main
         id="sol-conteudo"
         tabIndex={-1}
-        className="relative flex flex-1 items-center py-9 sm:py-12 lg:py-16"
+        className="tl relative flex flex-1 flex-col lg:justify-center lg:py-12"
       >
-        <Shell className="grid items-center gap-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(23rem,0.85fr)] lg:gap-16 xl:gap-24">
-          <section className="mx-auto w-full max-w-[39rem] lg:mx-0">
+        <Shell className="grid gap-5 !px-0 lg:mx-auto lg:max-w-[1168px] lg:grid-cols-[minmax(0,1.05fr)_minmax(23rem,0.85fr)] lg:items-stretch lg:gap-8 lg:!px-[var(--gutter)]">
+          <section className="relative w-full overflow-hidden rounded-b-[36px] bg-[var(--brand)] px-5 pb-7 pt-3 text-[var(--on-brand)] lg:rounded-[40px] lg:p-12">
+            <img
+              src={brand.lisoSacou}
+              alt=""
+              className="absolute right-6 top-10 size-24 lg:bottom-10 lg:right-10 lg:top-auto lg:size-56"
+            />
             <Link
               to="/"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="relative inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--on-brand)] no-underline"
             >
-              <ArrowLeft
-                className="size-4 transition-transform duration-200 group-hover:-translate-x-1"
-                strokeWidth={2.2}
-                aria-hidden
-              />
+              <ChevronLeft className="size-4" aria-hidden />
               Voltar ao início
             </Link>
 
-            <header className="mt-8 sm:mt-10 lg:mt-12">
+            <header className="relative mt-3 lg:mt-10">
               {eyebrow ? (
-                <div
-                  data-sol-overline
-                  className="mb-5 flex items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[var(--sol-strong)]"
-                >
-                  <span className="h-px w-8 bg-primary" aria-hidden />
-                  {eyebrow}
-                </div>
+                <p className="m-0 mb-3 max-w-[70%] text-[13px] font-semibold">{eyebrow}</p>
               ) : null}
-              <h1 className="max-w-[13ch] font-display text-[clamp(2.65rem,5.6vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-balance text-foreground">
+              <h1 className="disp m-0 max-w-[10ch] text-[44px] leading-[0.95] lg:max-w-[12ch] lg:text-[72px]">
                 {title}
               </h1>
-              <p className="mt-5 max-w-[42ch] text-base leading-[1.75] text-pretty text-muted-foreground sm:text-lg">
-                {description}
-              </p>
+              <p className="m-0 mt-4 max-w-[34ch] text-[15px] lg:text-[19px]">{description}</p>
             </header>
-
-            <div
-              className="mt-12 hidden max-w-[28rem] items-center gap-5 lg:flex"
-              aria-hidden="true"
-            >
-              <div className="relative grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-primary/25">
-                <span className="size-8 rounded-full border-[0.45rem] border-primary/80" />
-                <span className="absolute -right-1 top-2 size-2 rounded-full bg-[var(--navy)]" />
-              </div>
-              <span className="h-px flex-1 bg-border" />
-              <span className="size-2 rounded-full bg-primary/70" />
-            </div>
           </section>
 
-          <div className="mx-auto w-full max-w-[30rem] lg:mx-0 lg:justify-self-end">
-            <div
-              className={cn(
-                "sol-card relative rounded-[1.6rem] border border-border/80 bg-card p-6 shadow-lift sm:p-8",
-                className,
-              )}
-            >
-              <span
-                className="absolute left-8 top-0 h-1 w-14 rounded-b-full bg-primary"
-                aria-hidden="true"
-              />
+          <div className="mx-auto w-full max-w-[30rem] px-5 pb-8 lg:mx-0 lg:justify-self-end lg:px-0 lg:pb-0">
+            {tab ? (
+              <nav
+                aria-label="Acesso à conta"
+                className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-[var(--tint)] p-1"
+              >
+                {(
+                  [
+                    ["entrar", "/entrar", "Entrar"],
+                    ["criar", "/criar-conta", "Criar conta"],
+                  ] as const
+                ).map(([id, to, label]) => (
+                  <Link
+                    key={id}
+                    to={to}
+                    aria-current={tab === id ? "page" : undefined}
+                    className={cn(
+                      "grid min-h-11 place-items-center rounded-full text-sm font-bold text-[var(--ink)] no-underline",
+                      tab === id && "bg-[var(--ink)] !text-[var(--surface)]",
+                    )}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+            <div className={cn("relative lg:rounded-[28px] lg:bg-card lg:p-8", className)}>
               {!account.isPending && (!account.data?.configured || account.isError) ? (
                 <div
                   role="alert"
@@ -139,7 +140,10 @@ export function AuthShell({
                 strokeWidth={2}
                 aria-hidden
               />
-              <span>Use uma senha exclusiva para sua conta Tô Liso.</span>
+              <span>
+                Use uma senha exclusiva para sua conta Tô Liso. A gente nunca pede dados de
+                pagamento.
+              </span>
             </p>
           </div>
         </Shell>
@@ -162,7 +166,7 @@ export const authLink =
 
 /** Campos opacos e legíveis, sem herdar transparência dos temas alternativos. */
 export const authInput =
-  "h-12 min-h-12 rounded-xl border-input bg-card text-base text-foreground placeholder:text-muted-foreground shadow-none transition-[border-color,box-shadow] md:text-base focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive";
+  "h-14 min-h-14 rounded-2xl border-[1.5px] border-input bg-card text-base text-foreground placeholder:text-muted-foreground shadow-none transition-[border-color,box-shadow] md:text-base focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive";
 
 export const authButton =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--sol-strong)] px-6 py-3 text-base font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-normal ease-premium hover:-translate-y-px hover:bg-[var(--navy)] hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--sol-strong)] px-6 py-3 text-base font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-normal ease-premium hover:-translate-y-px hover:bg-[var(--navy)] hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";

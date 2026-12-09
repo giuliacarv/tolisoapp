@@ -66,10 +66,9 @@ test("home permite acessar conta sem acionar serviços Lovable", async ({ page }
       forbidden.push(request.url());
   });
   await page.goto("/");
-  const menu = page.getByRole("button", { name: "Abrir menu", exact: true });
-  if (await menu.isVisible()) await menu.click();
+  // No celular o acesso é pelo atalho de conta, que leva à tela de entrada.
   const loginLink = page
-    .getByRole("link", { name: "Entrar", exact: true })
+    .getByRole("link", { name: /^(?:Entrar|Minha conta)$/ })
     .filter({ visible: true })
     .first();
   await expect(loginLink).toBeVisible();
@@ -78,26 +77,6 @@ test("home permite acessar conta sem acionar serviços Lovable", async ({ page }
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
   expect(forbidden).toEqual([]);
   expect(runtimeErrors.filter((message) => /Hydration failed/i.test(message))).toEqual([]);
-});
-
-test("menu móvel devolve o foco ao botão ao fechar com Escape", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await gotoStable(page, "/");
-
-  const toggle = page.locator('button[aria-controls="sol-mobile-menu"]');
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toBeEnabled();
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-
-  const menu = page.getByRole("navigation", { name: "Menu principal" });
-  await expect(menu).toBeVisible();
-  await menu.getByRole("link", { name: "Ofertas" }).focus();
-  await page.keyboard.press("Escape");
-
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(toggle).toBeFocused();
 });
 
 for (const path of [

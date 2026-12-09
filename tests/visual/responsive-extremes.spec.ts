@@ -36,8 +36,7 @@ const OVERFLOW_TOLERANCE = 1;
  * hidratação. Só capture quando a interface saiu dos estados pendentes.
  */
 async function waitForHomeReadiness(page: import("@playwright/test").Page) {
-  await expect(page.locator("#sol-search")).toBeEnabled();
-  await expect(page.locator("#sol-categorias button[aria-pressed]").first()).toBeVisible();
+  await expect(page.locator("#sol-categorias nav a").first()).toBeVisible();
   await expect(page.locator("#sol-ofertas article").first()).toBeVisible();
   await expect(page.locator('#sol-ofertas [role="status"][aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#sol-ofertas [role="alert"]')).toHaveCount(0);

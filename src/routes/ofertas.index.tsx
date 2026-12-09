@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
+import { brand } from "@/components/brand/assets";
 import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters-panel";
 import { CatalogSearch } from "@/components/catalog/catalog-search";
 import { ProductModals } from "@/components/home/product-modals";
@@ -90,107 +91,100 @@ function CatalogPage() {
 
   return (
     <SolPageShell mainId="catalogo">
-      <section className="pb-4 pt-6" data-sol-reveal>
-        <Shell className="max-w-[82rem] lg:px-[clamp(1rem,7vw,4.5rem)]">
-          <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] md:gap-4">
-            <div className="min-w-0 max-w-3xl">
-              <span
-                data-sol-overline
-                className="inline-flex w-fit items-center gap-2 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[var(--sol-strong)]"
-              >
-                <span aria-hidden className="h-px w-5 bg-primary" />
-                GARIMPO TÔ LISO
-              </span>
-              <h1 className="mt-2 text-balance text-[clamp(1.3rem,2.05vw,1.6rem)] leading-[1.1] text-foreground">
-                Quem disse que você precisa pagar preço cheio?
-              </h1>
-              {catalog.results.length > 0 ? (
-                <p className="mt-1.5 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-                  Explore ofertas selecionadas, confira as condições e encontre oportunidades de
-                  pagar menos pelo que você procura.
+      <section className="tl pb-4 pt-3 lg:pt-1">
+        <Shell className="max-w-[82rem] !px-3 lg:!px-[clamp(1rem,7vw,4.5rem)]">
+          <div className="relative overflow-hidden rounded-[30px] bg-[var(--ink)] px-5 py-6 text-[var(--surface)] lg:rounded-[40px] lg:px-12 lg:py-10">
+            <span className="text-sm font-semibold">Garimpo Tô Liso</span>
+            <h1 className="disp m-0 mt-3 max-w-[11ch] text-[34px] leading-[0.92] lg:max-w-[14ch] lg:text-[72px]">
+              Quem disse que você precisa pagar preço cheio?
+            </h1>
+            <p className="m-0 mt-4 max-w-[30ch] text-sm lg:max-w-[44ch] lg:text-[19px]">
+              Confira preço, loja e validade. Filtre e guarde o que fizer sentido.
+            </p>
+            <img
+              src={brand.ofertasHero}
+              alt=""
+              className="absolute -right-4 bottom-0 hidden w-[300px] md:block lg:right-16 lg:bottom-6"
+            />
+          </div>
+          <div className="mt-3 grid gap-3">
+            <CatalogSearch
+              value={catalog.filters.term}
+              onSearch={updateSearchTerm}
+              className="w-full max-w-none lg:hidden"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
+              {catalog.isLoading || catalog.results.length > 0 ? (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="m-0 text-sm font-semibold text-foreground"
+                >
+                  {catalog.isLoading
+                    ? "Carregando ofertas…"
+                    : `${catalog.results.length} ${
+                        catalog.results.length === 1 ? "oferta encontrada" : "ofertas encontradas"
+                      }`}
                 </p>
-              ) : null}
-            </div>
+              ) : (
+                <span aria-hidden className="hidden lg:block" />
+              )}
 
-            <div className="grid gap-2">
-              <CatalogSearch
-                value={catalog.filters.term}
-                onSearch={updateSearchTerm}
-                className="w-full max-w-none"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {catalog.isLoading || catalog.results.length > 0 ? (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="text-[0.68rem] font-semibold text-muted-foreground"
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                  <SheetTrigger asChild>
+                    <button type="button" className="sol-chip gap-2 text-xs lg:hidden">
+                      <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
+                      Filtrar
+                      {catalog.activeChips.length > 0 ? (
+                        <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                          {catalog.activeChips.length}
+                        </span>
+                      ) : null}
+                    </button>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="right"
+                    className="theme-solaris sol-inner-page flex w-[min(22rem,90vw)] flex-col gap-0 overflow-y-auto overscroll-contain border-l border-border bg-card p-6 text-foreground"
+                    aria-describedby={undefined}
                   >
-                    {catalog.isLoading
-                      ? "Carregando ofertas…"
-                      : `${catalog.results.length} ${
-                          catalog.results.length === 1 ? "oferta encontrada" : "ofertas encontradas"
-                        }`}
-                  </p>
-                ) : (
-                  <span aria-hidden className="hidden lg:block" />
-                )}
+                    <SheetHeader className="p-0 text-left">
+                      <SheetTitle className="text-xl font-extrabold tracking-[-0.02em] text-foreground">
+                        Filtrar ofertas
+                      </SheetTitle>
+                    </SheetHeader>
+                    <CatalogFiltersPanel {...panelProps} className="mt-6" />
+                    <button
+                      type="button"
+                      onClick={() => setDrawerOpen(false)}
+                      className="sol-pill mt-8 w-full text-sm"
+                    >
+                      {catalog.results.length > 0
+                        ? `Ver ${catalog.results.length} ${catalog.results.length === 1 ? "resultado" : "resultados"}`
+                        : "Ver resultados"}
+                    </button>
+                  </SheetContent>
+                </Sheet>
 
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-                    <SheetTrigger asChild>
-                      <button type="button" className="sol-chip gap-2 text-xs lg:hidden">
-                        <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
-                        Filtrar
-                        {catalog.activeChips.length > 0 ? (
-                          <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                            {catalog.activeChips.length}
-                          </span>
-                        ) : null}
-                      </button>
-                    </SheetTrigger>
-                    <SheetContent
-                      side="right"
-                      className="theme-solaris sol-inner-page flex w-[min(22rem,90vw)] flex-col gap-0 overflow-y-auto overscroll-contain border-l border-border bg-card p-6 text-foreground"
-                      aria-describedby={undefined}
-                    >
-                      <SheetHeader className="p-0 text-left">
-                        <SheetTitle className="text-xl font-extrabold tracking-[-0.02em] text-foreground">
-                          Filtrar ofertas
-                        </SheetTitle>
-                      </SheetHeader>
-                      <CatalogFiltersPanel {...panelProps} className="mt-6" />
-                      <button
-                        type="button"
-                        onClick={() => setDrawerOpen(false)}
-                        className="sol-pill mt-8 w-full text-sm"
-                      >
-                        {catalog.results.length > 0
-                          ? `Ver ${catalog.results.length} ${catalog.results.length === 1 ? "resultado" : "resultados"}`
-                          : "Ver resultados"}
-                      </button>
-                    </SheetContent>
-                  </Sheet>
-
-                  <div className="flex items-center gap-1.5">
-                    <label
-                      htmlFor="ordenar-catalogo"
-                      className="text-[0.65rem] font-semibold text-muted-foreground"
-                    >
-                      Ordenar por
-                    </label>
-                    <select
-                      id="ordenar-catalogo"
-                      value={catalog.sort}
-                      onChange={(event) => catalog.setSort(event.target.value as CatalogSortId)}
-                      className="h-9 min-h-9 max-w-full rounded-full border border-border bg-card px-2.5 py-2 text-[0.68rem] font-semibold text-foreground shadow-soft transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                    >
-                      {CATALOG_SORT_OPTIONS.map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="ordenar-catalogo"
+                    className="text-xs font-semibold text-muted-foreground"
+                  >
+                    Ordenar por
+                  </label>
+                  <select
+                    id="ordenar-catalogo"
+                    value={catalog.sort}
+                    onChange={(event) => catalog.setSort(event.target.value as CatalogSortId)}
+                    className="h-11 max-w-full rounded-full border border-input bg-card px-3 text-xs font-semibold text-foreground shadow-soft transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  >
+                    {CATALOG_SORT_OPTIONS.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -220,17 +214,42 @@ function CatalogPage() {
         </Shell>
       </section>
 
-      <section className="pb-[clamp(4rem,8vw,7rem)] pt-1">
-        <Shell className="max-w-[82rem] lg:px-[clamp(1rem,7vw,4.5rem)]">
+      <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
+        <Shell className="max-w-[82rem] !px-3 lg:!px-[clamp(1rem,7vw,4.5rem)]">
           <div className="grid items-start gap-6 lg:grid-cols-[13.25rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
-              <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[1.5rem] border border-border/60 bg-card/80 p-4 shadow-sm">
+              <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[28px] bg-[var(--tint)] p-5">
                 <CatalogFiltersPanel {...panelProps} />
               </div>
             </aside>
 
-            <div className="min-w-0">
+            <div className="on-white-lg min-w-0">
+              {/* Contagem e ordenação — desktop. */}
+              <div className="mb-5 hidden flex-col gap-3 lg:flex">
+                {!catalog.isLoading && catalog.results.length > 0 ? (
+                  <p role="status" aria-live="polite" className="m-0 text-sm">
+                    <strong>
+                      {catalog.results.length} {catalog.results.length === 1 ? "oferta" : "ofertas"}
+                    </strong>{" "}
+                    {catalog.results.length === 1 ? "encontrada" : "encontradas"}
+                  </p>
+                ) : null}
+                <div role="group" aria-label="Ordenar por" className="flex flex-wrap gap-2">
+                  {CATALOG_SORT_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className="tl-chip !min-h-11"
+                      aria-pressed={catalog.sort === option.id}
+                      onClick={() => catalog.setSort(option.id)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Filtros ativos */}
               {catalog.activeChips.length > 0 ? (
                 <div className="mb-6 flex flex-wrap items-center gap-2">
@@ -301,7 +320,8 @@ function CatalogPage() {
 
               {catalog.visibleProducts.length > 0 ? (
                 <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-                  Preços, estoque, frete e condições podem mudar na loja após a última conferência.
+                  Preços, disponibilidade, frete e validade podem mudar. Confirme tudo na loja antes
+                  de comprar.
                 </p>
               ) : null}
             </div>

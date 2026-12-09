@@ -194,6 +194,7 @@ function SignInPage() {
 
   return (
     <AuthShell
+      tab={activeMfaFactorId ? undefined : "entrar"}
       eyebrow="Sua conta"
       title="Bem-vindo de volta."
       description={

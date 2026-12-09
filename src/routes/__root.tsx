@@ -11,10 +11,10 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { RedeemProvider } from "@/components/brand/redeem-provider";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
-import { SiteThemeToggle } from "@/components/site-theme-toggle";
 import { GlobalHeader, MobileSiteNavigation } from "@/components/home3/global-navigation";
 import { SITE_NAME } from "@/config/site";
 
@@ -75,6 +75,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap",
+      },
+      {
+        rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "512x512" },
@@ -89,8 +93,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const publicTheme = !/^\/admin(?:\/|$)/.test(pathname);
+
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={publicTheme ? "t-feira" : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -114,41 +121,42 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AccountCache />
-      {!isAdminPage ? (
-        <>
-          <a
-            href="#page-main"
-            className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
-          >
-            Pular para o conteúdo principal
-          </a>
-          <GlobalHeader />
-          <div
-            id="page-main"
-            tabIndex={-1}
-            className="min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] pb-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] md:pb-0"
-          >
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </div>
-          <MobileSiteNavigation />
-        </>
-      ) : (
-        /* Admin remains on its existing independent shell. */
-        <Outlet />
-      )}
-      {!isAdminPage ? <SiteThemeToggle /> : null}
-      {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
-      <Toaster
-        position="top-center"
-        offset={
-          isAdminPage
-            ? "calc(var(--header-h) + 0.75rem)"
-            : "calc(var(--site-header-height) + 0.75rem)"
-        }
-      />
-      {/* Banner provisório: controla apenas preferências locais, sem carregar rastreadores. */}
-      {!isAdminPage ? <CookieBanner inline={accountPage} /> : null}
+      <RedeemProvider>
+        {!isAdminPage ? (
+          <>
+            <a
+              href="#page-main"
+              className="fixed left-4 top-4 z-[100] -translate-y-[200%] rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground focus-visible:translate-y-0"
+            >
+              Pular para o conteúdo principal
+            </a>
+            <GlobalHeader />
+            <div
+              id="page-main"
+              tabIndex={-1}
+              className="min-h-[calc(100dvh-var(--site-header-height)-var(--site-mobile-nav-height)-env(safe-area-inset-bottom))] pb-[calc(var(--site-mobile-nav-height)_+_env(safe-area-inset-bottom))] lg:pb-0"
+            >
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </div>
+            <MobileSiteNavigation />
+          </>
+        ) : (
+          /* Admin remains on its existing independent shell. */
+          <Outlet />
+        )}
+        {/* Topo: evita cobrir botões de ação (footers de modal / bottom-sheet). */}
+        <Toaster
+          position="top-center"
+          offset={
+            isAdminPage
+              ? "calc(var(--header-h) + 0.75rem)"
+              : "calc(var(--site-header-height) + 0.75rem)"
+          }
+        />
+        {/* Banner provisório: controla apenas preferências locais, sem carregar rastreadores. */}
+        {!isAdminPage ? <CookieBanner inline={accountPage} /> : null}
+      </RedeemProvider>
     </QueryClientProvider>
   );
 }

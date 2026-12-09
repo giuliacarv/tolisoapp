@@ -13,6 +13,7 @@ import {
 } from "@/components/account/account-profile-security-section";
 import { AccountSavedCouponsSection } from "@/components/account/account-saved-coupons-section";
 import { AccountSavedSection } from "@/components/account/account-saved-section";
+import { AccountWalletSection } from "@/components/account/account-wallet-section";
 import { AddToListDialog, PriceTargetDialog } from "@/components/account/account-tool-dialogs";
 import { Shell, SolPageShell } from "@/components/home3/shell";
 import {
@@ -405,6 +406,10 @@ function AccountPage() {
       isMutating={mutation.isPending}
       onLogout={() => mutation.mutate({ kind: "logout" })}
     >
+      {activeSection === "visao-geral" ? (
+        <AccountWalletSection cartProducts={favoriteIds.flatMap((id) => byId.get(id) ?? [])} />
+      ) : null}
+
       {activeSection === "visao-geral"
         ? renderSavedDataBoundary(
             <AccountOverviewSection
