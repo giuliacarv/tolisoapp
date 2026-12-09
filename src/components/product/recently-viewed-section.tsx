@@ -69,7 +69,6 @@ export function RecentlyViewedSection({ onSelect, className }: RecentlyViewedSec
           isLoading={recent.isLoading}
           skeletonCount={Math.min(recentIds.length, 4)}
           onSelect={onSelect}
-          className="sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
         />
       </div>
     </section>
