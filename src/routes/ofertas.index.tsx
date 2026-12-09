@@ -92,7 +92,7 @@ function CatalogPage() {
   return (
     <SolPageShell mainId="catalogo">
       <section className="tl pb-4 pt-3 lg:pt-1">
-        <Shell className="max-w-[82rem] !px-3 lg:!px-[clamp(1rem,7vw,4.5rem)]">
+        <Shell className="px-3">
           <div className="relative overflow-hidden rounded-[30px] bg-[var(--ink)] px-5 py-6 text-[var(--surface)] lg:rounded-[40px] lg:px-12 lg:py-10">
             <span className="text-sm font-semibold">Garimpo Tô Liso</span>
             <h1 className="disp m-0 mt-3 max-w-[11ch] text-[34px] leading-[0.92] lg:max-w-[14ch] lg:text-[72px]">
@@ -215,7 +215,7 @@ function CatalogPage() {
       </section>
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
-        <Shell className="max-w-[82rem] !px-3 lg:!px-[clamp(1rem,7vw,4.5rem)]">
+        <Shell className="px-3">
           <div className="grid items-start gap-6 lg:grid-cols-[13.25rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">

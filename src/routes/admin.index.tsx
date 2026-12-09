@@ -247,7 +247,7 @@ function AdminOverviewPage() {
       }
     >
       {manualOpen ? <ManualDraftDialog open onOpenChange={setManualOpen} /> : null}
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto w-full max-w-[180rem] space-y-6">
         <section
           aria-label="Resumo operacional"
           className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"

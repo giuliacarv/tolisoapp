@@ -264,6 +264,9 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+09/12/2026 · Claude · Container do site com 90% da largura da tela em desktop (a partir de 1024px), com teto de 180rem.
+Ajuste só de layout, sem alterar textos; baselines da home mantidas e 18/18 dos extremos responsivos passando.
+
 09/12/2026 · Claude · Baselines Linux da home (280 e 1920 px) alinhadas ao
 redesign Feira; o teste de extração Steam deixou de depender de DNS real. O
 lote anterior entrou na `main` pelo [PR #12](https://github.com/giuliacarv/tolisoapp/pull/12).
