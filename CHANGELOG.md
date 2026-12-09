@@ -13,9 +13,9 @@
   modal de produto refeito, maior.
 - Faixa da home: movimento contínuo. Por padrão mostra os produtos publicados
   mais recentes. O texto pode ser personalizado em `/admin/configuracoes`
-  (seção “Faixa da home”). A leitura pública depende de
-  `db/home-ticker-public.sql`, ainda não aplicado; sem a função, a home mostra
-  o padrão.
+  (seção “Faixa da home”). A leitura pública usa a função
+  `public.home_ticker()` (`db/home-ticker-public.sql`), aplicada no Supabase em
+  09/12/2026 e restrita a `tickerMode` e `tickerText`.
 - Ofertas: filtros sem rolagem interna, grade de 3 colunas com 15 itens por
   página, carregamento automático até 50 itens e botão “Ver mais” a partir daí.
 - “Vistos recentemente” com cards cerca de 30% menores. Login a 90% da largura.
