@@ -218,9 +218,11 @@ function CtaSection() {
         <div className={WRAP}>
           <h2
             id="proximos-passos"
-            className="disp m-0 max-w-[12ch] text-[40px] leading-[0.92] lg:text-[72px]"
+            className="disp m-0 max-w-[16ch] text-[40px] leading-[0.92] lg:text-[72px]"
           >
-            Antes de fechar o carrinho, abre o pescapromo.com.
+            Antes de fechar o carrinho, abre o pescapromo
+            <wbr />
+            .com.
           </h2>
           <Link to="/ofertas" className="tl-btn tl-btn--pop mt-7">
             Encontrar meu próximo achado
