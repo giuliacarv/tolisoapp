@@ -2,6 +2,13 @@
 
 ## [2026-12-09]
 
+### 💄 Ajustes de fidelidade ao pacote de design
+
+- Ofertas: barra de filtros no tamanho e nos controles da referência.
+- Cupons: busca em cápsula única e selos de loja maiores, com `data-logo-slot`.
+- Menu de categorias com véu sobre a página; título final de “Como funciona”
+  sem cortar o novo nome.
+
 ### ✏️ Nome do site: pescapromo.com
 
 - Textos, títulos, metadados, FAQ, páginas legais e modelos de e-mail trocam
