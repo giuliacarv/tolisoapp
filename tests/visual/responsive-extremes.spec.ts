@@ -37,7 +37,7 @@ const OVERFLOW_TOLERANCE = 1;
  */
 async function waitForHomeReadiness(page: import("@playwright/test").Page) {
   await expect(page.locator("#sol-categorias nav a").first()).toBeVisible();
-  await expect(page.locator("#sol-ofertas article").first()).toBeVisible();
+  await expect(page.locator("#sol-ofertas article:visible").first()).toBeVisible();
   await expect(page.locator('#sol-ofertas [role="status"][aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('#sol-ofertas [role="alert"]')).toHaveCount(0);
   await expect(page.locator('#sol-cupons [role="status"][aria-busy="true"]')).toHaveCount(0);
