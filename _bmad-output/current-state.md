@@ -1,5 +1,12 @@
 # Estado atual e retomada
 
+## Lote 1 — qualidade técnica da `aprovar` — 08/12/2026
+
+- Branch de trabalho: `claude/brave-turing-u5wruz`, no mesmo commit de `aprovar` (`528d761`). `origin/main` (`970359f`) é ancestral; `origin/fix/mvp-navigation-live-search-20261021` está contida em ambas e permanece preservada.
+- Correção: o teste de extração via API oficial da Steam em `tests/unit/admin-extraction-security.test.ts` não injetava `dnsLookup` e dependia de DNS real, falhando sem rede. Agora usa o mesmo DNS injetado dos demais casos. Sem mudança de código de produção.
+- Resultado: TypeScript, lint, build, Vitest (45 arquivos/295 testes), `check:agent-skills` (57) e `git diff --check` passaram.
+- Playwright (Chromium via `PW_CHROMIUM_PATH`, `--trace off`): 220 passaram, 2 pulados, 4 falharam. Falhas: `account-dashboard-fixture` em desktop e mobile (botões do perfil desalinhados em 1024 px) e os dois snapshots da home em 280/1920 px (altura diferente da baseline). Suspeita não comprovada: as fontes do Google Fonts não carregam no navegador do sandbox, alterando quebra de linha e altura. Nenhum snapshot foi atualizado. Reexecutar em ambiente com acesso às fontes antes de decidir se é regressão.
+
 ## Sincronização solicitada do checkout — 08/12/2026
 
 - As alterações locais de navegação, testes e documentação foram reunidas em um commit separado do Affiliate Link Engine. As exclusões locais de `.lovable/` acompanham a retirada do vínculo já documentada.
