@@ -216,10 +216,10 @@ function CatalogPage() {
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
         <Shell className="px-3">
-          <div className="grid items-start gap-6 lg:grid-cols-[13.25rem_minmax(0,1fr)] xl:gap-8">
+          <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
-              <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[28px] bg-[var(--tint)] p-5">
+              <div className="sticky top-[var(--sticky-header-offset,6rem)] max-h-[calc(100dvh-var(--sticky-header-offset,6rem)-1.5rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-l)] bg-[var(--tint)] p-6">
                 <CatalogFiltersPanel {...panelProps} />
               </div>
             </aside>
@@ -228,7 +228,7 @@ function CatalogPage() {
               {/* Contagem e ordenação — desktop. */}
               <div className="mb-5 hidden flex-col gap-3 lg:flex">
                 {!catalog.isLoading && catalog.results.length > 0 ? (
-                  <p role="status" aria-live="polite" className="m-0 text-sm">
+                  <p role="status" aria-live="polite" className="m-0 text-base">
                     <strong>
                       {catalog.results.length} {catalog.results.length === 1 ? "oferta" : "ofertas"}
                     </strong>{" "}

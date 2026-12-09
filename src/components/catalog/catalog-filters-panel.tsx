@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import {
   MIN_DISCOUNT_OPTIONS,
@@ -6,7 +6,6 @@ import {
   type CatalogFilters,
 } from "@/domain/products/catalog-filters";
 import type { FacetOption } from "@/hooks/use-catalog";
-import { CheckRow, FacetGroup } from "@/components/ui/facet-group";
 import { cn } from "@/lib/utils";
 
 export interface CatalogFiltersPanelProps {
@@ -23,10 +22,47 @@ export interface CatalogFiltersPanelProps {
   className?: string;
 }
 
+const INPUT = "m-0 size-5 shrink-0 cursor-pointer accent-[var(--brand)]";
+const ROW = "flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-[var(--ink)]";
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="m-0 flex flex-col border-0 p-0">
+      <legend className="mb-2 p-0 text-base font-bold text-[var(--ink)]">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+function Option({
+  type,
+  name,
+  label,
+  count,
+  checked,
+  onChange,
+}: {
+  type: "checkbox" | "radio";
+  name?: string;
+  label: string;
+  count?: number;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className={ROW}>
+      <input type={type} name={name} checked={checked} onChange={onChange} className={INPUT} />
+      <span className={cn("min-w-0 flex-1", checked && "font-semibold")}>{label}</span>
+      {count !== undefined ? (
+        <span className="text-sm tabular-nums text-[var(--ink-soft)]">{count}</span>
+      ) : null}
+    </label>
+  );
+}
+
 /**
- * Painel de facetas do catálogo.
- * O mesmo componente serve a barra lateral do desktop e o drawer do mobile —
- * uma única fonte de verdade para a marcação e para a acessibilidade.
+ * Painel de facetas do catálogo (redesign Feira: `ofertas-desktop`).
+ * O mesmo componente serve a barra lateral do desktop e o drawer do mobile.
  */
 export function CatalogFiltersPanel({
   filters,
@@ -38,91 +74,91 @@ export function CatalogFiltersPanel({
   isActive,
   className,
 }: CatalogFiltersPanelProps) {
-  const minDiscountId = useId();
+  const discountName = useId();
 
   return (
-    <div className={cn("flex flex-col gap-5", className)}>
+    <div className={cn("tl flex flex-col gap-7", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-bold tracking-[-0.02em] text-foreground">Filtros</h2>
+        <h2 className="d-s">Filtros</h2>
         {isActive ? (
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-11 items-center rounded-full px-2 text-xs font-bold text-primary transition-colors hover:underline"
+            aria-label="Limpar filtros"
+            className="tl-btn tl-btn--sm tl-btn--quiet !min-h-11"
           >
-            Limpar filtros
+            Limpar
           </button>
         ) : null}
       </div>
 
       {categoryOptions.length > 0 ? (
-        <FacetGroup title="Categoria" compact>
+        <Group title="Categoria">
           {categoryOptions.map((option) => (
-            <CheckRow
+            <Option
               key={option.id}
+              type="checkbox"
               label={option.label}
               count={option.count}
               checked={filters.categoryIds.includes(option.id)}
-              onToggle={() => onToggle("categoryIds", option.id)}
-              compact
+              onChange={() => onToggle("categoryIds", option.id)}
             />
           ))}
-        </FacetGroup>
+        </Group>
       ) : null}
 
       {storeOptions.length > 0 ? (
-        <FacetGroup title="Loja" compact>
+        <Group title="Loja">
           {storeOptions.map((option) => (
-            <CheckRow
+            <Option
               key={option.id}
+              type="checkbox"
               label={option.label}
               count={option.count}
               checked={filters.storeIds.includes(option.id)}
-              onToggle={() => onToggle("storeIds", option.id)}
-              compact
+              onChange={() => onToggle("storeIds", option.id)}
             />
           ))}
-        </FacetGroup>
+        </Group>
       ) : null}
 
-      <FacetGroup title="Faixa de preço" compact>
+      <Group title="Faixa de preço">
         {PRICE_RANGES.map((range) => (
-          <CheckRow
+          <Option
             key={range.id}
+            type="checkbox"
             label={range.label}
             checked={filters.priceRangeIds.includes(range.id)}
-            onToggle={() => onToggle("priceRangeIds", range.id)}
-            compact
+            onChange={() => onToggle("priceRangeIds", range.id)}
           />
         ))}
-      </FacetGroup>
+      </Group>
 
-      <FacetGroup title="Desconto mínimo" compact>
-        <label htmlFor={minDiscountId} className="sr-only">
-          Percentual mínimo de desconto
-        </label>
-        <select
-          id={minDiscountId}
-          value={filters.minDiscount}
-          onChange={(event) => onPatch({ minDiscount: Number(event.target.value) })}
-          className="h-10 min-h-10 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          {MIN_DISCOUNT_OPTIONS.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </FacetGroup>
+      <Group title="Desconto mínimo">
+        {MIN_DISCOUNT_OPTIONS.map((option) => (
+          <Option
+            key={option.id}
+            type="radio"
+            name={discountName}
+            label={option.label}
+            checked={filters.minDiscount === option.id}
+            onChange={() => onPatch({ minDiscount: option.id })}
+          />
+        ))}
+      </Group>
 
-      <FacetGroup title="Verificação" compact>
-        <CheckRow
-          label="Somente ofertas verificadas"
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
+        <span className="flex flex-col gap-0.5">
+          <strong className="text-base text-[var(--ink)]">Somente verificadas</strong>
+          <span className="text-sm text-[var(--ink-soft)]">Ofertas conferidas pela equipe</span>
+        </span>
+        <input
+          type="checkbox"
           checked={filters.verifiedOnly}
-          onToggle={() => onPatch({ verifiedOnly: !filters.verifiedOnly })}
-          compact
+          onChange={() => onPatch({ verifiedOnly: !filters.verifiedOnly })}
+          className="m-0 size-[22px] shrink-0 cursor-pointer accent-[var(--brand)]"
         />
-      </FacetGroup>
+      </label>
     </div>
   );
 }
