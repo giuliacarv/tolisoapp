@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
 import { Route as Homepage3RouteImport } from './routes/homepage3'
 import { Route as Homepage2RouteImport } from './routes/homepage2'
@@ -72,6 +73,11 @@ const RecuperarSenhaRoute = RecuperarSenhaRouteImport.update({
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MinhaContaRoute = MinhaContaRouteImport.update({
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
   '/minha-conta': typeof MinhaContaRoute
+  '/newsletter': typeof NewsletterRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
   '/minha-conta': typeof MinhaContaRoute
+  '/newsletter': typeof NewsletterRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/homepage2': typeof Homepage2Route
   '/homepage3': typeof Homepage3Route
   '/minha-conta': typeof MinhaContaRoute
+  '/newsletter': typeof NewsletterRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -388,6 +397,7 @@ export interface FileRouteTypes {
     | '/homepage2'
     | '/homepage3'
     | '/minha-conta'
+    | '/newsletter'
     | '/privacidade'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/homepage2'
     | '/homepage3'
     | '/minha-conta'
+    | '/newsletter'
     | '/privacidade'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/homepage2'
     | '/homepage3'
     | '/minha-conta'
+    | '/newsletter'
     | '/privacidade'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -511,6 +523,7 @@ export interface RootRouteChildren {
   Homepage2Route: typeof Homepage2Route
   Homepage3Route: typeof Homepage3Route
   MinhaContaRoute: typeof MinhaContaRoute
+  NewsletterRoute: typeof NewsletterRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
@@ -560,6 +573,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/minha-conta': {
@@ -849,6 +869,7 @@ const rootRouteChildren: RootRouteChildren = {
   Homepage2Route: Homepage2Route,
   Homepage3Route: Homepage3Route,
   MinhaContaRoute: MinhaContaRoute,
+  NewsletterRoute: NewsletterRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
