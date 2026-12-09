@@ -7,6 +7,7 @@ import type { PublicBlogPost } from "@/domain/blog";
 import {
   buildBlogPostStructuredData,
   buildCanonicalUrl,
+  buildCouponDetailStructuredData,
   buildHomeStructuredData,
   buildNoIndexHead,
   buildPageHead,
@@ -21,8 +22,13 @@ import {
   renderSitemapXml,
   resolveSitemapOrigin,
 } from "@/routes/sitemap[.]xml";
-import { applySeoAndSecurityHeaders, resolveCanonicalHostRedirect } from "@/server";
-import type { Product } from "@/types";
+import {
+  applySeoAndSecurityHeaders,
+  isNonCanonicalPublicHost,
+  resolveCanonicalHostRedirect,
+  resolveTrailingSlashRedirect,
+} from "@/server";
+import type { Coupon, Product } from "@/types";
 
 const SAMPLE_LIVE_PRODUCT: Product = {
   id: "prod-live-1",
@@ -43,6 +49,25 @@ const SAMPLE_LIVE_PRODUCT: Product = {
   publishedAt: "2026-12-08T12:00:00.000Z",
   verified: true,
   symbolicFallback: false,
+};
+
+const SAMPLE_COUPON: Coupon = {
+  id: "cup-1",
+  slug: "amazon-15-off",
+  storeId: "amazon",
+  store: "Amazon",
+  title: "15% OFF em eletrônicos selecionados",
+  description: "Válido em pedidos acima de R$ 200 na loja oficial.",
+  terms: "Uso único por conta.",
+  discountType: "percentage",
+  discountValue: 15,
+  minimumPurchase: 200,
+  code: "PESCA15",
+  destinationUrl: "https://www.amazon.com.br/deals",
+  expiresAt: "2099-12-31T23:59:59.000Z",
+  checkedAt: "2026-12-09T10:00:00.000Z",
+  validated: true,
+  creditsRequired: 1,
 };
 
 const SAMPLE_BLOG_POST: PublicBlogPost = {
@@ -74,29 +99,34 @@ describe("identidade e ativos SEO (PescaOferta / pescaoferta.com)", () => {
     expect(existsSync(resolve(process.cwd(), "public/og-pescaoferta.jpg"))).toBe(true);
   });
 
-  it("valida robots.txt, manifest.webmanifest e llms.txt na pasta public", () => {
+  it("valida robots.txt sem conflito Disallow x noindex, manifest.webmanifest e llms.txt", () => {
     const robots = readFileSync(resolve(process.cwd(), "public/robots.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://pescaoferta.com/sitemap.xml");
     for (const blocked of [
       "/admin",
       "/api/",
       "/_serverFn",
-      "/minha-conta",
-      "/favoritos",
-      "/entrar",
-      "/criar-conta",
+      "/auth/callback",
       "/confirmar-email",
       "/recuperar-senha",
       "/redefinir-senha",
-      "/auth/callback",
-      "/design-system",
     ]) {
       expect(robots).toContain(`Disallow: ${blocked}`);
     }
-    // Rotas de redirect não devem ser bloqueadas para que o crawler processe o 301/307.
-    expect(robots).not.toContain("Disallow: /faq");
-    expect(robots).not.toContain("Disallow: /homepage2");
-    expect(robots).not.toContain("Disallow: /homepage3");
+    // Rotas HTML com links internos e `X-Robots-Tag: noindex, nofollow` permanecem
+    // rastreáveis para que o Google leia o noindex e remova/ignore a URL sem aviso de bloqueio.
+    for (const crawlableNoindexOrRedirect of [
+      "/entrar",
+      "/criar-conta",
+      "/minha-conta",
+      "/favoritos",
+      "/design-system",
+      "/faq",
+      "/homepage2",
+      "/homepage3",
+    ]) {
+      expect(robots).not.toContain(`Disallow: ${crawlableNoindexOrRedirect}`);
+    }
 
     const manifest = JSON.parse(
       readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf8"),
@@ -109,6 +139,7 @@ describe("identidade e ativos SEO (PescaOferta / pescaoferta.com)", () => {
     const llms = readFileSync(resolve(process.cwd(), "public/llms.txt"), "utf8");
     expect(llms).toContain("https://pescaoferta.com");
     expect(llms).toContain("PescaOferta");
+    expect(llms).toContain("https://pescaoferta.com/categorias/eletronicos");
     expect(llms).toContain("https://pescaoferta.com/sitemap.xml");
   });
 });
@@ -134,27 +165,42 @@ describe("helpers de metadados e canonical (src/lib/seo.ts)", () => {
     expect(truncateSeoText("  espaços   duplos  ", 40)).toBe("espaços duplos");
   });
 
-  it("gera head indexável completo com canonical, hreflang pt-BR e OG/Twitter", () => {
-    const head = buildPageHead({
+  it("gera head indexável completo com canonical, hreflang pt-BR e OG/Twitter sem dimensões erradas em imagem customizada", () => {
+    const customHead = buildPageHead({
       title: "Ofertas Online | PescaOferta",
       description: "Confira ofertas e promoções reais na PescaOferta.",
       path: "/ofertas",
-      image: "https://cdn.pescaoferta.com/cover.jpg",
+      image: "https://cdn.pescaoferta.com/cover.webp",
       imageAlt: "Capa de ofertas",
     });
 
-    expect(head.links).toEqual([
+    expect(customHead.links).toEqual([
       { rel: "canonical", href: `${CANONICAL_SITE_URL}/ofertas` },
       { rel: "alternate", hrefLang: "pt-BR", href: `${CANONICAL_SITE_URL}/ofertas` },
       { rel: "alternate", hrefLang: "x-default", href: `${CANONICAL_SITE_URL}/ofertas` },
     ]);
-    expect(head.meta).toContainEqual({
+    expect(customHead.meta).toContainEqual({
       name: "robots",
       content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     });
-    expect(head.meta).toContainEqual({
+    expect(customHead.meta).toContainEqual({
       property: "og:image:secure_url",
-      content: "https://cdn.pescaoferta.com/cover.jpg",
+      content: "https://cdn.pescaoferta.com/cover.webp",
+    });
+    expect(customHead.meta.some((entry) => entry.property === "og:image:type")).toBe(false);
+
+    const defaultHead = buildPageHead({
+      title: "Ofertas Online | PescaOferta",
+      description: "Confira ofertas e promoções reais na PescaOferta.",
+      path: "/ofertas",
+    });
+    expect(defaultHead.meta).toContainEqual({
+      property: "og:image:type",
+      content: "image/jpeg",
+    });
+    expect(defaultHead.meta).toContainEqual({
+      property: "og:image:width",
+      content: "1200",
     });
   });
 
@@ -225,10 +271,54 @@ describe("dados estruturados JSON-LD", () => {
     expect(expiredNode?.offers?.availability).toBe("https://schema.org/OutOfStock");
   });
 
-  it("gera BlogPosting + BreadcrumbList e WebPage + BreadcrumbList escapados", () => {
-    const blogRaw = buildBlogPostStructuredData(SAMPLE_BLOG_POST, "https://pescaoferta.com");
-    const blogParsed = JSON.parse(blogRaw) as { "@graph": Array<Record<string, unknown>> };
-    expect(blogParsed["@graph"].map((n) => n["@type"])).toEqual(["BlogPosting", "BreadcrumbList"]);
+  it("emite WebPage + Offer + BreadcrumbList para cupons ativos e expirados", () => {
+    const activeParsed = JSON.parse(
+      buildCouponDetailStructuredData(SAMPLE_COUPON, "https://pescaoferta.com"),
+    ) as { "@graph": Array<Record<string, unknown>> };
+    expect(activeParsed["@graph"].map((n) => n["@type"])).toEqual([
+      "WebPage",
+      "Offer",
+      "BreadcrumbList",
+    ]);
+    const activeOffer = activeParsed["@graph"][1] as { availability?: string };
+    expect(activeOffer.availability).toBe("https://schema.org/InStock");
+
+    const expiredParsed = JSON.parse(
+      buildCouponDetailStructuredData(
+        { ...SAMPLE_COUPON, expiresAt: "2020-01-01T00:00:00.000Z" },
+        "https://pescaoferta.com",
+      ),
+    ) as { "@graph": Array<Record<string, unknown>> };
+    const expiredOffer = expiredParsed["@graph"][1] as { availability?: string };
+    expect(expiredOffer.availability).toBe("https://schema.org/Discontinued");
+  });
+
+  it("gera BlogPosting com Organization/Person coerente, wordCount e BreadcrumbList alinhado", () => {
+    const teamRaw = buildBlogPostStructuredData(SAMPLE_BLOG_POST, "https://pescaoferta.com");
+    const teamParsed = JSON.parse(teamRaw) as { "@graph": Array<Record<string, unknown>> };
+    expect(teamParsed["@graph"].map((n) => n["@type"])).toEqual(["BlogPosting", "BreadcrumbList"]);
+    const teamArticle = teamParsed["@graph"][0] as {
+      author?: { "@type"?: string };
+      wordCount?: number;
+    };
+    expect(teamArticle.author?.["@type"]).toBe("Organization");
+    expect(teamArticle.wordCount).toBeGreaterThan(0);
+
+    const breadcrumb = teamParsed["@graph"][1] as { itemListElement?: Array<{ name?: string }> };
+    expect(breadcrumb.itemListElement?.map((item) => item.name)).toEqual([
+      "Início",
+      "Blog",
+      "Comprar melhor",
+      SAMPLE_BLOG_POST.title,
+    ]);
+
+    const personParsed = JSON.parse(
+      buildBlogPostStructuredData(
+        { ...SAMPLE_BLOG_POST, authorName: "Giulia Carvalho" },
+        "https://pescaoferta.com",
+      ),
+    ) as { "@graph": Array<{ author?: { "@type"?: string } }> };
+    expect(personParsed["@graph"][0]?.author?.["@type"]).toBe("Person");
 
     const pageRaw = buildWebPageStructuredData({
       type: "CollectionPage",
@@ -291,9 +381,12 @@ describe("sitemap.xml e cabeçalhos HTTP de SEO no servidor", () => {
     );
   });
 
-  it("redireciona www.pescaoferta.com para o host canônico apex preservando caminho e query", () => {
+  it("redireciona www.pescaoferta.com e normaliza barras finais em salto único", () => {
     const wwwReq = new Request("https://www.pescaoferta.com/ofertas?q=fone");
     expect(resolveCanonicalHostRedirect(wwwReq)).toBe(`${CANONICAL_SITE_URL}/ofertas?q=fone`);
+
+    const wwwTrailingReq = new Request("https://www.pescaoferta.com/blog/");
+    expect(resolveCanonicalHostRedirect(wwwTrailingReq)).toBe(`${CANONICAL_SITE_URL}/blog`);
 
     const forwardedReq = new Request("http://127.0.0.1:8080/cupons", {
       headers: { "x-forwarded-host": "www.pescaoferta.com" },
@@ -302,9 +395,29 @@ describe("sitemap.xml e cabeçalhos HTTP de SEO no servidor", () => {
 
     const apexReq = new Request("https://pescaoferta.com/ofertas");
     expect(resolveCanonicalHostRedirect(apexReq)).toBeNull();
+
+    expect(resolveTrailingSlashRedirect(new Request("https://pescaoferta.com/blog/"))).toBe(
+      "/blog",
+    );
+    expect(resolveTrailingSlashRedirect(new Request("https://pescaoferta.com/ofertas/?q=tv"))).toBe(
+      "/ofertas?q=tv",
+    );
+    expect(resolveTrailingSlashRedirect(new Request("https://pescaoferta.com/"))).toBeNull();
+    expect(resolveTrailingSlashRedirect(new Request("https://pescaoferta.com/api/v1/"))).toBeNull();
+    expect(
+      resolveTrailingSlashRedirect(
+        new Request("https://pescaoferta.com/blog/", { method: "POST" }),
+      ),
+    ).toBeNull();
   });
 
-  it("aplica cabeçalhos de segurança e X-Robots-Tag noindex em rotas privadas e 404", () => {
+  it("detecta hosts de preview/staging e aplica cabeçalhos de segurança e X-Robots-Tag", () => {
+    expect(
+      isNonCanonicalPublicHost(new Request("https://preview--toliso.netlify.app/ofertas")),
+    ).toBe(true);
+    expect(isNonCanonicalPublicHost(new Request("https://pescaoferta.com/ofertas"))).toBe(false);
+    expect(isNonCanonicalPublicHost(new Request("http://127.0.0.1:8080/ofertas"))).toBe(false);
+
     const publicRes = applySeoAndSecurityHeaders(
       new Response("<html></html>", { status: 200, headers: { "content-type": "text/html" } }),
       "/ofertas",
@@ -313,6 +426,13 @@ describe("sitemap.xml e cabeçalhos HTTP de SEO no servidor", () => {
     expect(publicRes.headers.get("x-frame-options")).toBe("SAMEORIGIN");
     expect(publicRes.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
     expect(publicRes.headers.get("x-robots-tag")).toBeNull();
+
+    const previewRes = applySeoAndSecurityHeaders(
+      new Response("<html></html>", { status: 200, headers: { "content-type": "text/html" } }),
+      "/ofertas",
+      { nonCanonicalHost: true },
+    );
+    expect(previewRes.headers.get("x-robots-tag")).toBe("noindex, nofollow");
 
     const notFoundRes = applySeoAndSecurityHeaders(
       new Response("<html>404</html>", { status: 404, headers: { "content-type": "text/html" } }),

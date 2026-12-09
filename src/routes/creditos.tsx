@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-/** Créditos não são uma funcionalidade pública disponível no momento. */
+/** Créditos são apresentados na home e na conta; redireciona permanentemente sem duplicar rota. */
 export const Route = createFileRoute("/creditos")({
   beforeLoad: () => {
-    throw redirect({ to: "/" });
+    throw redirect({ to: "/", statusCode: 301 });
   },
 });

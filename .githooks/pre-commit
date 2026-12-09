@@ -1,6 +1,0 @@
-#!/bin/sh
-branch=$(git symbolic-ref --quiet --short HEAD) || exit 1
-if [ "$branch" = "main" ]; then
-  echo "Commit bloqueado: nunca trabalhe na main. Use a branch da sua sessão. Leia RULES_GITHUB.md." >&2
-  exit 1
-fi

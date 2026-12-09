@@ -29,17 +29,18 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
-import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AfiliadosRouteImport } from './routes/afiliados'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OfertasIndexRouteImport } from './routes/ofertas.index'
 import { Route as CuponsIndexRouteImport } from './routes/cupons.index'
+import { Route as CategoriasIndexRouteImport } from './routes/categorias.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as OfertasSlugRouteImport } from './routes/ofertas.$slug'
 import { Route as CuponsSlugRouteImport } from './routes/cupons.$slug'
+import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
@@ -155,11 +156,6 @@ const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
   path: '/como-funciona',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CategoriasRoute = CategoriasRouteImport.update({
-  id: '/categorias',
-  path: '/categorias',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AjudaRoute = AjudaRouteImport.update({
   id: '/ajuda',
   path: '/ajuda',
@@ -190,6 +186,11 @@ const CuponsIndexRoute = CuponsIndexRouteImport.update({
   path: '/cupons/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoriasIndexRoute = CategoriasIndexRouteImport.update({
+  id: '/categorias/',
+  path: '/categorias/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -208,6 +209,11 @@ const OfertasSlugRoute = OfertasSlugRouteImport.update({
 const CuponsSlugRoute = CuponsSlugRouteImport.update({
   id: '/cupons/$slug',
   path: '/cupons/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriasSlugRoute = CategoriasSlugRouteImport.update({
+  id: '/categorias/$slug',
+  path: '/categorias/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
@@ -286,7 +292,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
-  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -318,10 +323,12 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categorias/$slug': typeof CategoriasSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/categorias/': typeof CategoriasIndexRoute
   '/cupons/': typeof CuponsIndexRoute
   '/ofertas/': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -332,7 +339,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
-  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -364,10 +370,12 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categorias/$slug': typeof CategoriasSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/categorias': typeof CategoriasIndexRoute
   '/cupons': typeof CuponsIndexRoute
   '/ofertas': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -380,7 +388,6 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/afiliados': typeof AfiliadosRoute
   '/ajuda': typeof AjudaRoute
-  '/categorias': typeof CategoriasRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
@@ -412,10 +419,12 @@ export interface FileRoutesById {
   '/admin_/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categorias/$slug': typeof CategoriasSlugRoute
   '/cupons/$slug': typeof CuponsSlugRoute
   '/ofertas/$slug': typeof OfertasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/categorias/': typeof CategoriasIndexRoute
   '/cupons/': typeof CuponsIndexRoute
   '/ofertas/': typeof OfertasIndexRoute
   '/admin/ofertas/$id': typeof AdminOfertasIdRoute
@@ -429,7 +438,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/afiliados'
     | '/ajuda'
-    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -461,10 +469,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/auth/callback'
     | '/blog/$slug'
+    | '/categorias/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin/'
     | '/blog/'
+    | '/categorias/'
     | '/cupons/'
     | '/ofertas/'
     | '/admin/ofertas/$id'
@@ -475,7 +485,6 @@ export interface FileRouteTypes {
     | '/'
     | '/afiliados'
     | '/ajuda'
-    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -507,10 +516,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/auth/callback'
     | '/blog/$slug'
+    | '/categorias/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin'
     | '/blog'
+    | '/categorias'
     | '/cupons'
     | '/ofertas'
     | '/admin/ofertas/$id'
@@ -522,7 +533,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/afiliados'
     | '/ajuda'
-    | '/categorias'
     | '/como-funciona'
     | '/confirmar-email'
     | '/contato'
@@ -554,10 +564,12 @@ export interface FileRouteTypes {
     | '/admin_/login'
     | '/auth/callback'
     | '/blog/$slug'
+    | '/categorias/$slug'
     | '/cupons/$slug'
     | '/ofertas/$slug'
     | '/admin/'
     | '/blog/'
+    | '/categorias/'
     | '/cupons/'
     | '/ofertas/'
     | '/admin/ofertas/$id'
@@ -570,7 +582,6 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AfiliadosRoute: typeof AfiliadosRoute
   AjudaRoute: typeof AjudaRoute
-  CategoriasRoute: typeof CategoriasRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
   ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   ContatoRoute: typeof ContatoRoute
@@ -594,9 +605,11 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CategoriasSlugRoute: typeof CategoriasSlugRoute
   CuponsSlugRoute: typeof CuponsSlugRoute
   OfertasSlugRoute: typeof OfertasSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CategoriasIndexRoute: typeof CategoriasIndexRoute
   CuponsIndexRoute: typeof CuponsIndexRoute
   OfertasIndexRoute: typeof OfertasIndexRoute
   ApiAdminMediaIdRoute: typeof ApiAdminMediaIdRoute
@@ -744,13 +757,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComoFuncionaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/categorias': {
-      id: '/categorias'
-      path: '/categorias'
-      fullPath: '/categorias'
-      preLoaderRoute: typeof CategoriasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/ajuda': {
       id: '/ajuda'
       path: '/ajuda'
@@ -793,6 +799,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CuponsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/categorias/': {
+      id: '/categorias/'
+      path: '/categorias'
+      fullPath: '/categorias/'
+      preLoaderRoute: typeof CategoriasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -819,6 +832,13 @@ declare module '@tanstack/react-router' {
       path: '/cupons/$slug'
       fullPath: '/cupons/$slug'
       preLoaderRoute: typeof CuponsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categorias/$slug': {
+      id: '/categorias/$slug'
+      path: '/categorias/$slug'
+      fullPath: '/categorias/$slug'
+      preLoaderRoute: typeof CategoriasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/$slug': {
@@ -957,7 +977,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AfiliadosRoute: AfiliadosRoute,
   AjudaRoute: AjudaRoute,
-  CategoriasRoute: CategoriasRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
   ConfirmarEmailRoute: ConfirmarEmailRoute,
   ContatoRoute: ContatoRoute,
@@ -981,9 +1000,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CategoriasSlugRoute: CategoriasSlugRoute,
   CuponsSlugRoute: CuponsSlugRoute,
   OfertasSlugRoute: OfertasSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CategoriasIndexRoute: CategoriasIndexRoute,
   CuponsIndexRoute: CuponsIndexRoute,
   OfertasIndexRoute: OfertasIndexRoute,
   ApiAdminMediaIdRoute: ApiAdminMediaIdRoute,

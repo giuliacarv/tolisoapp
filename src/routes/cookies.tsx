@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { CookiePreferencesPanel } from "@/components/legal/cookie-preferences-panel";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
@@ -81,40 +82,42 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export const Route = createFileRoute("/cookies")({
-  head: () => {
-    const title = "Política de cookies | PescaOferta";
-    const description =
-      "Política de cookies provisória do PescaOferta: categorias essenciais, de preferências, de análise e de publicidade/afiliados, com controle das suas escolhas.";
+const TITLE = `Política de Cookies e Preferências | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Política de cookies da PescaOferta: categorias essenciais, de preferências, de análise e de afiliados, com controle transparente das suas escolhas.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "WebPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/cookies",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Política de cookies", path: "/cookies" },
+  ],
+});
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/cookies` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/cookies` }],
-    };
-  },
+export const Route = createFileRoute("/cookies")({
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/cookies",
+      ogType: "article",
+    }),
   component: CookiesPage,
 });
 
 function CookiesPage() {
   return (
-    <LegalPage
-      eyebrow="Legal"
-      title="Política de cookies"
-      description="Quais categorias existem, o que cada uma faz e como controlar suas preferências. Categorias não essenciais permanecem desativadas até você autorizar."
-      updatedAt={UPDATED_AT}
-      sections={SECTIONS}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      <LegalPage
+        eyebrow="Legal"
+        title="Política de cookies"
+        description="Quais categorias existem, o que cada uma faz e como controlar suas preferências. Categorias não essenciais permanecem desativadas até você autorizar."
+        updatedAt={UPDATED_AT}
+        sections={SECTIONS}
+      />
+    </>
   );
 }

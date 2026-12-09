@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,8 +28,10 @@ import { MarkdownContent } from "@/components/blog/markdown-content";
 import { Shell, SolPageShell } from "@/components/home3/shell";
 import { CANONICAL_SITE_URL, SITE_NAME } from "@/config/site";
 import { extractBlogHeadings, type PublicBlogPost } from "@/domain/blog";
+import { evaluateBlogPostSeoPolicy } from "@/domain/seo";
 import { useResource } from "@/hooks/use-async-resource";
 import { formatDateBR } from "@/lib/format";
+import { applySsrRobotsHeader, markSsrBackendUnavailable } from "@/lib/seo-http";
 import {
   buildBlogPostStructuredData,
   buildCanonicalUrl,
@@ -44,7 +46,15 @@ export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const response = await getPublishedBlogPostBySlugFn({ data: { slug: params.slug } });
     if (response.kind === "error") {
+      markSsrBackendUnavailable();
       return { initialPost: null as PublicBlogPost | null, loadError: response.message };
+    }
+    if (!response.post) {
+      throw notFound();
+    }
+    const seoDecision = evaluateBlogPostSeoPolicy(response.post);
+    if (!seoDecision.indexable) {
+      applySsrRobotsHeader("noindex, follow");
     }
     return { initialPost: response.post, loadError: null as string | null };
   },
@@ -61,6 +71,7 @@ export const Route = createFileRoute("/blog/$slug")({
       });
     }
 
+    const seoDecision = post ? evaluateBlogPostSeoPolicy(post) : null;
     const title = post
       ? formatPageTitle(post.seoTitle || post.title, 60)
       : `Manual do Liso | ${SITE_NAME}`;
@@ -78,6 +89,7 @@ export const Route = createFileRoute("/blog/$slug")({
       ogType: post ? "article" : "website",
       image: post?.coverImageUrl ?? undefined,
       imageAlt: post?.coverImageAlt || post?.title,
+      noindex: Boolean((loadError && !post) || (seoDecision && !seoDecision.indexable)),
       extraMeta: post
         ? [
             { property: "article:published_time", content: post.publishedAt },

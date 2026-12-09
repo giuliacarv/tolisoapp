@@ -16,7 +16,12 @@ import { CookieBanner } from "@/components/legal/cookie-banner";
 import { NotFoundPage } from "@/components/not-found-page";
 import { AccountCache } from "@/components/auth/account-cache";
 import { GlobalHeader, MobileSiteNavigation } from "@/components/home3/global-navigation";
-import { SITE_NAME, SITE_THEME_COLOR, SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL } from "@/config/site";
+import { SITE_NAME, SITE_THEME_COLOR } from "@/config/site";
+
+const PUBLIC_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap";
+const ADMIN_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap";
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
@@ -68,23 +73,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: SOCIAL_IMAGE_URL },
-      { property: "og:image:secure_url", content: SOCIAL_IMAGE_URL },
-      { property: "og:image:type", content: "image/jpeg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: SOCIAL_IMAGE_ALT },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: SOCIAL_IMAGE_URL },
-      { name: "twitter:image:alt", content: SOCIAL_IMAGE_ALT },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
-      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -109,6 +102,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR" className={publicTheme ? "t-feira" : undefined}>
       <head>
         <HeadContent />
+        <link rel="stylesheet" href={publicTheme ? PUBLIC_FONTS_HREF : ADMIN_FONTS_HREF} />
       </head>
       <body>
         {children}

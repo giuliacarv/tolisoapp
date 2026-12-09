@@ -8,9 +8,10 @@ import {
   SOCIAL_IMAGE_URL,
   WHATSAPP_GROUP_URL,
 } from "@/config/site";
-import type { PublicBlogPost } from "@/domain/blog";
+import { countBlogWords, type PublicBlogPost } from "@/domain/blog";
+import { getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { getProductUnavailableReason } from "@/domain/products/product-rules";
-import type { Product } from "@/types";
+import type { Coupon, Product } from "@/types";
 
 export interface PageHeadOptions {
   /** Page title (already formatted or including brand). */
@@ -123,6 +124,17 @@ export function buildPageHead(options: PageHeadOptions) {
       { property: "og:image:alt", content: alt },
       { name: "twitter:image", content: customImage },
       { name: "twitter:image:alt", content: alt },
+    );
+  } else if (!options.noindex) {
+    meta.push(
+      { property: "og:image", content: SOCIAL_IMAGE_URL },
+      { property: "og:image:secure_url", content: SOCIAL_IMAGE_URL },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: SOCIAL_IMAGE_ALT },
+      { name: "twitter:image", content: SOCIAL_IMAGE_URL },
+      { name: "twitter:image:alt", content: SOCIAL_IMAGE_ALT },
     );
   }
 
@@ -359,6 +371,63 @@ export function buildProductDetailStructuredData(
   });
 }
 
+/** Structured data `@graph` for `/cupons/$slug`: WebPage + Offer + BreadcrumbList. */
+export function buildCouponDetailStructuredData(
+  coupon: Coupon,
+  origin = CANONICAL_SITE_URL,
+): string {
+  const homeUrl = buildCanonicalUrl("/", origin);
+  const pageUrl = buildCanonicalUrl(`/cupons/${coupon.slug}`, origin);
+  const status = getCouponStatus(coupon);
+  const validThrough =
+    coupon.expiresAt && Number.isFinite(Date.parse(coupon.expiresAt))
+      ? new Date(coupon.expiresAt).toISOString()
+      : undefined;
+
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `Cupom ${coupon.store}: ${coupon.title}`,
+        description: truncateSeoText(coupon.description, 160),
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": `${homeUrl}#website` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        mainEntity: { "@id": `${pageUrl}#offer` },
+      },
+      {
+        "@type": "Offer",
+        "@id": `${pageUrl}#offer`,
+        name: `Cupom ${coupon.store}: ${coupon.title}`,
+        description: truncateSeoText(coupon.description || coupon.terms, 320),
+        url: pageUrl,
+        priceCurrency: "BRL",
+        availability:
+          status === "expired" ? "https://schema.org/Discontinued" : "https://schema.org/InStock",
+        ...(validThrough ? { validThrough } : {}),
+        seller: {
+          "@type": "Organization",
+          name: coupon.store,
+        },
+      },
+      {
+        "@id": `${pageUrl}#breadcrumb`,
+        ...buildBreadcrumbNode(
+          [
+            { name: "Início", path: "/" },
+            { name: "Cupons", path: "/cupons" },
+            { name: coupon.title, path: `/cupons/${coupon.slug}` },
+          ],
+          origin,
+        ),
+      },
+    ],
+  });
+}
+
 /** Structured data `@graph` for `/blog/$slug`: BlogPosting + BreadcrumbList. */
 export function buildBlogPostStructuredData(
   post: PublicBlogPost,
@@ -367,6 +436,10 @@ export function buildBlogPostStructuredData(
   const homeUrl = buildCanonicalUrl("/", origin);
   const pageUrl = buildCanonicalUrl(`/blog/${post.slug}`, origin);
   const coverUrl = resolveSeoImageUrl(post.coverImageUrl, origin) ?? SOCIAL_IMAGE_URL;
+  const wordCount = countBlogWords(post.contentMarkdown);
+  const isEditorialTeam =
+    /^equipe\b/i.test(post.authorName.trim()) ||
+    post.authorName.trim().toLowerCase() === SITE_NAME.toLowerCase();
 
   return serializeJsonLd({
     "@context": "https://schema.org",
@@ -378,10 +451,17 @@ export function buildBlogPostStructuredData(
         description: post.seoDescription || post.excerpt,
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
-        author: {
-          "@type": "Person",
-          name: post.authorName,
-        },
+        author: isEditorialTeam
+          ? {
+              "@type": "Organization",
+              "@id": `${homeUrl}#organization`,
+              name: post.authorName,
+              url: homeUrl,
+            }
+          : {
+              "@type": "Person",
+              name: post.authorName,
+            },
         publisher: {
           "@type": "Organization",
           "@id": `${homeUrl}#organization`,
@@ -401,6 +481,7 @@ export function buildBlogPostStructuredData(
         image: [coverUrl],
         articleSection: post.categoryLabel,
         ...(post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {}),
+        ...(wordCount > 0 ? { wordCount } : {}),
         ...(post.readingTimeMinutes > 0 ? { timeRequired: `PT${post.readingTimeMinutes}M` } : {}),
         inLanguage: "pt-BR",
       },
@@ -410,6 +491,7 @@ export function buildBlogPostStructuredData(
           [
             { name: "Início", path: "/" },
             { name: "Blog", path: "/blog" },
+            { name: post.categoryLabel, path: `/blog?categoria=${post.category}` },
             { name: post.title, path: `/blog/${post.slug}` },
           ],
           origin,

@@ -4,14 +4,9 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
 Disallow: /_serverFn
-Disallow: /design-system
-Disallow: /minha-conta
-Disallow: /favoritos
-Disallow: /entrar
-Disallow: /criar-conta
+Disallow: /auth/callback
 Disallow: /confirmar-email
 Disallow: /recuperar-senha
 Disallow: /redefinir-senha
-Disallow: /auth/callback
 
 Sitemap: https://pescaoferta.com/sitemap.xml

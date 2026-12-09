@@ -14,9 +14,18 @@ A PescaOferta é um webapp brasileiro focado em ajudar consumidores a descobrir 
 
 - [Página inicial](https://pescaoferta.com/): Descoberta de ofertas, categorias e busca rápida de produtos e lojas.
 - [Ofertas](https://pescaoferta.com/ofertas): Catálogo de ofertas filtrável por categoria, loja, faixa de preço e ordenação.
-- [Categorias](https://pescaoferta.com/categorias): Navegação estruturada por departamento (tecnologia, casa, beleza, moda e mais).
+- [Categorias](https://pescaoferta.com/categorias): Navegação estruturada por departamento com hubs dedicados.
 - [Cupons](https://pescaoferta.com/cupons): Cupons de desconto e atalhos para páginas públicas de promoções das lojas.
 - [Blog — Manual do Liso](https://pescaoferta.com/blog): Guias editoriais sobre como identificar falsas promoções, usar cupons e comprar melhor online.
+
+## Hubs por categoria
+
+- [Ofertas de Eletrônicos](https://pescaoferta.com/categorias/eletronicos): Fones, smartwatches e gadgets do dia a dia.
+- [Ofertas de Casa e decoração](https://pescaoferta.com/categorias/casa-e-decoracao): Eletrodomésticos, organização e conforto.
+- [Ofertas de Beleza e cuidados](https://pescaoferta.com/categorias/beleza-e-cuidados): Skincare, perfumaria e itens de autocuidado.
+- [Ofertas de Moda](https://pescaoferta.com/categorias/moda): Roupas, calçados e acessórios de vestuário.
+- [Ofertas de Informática](https://pescaoferta.com/categorias/informatica): Notebooks, periféricos e itens de escritório.
+- [Ofertas de Acessórios](https://pescaoferta.com/categorias/acessorios): Óculos, relógios, bolsas e complementos.
 
 ## Institucional, suporte e transparência
 

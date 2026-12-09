@@ -43,10 +43,10 @@ export function BlogCategoryBadge({
 
 export function BlogFeaturedCard({
   post,
-  onTagClick,
+  activeTag,
 }: {
   readonly post: PublicBlogPost;
-  readonly onTagClick?: (tag: string) => void;
+  readonly activeTag?: string | null;
 }) {
   const formattedDate = formatDateBR(post.publishedAt);
 
@@ -107,27 +107,21 @@ export function BlogFeaturedCard({
               className="relative z-10 flex list-none flex-wrap gap-2 p-0"
               aria-label="Temas do artigo"
             >
-              {post.tags.slice(0, 3).map((tag) => (
-                <li key={tag}>
-                  {onTagClick ? (
-                    <button
-                      type="button"
-                      onClick={() => onTagClick(tag)}
-                      className="inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--tint)] px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-                    >
-                      #{tag}
-                    </button>
-                  ) : (
+              {post.tags.slice(0, 3).map((tag) => {
+                const isActive = activeTag?.toLowerCase() === tag.toLowerCase();
+                return (
+                  <li key={tag}>
                     <Link
                       to="/blog"
-                      search={{ tag }}
+                      search={isActive ? {} : { tag }}
+                      aria-current={isActive ? "true" : undefined}
                       className="inline-flex min-h-9 items-center rounded-full bg-[var(--tint)] px-3 text-xs font-semibold text-[var(--ink)] no-underline transition-colors hover:bg-[var(--ink)] hover:text-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
                     >
                       #{tag}
                     </Link>
-                  )}
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
         </div>
@@ -149,11 +143,11 @@ export function BlogFeaturedCard({
 
 export function BlogPostCard({
   post,
-  onTagClick,
+  activeTag,
   showPlaceholderBand = false,
 }: {
   readonly post: PublicBlogPost;
-  readonly onTagClick?: (tag: string) => void;
+  readonly activeTag?: string | null;
   readonly showPlaceholderBand?: boolean;
 }) {
   const formattedDate = formatDateBR(post.publishedAt);
@@ -215,27 +209,21 @@ export function BlogPostCard({
             className="relative z-10 flex list-none flex-wrap gap-1.5 p-0"
             aria-label="Temas do artigo"
           >
-            {post.tags.slice(0, 3).map((tag) => (
-              <li key={tag}>
-                {onTagClick ? (
-                  <button
-                    type="button"
-                    onClick={() => onTagClick(tag)}
-                    className="inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--tint)] px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-                  >
-                    #{tag}
-                  </button>
-                ) : (
+            {post.tags.slice(0, 3).map((tag) => {
+              const isActive = activeTag?.toLowerCase() === tag.toLowerCase();
+              return (
+                <li key={tag}>
                   <Link
                     to="/blog"
-                    search={{ tag }}
+                    search={isActive ? {} : { tag }}
+                    aria-current={isActive ? "true" : undefined}
                     className="inline-flex min-h-9 items-center rounded-full bg-[var(--tint)] px-3 text-xs font-semibold text-[var(--ink)] no-underline transition-colors hover:bg-[var(--ink)] hover:text-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
                   >
                     #{tag}
                   </Link>
-                )}
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         ) : null}
 

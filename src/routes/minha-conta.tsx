@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import { AccountSavedSection } from "@/components/account/account-saved-section"
 import { AccountWalletSection } from "@/components/account/account-wallet-section";
 import { AddToListDialog, PriceTargetDialog } from "@/components/account/account-tool-dialogs";
 import { Shell, SolPageShell } from "@/components/home3/shell";
+import { CREDIT_QUEST_REWARDS, formatCreditCount } from "@/config/business-rules";
 import {
   countPendingLocalImports,
   parseAccountSection,
@@ -41,19 +42,19 @@ import {
   setFavorite,
   signOut,
 } from "@/services/account-service";
+import { buildNoIndexHead } from "@/lib/seo";
 import { productQueries } from "@/services/queries";
 import type { Product } from "@/types";
 
 export const Route = createFileRoute("/minha-conta")({
-  head: () => ({
-    meta: [{ title: "Minha conta | PescaOferta" }, { name: "robots", content: "noindex" }],
-  }),
+  head: () => buildNoIndexHead("Minha conta"),
   beforeLoad: async ({ location }) => {
     const account = await getAccount();
     if (!account.user)
       throw redirect({ href: `/entrar?next=${encodeURIComponent(location.href)}` });
     if (account.mfaRequired)
       throw redirect({ href: `/entrar?mfa=1&next=${encodeURIComponent(location.href)}` });
+    if (account.user.activation?.overdue) throw redirect({ to: "/confirmar-email" });
     return { accountUser: account.user };
   },
   component: AccountPage,
@@ -71,6 +72,8 @@ type AccountAction =
 function AccountPage() {
   const { account, saved, userId } = useSavedItems();
   const user = account.data?.user;
+  const { accountUser } = Route.useRouteContext();
+  const activation = user?.activation ?? accountUser.activation;
   const client = useQueryClient();
 
   const [activeSection, setActiveSection] = useState<AccountSectionId>("visao-geral");
@@ -406,6 +409,23 @@ function AccountPage() {
       isMutating={mutation.isPending}
       onLogout={() => mutation.mutate({ kind: "logout" })}
     >
+      {activation?.pending ? (
+        <section aria-label="Ativação da conta" className="mb-4 rounded-2xl border bg-card p-4">
+          <p className="m-0 text-sm">
+            Ative sua conta até{" "}
+            {new Intl.DateTimeFormat("pt-BR", {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone: "America/Sao_Paulo",
+            }).format(new Date(activation.deadline))}{" "}
+            para ganhar {formatCreditCount(CREDIT_QUEST_REWARDS.email)}. Abra o link enviado por
+            e-mail e informe seu WhatsApp.
+          </p>
+          <Link to="/confirmar-email" className="mt-2 inline-block text-sm font-semibold underline">
+            Solicitar link de ativação
+          </Link>
+        </section>
+      ) : null}
       {activeSection === "visao-geral" ? (
         <AccountWalletSection cartProducts={favoriteIds.flatMap((id) => byId.get(id) ?? [])} />
       ) : null}

@@ -6,7 +6,7 @@
  * erro permanecem estados distintos e acessíveis. Filtros sincronizam na URL.
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, ChevronDown, RefreshCcw, Search, X } from "lucide-react";
 
@@ -22,6 +22,7 @@ import {
 } from "@/domain/blog";
 import { useBlogCatalog } from "@/hooks/use-blog";
 import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
+import { listPublishedBlogPostsFn } from "@/services/blog-service";
 
 const TITLE = `Manual do Liso: Guias para Economizar Online | ${SITE_NAME}`;
 const DESCRIPTION = `Guias práticos para identificar falsas promoções, usar cupons de desconto e fazer compras online mais inteligentes. Leia o blog editorial da ${SITE_NAME}.`;
@@ -93,12 +94,23 @@ function toBlogIndexSearch(filters: BlogFilterState): BlogIndexSearch {
 
 export const Route = createFileRoute("/blog/")({
   validateSearch: validateBlogIndexSearch,
-  head: () =>
+  loaderDeps: ({ search }) => ({
+    hasQueryFilters: Boolean(search.q || search.categoria || search.tag || search.ordem),
+  }),
+  loader: async ({ deps }) => {
+    const response = await listPublishedBlogPostsFn();
+    return {
+      initialPosts: response.kind === "ok" ? [...response.posts] : undefined,
+      hasQueryFilters: deps.hasQueryFilters,
+    };
+  },
+  head: ({ loaderData }) =>
     buildPageHead({
       title: TITLE,
       description: DESCRIPTION,
       path: "/blog",
       ogType: "website",
+      noindex: loaderData?.hasQueryFilters ?? false,
     }),
   component: BlogIndexPage,
 });
@@ -128,8 +140,18 @@ function BlogListSkeleton() {
 
 function BlogIndexPage() {
   const search = Route.useSearch();
+  const { initialPosts } = Route.useLoaderData();
   const navigate = useNavigate();
   const [termInput, setTermInput] = useState(search.q ?? "");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Preserva o termo digitado caso o usuário comece a buscar antes da hidratação SSR.
+  useEffect(() => {
+    const domValue = searchInputRef.current?.value;
+    if (domValue && !search.q) {
+      setTermInput(domValue);
+    }
+  }, [search.q]);
 
   // Sincroniza o input quando o usuário navega pelo histórico (Voltar/Avançar) ou via links com `?q=`
   useEffect(() => {
@@ -148,6 +170,7 @@ function BlogIndexPage() {
   );
 
   const blog = useBlogCatalog({
+    initialPosts,
     filters: controlledFilters,
     onFiltersChange: (next, reason) => {
       if (reason === "term") {
@@ -180,11 +203,6 @@ function BlogIndexPage() {
       replace: true,
       resetScroll: false,
     });
-    scrollToResults();
-  }
-
-  function handleTagSelect(tag: string) {
-    blog.setTag(blog.filters.tag === tag ? null : tag);
     scrollToResults();
   }
 
@@ -225,12 +243,16 @@ function BlogIndexPage() {
               <form
                 role="search"
                 aria-label="Buscar artigos no Manual do Liso"
+                method="get"
+                action="/blog"
                 onSubmit={handleSearchSubmit}
                 className="tl-search mt-1 !min-h-[54px] max-w-2xl !gap-1.5 !pl-3.5 !pr-1.5 sm:!min-h-[60px] sm:!gap-2 sm:!pl-5"
               >
                 <Search className="size-4 shrink-0 text-[var(--ink-soft)] sm:size-5" aria-hidden />
                 <input
+                  ref={searchInputRef}
                   id="busca-blog"
+                  name="q"
                   type="search"
                   value={blog.filters.term}
                   onChange={(event) => blog.setTerm(event.target.value)}
@@ -378,16 +400,15 @@ function BlogIndexPage() {
                   <span className="text-xs font-semibold text-[var(--ink-soft)]">
                     Filtrando por tema:
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => blog.setTag(null)}
+                  <Link
+                    to="/blog"
+                    search={toBlogIndexSearch({ ...blog.filters, tag: null })}
                     aria-label={`Remover filtro do tema ${blog.filters.tag}`}
-                    className="tl-chip !min-h-11"
-                    aria-pressed="true"
+                    className="tl-chip !min-h-11 !bg-[var(--ink)] !text-[var(--surface)] no-underline !shadow-none"
                   >
                     #{blog.filters.tag}
                     <X className="size-3.5" aria-hidden />
-                  </button>
+                  </Link>
                 </div>
               ) : null}
 
@@ -411,7 +432,7 @@ function BlogIndexPage() {
               ) : (
                 <div className="flex flex-col gap-7">
                   {blog.featuredPost ? (
-                    <BlogFeaturedCard post={blog.featuredPost} onTagClick={handleTagSelect} />
+                    <BlogFeaturedCard post={blog.featuredPost} activeTag={blog.filters.tag} />
                   ) : null}
 
                   {blog.gridPosts.length > 0 ? (
@@ -420,7 +441,7 @@ function BlogIndexPage() {
                         <BlogPostCard
                           key={post.id}
                           post={post}
-                          onTagClick={handleTagSelect}
+                          activeTag={blog.filters.tag}
                           showPlaceholderBand={hasMixedCovers}
                         />
                       ))}

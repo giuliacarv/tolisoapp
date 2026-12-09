@@ -5,7 +5,7 @@ import { CANONICAL_SITE_URL, SITE_URL } from "@/config/site";
 import { getCouponStatus } from "@/domain/coupons/coupon-rules";
 import { getProductUnavailableReason } from "@/domain/products/product-rules";
 import { escapeXml } from "@/lib/seo";
-import { couponService, productService } from "@/services";
+import { categoryService, couponService, productService } from "@/services";
 import { listPublishedBlogPostsOp } from "@/services/blog.server";
 import { hasLiveCatalog } from "@/services/live-catalog-source";
 
@@ -53,6 +53,16 @@ function toIsoDate(value?: string | null): string | undefined {
   return new Date(parsed).toISOString().slice(0, 10);
 }
 
+function pickLatestIsoDate(dates: readonly (string | undefined)[]): string | undefined {
+  let latest: string | undefined;
+  for (const date of dates) {
+    if (date && (!latest || date > latest)) {
+      latest = date;
+    }
+  }
+  return latest;
+}
+
 export function renderSitemapXml(baseUrl: string, entries: readonly SitemapEntry[]): string {
   const cleanBase = baseUrl.replace(/\/+$/, "");
   const seen = new Set<string>();
@@ -91,21 +101,49 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async ({ request }) => {
         const baseUrl = resolveSitemapOrigin(request.url);
-        const entries: SitemapEntry[] = [...STATIC_SITEMAP_ENTRIES];
+        const entries: SitemapEntry[] = STATIC_SITEMAP_ENTRIES.map((entry) => ({ ...entry }));
+        const setEntryLastmod = (path: string, lastmod?: string) => {
+          if (!lastmod) return;
+          const target = entries.find((item) => item.path === path);
+          if (target) target.lastmod = lastmod;
+        };
+
+        let latestBlogDate: string | undefined;
+        let latestProductDate: string | undefined;
+        let latestCouponDate: string | undefined;
 
         // Artigos publicados do blog
         try {
           const posts = await listPublishedBlogPostsOp();
+          const postDates: Array<string | undefined> = [];
           for (const post of posts) {
+            const lastmod = toIsoDate(post.updatedAt ?? post.publishedAt);
+            postDates.push(lastmod);
             entries.push({
               path: `/blog/${post.slug}`,
               changefreq: "monthly",
               priority: "0.7",
-              lastmod: toIsoDate(post.updatedAt ?? post.publishedAt),
+              lastmod,
+            });
+          }
+          latestBlogDate = pickLatestIsoDate(postDates);
+          setEntryLastmod("/blog", latestBlogDate);
+        } catch {
+          // Mantém o sitemap principal íntegro se a consulta do blog falhar temporariamente.
+        }
+
+        // Hubs indexáveis de categorias
+        try {
+          const categories = await categoryService.list();
+          for (const category of categories) {
+            entries.push({
+              path: `/categorias/${category.slug}`,
+              changefreq: "weekly",
+              priority: "0.8",
             });
           }
         } catch {
-          // Mantém o sitemap principal íntegro se a consulta do blog falhar temporariamente.
+          // Falha transitória de categorias não deve invalidar o sitemap.
         }
 
         // Ofertas e cupons publicados do catálogo real (nunca inclui produtos simbólicos).
@@ -113,35 +151,51 @@ export const Route = createFileRoute("/sitemap.xml")({
           const now = new Date();
           try {
             const products = await productService.list();
+            const productDates: Array<string | undefined> = [];
             for (const product of products) {
               if (product.symbolicFallback) continue;
               if (getProductUnavailableReason(product, now)) continue;
+              const lastmod = toIsoDate(product.updatedAt ?? product.publishedAt);
+              productDates.push(lastmod);
               entries.push({
                 path: `/ofertas/${product.slug}`,
                 changefreq: "daily",
                 priority: "0.8",
-                lastmod: toIsoDate(product.updatedAt ?? product.publishedAt),
+                lastmod,
               });
             }
+            latestProductDate = pickLatestIsoDate(productDates);
+            setEntryLastmod("/ofertas", latestProductDate);
+            setEntryLastmod("/categorias", latestProductDate);
           } catch {
             // Falha transitória do catálogo não deve invalidar o sitemap.
           }
 
           try {
             const coupons = await couponService.list();
+            const couponDates: Array<string | undefined> = [];
             for (const coupon of coupons) {
               if (getCouponStatus(coupon, now) === "expired") continue;
+              const lastmod = toIsoDate(coupon.checkedAt);
+              couponDates.push(lastmod);
               entries.push({
                 path: `/cupons/${coupon.slug}`,
                 changefreq: "daily",
                 priority: "0.7",
-                lastmod: toIsoDate(coupon.checkedAt),
+                lastmod,
               });
             }
+            latestCouponDate = pickLatestIsoDate(couponDates);
+            setEntryLastmod("/cupons", latestCouponDate);
           } catch {
             // Falha transitória de cupons não deve invalidar o sitemap.
           }
         }
+
+        setEntryLastmod(
+          "/",
+          pickLatestIsoDate([latestProductDate, latestCouponDate, latestBlogDate]),
+        );
 
         const xml = renderSitemapXml(baseUrl, entries);
 

@@ -20,4 +20,4 @@ Siga o bloco de governança editorial de `AGENTS.md` e leia os sete documentos `
 
 ## Branches e sessões
 
-Siga a regra "uma branch por sessão + PR para `aprovar`" do `AGENTS.md` e do `RULES_GITHUB.md`. Na nuvem, trabalhe na branch `claude/...` que a sessão recebeu e abra PR para `aprovar`; no computador, crie `claude-local/<tema>` a partir de `origin/aprovar` (ou use um `git worktree` se outra ferramenta estiver na mesma pasta). Nunca faça push ou merge na `main`; só a Giulia mescla `aprovar → main`. Assine commits com `Agente: Claude Code`.
+Siga a regra "uma branch por sessão + PR para `aprovar`" do `AGENTS.md` (skill `git-orchestrator`). Na nuvem, trabalhe na branch `claude/...` que a sessão recebeu e abra PR para `aprovar`; no computador, crie `claude-local/<tema>` a partir de `origin/aprovar` (ou use um `git worktree` se outra ferramenta estiver na mesma pasta). Nunca faça push ou merge na `main`; só a Giulia mescla `aprovar → main`. Assine commits com `Agente: Claude Code`.

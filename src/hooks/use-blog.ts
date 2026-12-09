@@ -38,10 +38,14 @@ export interface UseBlogCatalogOptions {
   ) => void;
   readonly initialCategory?: BlogCategoryId | "all";
   readonly initialTerm?: string;
+  readonly initialPosts?: PublicBlogPost[];
 }
 
 export function useBlogCatalog(options?: UseBlogCatalogOptions) {
-  const resource = useResource(blogQueries.list());
+  const resource = useResource({
+    ...blogQueries.list(),
+    ...(options?.initialPosts !== undefined ? { initialData: options.initialPosts } : {}),
+  });
   const [internalFilters, setInternalFilters] = useState<BlogFilterState>(() => ({
     ...INITIAL_BLOG_FILTERS,
     category: options?.initialCategory ?? "all",

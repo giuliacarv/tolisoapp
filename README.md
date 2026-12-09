@@ -257,15 +257,7 @@ flowchart LR
     class D aprovado
 ```
 
-Ative as proteções locais em cada clone:
-
-```sh
-git config core.hooksPath .githooks
-```
-
-Pró: histórico e revisão ficam centralizados. Contra: edições simultâneas na
-`aprovar` exigem coordenação. As regras completas e os limites das proteções
-estão em [RULES_GITHUB.md](RULES_GITHUB.md).
+Cada tarefa pode ter sua própria branch, integrada na `aprovar` por merge; a `main` só recebe PR aprovado pela Giulia. O fluxo completo está na skill `git-orchestrator`.
 
 ## 🗞️ Atualizações
 
@@ -302,7 +294,7 @@ Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 
 ### Como contribuir
 
-Leia [RULES_GITHUB.md](RULES_GITHUB.md), trabalhe somente na `aprovar` e abra um PR para `main` com a mudança, a validação
+Use a skill `git-orchestrator`, trabalhe numa branch de tarefa, integre na `aprovar` e abra um PR para `main` com a mudança, a validação
 executada e os limites conhecidos. Use o backlog existente para requisitos e decisões;
 preserve a copy aprovada e os dados comerciais. Não atualize snapshots para esconder regressões.
 

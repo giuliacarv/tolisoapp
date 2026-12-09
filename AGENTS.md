@@ -53,20 +53,21 @@ Decisão da Giulia em 08/12/2026, que substitui a proibição anterior: crédito
 
 ## Git e validação
 
-Por decisão da Giulia em 09/12/2026 (substitui a regra "somente `main` e `aprovar`"):
-**uma branch por sessão + PR para `aprovar`; só a Giulia mescla na `main`.**
-Leia [RULES_GITHUB.md](RULES_GITHUB.md) antes de commit, push, PR ou edição do README.
+Por decisão da Giulia em 09/12/2026 (substitui a regra "somente `main` e `aprovar`" e o RULES_GITHUB.md, removido):
+**uma branch por tarefa/sessão + merge na `aprovar`; só a Giulia aprova o merge na `main`.**
+Siga a skill `git-orchestrator` para branches, worktrees, integração e publicação.
 1. Comece a partir de `origin/aprovar`, numa branch só sua: na nuvem, a `claude/...`
    que a sessão recebeu; no computador, `antigravity/<tema>`, `codex/<tema>` ou
    `claude-local/<tema>`. Nunca trabalhe na branch de outra sessão nem na `main`.
-2. Uma sessão por pasta. Em paralelo, use `git worktree` (ver RULES_GITHUB.md).
+2. Uma sessão por pasta. Em paralelo, use `git worktree`.
 3. Ao começar, `git status`: alteração sem commit que não é sua não se mexe; avise a Giulia.
 4. Ao terminar ou parar, commit assinado (`Agente: <ferramenta>`) + push da sua
-   branch + PR para `aprovar`. Nunca encerre com trabalho só no computador.
+   branch + integração na `aprovar`. Nunca encerre com trabalho só no computador.
 5. Conflito: `git merge origin/aprovar` na sua branch e preserve o trabalho das duas partes.
-6. Nunca faça merge na `main`, force push, rebase de histórico publicado ou exclusão
-   de branch. A autorização condicional de 08/12/2026 para agentes mesclarem
-   `aprovar → main` foi revogada. Ative os hooks: `git config core.hooksPath .githooks`.
+6. Merge `aprovar → main` só por PR, com aprovação da Giulia para o commit exato. Nunca
+   force push, rebase de histórico publicado ou exclusão de branch sem decisão explícita.
+   Deploy, migration e escrita de dados reais exigem autorização específica.
+   O hook `.githooks/pre-push` bloqueia push direto na `main`: `git config core.hooksPath .githooks`.
 
 Desenvolver correções significativas em branches e PRs. Preservar blocos Lovable no AGENTS.md e não reescrever histórico publicado. Não atualizar snapshots para esconder regressões.
 

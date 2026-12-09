@@ -92,6 +92,15 @@ export const categoryQueries = {
       queryKey: [...queryKeys.categories, "list"],
       queryFn: () => categoryService.list(),
     }),
+
+  bySlug: (slug: string) =>
+    queryOptions<Category | null>({
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+      refetchOnWindowFocus: "always",
+      queryKey: [...queryKeys.categories, "slug", slug],
+      queryFn: () => categoryService.findBySlug(slug),
+    }),
 };
 
 export const storeQueries = {

@@ -112,12 +112,14 @@ test.describe("Blog público (/blog) e gestão editorial (/admin/blog)", () => {
     await gotoStable(page, "/blog");
     await expect(page.getByRole("link", { name: title }).first()).toBeVisible();
 
-    await page.getByRole("button", { name: "#frete" }).first().click();
+    await page.getByRole("link", { name: "#frete" }).first().click();
     await expect(page).toHaveURL(/tag=frete/);
     await expect(page.getByRole("link", { name: title }).first()).toBeVisible();
-    await page.getByRole("button", { name: /Remover filtro do tema frete/i }).click();
+    await page.getByRole("link", { name: /Remover filtro do tema frete/i }).click();
+    await expect(page).not.toHaveURL(/tag=frete/);
 
     await page.locator("#busca-blog").fill("termo-inexistente-xyz");
+    await page.locator("#busca-blog").press("Enter");
     await expect(page.getByText("Não encontramos artigos para essa busca.")).toBeVisible();
     await page.getByRole("button", { name: "Limpar filtros" }).click();
     await expect(page.getByRole("link", { name: title }).first()).toBeVisible();
