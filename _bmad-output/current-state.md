@@ -1,5 +1,11 @@
 # Estado atual e retomada
 
+## Lote 1 concluído e Lote 2 incorporado — 09/12/2026
+
+- PR #12 (`aprovar → main`) foi mergeado em `9ac568d` com as duas execuções `quality` aprovadas no commit exato `3ab5b32`; `aprovar` foi levada por fast-forward ao mesmo commit. Sem deploy, migration ou escrita de dados; produção Netlify segue no deploy anterior.
+- Playwright completo em `9ac568d` (Chromium via `PW_CHROMIUM_PATH`): 216/218. O fixture da conta passou; a suspeita de fontes do registro abaixo não se confirmou como causa.
+- Causa das 2 falhas restantes: o commit `1641ab7` do redesign atualizou só `home-*-win32.png`; as baselines Linux eram de 27/07/2026. O render Linux atual tem altura idêntica às referências win32 (280×4308 e 1920×6225) e layout igual na comparação visual. As duas baselines Linux foram atualizadas; extremos responsivos 18/18.
+
 ## Lote 1 — qualidade técnica da `aprovar` — 08/12/2026
 
 - Branch de trabalho: `claude/brave-turing-u5wruz`, no mesmo commit de `aprovar` (`528d761`). `origin/main` (`970359f`) é ancestral; `origin/fix/mvp-navigation-live-search-20261021` está contida em ambas e permanece preservada.
