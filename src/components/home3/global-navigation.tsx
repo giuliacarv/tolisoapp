@@ -302,6 +302,14 @@ function DesktopHeader({ pathname }: { pathname: string }) {
           <CouponsToday />
         </div>
         {menuOpen ? (
+          // Véu abaixo do header, como na referência `mega-menu-desktop`; clicar fora fecha.
+          <div
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-[var(--sticky-header-offset,8rem)] z-30 bg-[var(--ground)]/65"
+          />
+        ) : null}
+        {menuOpen ? (
           <div
             id="global-category-menu"
             role="region"
