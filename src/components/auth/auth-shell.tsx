@@ -46,12 +46,12 @@ export function AuthShell({
         tabIndex={-1}
         className="tl relative flex flex-1 flex-col lg:justify-center lg:py-12"
       >
-        <Shell className="grid gap-5 !px-0 lg:mx-auto lg:max-w-[1168px] lg:grid-cols-[minmax(0,1.05fr)_minmax(23rem,0.85fr)] lg:items-stretch lg:gap-8 lg:!px-[var(--gutter)]">
-          <section className="relative w-full overflow-hidden rounded-b-[36px] bg-[var(--brand)] px-5 pb-7 pt-3 text-[var(--on-brand)] lg:rounded-[40px] lg:p-12">
+        <Shell className="grid gap-5 !px-0 lg:mx-auto lg:w-[90%] lg:max-w-[180rem] lg:grid-cols-[minmax(0,1.35fr)_minmax(26rem,1fr)] lg:items-center lg:gap-[clamp(2rem,4vw,6rem)] lg:!px-0">
+          <section className="relative w-full overflow-hidden rounded-b-[36px] bg-[var(--brand)] px-5 pb-7 pt-3 text-[var(--on-brand)] lg:self-stretch lg:rounded-[40px] lg:p-[clamp(3rem,4vw,6rem)]">
             <img
               src={brand.lisoSacou}
               alt=""
-              className="absolute right-6 top-10 size-24 lg:bottom-10 lg:right-10 lg:top-auto lg:size-56"
+              className="absolute right-6 top-10 size-24 lg:bottom-[6%] lg:right-[5%] lg:top-auto lg:size-[clamp(9rem,11vw,16rem)]"
             />
             <Link
               to="/"
@@ -61,18 +61,20 @@ export function AuthShell({
               Voltar ao início
             </Link>
 
-            <header className="relative mt-3 lg:mt-10">
+            <header className="relative mt-3 lg:mt-[clamp(2rem,4svh,4rem)] xl:pr-[clamp(9rem,12vw,17rem)]">
               {eyebrow ? (
                 <p className="m-0 mb-3 max-w-[70%] text-[13px] font-semibold">{eyebrow}</p>
               ) : null}
-              <h1 className="disp m-0 max-w-[10ch] text-[44px] leading-[0.95] lg:max-w-[12ch] lg:text-[72px]">
+              <h1 className="disp m-0 max-w-[10ch] text-[44px] leading-[0.95] lg:max-w-[12ch] lg:text-[clamp(56px,5.2vw,120px)] lg:[overflow-wrap:normal] lg:[hyphens:manual]">
                 {title}
               </h1>
-              <p className="m-0 mt-4 max-w-[34ch] text-[15px] lg:text-[19px]">{description}</p>
+              <p className="m-0 mt-4 max-w-[34ch] text-[15px] lg:max-w-[40ch] lg:text-[clamp(19px,1.25vw,24px)]">
+                {description}
+              </p>
             </header>
           </section>
 
-          <div className="mx-auto w-full max-w-[30rem] px-5 pb-8 lg:mx-0 lg:justify-self-end lg:px-0 lg:pb-0">
+          <div className="mx-auto w-full max-w-[30rem] px-5 pb-8 lg:mx-auto lg:max-w-[36rem] lg:px-0 lg:pb-0">
             {tab ? (
               <nav
                 aria-label="Acesso à conta"

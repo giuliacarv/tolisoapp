@@ -2,6 +2,24 @@
 
 ## [2026-12-09]
 
+### 🖥️ Home, ofertas e login em widescreen
+
+- Home: hero na altura da tela e seções principais na altura do viewport em
+  desktop. O cabeçalho fica compacto ao rolar. Categorias ganham subtítulo,
+  blocos extras, ilustrações novas e CTA central. A seção de confiança ganha um
+  mascote maior. Passos com o novo título. Cupons alinhados à busca. Rodapé com
+  a logo 30% cortada e o selo sobre o “o”.
+- Achados: carrossel infinito que avança um card por vez, card mais limpo e
+  modal de produto refeito, maior.
+- Faixa da home: movimento contínuo. Por padrão mostra os produtos publicados
+  mais recentes. O texto pode ser personalizado em `/admin/configuracoes`
+  (seção “Faixa da home”). A leitura pública depende de
+  `db/home-ticker-public.sql`, ainda não aplicado; sem a função, a home mostra
+  o padrão.
+- Ofertas: filtros sem rolagem interna, grade de 3 colunas com 15 itens por
+  página, carregamento automático até 50 itens e botão “Ver mais” a partir daí.
+- “Vistos recentemente” com cards cerca de 30% menores. Login a 90% da largura.
+
 ### 💄 Ajustes de fidelidade ao pacote de design
 
 - Ofertas: barra de filtros no tamanho e nos controles da referência.

@@ -1,25 +1,31 @@
 import { Cost } from "@/components/brand/parts";
 import { useRedeem } from "@/components/brand/redeem-context";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, ExternalLink, Store as StoreIcon } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, ExternalLink, Info } from "lucide-react";
 
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { productPriceLabel } from "@/domain/products/price-label";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  calculateSavings,
+  formatUnavailableLabel,
+  getProductUnavailableReason,
+} from "@/domain/products/product-rules";
 import { formatBRL } from "@/lib/format";
-import { getProductUnavailableReason } from "@/domain/products/product-rules";
 import { getProductRetailerLink } from "@/lib/catalog-links";
+import { endingLabel } from "@/lib/relative-date";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
-const SOL_DIALOG_CONTENT_WIDE =
-  "theme-solaris sol-inner-page fixed inset-x-0 bottom-0 top-auto max-h-[90dvh] w-full max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-[2rem] border border-border bg-card p-[var(--gutter)] text-foreground shadow-float sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[2rem] sm:p-6";
+/** Ilustrações ficam centralizadas; fotos preenchem o quadro. */
+const isIllustration = (src: string) => /\.svg($|\?)|image\/svg/.test(src);
+
+/**
+ * Bottom sheet no celular; no desktop um painel largo em duas colunas (imagem | decisão),
+ * com no máximo 88% da altura da tela e rolagem interna só se precisar.
+ */
+const CONTENT =
+  "tl theme-solaris fixed inset-x-0 bottom-0 top-auto grid max-h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-y-auto overscroll-contain rounded-t-[2rem] border-0 bg-[var(--surface)] p-0 text-[var(--ink)] shadow-float md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:max-h-[88dvh] md:w-[min(92vw,84rem)] lg:w-[min(88vw,84rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:overflow-hidden md:rounded-[2.25rem]";
 
 export interface ProductDetailsModalProps {
   product: Product | null;
@@ -30,9 +36,7 @@ export interface ProductDetailsModalProps {
 
 /**
  * Modal de detalhes da oferta, aberto ao clicar no card.
- * A ação de saída abre o destino configurado para a loja.
- * Acessibilidade (Escape, foco preso, bloqueio de rolagem de fundo) vem do
- * Radix Dialog; no mobile o conteúdo vira bottom-sheet com scroll interno.
+ * Acessibilidade (Escape, foco preso, bloqueio de rolagem de fundo) vem do Radix Dialog.
  */
 export function ProductDetailsModal({
   product,
@@ -46,116 +50,159 @@ export function ProductDetailsModal({
   const unavailable = getProductUnavailableReason(product);
   const retailerLink = getProductRetailerLink(product);
   const searchLinks = getRetailerSearchLinks(product.name);
+  const savings = unavailable ? 0 : calculateSavings(product.originalPrice, product.currentPrice);
+  const ending = unavailable ? null : endingLabel(product.expiresAt);
+  const verified = product.verified && !unavailable && !product.symbolicFallback;
+  const description =
+    product.description && product.description.trim() !== product.name.trim()
+      ? product.description
+      : null;
+  const hasOldPrice = product.priceMode !== "free" && product.originalPrice > product.currentPrice;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={SOL_DIALOG_CONTENT_WIDE}
+        className={CONTENT}
         onCloseAutoFocus={(event) => {
           if (!returnFocusTo?.isConnected) return;
           event.preventDefault();
           returnFocusTo.focus({ preventScroll: true });
         }}
       >
-        {/* Imagem com aspect-ratio fixo: sem salto de layout ao abrir. */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1.5rem] bg-secondary">
+        {/* Coluna da imagem: quadro fixo, sem salto de layout ao abrir. */}
+        <div className="relative m-2 grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.6rem] bg-[var(--tint)] md:m-3 md:aspect-auto md:min-h-[26rem]">
           <img
             src={product.image}
             alt={`Foto ilustrativa: ${product.name}`}
             loading="lazy"
             decoding="async"
             width={800}
-            height={450}
-            className="h-full w-full object-cover"
+            height={600}
+            className={cn(
+              isIllustration(product.image)
+                ? "h-auto w-[62%] max-w-[26rem]"
+                : "h-full w-full object-cover",
+              unavailable && "opacity-60 grayscale",
+            )}
           />
-          <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-            -{product.discountPercentage}%
-          </span>
+          {!unavailable && product.discountPercentage > 0 ? (
+            <span className="tl-sticker !absolute left-4 top-4 md:left-6 md:top-6 md:!size-[88px] md:!text-[26px]">
+              <span>-{product.discountPercentage}%</span>
+            </span>
+          ) : null}
+          {ending ? (
+            <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-bold md:bottom-6 md:left-6">
+              <Clock className="size-3.5" aria-hidden /> {ending}
+            </span>
+          ) : null}
         </div>
 
-        <DialogHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">
-              <StoreIcon
-                className="h-3.5 w-3.5 shrink-0 text-primary"
-                strokeWidth={2.2}
-                aria-hidden
-              />
-              {product.store}
-            </span>
-            {product.verified && !unavailable ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-saving/10 px-3 py-1 text-xs font-bold text-saving">
-                <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-                Oferta verificada
+        {/* Coluna de decisão. */}
+        <div className="flex min-h-0 flex-col gap-5 px-5 pb-5 pt-3 md:overflow-y-auto md:px-9 md:pb-8 md:pt-10">
+          <div className="flex flex-wrap items-center gap-2 pr-10 text-xs font-bold">
+            <span className="rounded-full bg-[var(--tint)] px-3 py-1.5">{product.store}</span>
+            {verified ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--pop)] px-3 py-1.5 text-[var(--on-pop)]">
+                <BadgeCheck className="size-3.5" aria-hidden /> Oferta verificada
               </span>
             ) : null}
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--sol-strong)]">
-              {product.category}
-            </span>
+            {product.category ? (
+              <span className="rounded-full px-1 py-1.5 text-[var(--ink-soft)]">
+                {product.category}
+              </span>
+            ) : null}
           </div>
 
-          <DialogTitle className="pt-2 text-left text-xl font-extrabold leading-snug tracking-[-0.02em] text-foreground">
-            {product.name}
-          </DialogTitle>
-          <DialogDescription className="text-left text-sm leading-relaxed text-muted-foreground">
-            {product.description}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-secondary px-4 py-3.5">
-          <span className="text-sm text-muted-foreground line-through">
-            {formatBRL(product.originalPrice)}
-          </span>
-          <span className="text-2xl font-extrabold tracking-[-0.03em] text-foreground">
-            {formatBRL(product.currentPrice)}
-          </span>
-        </div>
-
-        {/* Acesso à página dedicada: mantém o modal como resumo. */}
-        <Link
-          to="/ofertas/$slug"
-          params={{ slug: product.slug }}
-          onClick={() => onOpenChange(false)}
-          className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full text-sm font-bold text-primary underline-offset-4 transition-colors hover:underline"
-        >
-          Ver página da oferta
-          <ArrowUpRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
-        </Link>
-
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          O preço pode ter mudado desde a última conferência. Confira frete, estoque e condições na
-          loja. A compra, o pagamento e a entrega acontecem na loja responsável.
-        </p>
-
-        <DialogFooter className="flex-wrap gap-2 sm:gap-3">
-          {!unavailable && retailerLink ? (
-            <button
-              type="button"
-              className="sol-pill w-full gap-2 text-sm sm:w-auto"
-              onClick={() => {
-                onOpenChange(false);
-                redeemProduct(product);
-              }}
-            >
-              Resgatar oferta <Cost value={product.creditsRequired} />
-            </button>
-          ) : null}
-          {searchLinks.map(({ name, url }, index) => (
-            <a
-              key={name}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
+          <div className="flex flex-col gap-2">
+            <DialogTitle className="disp m-0 text-left text-[30px] leading-[0.95] md:text-[clamp(32px,2.6vw,44px)]">
+              {product.name}
+            </DialogTitle>
+            <DialogDescription
               className={cn(
-                index === 0 ? "sol-pill" : "sol-pill-ghost",
-                "w-full text-sm sm:w-auto",
+                "m-0 text-left text-[15px] leading-relaxed text-[var(--ink-soft)]",
+                !description && "sr-only",
               )}
             >
-              Pesquisar {name === "Mercado Livre" ? "no" : "na"} {name}
-              <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
-            </a>
-          ))}
-        </DialogFooter>
+              {description ?? `Oferta de ${product.store}.`}
+            </DialogDescription>
+          </div>
+
+          <div className="flex flex-col gap-1 rounded-[1.4rem] bg-[var(--tint)] px-5 py-4">
+            {hasOldPrice ? (
+              <span className="text-sm text-[var(--ink-soft)] line-through">
+                {formatBRL(product.originalPrice)}
+              </span>
+            ) : null}
+            <span className="disp text-[40px] leading-none md:text-[48px]">
+              {productPriceLabel(product)}
+            </span>
+            {savings > 0 ? (
+              <span className="text-sm font-bold text-[var(--brand)]">
+                Economize {formatBRL(savings)}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {unavailable || !retailerLink ? (
+              <button
+                type="button"
+                disabled
+                className="btn-res !min-h-[54px] !cursor-not-allowed !bg-[var(--tint)] !text-[var(--ink-soft)]"
+              >
+                {unavailable ? formatUnavailableLabel(unavailable) : "Link da loja indisponível"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-res !min-h-[54px] !text-base"
+                onClick={() => {
+                  onOpenChange(false);
+                  redeemProduct(product);
+                }}
+              >
+                Resgatar oferta <Cost value={product.creditsRequired} />
+              </button>
+            )}
+            <Link
+              to="/ofertas/$slug"
+              params={{ slug: product.slug }}
+              onClick={() => onOpenChange(false)}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full text-sm font-bold text-[var(--brand)] underline-offset-4 hover:underline"
+            >
+              Ver página da oferta
+              <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+
+          {searchLinks.length ? (
+            <div className="flex flex-col gap-2 border-t border-[var(--line)] pt-4">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">
+                Comparar em outras lojas
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {searchLinks.map(({ name, url }) => (
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] no-underline hover:border-[var(--ink)]"
+                  >
+                    Pesquisar {name === "Mercado Livre" ? "no" : "na"} {name}
+                    <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <p className="m-0 mt-auto flex gap-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />O preço pode ter mudado desde a
+            última conferência. Confira frete, estoque e condições na loja. A compra, o pagamento e
+            a entrega acontecem na loja responsável.
+          </p>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -5,6 +5,7 @@ import {
   FileSliders,
   Globe2,
   Inbox,
+  Megaphone,
   Send,
   ShieldCheck,
   SlidersHorizontal,
@@ -21,6 +22,7 @@ export type SettingsSectionId =
   | "categorias"
   | "captura"
   | "distribuicao"
+  | "vitrine"
   | "ia"
   | "custos"
   | "sistema";
@@ -118,6 +120,16 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
     group: "Automação",
     icon: Send,
     keywords: ["whatsapp", "telegram", "instagram", "seo", "hashtags", "url", "divulgação"],
+  },
+  {
+    id: "vitrine",
+    label: "Faixa da home",
+    shortLabel: "Faixa da home",
+    description:
+      "Frase da faixa animada da home ou, por padrão, os produtos publicados mais recentes.",
+    group: "Workspace",
+    icon: Megaphone,
+    keywords: ["faixa", "ticker", "ribbon", "home", "frase", "vitrine", "letreiro"],
   },
   {
     id: "ia",

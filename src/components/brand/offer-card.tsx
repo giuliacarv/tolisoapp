@@ -104,11 +104,13 @@ export function OfferCard({
           <span className={cn("of2__new", unavailable && "!text-[var(--ink-soft)]")}>
             {productPriceLabel(product)}
           </span>
-          {product.priceMode !== "free" && product.originalPrice > product.currentPrice ? (
-            <span className="of2__old">{formatBRL(product.originalPrice)}</span>
-          ) : null}
+          <span className="of2__sub">
+            {product.priceMode !== "free" && product.originalPrice > product.currentPrice ? (
+              <span className="of2__old">{formatBRL(product.originalPrice)}</span>
+            ) : null}
+            {savings > 0 ? <span className="of2__eco">Economize {formatBRL(savings)}</span> : null}
+          </span>
         </div>
-        {savings > 0 ? <span className="of2__eco">Economize {formatBRL(savings)}</span> : null}
       </div>
       <div className="of2__actions">
         {unavailable || !link ? (

@@ -64,14 +64,14 @@ function ColumnLink({ link }: { link: FooterLink }) {
 export function SolFooter() {
   return (
     <footer className="tl relative mx-3 mb-3 mt-7 overflow-hidden rounded-[30px] bg-[var(--brand)] text-[var(--on-brand)] lg:rounded-[40px]">
-      <div className="flex flex-col gap-[18px] px-5 pb-[22px] pt-[26px] lg:mx-auto lg:w-full lg:max-w-[1280px] lg:gap-10 lg:px-[68px] lg:pb-8 lg:pt-16">
+      <div className="flex flex-col gap-[18px] px-5 pb-[22px] pt-[26px] lg:mx-auto lg:w-[90%] lg:max-w-[180rem] lg:gap-[clamp(1.25rem,3svh,2.5rem)] lg:px-0 lg:pb-0 lg:pt-[clamp(2rem,5svh,4rem)]">
         <img
           src={brand.logoNegativo}
           alt="tô liso."
           className="h-[46px] w-auto self-start lg:hidden"
         />
         <div className="flex flex-col gap-[18px] lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <p className="disp m-0 text-[28px] leading-[0.95] lg:max-w-[9ch] lg:text-[72px] lg:leading-[0.92]">
+          <p className="disp m-0 text-[28px] leading-[0.95] lg:whitespace-nowrap lg:text-[clamp(36px,min(3.4vw,7svh),88px)] lg:leading-none">
             Todo mundo fica liso. Só não precisa pagar caro.
           </p>
           {WHATSAPP_GROUP_URL ? (
@@ -113,7 +113,7 @@ export function SolFooter() {
             </details>
           ))}
         </div>
-        <div className="hidden grid-cols-4 gap-6 border-t border-[var(--brand-deep)] pt-9 lg:grid">
+        <div className="hidden grid-cols-4 gap-6 border-t border-[var(--brand-deep)] pt-[clamp(1.5rem,4svh,2.25rem)] lg:grid">
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title} className="foot-col">
               <h2 className="!font-semibold !tracking-normal">{column.title}</h2>
@@ -126,11 +126,6 @@ export function SolFooter() {
               </ul>
             </nav>
           ))}
-        </div>
-
-        <div className="relative hidden lg:block">
-          <img src={brand.logoNegativo} alt="" className="w-full" />
-          <img src={brand.seloInk} alt="" className="absolute -top-6 right-2 size-28 rotate-12" />
         </div>
 
         <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
@@ -152,6 +147,17 @@ export function SolFooter() {
             © {new Date().getFullYear()} pescapromo.com. Preços, estoque e condições são definidos
             pelas lojas.
           </p>
+        </div>
+        {/* Logo gigante: ~30% fica contido pela borda inferior do rodapé. A largura também
+            respeita a altura da tela para o rodapé inteiro caber sem rolagem. */}
+        <div className="relative hidden aspect-[459.4/105] lg:block lg:mx-auto lg:w-[min(100%,calc((100svh-var(--header-compact,6.5rem)-24rem)*4.375))]">
+          <img src={brand.logoNegativo} alt="" className="absolute inset-x-0 top-0 block w-full" />
+          {/* Selo no canto superior direito do "o" final. */}
+          <img
+            src={brand.seloInk}
+            alt=""
+            className="absolute right-[2.5%] top-[2%] w-[11%] rotate-12"
+          />
         </div>
       </div>
     </footer>

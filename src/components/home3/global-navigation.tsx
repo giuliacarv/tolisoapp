@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   ChevronDown,
@@ -205,10 +205,10 @@ function DesktopHeader({ pathname }: { pathname: string }) {
   );
 
   return (
-    <div ref={rootRef} className="wrap hidden flex-col gap-3 pb-2 pt-4 lg:flex">
-      <div className="flex min-h-[52px] items-center gap-7">
-        <Logo className="h-9" />
-        <nav aria-label="Navegação principal" className="flex items-center gap-1">
+    <div ref={rootRef} className="hd-desk wrap hidden flex-col gap-3 pb-2 pt-4 lg:flex">
+      <div className="hd-desk__top flex min-h-[52px] items-center gap-7">
+        <Logo className="hd-desk__logo h-9" />
+        <nav aria-label="Navegação principal" className="hd-desk__nav flex items-center gap-1">
           {link(offers)}
           <button
             type="button"
@@ -225,7 +225,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
           </button>
           {rest.map(link)}
         </nav>
-        <div className="ml-auto flex items-center gap-2.5">
+        <div className="hd-desk__actions ml-auto flex items-center gap-2.5">
           <Link
             to="/favoritos"
             className="icon-btn !bg-[var(--surface)]"
@@ -257,7 +257,14 @@ function DesktopHeader({ pathname }: { pathname: string }) {
                 onClick={openSignUp}
                 className="tl-btn tl-btn--pop !min-h-12 !pl-3.5 !pr-5"
               >
-                <Coin /> Criar conta e ganhar {wallet.totalAvailable} créditos
+                <Coin />
+                <span>
+                  Criar conta
+                  <span className="lg:max-xl:sr-only">
+                    {" "}
+                    e ganhar {wallet.totalAvailable} créditos
+                  </span>
+                </span>
               </button>
             </>
           )}
@@ -286,7 +293,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
             Buscar
           </button>
         </form>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hd-band__chips flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm font-bold text-[var(--on-brand)]">Busque por</span>
           {SHORTCUTS.map((shortcut) => (
             <Link
@@ -428,6 +435,30 @@ function useSmoothAnchors() {
   }, []);
 }
 
+/**
+ * Header compacto no desktop depois de rolar. Histerese larga (compacta após 320px,
+ * expande abaixo de 40px) para a compensação de rolagem nunca reabrir o estado anterior.
+ */
+function useCompactOnScroll(beforeToggle: () => void) {
+  const [compact, setCompact] = useState(false);
+  const state = useRef({ compact: false, beforeToggle });
+  state.current.beforeToggle = beforeToggle;
+  useEffect(() => {
+    const sync = () => {
+      const current = state.current.compact;
+      const next = current ? window.scrollY > 40 : window.scrollY > 320;
+      if (next === current) return;
+      state.current.beforeToggle();
+      state.current.compact = next;
+      setCompact(next);
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
+  return compact;
+}
+
 /** Header público único: faixa de busca no desktop, topo compacto no celular. */
 export function GlobalHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -435,25 +466,45 @@ export function GlobalHeader() {
 
   useSmoothAnchors();
 
+  const heightBeforeToggle = useRef(0);
+  const compact = useCompactOnScroll(() => {
+    heightBeforeToggle.current = headerRef.current?.offsetHeight ?? 0;
+  });
+
   // Publica a altura real do header fixo para as âncoras não ficarem escondidas atrás dele.
+  // --header-full (topo da página) e --header-compact (rolando) dimensionam as dobras.
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const publish = () =>
-      document.documentElement.style.setProperty(
-        "--sticky-header-offset",
-        `${header.offsetHeight + 8}px`,
+    const root = document.documentElement.style;
+    const publish = () => {
+      const height = header.offsetHeight + 8;
+      root.setProperty("--sticky-header-offset", `${height}px`);
+      root.setProperty(
+        header.dataset.compact === "true" ? "--header-compact" : "--header-full",
+        `${height}px`,
       );
+    };
     publish();
     const observer = new ResizeObserver(publish);
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
 
+  // Ao compactar/expandir, compensa a rolagem: o conteúdo não pula na tela.
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || !heightBeforeToggle.current) return;
+    const delta = heightBeforeToggle.current - header.offsetHeight;
+    heightBeforeToggle.current = 0;
+    if (delta) window.scrollBy({ top: -delta, behavior: "instant" });
+  }, [compact]);
+
   return (
     <header
       ref={headerRef}
       data-testid="global-header"
+      data-compact={compact || undefined}
       className="theme-solaris tl sticky top-0 z-40 !bg-[var(--background)]"
     >
       <MobileHeader pathname={pathname} />

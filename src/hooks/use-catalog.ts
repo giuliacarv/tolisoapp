@@ -15,7 +15,10 @@ import { categoryQueries, productQueries, storeQueries } from "@/services";
 import type { Product } from "@/types";
 
 /** Quantos itens são revelados a cada clique em "Carregar mais". */
-export const CATALOG_PAGE_SIZE = 8;
+/** 3 colunas × 5 linhas por lote. */
+export const CATALOG_PAGE_SIZE = 15;
+/** Até aqui a rolagem carrega sozinha; depois disso, só com "Ver mais". */
+export const CATALOG_AUTOLOAD_LIMIT = 50;
 
 /** Opção de faceta já com a contagem de produtos correspondentes. */
 export interface FacetOption {

@@ -56,6 +56,7 @@ export function createDefaultWorkspaceSettings(): AdminWorkspaceSettings {
       whatsappFooterNote: DEFAULT_WHATSAPP_FOOTER_NOTE,
       instagramCtaLine: DEFAULT_INSTAGRAM_CTA_LINE,
     },
+    vitrine: { tickerMode: "recent", tickerText: "" },
     sourceRegistry: createDefaultSourceRegistrySettings(),
   };
 }
@@ -141,6 +142,15 @@ export const adminWorkspaceSettingsSchema = z.object({
     whatsappFooterNote: z.string().trim().max(240),
     instagramCtaLine: z.string().trim().max(240),
   }),
+  vitrine: z
+    .object({
+      tickerMode: z.enum(["recent", "custom"]),
+      tickerText: z.string().trim().max(160, "Use no máximo 160 caracteres na faixa."),
+    })
+    .refine(
+      (value) => value.tickerMode === "recent" || value.tickerText.length > 0,
+      "Escreva a frase da faixa ou volte para os produtos recentes.",
+    ),
   sourceRegistry: adminSourceRegistrySettingsSchema,
 });
 
@@ -179,6 +189,10 @@ export function normalizeWorkspaceSettings(
       defaultHashtags: Array.isArray(raw.distribution?.defaultHashtags)
         ? raw.distribution.defaultHashtags
         : defaults.distribution.defaultHashtags,
+    },
+    vitrine: {
+      ...defaults.vitrine,
+      ...(raw.vitrine ?? {}),
     },
     sourceRegistry,
   };
