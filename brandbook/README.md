@@ -1,5 +1,9 @@
 # Brandbook
 
+## Referência vigente: PescaOferta
+
+Consulte o [novo pacote de design](../pescaoferta-design/README.md). As referências externas abaixo permanecem como acervo de inspiração, não como especificação do novo design.
+
 Referências visuais para consulta nas páginas de origem. A coleção local inclui os arquivos de referência e seus manifestos. O repositório público mantém este índice de fontes.
 
 - [Inside the Craft of air up Brand Identity by Mother Design](https://abduzeedo.com/inside-craft-air-brand-identity-mother-design)

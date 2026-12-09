@@ -24,6 +24,11 @@
   <a href="#documentação">Documentação</a>
 </p>
 
+
+## Redesign PescaOferta — referência aprovada
+
+O novo pacote `pescaoferta-design.zip` substitui o handoff `toliso-design` como referência de design. Consulte o [índice do pacote, tokens e pendências](pescaoferta-design/README.md). A interface implementada permanece Solaris até a migração validada.
+
 ## Visão do produto
 
 **Tô Liso** é o clube de quem não gosta de pagar caro. O projeto reúne navegação por produtos,
