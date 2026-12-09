@@ -264,6 +264,9 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+09/12/2026 · Claude · Container do site com 90% da largura da tela em desktop (a partir de 1024px), com teto de 180rem.
+Ajuste só de layout, sem alterar textos; a suíte visual não foi executada.
+
 08/12/2026 · Claude · Redesign Feira aplicado nas telas públicas, com carrinho, créditos e resgate.
 Os créditos ficam só no navegador, sem regra no servidor, e a compra de créditos aparece como em breve.
 
