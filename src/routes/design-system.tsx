@@ -4,9 +4,9 @@ import { Heart, Search, ShoppingBag, Sparkles, Ticket } from "lucide-react";
 import { Shell, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import { SITE_URL } from "@/config/site";
 
-const TITLE = "Design System Solaris | Tô Liso";
+const TITLE = "Design System Solaris | pescapromo.com";
 const DESCRIPTION =
-  "Referência viva do design system Solaris do Tô Liso: paleta, tipografia, superfícies, pílulas e tickets.";
+  "Referência viva do design system Solaris do pescapromo.com: paleta, tipografia, superfícies, pílulas e tickets.";
 
 export const Route = createFileRoute("/design-system")({
   head: () => ({
@@ -87,7 +87,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /**
- * Página de referência do design system "Solaris" (identidade oficial do Tô Liso).
+ * Página de referência do design system "Solaris" (identidade oficial do pescapromo.com).
  * Não indexável: serve como documentação visual viva.
  */
 function DesignSystemPage() {

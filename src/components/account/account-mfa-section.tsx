@@ -213,8 +213,8 @@ export function AccountMfaSection({ userId }: AccountMfaSectionProps) {
                 {enrollment.secret}
               </code>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Cadastre o autenticador em um dispositivo reserva antes de ativar. O Tô Liso não
-                gera códigos de recuperação.
+                Cadastre o autenticador em um dispositivo reserva antes de ativar. O pescapromo.com
+                não gera códigos de recuperação.
               </p>
             </div>
           ) : null}

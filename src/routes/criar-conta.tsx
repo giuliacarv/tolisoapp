@@ -15,7 +15,7 @@ export const Route = createFileRoute("/criar-conta")({
         : undefined,
   }),
   head: () => {
-    const title = "Criar conta | Tô Liso";
+    const title = "Criar conta | pescapromo.com";
     const description = "Crie sua conta para sincronizar perfil, favoritos e histórico.";
 
     return {
@@ -42,7 +42,7 @@ function SignUpPage() {
   return (
     <AuthShell
       tab="criar"
-      eyebrow="Seu espaço no Tô Liso"
+      eyebrow="Seu espaço no pescapromo.com"
       title="Guarde seus achados. Leve com você."
       description="Crie sua conta para sincronizar seu perfil, favoritos e histórico nos dispositivos em que entrar."
       footer={

@@ -90,7 +90,7 @@ export function GoogleOAuthSection({
               htmlFor={termsId}
               className="min-h-11 cursor-pointer text-sm leading-relaxed text-foreground"
             >
-              Li e aceito os termos de uso e a política de privacidade do Tô Liso.
+              Li e aceito os termos de uso e a política de privacidade do pescapromo.com.
             </label>
           </div>
           <p className="flex flex-wrap gap-x-4 pl-8 text-sm">

@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
     title: "A loja é responsável pela venda",
     body: [
       "A compra é concluída no site da loja indicada. Cobrança, faturamento, entrega, garantia, troca, devolução e atendimento pós-venda são de responsabilidade exclusiva da loja vendedora.",
-      "O Tô Liso não processa pagamentos, não emite nota fiscal e não pode alterar, cancelar ou reembolsar pedidos.",
+      "O pescapromo.com não processa pagamentos, não emite nota fiscal e não pode alterar, cancelar ou reembolsar pedidos.",
     ],
   },
   {
@@ -68,14 +68,14 @@ const SECTIONS: LegalSection[] = [
     id: "contato-afiliados",
     title: "Contato",
     body: [
-      "Nosso atendimento ainda não está disponível por aqui. Consulte a Central de ajuda para tirar dúvidas sobre o Tô Liso.",
+      "Nosso atendimento ainda não está disponível por aqui. Consulte a Central de ajuda para tirar dúvidas sobre o pescapromo.com.",
     ],
   },
 ];
 
 export const Route = createFileRoute("/afiliados")({
   head: () => {
-    const title = "Divulgação de afiliados | Tô Liso";
+    const title = "Divulgação de afiliados | pescapromo.com";
     const description =
       "Entenda como funcionam os links de pesquisa e como eventuais relações comerciais serão identificadas.";
 

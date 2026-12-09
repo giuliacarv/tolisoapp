@@ -31,7 +31,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   {
     id: "conta-criar",
     category: "Conta",
-    question: "Como criar uma conta no Tô Liso?",
+    question: "Como criar uma conta no pescapromo.com?",
     answer:
       "Informe seus dados no formulário de cadastro e confirme seu e-mail. A disponibilidade do cadastro e os próximos passos aparecem no próprio fluxo.",
   },
@@ -46,19 +46,19 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     id: "creditos-como-funcionam",
     category: "Créditos",
     question: "Os créditos estão disponíveis?",
-    answer: "Não. Créditos e resgates ainda não estão disponíveis no Tô Liso.",
+    answer: "Não. Créditos e resgates ainda não estão disponíveis no pescapromo.com.",
   },
   {
     id: "creditos-comprar",
     category: "Créditos",
     question: "Posso comprar créditos?",
-    answer: "Não há compra de créditos disponível no Tô Liso.",
+    answer: "Não há compra de créditos disponível no pescapromo.com.",
   },
   {
     id: "creditos-expiram",
     category: "Créditos",
     question: "Onde acompanho meu saldo?",
-    answer: "Não há saldo de créditos ativo no Tô Liso.",
+    answer: "Não há saldo de créditos ativo no pescapromo.com.",
   },
   {
     id: "ofertas-expirar",
@@ -98,9 +98,9 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   {
     id: "compras-vende",
     category: "Compras nas lojas",
-    question: "O Tô Liso vende os produtos?",
+    question: "O pescapromo.com vende os produtos?",
     answer:
-      "Não. O Tô Liso ajuda você a encontrar oportunidades; a venda, o pagamento, a entrega e o atendimento são responsabilidade da loja indicada.",
+      "Não. O pescapromo.com ajuda você a encontrar oportunidades; a venda, o pagamento, a entrega e o atendimento são responsabilidade da loja indicada.",
   },
   {
     id: "compras-entrega",
@@ -119,8 +119,8 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   {
     id: "privacidade-dados",
     category: "Privacidade e segurança",
-    question: "O Tô Liso pede dados de pagamento?",
+    question: "O pescapromo.com pede dados de pagamento?",
     answer:
-      "Nunca. Não informe dados de cartão ou senhas no Tô Liso. Se decidir comprar, informe esses dados somente no ambiente da loja em que a compra será concluída.",
+      "Nunca. Não informe dados de cartão ou senhas no pescapromo.com. Se decidir comprar, informe esses dados somente no ambiente da loja em que a compra será concluída.",
   },
 ] as const;

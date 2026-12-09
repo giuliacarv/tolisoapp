@@ -149,8 +149,8 @@ export function SolFooter() {
             ))}
           </div>
           <p className="m-0 text-xs">
-            © {new Date().getFullYear()} Tô Liso. Preços, estoque e condições são definidos pelas
-            lojas.
+            © {new Date().getFullYear()} pescapromo.com. Preços, estoque e condições são definidos
+            pelas lojas.
           </p>
         </div>
       </div>

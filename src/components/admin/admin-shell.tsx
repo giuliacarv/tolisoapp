@@ -156,7 +156,7 @@ export function AdminShell({
           </span>
           <span className="min-w-0 leading-tight">
             <span className="font-display block truncate text-[0.875rem] font-bold tracking-[-0.045em] text-foreground">
-              Tô Liso<span className="text-primary">.</span>
+              pescapromo<span className="text-primary">.</span>com
             </span>
             <span className="block text-[0.6875rem] font-medium text-muted-foreground">
               Central de Operações

@@ -3,7 +3,7 @@ export function renderErrorPage(): string {
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Não foi possível carregar esta página | Tô Liso</title>
+    <title>Não foi possível carregar esta página | pescapromo.com</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.65 "DM Sans", system-ui, -apple-system, sans-serif; background: #f8f5ef; color: #202331; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }

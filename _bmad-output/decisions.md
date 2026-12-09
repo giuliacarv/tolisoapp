@@ -121,3 +121,9 @@
 ## Decisões pendentes do responsável
 
 Ver backlog para fonte e evidência de permissão do catálogo, cadência de revisão, conta e domínio, revisão jurídica e proteção contra senhas vazadas. O responsável editorial é o usuário e a meta inicial aproximada de 20 registros totais está registrada em DEC-013.
+
+### DEC-019 — Nome público do site: pescapromo.com
+
+- Decisão: textos, títulos, metadados e modelos de e-mail passam a usar “pescapromo.com” no lugar de “Tô Liso”.
+- Origem: respostas “Sim” e “Faça você” da Giulia em 08/12/2026.
+- Limites: logos, selos, ilustrações, a imagem de compartilhamento e o brandbook em `docs/brand/` seguem com a marca Tô Liso até chegarem os novos arquivos. Chaves de armazenamento e nomes internos (`toliso`) não mudam, para não apagar dados salvos no navegador. Os modelos de e-mail só valem no Supabase depois de aplicados lá.

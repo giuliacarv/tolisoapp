@@ -182,7 +182,7 @@ export const beginMfaEnrollment = createServerFn({ method: "POST" }).handler(asy
 
   const { data, error } = await client.auth.mfa.enroll({
     factorType: "totp",
-    friendlyName: "Tô Liso",
+    friendlyName: "pescapromo.com",
   });
   if (error || !data?.totp?.qr_code || !data.totp.secret)
     throw new Error("Não foi possível iniciar a configuração do autenticador.");

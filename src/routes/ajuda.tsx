@@ -34,9 +34,9 @@ function filterFaq(
 
 export const Route = createFileRoute("/ajuda")({
   head: () => {
-    const title = "Central de ajuda | Tô Liso";
+    const title = "Central de ajuda | pescapromo.com";
     const description =
-      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o Tô Liso.";
+      "Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com.";
 
     return {
       meta: [
@@ -75,7 +75,7 @@ function HelpCenterPage() {
       <SolPageHero
         eyebrow="Suporte"
         title="Como podemos ajudar?"
-        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o Tô Liso."
+        description="Tire suas dúvidas sobre ofertas, cupons, sua conta e como comprar melhor com o pescapromo.com."
       />
 
       <SolSection className="pt-4" aria-labelledby="perguntas-frequentes">

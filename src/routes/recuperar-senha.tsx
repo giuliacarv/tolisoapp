@@ -44,7 +44,7 @@ export const Route = createFileRoute("/recuperar-senha")({
         : undefined,
   }),
   head: () => {
-    const title = "Recuperar senha | Tô Liso";
+    const title = "Recuperar senha | pescapromo.com";
     const description = "Solicite instruções para redefinir sua senha.";
 
     return {

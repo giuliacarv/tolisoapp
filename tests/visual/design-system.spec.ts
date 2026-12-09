@@ -302,7 +302,7 @@ test.describe("consistência do design system Solaris", () => {
 
     const search = page.getByLabel("Buscar nas perguntas frequentes");
     await search.fill("Como criar uma conta");
-    await page.getByRole("button", { name: "Como criar uma conta no Tô Liso?" }).click();
+    await page.getByRole("button", { name: "Como criar uma conta no pescapromo.com?" }).click();
     await expect(
       page.getByText(
         "Informe seus dados no formulário de cadastro e confirme seu e-mail. A disponibilidade do cadastro e os próximos passos aparecem no próprio fluxo.",

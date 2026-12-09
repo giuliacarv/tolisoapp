@@ -4,7 +4,7 @@ import { ConfirmEmailForm } from "@/components/auth/confirm-email-form";
 
 export const Route = createFileRoute("/confirmar-email")({
   head: () => ({
-    meta: [{ title: "Confirmar e-mail | Tô Liso" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Confirmar e-mail | pescapromo.com" }, { name: "robots", content: "noindex" }],
   }),
   component: ConfirmEmailPage,
 });

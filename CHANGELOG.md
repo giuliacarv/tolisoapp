@@ -2,6 +2,12 @@
 
 ## [2026-12-09]
 
+### ✏️ Nome do site: pescapromo.com
+
+- Textos, títulos, metadados, FAQ, páginas legais e modelos de e-mail trocam
+  “Tô Liso” por “pescapromo.com”. Logos, selos e a imagem de compartilhamento
+  continuam com a marca antiga até chegarem os novos arquivos.
+
 ### 📐 Largura de 90% em desktop
 
 - O container das telas públicas e do painel inicial do admin passa a ocupar 90% da largura da viewport a partir de 1024px, com teto de 180rem. Abaixo disso, o comportamento fluido anterior continua.

@@ -11,7 +11,7 @@ const SECTIONS: LegalSection[] = [
     id: "natureza-da-plataforma",
     title: "Natureza da plataforma",
     body: [
-      "O Tô Liso ajuda você a pesquisar produtos e consultar páginas públicas das lojas. As informações do catálogo, quando disponíveis, não substituem as condições informadas pela loja.",
+      "O pescapromo.com ajuda você a pesquisar produtos e consultar páginas públicas das lojas. As informações do catálogo, quando disponíveis, não substituem as condições informadas pela loja.",
       "Não vendemos produtos, não processamos pagamentos, não emitimos notas fiscais e não realizamos entregas. Qualquer compra ocorre no site da loja, sob os termos, preços e condições informados por ela.",
     ],
     bullets: [
@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
     id: "uso-dos-creditos",
     title: "Uso dos créditos",
     body: [
-      "Créditos, compra de créditos e resgates não estão disponíveis no Tô Liso. Não há saldo de créditos nem débito associado à conta.",
+      "Créditos, compra de créditos e resgates não estão disponíveis no pescapromo.com. Não há saldo de créditos nem débito associado à conta.",
     ],
     bullets: [
       `Exemplo: ${describeProductCreditRule("low").range} custariam ${describeProductCreditRule("low").cost}; ${describeProductCreditRule("high").range}, ${describeProductCreditRule("high").cost}.`,
@@ -50,7 +50,7 @@ const SECTIONS: LegalSection[] = [
     title: "Responsabilidade das lojas",
     body: [
       "A relação de consumo se estabelece entre você e a loja que efetua a venda. Cabe à loja a responsabilidade por cobrança, faturamento, entrega, garantia, troca, devolução, atendimento pós-venda e cumprimento das condições anunciadas.",
-      "O canal de atendimento do Tô Liso ainda não está ativo. Não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
+      "O canal de atendimento do pescapromo.com ainda não está ativo. Não temos poder para alterar pedidos, reembolsar valores ou interferir em decisões da loja.",
     ],
   },
   {
@@ -108,9 +108,9 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/termos")({
   head: () => {
-    const title = "Termos de uso | Tô Liso";
+    const title = "Termos de uso | pescapromo.com";
     const description =
-      "Termos de uso provisórios do Tô Liso: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
+      "Termos de uso provisórios do pescapromo.com: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
 
     return {
       meta: [
@@ -137,7 +137,7 @@ function TermsPage() {
     <LegalPage
       eyebrow="Legal"
       title="Termos de uso"
-      description="Como o Tô Liso funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
+      description="Como o pescapromo.com funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
       updatedAt={UPDATED_AT}
       sections={SECTIONS}
     />

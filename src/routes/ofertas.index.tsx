@@ -14,7 +14,7 @@ import { CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { SITE_URL } from "@/config/site";
-const TITLE = "Pesquisa de produtos nas lojas | Tô Liso";
+const TITLE = "Pesquisa de produtos nas lojas | pescapromo.com";
 const DESCRIPTION = "Pesquise produtos e consulte preços e condições diretamente nas lojas.";
 const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
 
@@ -94,7 +94,7 @@ function CatalogPage() {
       <section className="tl pb-4 pt-3 lg:pt-1">
         <Shell className="px-3">
           <div className="relative overflow-hidden rounded-[30px] bg-[var(--ink)] px-5 py-6 text-[var(--surface)] lg:rounded-[40px] lg:px-12 lg:py-10">
-            <span className="text-sm font-semibold">Garimpo Tô Liso</span>
+            <span className="text-sm font-semibold">Garimpo pescapromo.com</span>
             <h1 className="disp m-0 mt-3 max-w-[11ch] text-[34px] leading-[0.92] lg:max-w-[14ch] lg:text-[72px]">
               Quem disse que você precisa pagar preço cheio?
             </h1>

@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
       "Criar e manter a conta e autenticar o acesso.",
       "Salvar nome, favoritos e produtos vistos na conta, conforme ação do titular.",
       "Verificar a sessão no servidor e limitar o acesso aos dados da conta pelas regras do banco.",
-      "Exibir o catálogo público e links de consulta externa. O Tô Liso não envia o cadastro para as lojas.",
+      "Exibir o catálogo público e links de consulta externa. O pescapromo.com não envia o cadastro para as lojas.",
       "Saldo ou débito de créditos, pagamentos, resgates, análise de audiência e marketing não estão ativos.",
     ],
   },
@@ -140,9 +140,9 @@ const SECTIONS: LegalSection[] = [
 
 export const Route = createFileRoute("/privacidade")({
   head: () => {
-    const title = "Política de privacidade | Tô Liso";
+    const title = "Política de privacidade | pescapromo.com";
     const description =
-      "Política provisória do Tô Liso: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
+      "Política provisória do pescapromo.com: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
 
     return {
       meta: [

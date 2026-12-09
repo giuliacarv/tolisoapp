@@ -264,6 +264,9 @@ estão em [RULES_GITHUB.md](RULES_GITHUB.md).
 
 ## 🗞️ Atualizações
 
+09/12/2026 · Claude · O site passa a se chamar pescapromo.com nos textos e metadados.
+Logos, selos e a imagem de compartilhamento ainda usam a marca Tô Liso.
+
 09/12/2026 · Claude · Container do site com 90% da largura da tela em desktop (a partir de 1024px), com teto de 180rem.
 Ajuste só de layout, sem alterar textos; baselines da home mantidas e 18/18 dos extremos responsivos passando.
 
@@ -276,20 +279,6 @@ Sem deploy, migration ou escrita de dados.
 Os créditos ficam só no navegador, sem regra no servidor, e a compra de créditos aparece como em breve.
 
 08/12/2026 · Codex · Affiliate Link Engine no editor de ofertas. A Shopee usa a Open API oficial e aguarda teste autorizado. O Mercado Livre tem parametrização para teste administrativo e aceita links oficiais manuais. Consulte o [guia de operação](_bmad-output/specs/ECO-P1-04-admin/affiliate-link-engine.md).
-
-08/12/2026 · Codex · Corrigida em produção a falha de inicialização do
-painel administrativo. A sessão owner abriu o workspace após o deploy; isso
-não comprova a homologação completa de criação, revisão ou publicação.
-
-08/12/2026 · Codex · Republicação do lote existente de navegação global,
-busca, favoritos, temas e ajustes de conta. Resultados e limites de validação
-ficam no PR de entrega; não altera o estado operacional de recursos remotos.
-
-08/12/2026 · Codex · Republicação das evidências de Auth QA: magic links,
-limites de envio e pendências de configuração. Lote somente documental;
-o exemplo QA também documenta uma variável de criptografia vazia, sem segredo.
-homologação administrativa permanece pendente. O lote anterior foi
-incorporado à `main` pelo [PR #5](https://github.com/giuliacarv/tolisoapp/pull/5).
 
 Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 [estado atual](_bmad-output/current-state.md) para os resultados e bloqueios.

@@ -7,7 +7,7 @@ import { SITE_URL } from "@/config/site";
 
 export const Route = createFileRoute("/contato")({
   head: () => {
-    const title = "Contato | Tô Liso";
+    const title = "Contato | pescapromo.com";
     const description =
       "Consulte a Central de ajuda enquanto nosso atendimento ainda não está disponível.";
 
@@ -37,7 +37,7 @@ function ContactPage() {
       <SolPageHero
         eyebrow="Contato"
         title="Nosso atendimento ainda não está disponível por aqui."
-        description="Enquanto preparamos o canal de atendimento, consulte a Central de ajuda para tirar dúvidas sobre o Tô Liso."
+        description="Enquanto preparamos o canal de atendimento, consulte a Central de ajuda para tirar dúvidas sobre o pescapromo.com."
       />
 
       <SolSection className="pt-4">
