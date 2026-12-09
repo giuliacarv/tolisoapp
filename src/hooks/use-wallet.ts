@@ -1,3 +1,4 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
 import { CREDIT_QUEST_REWARDS } from "@/config/business-rules";
@@ -10,8 +11,7 @@ import {
   type QuestId,
 } from "@/domain/credits/wallet";
 import { useAccount } from "@/hooks/use-account";
-import { useLocalIdList } from "@/hooks/use-local-id-list";
-import { accountWalletKey } from "@/lib/local-preferences";
+import { addWalletEntries, getWalletEntries } from "@/services/account-service";
 
 const QUESTS = [
   { id: "signup", reward: CREDIT_QUEST_REWARDS.signup, available: true, href: undefined },
@@ -34,7 +34,27 @@ const QUESTS = [
 export function useWallet() {
   const account = useAccount();
   const userId = account.data?.user?.id;
-  const { ids: entries, set } = useLocalIdList(accountWalletKey(userId ?? "signed-out"));
+  const queryClient = useQueryClient();
+  const walletKey = useMemo(() => ["account-private", userId, "wallet"] as const, [userId]);
+  const ledger = useQuery({
+    queryKey: walletKey,
+    queryFn: () => getWalletEntries(),
+    enabled: Boolean(userId),
+    refetchOnWindowFocus: "always",
+  });
+  const entries = useMemo(() => ledger.data?.entries ?? [], [ledger.data]);
+  const save = useMutation({
+    mutationFn: (next: string[]) => addWalletEntries({ data: { entries: next } }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKey }),
+  });
+  // Atualização otimista; o servidor é a autoridade e a leitura seguinte corrige divergências.
+  const append = useCallback(
+    (next: string[]) => {
+      queryClient.setQueryData(walletKey, { entries: [...entries, ...next] });
+      save.mutate(next);
+    },
+    [queryClient, walletKey, entries, save],
+  );
   const signedIn = Boolean(userId);
   const activation = account.data?.user?.activation;
   const wallet = useMemo(
@@ -58,9 +78,9 @@ export function useWallet() {
   const claimQuest = useCallback(
     (id: QuestId) => {
       const entry = questEntry(id);
-      if (userId && !entries.includes(entry)) set([...entries, entry]);
+      if (userId && !entries.includes(entry)) append([entry]);
     },
-    [userId, entries, set],
+    [userId, entries, append],
   );
 
   const preview = useCallback(
@@ -72,10 +92,10 @@ export function useWallet() {
   const redeem = useCallback(
     (itemKey: string, cost: number) => {
       const plan = planRedemption({ entries, balance: wallet.balance, itemKey, cost });
-      if (userId && plan.status === "ok") set([...entries, plan.entry]);
+      if (userId && plan.status === "ok") append([plan.entry]);
       return plan;
     },
-    [userId, entries, wallet.balance, set],
+    [userId, entries, wallet.balance, append],
   );
 
   const previewAll = useCallback(
@@ -87,10 +107,10 @@ export function useWallet() {
   const redeemAll = useCallback(
     (items: readonly { itemKey: string; cost: number }[]) => {
       const plan = planBulkRedemption({ entries, balance: wallet.balance, items });
-      if (userId && plan.status === "ok") set([...entries, ...plan.entries]);
+      if (userId && plan.status === "ok" && plan.entries.length) append(plan.entries);
       return plan;
     },
-    [userId, entries, wallet.balance, set],
+    [userId, entries, wallet.balance, append],
   );
 
   const redemptions = useMemo(
@@ -107,7 +127,7 @@ export function useWallet() {
     ...wallet,
     redemptions,
     signedIn,
-    isPending: account.isPending,
+    isPending: account.isPending || (signedIn && ledger.isPending),
     claimQuest,
     preview,
     redeem,
