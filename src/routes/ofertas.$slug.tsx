@@ -420,7 +420,6 @@ function ProductDetailContent({
               onSelect={modals.openDetails}
               isLoading={relatedLoading}
               skeletonCount={4}
-              className="sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4"
             />
           </div>
         </section>

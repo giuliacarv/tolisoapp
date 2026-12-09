@@ -5,13 +5,16 @@ import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { brand } from "@/components/brand/assets";
 import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters-panel";
 import { CatalogSearch } from "@/components/catalog/catalog-search";
+import { GridDensityControl } from "@/components/catalog/grid-density-control";
 import { ProductModals } from "@/components/home/product-modals";
 import { Shell, SolPageShell } from "@/components/home3/shell";
 import { SolProductGrid } from "@/components/home3/sol-product-grid";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATALOG_SORT_OPTIONS, type CatalogSortId } from "@/domain/products/catalog-filters";
 import { CATALOG_PAGE_SIZE, useCatalog } from "@/hooks/use-catalog";
+import { useGridDensityPreference, useGridLayout } from "@/hooks/use-grid-density";
 import { useProductModals } from "@/hooks/use-product-modals";
+import { autoColumns } from "@/lib/grid-density";
 import { getRetailerSearchLinks } from "@/lib/retailer-search";
 import { SITE_URL } from "@/config/site";
 const TITLE = "Pesquisa de produtos nas lojas | pescapromo.com";
@@ -79,6 +82,17 @@ function CatalogPage() {
         ...(normalizedTerm === undefined ? {} : { term: normalizedTerm }),
       });
       if (normalizedTerm !== undefined) {
+  const [density, setDensity] = useGridDensityPreference();
+  const gridLayout = useGridLayout(density);
+  const densityControl = (className: string) => (
+    <GridDensityControl
+      value={gridLayout.active}
+      maxColumns={gridLayout.maxColumns}
+      autoColumns={autoColumns(gridLayout.width, gridLayout.gap)}
+      onChange={setDensity}
+      className={className}
+    />
+  );
         void navigate({ search: { q: normalizedTerm || undefined } });
       }
     },
@@ -216,6 +230,7 @@ function CatalogPage() {
 
       <section className="tl pb-12 pt-1 lg:bg-[var(--surface)] lg:py-14">
         <Shell className="px-3">
+                {densityControl("w-full justify-end")}
           <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
             {/* Barra lateral — apenas no desktop. */}
             <aside aria-label="Filtros do catálogo" className="hidden lg:block">
@@ -224,17 +239,23 @@ function CatalogPage() {
               </div>
             </aside>
 
-            <div className="on-white-lg min-w-0">
+            <div ref={gridLayout.ref} className="on-white-lg min-w-0">
               {/* Contagem e ordenação — desktop. */}
               <div className="mb-5 hidden flex-col gap-3 lg:flex">
-                {!catalog.isLoading && catalog.results.length > 0 ? (
-                  <p role="status" aria-live="polite" className="m-0 text-base">
-                    <strong>
-                      {catalog.results.length} {catalog.results.length === 1 ? "oferta" : "ofertas"}
-                    </strong>{" "}
-                    {catalog.results.length === 1 ? "encontrada" : "encontradas"}
-                  </p>
-                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {!catalog.isLoading && catalog.results.length > 0 ? (
+                    <p role="status" aria-live="polite" className="m-0 text-base">
+                      <strong>
+                        {catalog.results.length}{" "}
+                        {catalog.results.length === 1 ? "oferta" : "ofertas"}
+                      </strong>{" "}
+                      {catalog.results.length === 1 ? "encontrada" : "encontradas"}
+                    </p>
+                  ) : (
+                    <span aria-hidden />
+                  )}
+                  {densityControl("")}
+                </div>
                 <div role="group" aria-label="Ordenar por" className="flex flex-wrap gap-2">
                   {CATALOG_SORT_OPTIONS.map((option) => (
                     <button
@@ -301,7 +322,9 @@ function CatalogPage() {
                     onSelect={modals.openDetails}
                     isLoading={catalog.isLoading}
                     skeletonCount={CATALOG_PAGE_SIZE}
-                    compact
+                    columns={gridLayout.columns}
+                    gap={gridLayout.gap}
+                    layout={gridLayout.active === 1 ? "list" : "grid"}
                   />
                 </div>
               ) : null}
