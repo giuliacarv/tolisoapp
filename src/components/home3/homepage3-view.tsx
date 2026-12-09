@@ -333,7 +333,7 @@ function Steps() {
               key={step.title}
               className="flex flex-col gap-[18px] rounded-[28px] bg-[var(--tint)] p-7"
             >
-              <span className="disp grid size-[72px] place-items-center rounded-full bg-[var(--pop)] text-4xl">
+              <span className="disp grid size-[72px] place-items-center rounded-full bg-[var(--surface)] text-4xl shadow-[inset_0_0_0_2px_var(--ink)]">
                 {index + 1}
               </span>
               <h3 className="disp m-0 text-[28px] leading-none">{step.title}</h3>
@@ -416,7 +416,7 @@ function Trust() {
               <div className="grid grid-cols-3 gap-6 pt-2">
                 {TRUST.map(({ Icon, title, text }) => (
                   <div key={title} className="flex flex-col gap-2">
-                    <Icon className="size-5 text-[var(--pop)]" aria-hidden />
+                    <Icon className="size-5 text-[var(--sky)]" aria-hidden />
                     <strong className="text-lg">{title}</strong>
                     <span className="text-[15px] opacity-85">{text}</span>
                   </div>
@@ -470,10 +470,10 @@ export function Homepage3View() {
           aria-labelledby="home-coupons"
           className={cn("order-3 lg:order-5 lg:block lg:px-4", working.length === 0 && "hidden")}
         >
-          <div className="coupon-band band-white on-white -mx-3 flex flex-col gap-3.5 px-3 pb-[22px] pt-[26px] lg:mx-0 lg:gap-14 lg:rounded-[40px] lg:!bg-[var(--pop)] lg:px-0 lg:py-[88px]">
+          <div className="coupon-band band-white on-white -mx-3 flex flex-col gap-3.5 px-3 pb-[22px] pt-[26px] lg:mx-0 lg:gap-14 lg:rounded-[40px] lg:!bg-[var(--brand)] lg:px-0 lg:py-[88px] lg:text-[var(--on-brand)]">
             <div className={cn(WRAP, "flex items-end justify-between gap-3 px-1 lg:gap-6")}>
               <div className="flex flex-col gap-4">
-                <span className="hidden text-base font-semibold lg:block">
+                <span className="hidden text-base font-semibold opacity-80 lg:block">
                   Antes de finalizar o carrinho
                 </span>
                 <h2 id="home-coupons" className={cn(H2_RESPONSIVE, "lg:max-w-[12ch]")}>
@@ -486,10 +486,7 @@ export function Homepage3View() {
                 </p>
               </div>
               <MobileMore to="/cupons">Todos</MobileMore>
-              <Link
-                to="/cupons"
-                className="tl-btn hidden !bg-[var(--ink)] !text-[var(--surface)] lg:inline-flex"
-              >
+              <Link to="/cupons" className="tl-btn tl-btn--pop hidden lg:inline-flex">
                 Ver todos os cupons
               </Link>
             </div>

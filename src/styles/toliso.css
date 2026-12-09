@@ -307,9 +307,11 @@
 @media (min-width:1024px){
   .on-white-lg .of2{background:var(--tint)}
   .on-white-lg .of2__media{background:var(--surface)}
-  .coupon-band .cp2{background:var(--surface)}
+  .coupon-band .cp2{background:var(--surface);color:var(--ink)}
   .coupon-band .cp2__code{background:var(--tint)}
-  .coupon-band .cp2__cut::before,.coupon-band .cp2__cut::after{background:var(--pop)}
+  .coupon-band .cp2__cut::before,.coupon-band .cp2__cut::after{background:var(--brand)}
+  .coupon-band .tl-btn--pop{box-shadow:0 4px 0 0 var(--brand-deep)}
+  .coupon-band .tl-btn--pop:hover{box-shadow:0 6px 0 0 var(--brand-deep)}
 }
 .cp2__logo.slogo{width:auto;min-width:64px;height:44px;justify-content:center;border-radius:14px;font-size:12px;padding:0 10px;background:var(--surface);color:var(--ink)}
 .foot-col{display:flex;flex-direction:column;gap:10px;min-width:0}
