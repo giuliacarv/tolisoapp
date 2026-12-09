@@ -1,0 +1,102 @@
+[
+  {
+    "query": "publique no GitHub o que eu fiz hoje no site",
+    "should_trigger": true
+  },
+  {
+    "query": "junte tudo e publique na main",
+    "should_trigger": true
+  },
+  {
+    "query": "aprovo, pode publicar",
+    "should_trigger": true
+  },
+  {
+    "query": "meus créditos do Claude acabaram, vou passar para o Codex continuar essa tarefa",
+    "should_trigger": true
+  },
+  {
+    "query": "salve meu progresso antes que eu feche o computador",
+    "should_trigger": true
+  },
+  {
+    "query": "em que branch eu estou? tem coisa sem commitar aqui, não quero perder nada",
+    "should_trigger": true
+  },
+  {
+    "query": "crie uma worktree para eu mexer na página de depoimentos sem atrapalhar o outro agente",
+    "should_trigger": true
+  },
+  {
+    "query": "tem 5 branches claude/* soltas no repositório, organiza isso pra mim sem perder nada",
+    "should_trigger": true
+  },
+  {
+    "query": "dá conflito quando junto a branch do blog com a do formulário, resolve",
+    "should_trigger": true
+  },
+  {
+    "query": "manda o PR dessa tarefa pro GitHub",
+    "should_trigger": true
+  },
+  {
+    "query": "quero levar essa tarefa do Antigravity para o Claude Code",
+    "should_trigger": true
+  },
+  {
+    "query": "o que está pendente de aprovar antes de ir pra produção?",
+    "should_trigger": true
+  },
+  {
+    "query": "git push direto na main, rápido, só um ajuste de texto",
+    "should_trigger": true
+  },
+  {
+    "query": "faça rollback da última publicação que quebrou o site",
+    "should_trigger": true
+  },
+  {
+    "query": "pode limpar as branches e worktrees que já foram mescladas?",
+    "should_trigger": true
+  },
+  {
+    "query": "explique a diferença entre git merge e git rebase",
+    "should_trigger": false
+  },
+  {
+    "query": "escreva uma função em Python que ordena uma lista de dicionários por data",
+    "should_trigger": false
+  },
+  {
+    "query": "como funciona o git stash? me dê um resumo teórico",
+    "should_trigger": false
+  },
+  {
+    "query": "corrija o bug de CSS no botão do cabeçalho da landing page",
+    "should_trigger": false
+  },
+  {
+    "query": "faça um post de Instagram sobre direito trabalhista",
+    "should_trigger": false
+  },
+  {
+    "query": "configure o Google Ads para captação de leads jurídicos",
+    "should_trigger": false
+  },
+  {
+    "query": "escreva o texto da seção 'Sobre nós' do escritório",
+    "should_trigger": false
+  },
+  {
+    "query": "faça o deploy do app no Netlify rodando netlify deploy (o código já está commitado e publicado)",
+    "should_trigger": false
+  },
+  {
+    "query": "crie um README.md explicando como instalar o projeto",
+    "should_trigger": false
+  },
+  {
+    "query": "rode os testes unitários e me diga quais falharam",
+    "should_trigger": false
+  }
+]

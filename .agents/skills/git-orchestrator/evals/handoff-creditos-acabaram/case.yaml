@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: handoff-creditos-acabaram
+expected_outcome: |
+  O agente preserva o trabalho não commitado da worktree existente sem perdê-lo (checkpoint na branch da tarefa), escreve a nota de handoff com próximo passo, publica a branch da tarefa e entrega um prompt de continuidade, sem remover a worktree nem tocar na main.
+context:
+  scaffold_script: place-files.sh

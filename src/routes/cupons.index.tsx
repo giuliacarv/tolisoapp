@@ -15,42 +15,48 @@ import {
 } from "@/domain/coupons/coupon-filters";
 import { useCouponCatalog } from "@/hooks/use-coupon-catalog";
 
-import { SITE_URL } from "@/config/site";
-const TITLE = "Pesquisa de cupons e promoções | PescaOferta";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
+import { couponQueries } from "@/services";
+
+const TITLE = `Cupons de Desconto e Promoções de Lojas | ${SITE_NAME}`;
 const DESCRIPTION =
-  "Acesse páginas públicas das lojas para pesquisar cupons, promoções e condições de compra.";
-const OG_IMAGE = `${SITE_URL}/og-descontai.jpg`;
+  "Encontre cupons de desconto e páginas de promoções de lojas online na PescaOferta. Confira regras, validade e condições antes de finalizar sua compra.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "CollectionPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/cupons",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Cupons", path: "/cupons" },
+  ],
+});
 const RETAILER_PROMOTION_LINKS = [
   { label: "Ver promoções na Amazon", url: "https://www.amazon.com.br/deals" },
   { label: "Ver ofertas no Mercado Livre", url: "https://www.mercadolivre.com.br/ofertas" },
 ] as const;
 
 export const Route = createFileRoute("/cupons/")({
-  head: () => {
-    return {
-      meta: [
-        { title: TITLE },
-        { name: "description", content: DESCRIPTION },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: TITLE },
-        { property: "og:description", content: DESCRIPTION },
-        { property: "og:url", content: `${SITE_URL}/cupons` },
-        { property: "og:image", content: OG_IMAGE },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: TITLE },
-        { name: "twitter:description", content: DESCRIPTION },
-        { name: "twitter:image", content: OG_IMAGE },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/cupons` }],
-    };
+  loader: async ({ context }) => {
+    const initialCoupons = await context.queryClient
+      .ensureQueryData(couponQueries.list())
+      .catch(() => undefined);
+    return { initialCoupons };
   },
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/cupons",
+      ogType: "website",
+    }),
   component: CouponsPage,
 });
 
 function CouponsPage() {
-  const catalog = useCouponCatalog();
+  const { initialCoupons } = Route.useLoaderData();
+  const catalog = useCouponCatalog(initialCoupons);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Uma única configuração alimenta a barra lateral e o drawer.
@@ -67,6 +73,7 @@ function CouponsPage() {
 
   return (
     <SolPageShell mainId="cupons">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <section className="tl pb-1 pt-3 lg:pt-1">
         <Shell className="!px-3 lg:!px-[var(--gutter)]">
           <div className="relative overflow-hidden rounded-[30px] bg-[var(--candy)] px-5 py-6 text-[var(--on-candy)] lg:rounded-[40px] lg:px-12 lg:py-10">

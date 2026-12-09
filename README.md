@@ -24,7 +24,6 @@
   <a href="#documentação">Documentação</a>
 </p>
 
-
 ## Redesign PescaOferta — referência aprovada
 
 O novo pacote `pescaoferta-design.zip` substitui o handoff `toliso-design` como referência de design. Consulte o [índice do pacote, tokens e pendências](pescaoferta-design/README.md). A interface implementada permanece Solaris até a migração validada.
@@ -64,7 +63,7 @@ homologação de dados, autenticação e hospedagem no ambiente final.
 | Experiência pública             | Home, busca nas lojas, listagens, filtros e detalhes.                                               | Fonte comercial e condições de cada oferta ainda precisam de comprovação.                                                                                            |
 | Catálogo                        | Serviços tipados e leitura do Supabase.                                                             | Sem fonte configurada ou após uma consulta bem-sucedida com zero produtos, usa somente o conjunto simbólico existente. Erros continuam visíveis, com nova tentativa. |
 | Favoritos e histórico           | Persistência local para visitantes e integração privada por conta.                                  | Produtos simbólicos ficam no navegador, separados por usuário; não sincronizam entre dispositivos.                                                                   |
-| Conta                           | E-mail/senha, confirmação por código, recuperação, OAuth Google, perfil e ferramentas de segurança. | Entrega de e-mail, provedor Google e jornadas reais ainda dependem de configuração e homologação.                                                                    |
+| Conta                           | E-mail/senha, OAuth Google, ativação por link com WhatsApp, recuperação, perfil e ferramentas de segurança. | O fluxo novo depende do SQL, dos templates de Auth e da homologação no [Supabase](db/README.md). |
 | Administração                   | Login, captura, editor, revisão, mídia, cupons e distribuição.                                      | RPCs de workspace e permissões estão aplicadas; o código ainda precisa ser publicado e a jornada autenticada homologada.                                             |
 | IA administrativa               | Enriquecimento opcional com configuração no servidor e controle de orçamento.                       | Depende de ativação e credenciais; não representa comparação automática de preços ou IA pública operacional.                                                         |
 | Créditos, pagamentos e resgates | Fora da operação pública atual.                                                                     | Sem saldo, débito ou benefício transacional real. Cupons simbólicos também ficam fora da superfície pública.                                                         |
@@ -257,17 +256,15 @@ flowchart LR
     class D aprovado
 ```
 
-Ative as proteções locais em cada clone:
-
-```sh
-git config core.hooksPath .githooks
-```
-
-Pró: histórico e revisão ficam centralizados. Contra: edições simultâneas na
-`aprovar` exigem coordenação. As regras completas e os limites das proteções
-estão em [RULES_GITHUB.md](RULES_GITHUB.md).
+Cada tarefa pode ter sua própria branch, integrada na `aprovar` por merge; a `main` só recebe PR aprovado pela Giulia. O fluxo completo está na skill `git-orchestrator`.
 
 ## 🗞️ Atualizações
+
+09/12/2026 · Codex · Login público sem novo aceite de termos. A área de conta mantém o cabeçalho da loja e aceita ativação por e-mail com WhatsApp, com bônus até o sétimo dia. Configuração remota e entrega de e-mail ainda pendentes.
+
+09/12/2026 · Claude · Home em widescreen: seções na altura da tela, cabeçalho compacto ao rolar,
+carrossel infinito de achados, modal de produto novo e faixa com os logos das lojas em preto a 40%.
+/ofertas com 3 colunas e rolagem infinita até 50 itens; login a 90% da largura. Sem deploy de produção.
 
 09/12/2026 · Claude · O site passa a se chamar pescapromo.com nos textos e metadados.
 Logos, selos e a imagem de compartilhamento ainda usam a marca Tô Liso.
@@ -282,8 +279,6 @@ Sem deploy, migration ou escrita de dados.
 
 08/12/2026 · Claude · Redesign Feira aplicado nas telas públicas, com carrinho, créditos e resgate.
 Os créditos ficam só no navegador, sem regra no servidor, e a compra de créditos aparece como em breve.
-
-08/12/2026 · Codex · Affiliate Link Engine no editor de ofertas. A Shopee usa a Open API oficial e aguarda teste autorizado. O Mercado Livre tem parametrização para teste administrativo e aceita links oficiais manuais. Consulte o [guia de operação](_bmad-output/specs/ECO-P1-04-admin/affiliate-link-engine.md).
 
 Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 [estado atual](_bmad-output/current-state.md) para os resultados e bloqueios.
@@ -302,7 +297,7 @@ Consulte o [CHANGELOG](CHANGELOG.md) para o lote de revisão e o
 
 ### Como contribuir
 
-Leia [RULES_GITHUB.md](RULES_GITHUB.md), trabalhe somente na `aprovar` e abra um PR para `main` com a mudança, a validação
+Use a skill `git-orchestrator`, trabalhe numa branch de tarefa, integre na `aprovar` e abra um PR para `main` com a mudança, a validação
 executada e os limites conhecidos. Use o backlog existente para requisitos e decisões;
 preserve a copy aprovada e os dados comerciais. Não atualize snapshots para esconder regressões.
 

@@ -64,16 +64,18 @@ export function useResource<T>(
     console.error("[useResource]", queryKey, query.error);
   }, [query.error, queryKey]);
 
-  const isPending = !hydrated || query.isPending;
-  const isError = hydrated && query.isError;
-  const data = (hydrated ? (query.data ?? null) : null) as T | null;
+  const hasServerInitialData = options.initialData !== undefined;
+  const ready = hydrated || hasServerInitialData;
+  const isPending = !ready || query.isPending;
+  const isError = ready && query.isError;
+  const data = (ready ? (query.data ?? null) : null) as T | null;
 
   return {
     data,
     status: isError ? "error" : isPending ? "loading" : "success",
     isLoading: isPending,
     isFetching: query.isFetching,
-    isEmpty: hydrated && query.isSuccess && isEmptyResult(query.data),
+    isEmpty: ready && query.isSuccess && isEmptyResult(query.data),
     error: isError ? toUserMessage(query.error) : null,
     refetch,
   };

@@ -1,12 +1,12 @@
 User-agent: *
 Allow: /
-Disallow: /design-system
-Disallow: /homepage2
-Disallow: /homepage3
-Disallow: /minha-conta
-Disallow: /favoritos
-Disallow: /entrar
-Disallow: /criar-conta
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /_serverFn
+Disallow: /auth/callback
+Disallow: /confirmar-email
 Disallow: /recuperar-senha
 Disallow: /redefinir-senha
-Disallow: /auth/callback
+
+Sitemap: https://pescaoferta.com/sitemap.xml

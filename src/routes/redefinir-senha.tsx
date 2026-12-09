@@ -6,12 +6,11 @@ import { updatePassword } from "@/services/account-service";
 import { resetPasswordSchema } from "@/domain/account";
 import { AuthShell, authInput, authButton, authLink } from "@/components/auth/auth-shell";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { buildNoIndexHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/redefinir-senha")({
-  head: () => ({
-    meta: [{ title: "Redefinir senha | PescaOferta" }, { name: "robots", content: "noindex" }],
-  }),
+  head: () => buildNoIndexHead("Redefinir senha"),
   component: ResetPasswordPage,
 });
 

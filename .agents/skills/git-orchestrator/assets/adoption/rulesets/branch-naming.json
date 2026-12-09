@@ -1,0 +1,7 @@
+{
+  "name": "git-orchestrator: nomes de branch",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {"ref_name": {"include": ["~ALL"], "exclude": ["~DEFAULT_BRANCH", "refs/heads/aprovar", "refs/heads/*/*-[0-9][0-9]-[0-9][0-9]-[0-9][0-9]", "refs/heads/claude/**", "refs/heads/codex/**"]}},
+  "rules": [{"type": "creation"}]
+}

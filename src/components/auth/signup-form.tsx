@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Mail } from "lucide-react";
+import { Check } from "lucide-react";
 import { GoogleOAuthSection } from "@/components/auth/google-oauth-section";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Form } from "@/components/ui/form";
 import { accountErrorMessage } from "@/lib/account-feedback";
 import { signUp } from "@/services/account-service";
 import { registrationFormSchema, type RegistrationFormValues } from "@/domain/account";
-import { ConfirmEmailForm } from "@/components/auth/confirm-email-form";
+import { Link } from "@tanstack/react-router";
 import { SignUpFields } from "@/components/auth/signup-fields";
-import { authButton, authLink } from "@/components/auth/auth-shell";
+import { authButton } from "@/components/auth/auth-shell";
 
 /** Cadastro: mesma validação e envio na página /criar-conta e no pop-up. */
 export function SignUpForm({ oauthError = false }: { oauthError?: boolean }) {
   const hydrated = useHydrated();
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [created, setCreated] = useState(false);
 
   const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationFormSchema),
@@ -31,7 +31,6 @@ export function SignUpForm({ oauthError = false }: { oauthError?: boolean }) {
   });
   const acceptedTerms = form.watch("acceptTerms");
 
-  /** Sign-up may require email confirmation before any session is available. */
   async function onSubmit(values: RegistrationFormValues) {
     form.clearErrors("root");
     try {
@@ -48,7 +47,7 @@ export function SignUpForm({ oauthError = false }: { oauthError?: boolean }) {
         window.location.assign("/minha-conta");
         return;
       }
-      setSubmittedEmail(values.email);
+      setCreated(true);
       form.reset();
     } catch (error) {
       form.setError("root", {
@@ -57,19 +56,12 @@ export function SignUpForm({ oauthError = false }: { oauthError?: boolean }) {
     }
   }
 
-  return submittedEmail ? (
-    <div className="space-y-4 text-base leading-relaxed">
-      <Mail className="size-8 text-primary" aria-hidden />
-      <h2 className="text-xl font-bold">Confira seu e-mail.</h2>
-      <p>
-        Para ativar sua conta, digite o código recebido em{" "}
-        <strong className="break-all">{submittedEmail}</strong>.
-      </p>
-      <p>Confira também o spam. Se já possui conta, entre ou recupere sua senha.</p>
-      <ConfirmEmailForm initialEmail={submittedEmail} />
-      <button type="button" onClick={() => setSubmittedEmail(null)} className={authLink}>
-        Usar outro e-mail
-      </button>
+  return created ? (
+    <div role="status" className="space-y-4">
+      <p>Conta criada. Entre com seu e-mail e senha para continuar.</p>
+      <Link to="/entrar" className={authButton}>
+        Entrar
+      </Link>
     </div>
   ) : (
     <Form {...form}>

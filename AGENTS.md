@@ -17,6 +17,8 @@ Para publicar ou atualizar **pescaoferta.com no cPanel**, use a skill [`$publica
 
 ## Infraestrutura vigente
 
+Para publicar ou atualizar **pescaoferta.com no cPanel**, basta chamar a skill [`$publicar-pescaoferta`](.agents/skills/publicar-pescaoferta/SKILL.md). Ela conduz o login no Edge, o empacotamento da revisão publicada, o upload, a troca de versão e a verificação do site.
+
 Em 08/12/2026, o acesso de escrita do GitHub App `lovable.dev` ao
 `giuliacarv/tolisoapp` foi removido: a instalação passou para repositórios
 selecionados, sem este projeto. A lista de apps do repositório foi conferida
@@ -51,21 +53,21 @@ Decisão da Giulia em 08/12/2026, que substitui a proibição anterior: crédito
 
 ## Git e validação
 
-Por decisão da Giulia em 08/12/2026, somente `main` e `aprovar` são permitidas.
-Leia [RULES_GITHUB.md](RULES_GITHUB.md) antes de commit, push, PR ou edição do README.
-Trabalhe exclusivamente na `aprovar`; é proibido criar outras branches, inclusive
-branches de agentes, sessões ou worktrees. Não dê push direto na `main`.
-Por autorização condicional da Giulia em 08/12/2026, agentes podem incorporar
-`aprovar → main` por PR quando a `main` atual for ancestral da `aprovar`, o lote
-contiver melhorias/correções identificadas, não houver conflitos e os gates do
-commit exato passarem; registre testes e limites. Após merge, sincronize
-`aprovar` por fast-forward de `origin/main` e publique `aprovar`; as duas podem
-ficar iguais até a próxima evolução. Não usar essa autorização para deploy,
-migration ou escrita de dados. Preserve branches antigas até
-decisão explícita de remoção. Identifique commits com `Agente: Codex` (ou o agente
-utilizado), preserve alterações anteriores separadamente e publique os checkpoints
-autorizados na `aprovar`. Ative as proteções locais: `git config core.hooksPath .githooks`.
-Esta regra substitui orientações antigas que sugerem branches por tarefa ou agente.
+Por decisão da Giulia em 09/12/2026 (substitui a regra "somente `main` e `aprovar`" e o RULES_GITHUB.md, removido):
+**uma branch por tarefa/sessão + merge na `aprovar`; só a Giulia aprova o merge na `main`.**
+Siga a skill `git-orchestrator` para branches, worktrees, integração e publicação.
+1. Comece a partir de `origin/aprovar`, numa branch só sua: na nuvem, a `claude/...`
+   que a sessão recebeu; no computador, `antigravity/<tema>`, `codex/<tema>` ou
+   `claude-local/<tema>`. Nunca trabalhe na branch de outra sessão nem na `main`.
+2. Uma sessão por pasta. Em paralelo, use `git worktree`.
+3. Ao começar, `git status`: alteração sem commit que não é sua não se mexe; avise a Giulia.
+4. Ao terminar ou parar, commit assinado (`Agente: <ferramenta>`) + push da sua
+   branch + integração na `aprovar`. Nunca encerre com trabalho só no computador.
+5. Conflito: `git merge origin/aprovar` na sua branch e preserve o trabalho das duas partes.
+6. Merge `aprovar → main` só por PR, com aprovação da Giulia para o commit exato. Nunca
+   force push, rebase de histórico publicado ou exclusão de branch sem decisão explícita.
+   Deploy, migration e escrita de dados reais exigem autorização específica.
+   O hook `.githooks/pre-push` bloqueia push direto na `main`: `git config core.hooksPath .githooks`.
 
 Desenvolver correções significativas em branches e PRs. Preservar blocos Lovable no AGENTS.md e não reescrever histórico publicado. Não atualizar snapshots para esconder regressões.
 

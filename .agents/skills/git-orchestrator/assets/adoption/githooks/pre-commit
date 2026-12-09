@@ -1,0 +1,9 @@
+#!/bin/sh
+# Bloqueia commit direto na main/master. Instalar: git config core.hooksPath .githooks
+branch=$(git symbolic-ref --short -q HEAD)
+case "$branch" in
+  main|master)
+    echo "Commit direto em '$branch' bloqueado. Crie uma branch objetivo/tarefa-DD-MM-AA." >&2
+    exit 1;;
+esac
+exit 0

@@ -91,6 +91,7 @@ export function mapLiveProduct(
     affiliateUrl: row.affiliate_url || undefined,
     featured: row.featured,
     verified: Boolean(row.verified_at),
+    verifiedAt: row.verified_at ?? undefined,
     available: row.available,
     expiresAt: row.expires_at,
     publishedAt: row.published_at,

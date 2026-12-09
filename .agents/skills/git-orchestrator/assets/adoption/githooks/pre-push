@@ -1,0 +1,17 @@
+#!/bin/sh
+# Bloqueia push para main/master, exclusão e não-fast-forward em main/aprovar.
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "Push direto para '$remote_ref' bloqueado. Use PR a partir da aprovar." >&2; exit 1;;
+    refs/heads/aprovar)
+      if [ "$local_sha" = "$zero" ]; then
+        echo "Exclusão da aprovar bloqueada." >&2; exit 1
+      fi
+      if [ "$remote_sha" != "$zero" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+        echo "Push não fast-forward na aprovar bloqueado." >&2; exit 1
+      fi;;
+  esac
+done
+exit 0

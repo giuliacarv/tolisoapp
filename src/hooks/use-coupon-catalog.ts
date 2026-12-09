@@ -36,8 +36,11 @@ const EMPTY_COUPONS: readonly Coupon[] = [];
  * busca e ordenação. Toda a regra pura vive em `coupon-filters`; aqui só
  * gerenciamos estado de interface.
  */
-export function useCouponCatalog() {
-  const couponsResource = useResource(couponQueries.list());
+export function useCouponCatalog(initialCoupons?: Coupon[]) {
+  const couponsResource = useResource({
+    ...couponQueries.list(),
+    ...(initialCoupons !== undefined ? { initialData: initialCoupons } : {}),
+  });
 
   const coupons = couponsResource.data ?? EMPTY_COUPONS;
 

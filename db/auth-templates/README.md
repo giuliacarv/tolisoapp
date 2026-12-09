@@ -1,5 +1,7 @@
 # Templates de autenticação por código
 
+**Ativação do cadastro público (09/12/2026).** O novo template Magic Link envia um link de ativação para a origem de Auth configurada e mantém o código do painel e da exclusão. Confirm Sign Up atende cadastros anteriores ainda pendentes por link. Consulte os [requisitos de configuração](../README.md#auth-antes-de-liberar-usuários-finais). Os modelos ainda precisam ser aplicados e homologados no ambiente alvo.
+
 Diagnóstico de autenticação, Message-ID e teste real de entrega de 03/12/2026: [evidências SMTP](smtp-delivery-diagnostic.md). Autenticação passou; recuperação chegou em INBOX nesta caixa. A correção do cabeçalho ausente aguarda acesso administrativo SMTP. Isso não representa solução global de spam.
 
 Aplicar `confirm-signup.html` em Confirm sign up, `recovery.html` em Reset password, `magic-link.html` em Magic Link or OTP e `reauthentication.html` em Reauthentication no Supabase do ambiente alvo, somente quando o fluxo correspondente estiver ativo. A exclusão da conta usa um OTP de login para o e-mail confirmado, sem criar conta; por isso depende do modelo Magic Link or OTP. A função reauthenticate envia um nonce voltado à troca segura de senha e não é o método genérico de validação usado pela exclusão.

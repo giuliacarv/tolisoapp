@@ -3,7 +3,8 @@ import { describeCouponCreditRule, describeProductCreditRule } from "@/config/bu
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 const UPDATED_AT = "rascunho inicial";
 
 const SECTIONS: LegalSection[] = [
@@ -106,40 +107,42 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export const Route = createFileRoute("/termos")({
-  head: () => {
-    const title = "Termos de uso | PescaOferta";
-    const description =
-      "Termos de uso provisórios do PescaOferta: natureza da plataforma, créditos, redirecionamentos, responsabilidade das lojas e conduta do usuário.";
+const TITLE = `Termos de Uso da Plataforma | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Termos de uso da PescaOferta: natureza da plataforma, redirecionamentos para lojas externas, responsabilidade dos vendedores e conduta do usuário.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "WebPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/termos",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Termos de uso", path: "/termos" },
+  ],
+});
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/termos` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/termos` }],
-    };
-  },
+export const Route = createFileRoute("/termos")({
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/termos",
+      ogType: "article",
+    }),
   component: TermsPage,
 });
 
 function TermsPage() {
   return (
-    <LegalPage
-      eyebrow="Legal"
-      title="Termos de uso"
-      description="Como o PescaOferta funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
-      updatedAt={UPDATED_AT}
-      sections={SECTIONS}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      <LegalPage
+        eyebrow="Legal"
+        title="Termos de uso"
+        description="Como o PescaOferta funciona, o que os créditos representam e quais são as responsabilidades de cada parte na jornada até a loja."
+        updatedAt={UPDATED_AT}
+        sections={SECTIONS}
+      />
+    </>
   );
 }

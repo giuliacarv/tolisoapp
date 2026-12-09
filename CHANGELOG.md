@@ -29,8 +29,8 @@
   fim. Os SVGs têm a margem interna recortada e cada logo é dimensionado pela
   área visual, para que nenhum pareça maior ou menor que os outros.
   A configuração da frase no admin foi removida. A função
-  `public.home_ticker()`, criada no mesmo dia, ficou sem uso e aguarda remoção
-  no Supabase.
+  `public.home_ticker()`, criada no mesmo dia, ficou sem uso e foi removida do
+  Supabase.
 - Categorias sem o círculo claro atrás das ilustrações, com mais respiro nas
   bordas e ilustrações inteiras dentro de cada card.
 - Ofertas: filtros sem rolagem interna, grade de 3 colunas com 15 itens por

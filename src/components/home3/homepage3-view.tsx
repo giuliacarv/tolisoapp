@@ -19,7 +19,7 @@ import { formatBRL } from "@/lib/format";
 import { endingLabel } from "@/lib/relative-date";
 import { cn } from "@/lib/utils";
 import { categoryQueries, couponQueries, productQueries } from "@/services";
-import type { Category, Product } from "@/types";
+import type { Category, Coupon, Product } from "@/types";
 
 import { OfferCarousel } from "./offer-carousel";
 import { SolFooter } from "./sol-footer";
@@ -287,8 +287,8 @@ function CategoryBlocks({ categories }: { categories: Category[] }) {
           return (
             <Link
               key={category.id}
-              to="/ofertas"
-              search={{ q: category.label }}
+              to="/categorias/$slug"
+              params={{ slug: category.slug }}
               className={cn(
                 TILE,
                 art.tone,
@@ -439,7 +439,7 @@ function Steps() {
               className="flex flex-col gap-[clamp(0.6rem,1.6svh,1.1rem)] rounded-[28px] bg-[var(--tint)] p-[clamp(1.25rem,1.6vw,2rem)]"
             >
               <div className="flex items-center gap-3.5">
-                <span className="disp grid size-[clamp(2.75rem,6svh,4rem)] shrink-0 place-items-center rounded-full bg-[var(--pop)] text-[clamp(1.4rem,3.2svh,2rem)]">
+                <span className="disp grid size-[clamp(2.75rem,6svh,4rem)] shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[clamp(1.4rem,3.2svh,2rem)] shadow-[inset_0_0_0_2px_var(--ink)]">
                   {index + 1}
                 </span>
                 <h3 className="disp m-0 text-[clamp(22px,min(1.7vw,3.6svh),36px)] leading-none">
@@ -540,7 +540,7 @@ function Trust() {
                     className="flex flex-col gap-2 rounded-[24px] bg-white/[0.07] p-[clamp(1rem,1.4vw,1.75rem)]"
                   >
                     <span className="flex items-start gap-2.5">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--pop)] text-[var(--on-pop)]">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.1] text-[var(--sky)]">
                         <Icon className="size-[18px]" aria-hidden />
                       </span>
                       <strong className="pt-1.5 text-[clamp(16px,1.05vw,20px)] leading-snug">
@@ -561,11 +561,26 @@ function Trust() {
   );
 }
 
+export interface Homepage3InitialData {
+  readonly products?: Product[];
+  readonly coupons?: Coupon[];
+  readonly categories?: Category[];
+}
+
 /** Home do PescaOferta — redesign v4 (tema Feira Festa). */
-export function Homepage3View() {
-  const products = useResource(productQueries.list());
-  const coupons = useResource(couponQueries.list());
-  const categories = useResource(categoryQueries.list());
+export function Homepage3View({ initialData }: { readonly initialData?: Homepage3InitialData }) {
+  const products = useResource({
+    ...productQueries.list(),
+    ...(initialData?.products !== undefined ? { initialData: initialData.products } : {}),
+  });
+  const coupons = useResource({
+    ...couponQueries.list(),
+    ...(initialData?.coupons !== undefined ? { initialData: initialData.coupons } : {}),
+  });
+  const categories = useResource({
+    ...categoryQueries.list(),
+    ...(initialData?.categories !== undefined ? { initialData: initialData.categories } : {}),
+  });
   const wallet = useWallet();
   const modals = useProductModals();
   const [filter, setFilter] = useState<OfferFilter>("discount");
@@ -603,14 +618,14 @@ export function Homepage3View() {
         >
           <div
             className={cn(
-              "coupon-band band-white on-white -mx-3 flex flex-col gap-3.5 px-3 pb-[22px] pt-[26px] lg:mx-0 lg:justify-center lg:gap-[clamp(1.75rem,5svh,3.5rem)] lg:rounded-[40px] lg:!bg-[var(--pop)] lg:px-0 lg:py-[clamp(2.5rem,7svh,5.5rem)]",
+              "coupon-band band-white on-white -mx-3 flex flex-col gap-3.5 px-3 pb-[22px] pt-[26px] lg:mx-0 lg:justify-center lg:gap-[clamp(1.75rem,5svh,3.5rem)] lg:rounded-[40px] lg:!bg-[var(--brand)] lg:px-0 lg:py-[clamp(2.5rem,7svh,5.5rem)] lg:text-[var(--on-brand)]",
               working.length > 0 &&
                 "lg:min-h-[min(calc(100svh-var(--header-compact,6.5rem)),56rem)]",
             )}
           >
             <div className={cn(WRAP, "flex items-end justify-between gap-3 px-1 lg:gap-8 lg:px-0")}>
               <div className="flex flex-col gap-[clamp(0.75rem,2svh,1.25rem)]">
-                <span className="hidden text-[clamp(15px,1vw,19px)] font-semibold lg:block">
+                <span className="hidden text-[clamp(15px,1vw,19px)] font-semibold opacity-80 lg:block">
                   Antes de finalizar o carrinho
                 </span>
                 <h2 id="home-coupons" className={H2_RESPONSIVE}>
@@ -626,10 +641,7 @@ export function Homepage3View() {
                 </p>
               </div>
               <MobileMore to="/cupons">Todos</MobileMore>
-              <Link
-                to="/cupons"
-                className="tl-btn hidden shrink-0 !bg-[var(--ink)] !text-[var(--surface)] lg:inline-flex"
-              >
+              <Link to="/cupons" className="tl-btn tl-btn--pop hidden shrink-0 lg:inline-flex">
                 Ver todos os cupons
               </Link>
             </div>

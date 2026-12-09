@@ -45,7 +45,12 @@ export function MegaMenu({ onSelect }: { onSelect: () => void }) {
 
   const list = categories.data ?? [];
   const active = list.find((category) => category.id === activeId) ?? list[0];
-  const inCategory = (products.data ?? []).filter((product) => product.categoryId === active?.id);
+  const activeLabel = active?.label.trim().toLowerCase() ?? "";
+  const inCategory = (products.data ?? []).filter(
+    (product) =>
+      active &&
+      (product.categoryId === active.id || product.category.trim().toLowerCase() === activeLabel),
+  );
   const highlight =
     inCategory.find((product) => !getProductUnavailableReason(product)) ?? inCategory[0];
   const canRedeem =
@@ -59,8 +64,8 @@ export function MegaMenu({ onSelect }: { onSelect: () => void }) {
         {list.map((category) => (
           <li key={category.id}>
             <Link
-              to="/ofertas"
-              search={{ q: category.label }}
+              to="/categorias/$slug"
+              params={{ slug: category.slug }}
               onClick={onSelect}
               onMouseEnter={() => setActiveId(category.id)}
               onFocus={() => setActiveId(category.id)}
@@ -91,8 +96,8 @@ export function MegaMenu({ onSelect }: { onSelect: () => void }) {
               ))}
               <li>
                 <Link
-                  to="/ofertas"
-                  search={{ q: active.label }}
+                  to="/categorias/$slug"
+                  params={{ slug: active.slug }}
                   onClick={onSelect}
                   className="!font-bold !text-[var(--ink)]"
                 >

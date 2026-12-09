@@ -1,0 +1,23 @@
+{
+  "mainBranch": "main",
+  "remote": "origin",
+  "timezone": "America/Sao_Paulo",
+  "worktreeRoot": "../{repo}-worktrees",
+  "mergeMethod": "merge",
+  "taxonomy": {
+    "aliases": {
+      "landing": "landing-page",
+      "lp": "landing-page"
+    }
+  },
+  "qualityGates": {
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build"
+  },
+  "deploy": {
+    "provider": "netlify",
+    "productionUrl": "https://exemplo.com.br"
+  }
+}

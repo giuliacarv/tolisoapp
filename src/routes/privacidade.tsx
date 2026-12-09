@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
+import { buildPageHead, buildWebPageStructuredData } from "@/lib/seo";
 const UPDATED_AT = "07/12/2026 (gestão da conta e retenção)";
 
 const SECTIONS: LegalSection[] = [
@@ -138,40 +139,42 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export const Route = createFileRoute("/privacidade")({
-  head: () => {
-    const title = "Política de privacidade | PescaOferta";
-    const description =
-      "Política provisória do PescaOferta: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular.";
+const TITLE = `Política de Privacidade e LGPD | ${SITE_NAME}`;
+const DESCRIPTION =
+  "Política de privacidade da PescaOferta: dados tratados pelos recursos de conta disponíveis, segurança, retenção e direitos do titular na LGPD.";
+const STRUCTURED_DATA = buildWebPageStructuredData({
+  type: "WebPage",
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/privacidade",
+  breadcrumbs: [
+    { name: "Início", path: "/" },
+    { name: "Política de privacidade", path: "/privacidade" },
+  ],
+});
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/privacidade` },
-        { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
-        { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/privacidade` }],
-    };
-  },
+export const Route = createFileRoute("/privacidade")({
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/privacidade",
+      ogType: "article",
+    }),
   component: PrivacyPage,
 });
 
 function PrivacyPage() {
   return (
-    <LegalPage
-      eyebrow="Legal"
-      title="Política de privacidade"
-      description="Como os dados são tratados nos recursos atuais e o que ainda está pendente antes da abertura ao público."
-      updatedAt={UPDATED_AT}
-      sections={SECTIONS}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+      <LegalPage
+        eyebrow="Legal"
+        title="Política de privacidade"
+        description="Como os dados são tratados nos recursos atuais e o que ainda está pendente antes da abertura ao público."
+        updatedAt={UPDATED_AT}
+        sections={SECTIONS}
+      />
+    </>
   );
 }

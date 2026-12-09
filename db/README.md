@@ -79,6 +79,10 @@ Para preparar ofertas, revisar fontes e validade na loja, usar o schema de manif
 
 ## Auth antes de liberar usuários finais
 
+O novo cadastro público depende de [`consumer-account-activation.sql`](consumer-account-activation.sql) e da chave `SUPABASE_SECRET_KEY` no servidor. A migration limita o cadastro por IP pseudonimizado e permite que somente `service_role` registre uma ativação. A confirmação nativa do Supabase permanece habilitada. O cadastro provisório é provisionado pelo servidor e o estado da ativação fica separado em `app_metadata`.
+
+Para homologar o novo fluxo, aplicar a migration e os templates [`confirm-signup.html`](auth-templates/confirm-signup.html) e [`magic-link.html`](auth-templates/magic-link.html) no ambiente de teste. Alinhar `VITE_SITE_URL` e a Site URL do Auth à mesma origem sem barra final e permitir `/confirmar-email` e `/confirmar-email?ativacao=1` nos redirects. O template Magic Link mantém o código para o admin e para exclusão e envia o link de ativação quando o redirect é `/confirmar-email?ativacao=1`. Testar entrega e consumo real do link, ativação com WhatsApp, carteira e login do admin antes da publicação. A migration e os templates remotos ficam pendentes neste lote.
+
 E-mail/senha e confirmação estão habilitados. Site URL local: `http://127.0.0.1:8080`. Allowlist:
 
 - `http://127.0.0.1:8080/auth/callback**`

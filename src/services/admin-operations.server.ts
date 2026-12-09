@@ -31,6 +31,7 @@ import {
   normalizeCouponCode,
 } from "@/domain/admin/coupons";
 import { adminWorkspaceSettingsSchema, normalizeWorkspaceSettings } from "@/domain/admin/settings";
+import type { AdminBlogPostRecord } from "@/domain/blog";
 import type {
   AdminActionResult,
   AdminCategoryRecord,
@@ -105,6 +106,7 @@ export interface AdminWorkspaceSnapshot {
   readonly canonicalProducts: readonly CanonicalProductRecord[];
   readonly coupons: readonly AdminCouponRecord[];
   readonly couponDrafts: readonly AdminCouponRecord[];
+  readonly blogPosts: readonly AdminBlogPostRecord[];
   readonly stores: readonly AdminStoreRecord[];
   readonly categories: readonly AdminCategoryRecord[];
   readonly events: readonly CatalogEventRecord[];
@@ -307,6 +309,7 @@ export async function getWorkspaceSnapshotOp(): Promise<AdminActionResult<AdminW
         canonicalProducts: state.canonicalProducts,
         coupons: state.coupons,
         couponDrafts: state.couponDrafts ?? [],
+        blogPosts: state.blogPosts ?? [],
         stores: state.stores,
         categories: state.categories,
         events: state.events.slice(0, 100),

@@ -14,9 +14,6 @@ export interface QuestRule {
   readonly available: boolean;
 }
 
-/** Conquistas cumpridas pelo simples fato de a conta estar aberta e confirmada. */
-const ACCOUNT_QUESTS: readonly QuestId[] = ["signup", "email"];
-
 const questEntry = (id: QuestId) => `quest:${id}`;
 const redemptionPrefix = (itemKey: string) => `redeem:${itemKey}:`;
 
@@ -28,10 +25,12 @@ export function buildWallet<Rule extends QuestRule>({
   quests,
   signedIn,
   entries,
+  activationReward = true,
 }: {
   quests: readonly Rule[];
   signedIn: boolean;
   entries: readonly string[];
+  activationReward?: boolean;
 }) {
   const stored = new Set(entries);
   const list = quests.map((quest) => ({
@@ -39,7 +38,8 @@ export function buildWallet<Rule extends QuestRule>({
     done:
       signedIn &&
       quest.available &&
-      (ACCOUNT_QUESTS.includes(quest.id) || stored.has(questEntry(quest.id))),
+      (quest.id === "signup" ||
+        (quest.id === "email" ? activationReward : stored.has(questEntry(quest.id)))),
   }));
   const earned = list.reduce((sum, quest) => sum + (quest.done ? quest.reward : 0), 0);
   const spent = signedIn

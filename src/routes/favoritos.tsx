@@ -14,29 +14,16 @@ import { useFavorites } from "@/hooks/use-favorites";
 import { useProductModals } from "@/hooks/use-product-modals";
 import { couponQueries, productQueries } from "@/services";
 
-import { SITE_URL } from "@/config/site";
+import { buildNoIndexHead } from "@/lib/seo";
 
 const LOCAL_ONLY_NOTICE = "Seus favoritos ficam neste dispositivo.";
 
 export const Route = createFileRoute("/favoritos")({
-  head: () => {
-    const title = "Meu carrinho | PescaOferta";
-    const description =
-      "Veja os achados que você salvou e os produtos vistos recentemente no PescaOferta.";
-
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { name: "robots", content: "noindex" },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/favoritos` },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
-  },
+  head: () =>
+    buildNoIndexHead(
+      "Meu carrinho",
+      "Veja os achados que você salvou e os produtos vistos recentemente na PescaOferta.",
+    ),
   component: FavoritesPage,
 });
 
