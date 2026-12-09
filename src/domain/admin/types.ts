@@ -367,6 +367,7 @@ export interface CatalogEventRecord {
     | "product"
     | "offer"
     | "coupon"
+    | "blog"
     | "store"
     | "category"
     | "media"

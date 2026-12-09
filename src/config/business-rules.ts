@@ -92,7 +92,7 @@ export function describeInitialBalance(): string {
   return formatCreditCount(INITIAL_CREDIT_BALANCE);
 }
 
-/** Conquistas do brandbook. Cadastro e e-mail contam sozinhos com a conta aberta. */
+/** Conquistas do brandbook, incluindo o bônus por ativação dentro do prazo. */
 export const CREDIT_QUEST_REWARDS = {
   signup: 5,
   email: 3,

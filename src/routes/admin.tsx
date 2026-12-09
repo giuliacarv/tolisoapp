@@ -16,15 +16,11 @@ import {
   useSwitchLocalPersona,
 } from "@/hooks/use-admin-operations";
 import { useAdminTheme } from "@/hooks/use-admin-theme";
+import { buildNoIndexHead } from "@/lib/seo";
 import { getAdminContext } from "@/services/admin-service";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({
-    meta: [
-      { title: "Central de Operações | ToLisoApp" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  head: () => buildNoIndexHead("Central de Operações"),
   beforeLoad: async () => {
     const operator = await getAdminContext();
     if (!operator.authenticated) {

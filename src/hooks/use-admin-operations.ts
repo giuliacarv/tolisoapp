@@ -63,6 +63,7 @@ export function useAdminInvalidator() {
         queryClient.invalidateQueries({ queryKey: queryKeys.coupons }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stores }),
         queryClient.invalidateQueries({ queryKey: queryKeys.categories }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.blog }),
       ]);
     }
   };

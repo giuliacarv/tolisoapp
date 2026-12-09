@@ -3,12 +3,6 @@ import { gotoStable } from "./utils/stabilize";
 
 for (const flow of [
   {
-    path: "/confirmar-email",
-    code: "Código de confirmação",
-    submit: "Confirmar e-mail",
-    success: "E-mail confirmado. Continue para acessar sua conta.",
-  },
-  {
     path: "/redefinir-senha",
     code: "Código de recuperação",
     submit: "Redefinir senha",
@@ -124,4 +118,56 @@ test("recuperação solicita novo código quando falta o segundo fator", async (
     "test-only-new-password",
   );
   expect(submissions).toBe(1);
+});
+
+test("ativação por link exige WhatsApp e não inclui o token nas requisições GET", async ({
+  page,
+}) => {
+  const token = "a".repeat(56);
+  let activations = 0;
+  page.on("request", (request) => {
+    if (request.method() === "GET") expect(request.url()).not.toContain(token);
+  });
+  await page.route("**/_serverFn/**", async (route) => {
+    if (route.request().method() === "POST") {
+      activations += 1;
+      expect(new URL(route.request().url()).search).toBe("");
+      expect(route.request().postData()).toContain(token);
+      await route.fulfill({ json: { result: { ok: true, rewardEarned: true } } });
+    } else {
+      await route.fulfill({
+        json: {
+          result: {
+            configured: true,
+            mfaRequired: false,
+            user: {
+              id: "fixture-account",
+              email: "activation@example.invalid",
+              activation: {
+                deadline: "2099-12-08T12:00:00Z",
+                pending: true,
+                overdue: false,
+                rewardEarned: false,
+              },
+            },
+          },
+        },
+      });
+    }
+  });
+
+  await gotoStable(page, "/confirmar-email#ativacao=" + token);
+  const confirm = page.getByRole("button", { name: "Ativar minha conta", exact: true });
+  const whatsapp = page.getByLabel("Número de WhatsApp");
+  await expect(whatsapp).toBeVisible();
+  await confirm.click();
+  await expect(whatsapp).toHaveAttribute("aria-invalid", "true");
+  expect(activations).toBe(0);
+  await whatsapp.fill("(11) 91234-5678");
+  await confirm.click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Você ganhou 3 créditos" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/confirmar-email$/);
+  expect(activations).toBe(1);
 });

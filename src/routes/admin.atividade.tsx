@@ -23,6 +23,7 @@ type EntityFilter =
   | "offer"
   | "capture"
   | "coupon"
+  | "blog"
   | "store"
   | "category"
   | "media"
@@ -34,6 +35,7 @@ const ENTITY_CHIPS: { readonly id: EntityFilter; readonly label: string }[] = [
   { id: "offer", label: "Ofertas" },
   { id: "capture", label: "Capturas" },
   { id: "coupon", label: "Cupons" },
+  { id: "blog", label: "Blog" },
   { id: "store", label: "Lojas" },
   { id: "category", label: "Categorias" },
   { id: "media", label: "Mídia" },
@@ -46,6 +48,7 @@ const ENTITY_LABELS: Record<CatalogEventRecord["entityType"], string> = {
   capture: "Captura",
   product: "Produto",
   coupon: "Cupom",
+  blog: "Blog",
   store: "Loja",
   category: "Categoria",
   media: "Mídia",
@@ -75,6 +78,7 @@ function AdminAtividadeRoute() {
       offer: 0,
       capture: 0,
       coupon: 0,
+      blog: 0,
       store: 0,
       category: 0,
       media: 0,

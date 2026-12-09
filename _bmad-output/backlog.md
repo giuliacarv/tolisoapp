@@ -20,6 +20,8 @@ Prioridades: P0 bloqueia a proposta central, segurança ou publicação; P1 é r
 
 ### ECO-P0-02 — Comprovar ciclo real de Auth e entrega de e-mail
 
+- 09/12/2026, decisão da responsável: acesso ao cadastro durante sete dias antes de exigir ativação para a área privada. A ativação usa link por e-mail e cadastro de WhatsApp. Reutiliza a conquista de 3 créditos se ativada até o prazo. Aceite de termos fica no cadastro; o cabeçalho da loja permanece em Minha conta. Homologação pendente da migration de ativação e dos templates de Auth no ambiente de teste.
+
 - Requisito: REQ-ACC-01 e REQ-ACC-02.
 - Problema/evidência: em 03/12/2026, a responsável confirmou a validação do e-mail e a captura mostra o painel `/minha-conta` autenticado. O diagnóstico SMTP também registrou a entrega de uma mensagem de recuperação na caixa de entrada controlada.
 - Status: EM HOMOLOGAÇÃO. O modelo **Reset password** por código foi salvo no Supabase de produção e conferido após recarregar. Falta realizar uma nova solicitação no site e validar entrega do código, troca de senha, login, recarga e logout.
