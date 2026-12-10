@@ -1411,7 +1411,7 @@ describe("Melhorias de captura prática (permissão de loja, slugs, Ctrl+A/C/V e
     expect(res.status).toBe("partial");
     expect(res.errorCode).toBe("store_extraction_disabled");
     expect(res.errorMessage).toContain("Amazon Brasil");
-    expect(res.errorMessage).toContain("Capturar no ToLisoApp");
+    expect(res.errorMessage).toContain("Capturar no PescaOferta");
   });
 
   it("bloqueia extração de domínios ainda não cadastrados e não faz requisição", async () => {

@@ -1,4 +1,4 @@
-# Banco independente do EconomizAI
+# Banco independente do PescaOferta
 
 Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na organização **App ToLiso**. Conta de infraestrutura indicada pelo usuário: `app1@grupometha.com.br`. Nenhum recurso do Lovable deve ser usado.
 

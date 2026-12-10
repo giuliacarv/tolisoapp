@@ -10,11 +10,11 @@ export interface AboutCta {
 
 /**
  * Copy oficial do manifesto de /sobre-nos (docs/copywriting/pages/28_sobre_nos/COPY.md),
- * alinhada à decisão DEC-019 (pescapromo.com) e às duas variantes de estado
+ * alinhada à decisão DEC-019 (marca PescaOferta) e às duas variantes de estado
  * operacional vigentes, sem alegações comerciais ou comunitárias não comprovadas.
  */
 export const ABOUT_COPY = {
-  eyebrow: "O clube pescapromo.com",
+  eyebrow: "O clube PescaOferta",
   h1: "Nascemos porque pagar caro já deu.",
   tagline: "O clube de quem não gosta de pagar preço cheio.",
   manifestoTitle: "A vida já é cara demais.",
@@ -25,7 +25,7 @@ export const ABOUT_COPY = {
     { id: "cupom", text: "Mais um cupom que não funciona." },
     { id: "promocao", text: "Mais uma promoção que talvez nem seja promoção." },
   ] as readonly AboutListItem[],
-  originLead: "Foi daí que nasceu o pescapromo.com.",
+  originLead: "Foi daí que nasceu o PescaOferta.",
   originBody:
     "Porque você já trabalha demais para ganhar seu dinheiro. Não deveria precisar perder horas tentando descobrir como economizá-lo.",
   proposalPillars: [
@@ -45,7 +45,7 @@ export const ABOUT_COPY = {
     "E, convenhamos: poucas coisas são tão satisfatórias quanto encontrar aquele produto que você queria por um preço que não esperava.",
   ] as readonly string[],
   signature: "Todo mundo fica liso. Só não precisa pagar caro.",
-  brandLine: "pescapromo.com — O clube de quem não gosta de pagar preço cheio.",
+  brandLine: "PescaOferta — O clube de quem não gosta de pagar preço cheio.",
   primaryCta: {
     label: "Encontrar meu próximo achado",
     to: "/ofertas",

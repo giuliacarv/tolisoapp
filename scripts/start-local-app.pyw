@@ -59,7 +59,7 @@ def start_server(bun_executable: str, log_file) -> subprocess.Popen:
     environment = os.environ.copy()
     environment.update(
         {
-            "ECONOMIZAI_DEV_PORT": str(PORT),
+            "PESCAOFERTA_DEV_PORT": str(PORT),
             # Vite loads VITE_* from .env.local; configured Auth can be exercised locally.
         }
     )

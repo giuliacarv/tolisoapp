@@ -1,6 +1,8 @@
 import { createServer, loadEnv } from "vite";
 
-const isolateLlmEnvForVisualTests = process.env.TOLISO_PLAYWRIGHT_ISOLATED === "true";
+const isolateLlmEnvForVisualTests =
+  (process.env.PESCAOFERTA_PLAYWRIGHT_ISOLATED ?? process.env.TOLISO_PLAYWRIGHT_ISOLATED) ===
+  "true";
 const llmEnvironmentName =
   /^(?:GEMINI|GROQ|CEREBRAS|OPENROUTER|MISTRAL|OLLAMA|AI_|OPENAI|ADMIN_AI)/;
 

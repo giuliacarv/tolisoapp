@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
+import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-migration";
 
 export type AdminTheme = "light" | "dark";
 
-const STORAGE_KEY = "toliso-admin-theme";
-const SYNC_EVENT = "toliso-admin-theme-change";
+const STORAGE_KEY = "pescaoferta-admin-theme";
+const SYNC_EVENT = "pescaoferta-admin-theme-change";
 
 function readInitialClientTheme(): AdminTheme {
   if (typeof window === "undefined") return "light";
   try {
+    migrateLegacyStorageKeys();
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "dark" || stored === "light") return stored;
     if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return "dark";

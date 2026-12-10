@@ -81,6 +81,7 @@ import {
   setAdminBlogPostStatus,
   uploadAdminMedia,
 } from "@/services/admin-service";
+import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-migration";
 
 export const Route = createFileRoute("/admin/blog")({
   component: AdminBlogRoute,
@@ -135,7 +136,7 @@ interface FeedbackState {
   };
 }
 
-const AUTOSAVE_PREFIX = "toliso:admin:blog:autosave:";
+const AUTOSAVE_PREFIX = "pescaoferta:admin:blog:autosave:";
 
 const PRIMARY_ACTION_CLASS =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#B9380D] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#9C2E09] disabled:opacity-50 sm:min-h-9";
@@ -204,6 +205,7 @@ function serializeFormFields(form: BlogFormState): string {
 function readAutosaveDraft(key: string): StoredAutosaveDraft | null {
   if (typeof window === "undefined") return null;
   try {
+    migrateLegacyStorageKeys();
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredAutosaveDraft>;
