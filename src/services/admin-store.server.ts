@@ -325,6 +325,22 @@ export async function readOperationsState(): Promise<LocalOperationsState> {
   }
 }
 
+/** Limites que mantêm o estado persistido (lido e gravado a cada mutação) com tamanho estável. */
+export const MAX_STORED_EVENTS = 1000;
+export const IDEMPOTENCY_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Remove o que só cresce: trilha de eventos antiga e respostas de idempotência vencidas. */
+export function compactOperationsState(state: LocalOperationsState, now = Date.now()) {
+  if (state.events.length > MAX_STORED_EVENTS) state.events.length = MAX_STORED_EVENTS;
+  const idempotency = state.idempotency ?? {};
+  for (const key of Object.keys(idempotency)) {
+    const createdAt = Date.parse(idempotency[key].createdAt);
+    if (Number.isFinite(createdAt) && now - createdAt > IDEMPOTENCY_RETENTION_MS) {
+      delete idempotency[key];
+    }
+  }
+}
+
 export async function mutateOperationsState<T>(
   mutator: (state: LocalOperationsState) => Promise<T> | T,
 ): Promise<T> {
@@ -333,6 +349,7 @@ export async function mutateOperationsState<T>(
       for (let attempt = 0; attempt < 4; attempt++) {
         const snapshot = await loadRemoteOperationsState(createInitialLocalState());
         const result = await mutator(snapshot.state);
+        compactOperationsState(snapshot.state);
         if (await commitRemoteOperationsState(snapshot.revision, snapshot.state)) return result;
       }
       throw new Error(
@@ -341,6 +358,7 @@ export async function mutateOperationsState<T>(
     }
     const state = await readOperationsState();
     const result = await mutator(state);
+    compactOperationsState(state);
     const filePath = getLocalStatePath();
     await mkdir(dirname(filePath), { recursive: true });
     const tempPath = `${filePath}.${randomUUID()}.tmp`;

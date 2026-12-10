@@ -280,6 +280,14 @@ async function runWithConcurrency<T, R>(
   return results;
 }
 
+const CLIENT_RAW_INPUT_PREVIEW = 300;
+
+function slimCaptureForClient(item: CaptureItemRecord): CaptureItemRecord {
+  return item.rawInput.length > CLIENT_RAW_INPUT_PREVIEW
+    ? { ...item, rawInput: item.rawInput.slice(0, CLIENT_RAW_INPUT_PREVIEW) }
+    : item;
+}
+
 export async function getWorkspaceSnapshotOp(): Promise<AdminActionResult<AdminWorkspaceSnapshot>> {
   try {
     const operator = await getAdminOperatorContext();
@@ -301,7 +309,8 @@ export async function getWorkspaceSnapshotOp(): Promise<AdminActionResult<AdminW
       data: {
         operator: applyAiStatusToOperator(operator, aiStatus),
         metrics,
-        captures: state.captures,
+        // rawInput pode ter até 25 mil caracteres por captura e a interface nunca o exibe.
+        captures: state.captures.map(slimCaptureForClient),
         drafts: state.drafts,
         publishedOffers: state.publishedOffers,
         canonicalProducts: state.canonicalProducts,
