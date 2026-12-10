@@ -37,6 +37,7 @@ Projeto Supabase direto `rgheplnxfngudbezgykg`, chamado **app1 Projects**, na or
 | `admin-workspace-reference-read.sql` | Permite ao `service_role` ler as quatro referências reais durante o bootstrap do workspace |
 | `admin-workspace-authenticated-rpc.sql` | RPCs de workspace para sessões Supabase verificadas, sem aceitar ID de ator do cliente |
 | `admin-affiliates.sql` | Runtime de afiliação com credenciais criptografadas pela aplicação, quota e controle de versão com acesso exclusivo server-side |
+| `credit-ledger.sql` | Ledger de créditos no servidor (`user_credit_entries`, RPCs `wallet_list_entries` e `wallet_add_entries`). PENDENTE de aplicação no Supabase; até lá o app não grava saldo |
 | `admin-storage.sql` | Buckets privado editorial e público para imagens já aprovadas |
 
 As alterações foram aplicadas por migrations no projeto independente. Em outro ambiente, revisar o destino, instalar o catálogo antes das tabelas de conta e conferir a existência da função interna antes de aplicar sua restrição. Aplicar `restrict-account-table-privileges.sql` após `user-accounts.sql` para remover grants padrão excedentes; em seguida aplicar `harden-recent-history-writes.sql` para restringir gravações diretas do histórico. Aplicar `index-catalog-foreign-keys.sql` para indexar as colunas de chaves estrangeiras e acelerar junções e exclusões em cascata. Não substituir políticas públicas para tornar rascunhos ou ofertas expiradas acessíveis.

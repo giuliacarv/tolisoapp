@@ -589,6 +589,29 @@ export const importRecentViews = createServerFn({ method: "POST" })
     return { imported: Number(imported ?? 0) };
   });
 
+export const getWalletEntries = createServerFn({ method: "GET" }).handler(async () => {
+  const { client } = await requireAccount();
+  const { data, error } = await client.rpc("wallet_list_entries");
+  checkAccountError(error);
+  return { entries: (data ?? []) as string[] };
+});
+
+const walletEntrySchema = z
+  .string()
+  .regex(/^(quest:(whatsapp|instagram)|redeem:[A-Za-z0-9:_-]{1,120}:[1-3])$/);
+
+/** Grava conquistas e resgates; o servidor valida custo, duplicidade e saldo. */
+export const addWalletEntries = createServerFn({ method: "POST" })
+  .validator(z.object({ entries: z.array(walletEntrySchema).min(1).max(50) }))
+  .handler(async ({ data }) => {
+    const { client } = await requireAccount();
+    const { data: status, error } = await client.rpc("wallet_add_entries", {
+      new_entries: data.entries,
+    });
+    checkAccountError(error);
+    return { status: String(status) as "ok" | "insufficient" | "invalid" };
+  });
+
 export const requestEmailChange = createServerFn({ method: "POST" })
   .validator(emailChangeSchema)
   .handler(async ({ data }) => {
