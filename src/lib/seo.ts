@@ -187,6 +187,15 @@ export function buildBreadcrumbNode(items: readonly BreadcrumbItem[], origin = C
   };
 }
 
+function buildOrganizationLogo(origin: string) {
+  return {
+    "@type": "ImageObject",
+    url: `${origin.replace(/\/+$/, "")}/apple-touch-icon.png`,
+    width: 180,
+    height: 180,
+  };
+}
+
 /** Home JSON-LD `@graph`: Organization + WebSite (with SearchAction) + WebPage. */
 export function buildHomeStructuredData(
   title: string,
@@ -212,12 +221,7 @@ export function buildHomeStructuredData(
         url: homeUrl,
         slogan: SITE_SLOGAN,
         description,
-        logo: {
-          "@type": "ImageObject",
-          url: `${origin.replace(/\/+$/, "")}/favicon.png`,
-          width: 512,
-          height: 512,
-        },
+        logo: buildOrganizationLogo(origin),
         image: {
           "@type": "ImageObject",
           url: SOCIAL_IMAGE_URL,
@@ -467,12 +471,7 @@ export function buildBlogPostStructuredData(
           "@id": `${homeUrl}#organization`,
           name: SITE_NAME,
           url: homeUrl,
-          logo: {
-            "@type": "ImageObject",
-            url: `${origin.replace(/\/+$/, "")}/favicon.png`,
-            width: 512,
-            height: 512,
-          },
+          logo: buildOrganizationLogo(origin),
         },
         mainEntityOfPage: {
           "@type": "WebPage",
