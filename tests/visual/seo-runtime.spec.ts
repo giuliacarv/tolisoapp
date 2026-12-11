@@ -14,6 +14,15 @@ test.describe("SEO técnico, SSR, HTTP 404 real e hubs de categorias", () => {
     expect(homeHtml).not.toContain("Space+Grotesk");
     expect(homeHtml).toContain("/categorias/eletronicos");
     expect(homeHtml).toContain("/ofertas/");
+    expect(homeHtml).toContain('href="/favicon.ico"');
+    expect(homeHtml).toContain('href="/favicon.png"');
+    expect(homeHtml).toContain('href="/apple-touch-icon.png"');
+
+    for (const asset of ["/favicon.ico", "/favicon.png", "/apple-touch-icon.png"]) {
+      const res = await request.get(asset);
+      expect(res.status(), `Esperado HTTP 200 em ${asset}`).toBe(200);
+      expect(res.headers()["content-type"]).toMatch(/^image\//);
+    }
 
     const blogSearchRes = await request.get("/blog?q=frete");
     expect(blogSearchRes.status()).toBe(200);
