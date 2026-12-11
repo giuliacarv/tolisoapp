@@ -102,8 +102,18 @@ const cartLabel = (count: number | null) =>
 
 function Logo({ className }: { className: string }) {
   return (
-    <Link to="/" aria-label="PescaOferta, início" className="flex min-h-11 shrink-0 items-center">
-      <img src={brand.logo} alt="tô liso." className={cn("w-auto", className)} />
+    <Link
+      to="/"
+      aria-label="PescaOferta, início"
+      className="flex min-h-11 min-w-0 shrink items-center lg:shrink-0"
+    >
+      <img
+        src={brand.logo}
+        alt="PescaOferta"
+        width={300}
+        height={55}
+        className={cn("h-auto w-auto max-w-full object-contain", className)}
+      />
     </Link>
   );
 }
@@ -205,8 +215,8 @@ function DesktopHeader({ pathname }: { pathname: string }) {
 
   return (
     <div ref={rootRef} className="hd-desk wrap relative hidden flex-col gap-3 pb-2 pt-4 lg:flex">
-      <div className="hd-desk__top flex min-h-[52px] items-center gap-7">
-        <Logo className="hd-desk__logo h-9" />
+      <div className="hd-desk__top flex min-h-[52px] items-center gap-3 xl:gap-7">
+        <Logo className="hd-desk__logo h-7 xl:h-9" />
         <nav aria-label="Navegação principal" className="hd-desk__nav flex items-center gap-1">
           {link(offers)}
           <button
@@ -224,7 +234,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
           </button>
           {rest.map(link)}
         </nav>
-        <div className="hd-desk__actions ml-auto flex items-center gap-2.5">
+        <div className="hd-desk__actions ml-auto flex shrink-0 items-center gap-2 xl:gap-2.5">
           <Link
             to="/favoritos"
             className="icon-btn !bg-[var(--surface)]"
@@ -254,7 +264,7 @@ function DesktopHeader({ pathname }: { pathname: string }) {
               <button
                 type="button"
                 onClick={openSignUp}
-                className="tl-btn tl-btn--pop !min-h-12 !pl-3.5 !pr-5"
+                className="tl-btn tl-btn--pop !min-h-12 whitespace-nowrap !pl-3.5 !pr-5"
               >
                 <Coin />
                 <span>
@@ -404,8 +414,8 @@ function MobileHeader({ pathname }: { pathname: string }) {
   return (
     <div className="flex flex-col gap-2.5 px-3 pt-3 lg:hidden">
       <div className="flex items-center gap-2">
-        <span className="mr-auto pl-1.5">
-          <Logo className="h-7" />
+        <span className="mr-auto min-w-0 pl-1.5">
+          <Logo className="max-h-6 min-[390px]:max-h-7" />
         </span>
         <CreditPill />
         <Link to="/minha-conta" className="icon-btn" aria-label="Minha conta">
