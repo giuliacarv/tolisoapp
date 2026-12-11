@@ -71,8 +71,10 @@ export function SolFooter() {
       <div className="flex flex-col gap-[18px] px-5 pb-[22px] pt-[26px] lg:mx-auto lg:w-[90%] lg:max-w-[180rem] lg:gap-[clamp(1.25rem,3svh,2.5rem)] lg:px-0 lg:pb-0 lg:pt-[clamp(2rem,5svh,4rem)]">
         <img
           src={brand.logoNegativo}
-          alt="tô liso."
-          className="h-[46px] w-auto self-start lg:hidden"
+          alt="PescaOferta"
+          width={1024}
+          height={529}
+          className="h-[56px] w-auto self-start lg:hidden"
         />
         <div className="flex flex-col gap-[18px] lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <p className="disp m-0 text-[28px] leading-[0.95] lg:whitespace-nowrap lg:text-[clamp(36px,min(3.4vw,7svh),88px)] lg:leading-none">
@@ -152,15 +154,21 @@ export function SolFooter() {
             pelas lojas.
           </p>
         </div>
-        {/* Logo gigante: ~30% fica contido pela borda inferior do rodapé. A largura também
-            respeita a altura da tela para o rodapé inteiro caber sem rolagem. */}
-        <div className="relative hidden aspect-[459.4/105] lg:block lg:mx-auto lg:w-[min(100%,calc((100svh-var(--header-compact,6.5rem)-24rem)*4.375))]">
-          <img src={brand.logoNegativo} alt="" className="absolute inset-x-0 top-0 block w-full" />
-          {/* Selo no canto superior direito do "o" final. */}
+        {/* Logo gigante do rodapé: proporção integral (1024×529) respeitando a altura da tela
+            para o rodapé inteiro caber sem cortar o mascote nem o ponto final. */}
+        <div className="relative hidden aspect-[1024/529] lg:mx-auto lg:mb-8 lg:block lg:w-[min(100%,max(22rem,calc((100svh-var(--header-compact,6.5rem)-27rem)*1.936)))]">
+          <img
+            src={brand.logoNegativo}
+            alt=""
+            width={1024}
+            height={529}
+            className="block h-full w-full object-contain"
+          />
+          {/* Selo no canto superior direito, encostando no ombro do "a" sem cobrir a letra. */}
           <img
             src={brand.seloInk}
             alt=""
-            className="absolute right-[2.5%] top-[2%] w-[11%] rotate-12"
+            className="absolute -right-[4%] top-[0%] w-[12%] rotate-12"
           />
         </div>
       </div>

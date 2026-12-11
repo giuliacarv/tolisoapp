@@ -9,7 +9,7 @@ import lisoDormindo from "@/assets/brand/liso-dormindo.svg";
 import lisoSacou from "@/assets/brand/liso-sacou.svg";
 import lisoSacouNeg from "@/assets/brand/liso-sacou-neg.svg";
 import logo from "@/assets/brand/logo.svg";
-import logoNegativo from "@/assets/brand/logo-negativo.svg";
+import logoNegativo from "@/assets/brand/logo-negativo.png";
 import ofertasHero from "@/assets/brand/ofertas-hero.svg";
 import prodAirfryer from "@/assets/brand/prod-airfryer.svg";
 import prodCelular from "@/assets/brand/prod-celular.svg";
