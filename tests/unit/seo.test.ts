@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { imageSize } from "image-size";
 import { describe, expect, it } from "vitest";
 
 import { CANONICAL_SITE_URL, SITE_NAME, SITE_SLOGAN, SOCIAL_IMAGE_URL } from "@/config/site";
@@ -96,7 +97,25 @@ describe("identidade e ativos SEO (PescaOferta / pescaoferta.com)", () => {
     expect(SITE_SLOGAN).toBe("Desconto de verdade. Sem história de pescador.");
     expect(CANONICAL_SITE_URL).toMatch(/^https:\/\//);
     expect(SOCIAL_IMAGE_URL).toMatch(/\/og-pescaoferta\.jpg$/);
-    expect(existsSync(resolve(process.cwd(), "public/og-pescaoferta.jpg"))).toBe(true);
+
+    const ogImagePath = resolve(process.cwd(), "public/og-pescaoferta.jpg");
+    expect(existsSync(ogImagePath)).toBe(true);
+    const ogBuffer = readFileSync(ogImagePath);
+    const dimensions = imageSize(ogBuffer);
+    expect(dimensions.type).toBe("jpg");
+    expect(dimensions.width).toBe(1200);
+    expect(dimensions.height).toBe(630);
+    // WhatsApp e crawlers sociais exigem imagem leve (< 300 KB) para gerar prévia confiável.
+    expect(statSync(ogImagePath).size).toBeLessThan(300_000);
+
+    // Asset legado da marca antiga não deve permanecer nem ser referenciado por nenhuma rota.
+    expect(existsSync(resolve(process.cwd(), "public/og-descontai.jpg"))).toBe(false);
+    const routesDir = resolve(process.cwd(), "src/routes");
+    for (const file of readdirSync(routesDir)) {
+      if (!file.endsWith(".ts") && !file.endsWith(".tsx")) continue;
+      const source = readFileSync(resolve(routesDir, file), "utf8");
+      expect(source, `Rota ${file} ainda referencia og-descontai`).not.toContain("og-descontai");
+    }
   });
 
   it("valida robots.txt sem conflito Disallow x noindex, manifest.webmanifest e llms.txt", () => {
