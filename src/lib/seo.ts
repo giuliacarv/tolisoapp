@@ -214,9 +214,9 @@ export function buildHomeStructuredData(
         description,
         logo: {
           "@type": "ImageObject",
-          url: `${origin.replace(/\/+$/, "")}/favicon.png`,
-          width: 512,
-          height: 512,
+          url: `${origin.replace(/\/+$/, "")}/apple-touch-icon.png`,
+          width: 180,
+          height: 180,
         },
         image: {
           "@type": "ImageObject",
@@ -469,9 +469,9 @@ export function buildBlogPostStructuredData(
           url: homeUrl,
           logo: {
             "@type": "ImageObject",
-            url: `${origin.replace(/\/+$/, "")}/favicon.png`,
-            width: 512,
-            height: 512,
+            url: `${origin.replace(/\/+$/, "")}/apple-touch-icon.png`,
+            width: 180,
+            height: 180,
           },
         },
         mainEntityOfPage: {

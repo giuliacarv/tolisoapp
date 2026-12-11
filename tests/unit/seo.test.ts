@@ -130,11 +130,32 @@ describe("identidade e ativos SEO (PescaOferta / pescaoferta.com)", () => {
 
     const manifest = JSON.parse(
       readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf8"),
-    ) as { short_name: string; lang: string; theme_color: string; icons: unknown[] };
+    ) as {
+      short_name: string;
+      lang: string;
+      theme_color: string;
+      icons: Array<{ src: string; sizes: string; type: string }>;
+    };
     expect(manifest.short_name).toBe("PescaOferta");
     expect(manifest.lang).toBe("pt-BR");
     expect(manifest.theme_color).toBe("#0B6B3E");
     expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
+
+    const icoPath = resolve(process.cwd(), "public/favicon.ico");
+    expect(existsSync(icoPath)).toBe(true);
+    const icoHeader = readFileSync(icoPath).subarray(0, 4);
+    expect([...icoHeader]).toEqual([0, 0, 1, 0]);
+
+    for (const icon of manifest.icons) {
+      const assetPath = resolve(process.cwd(), "public", icon.src.replace(/^\/+/, ""));
+      expect(existsSync(assetPath)).toBe(true);
+      if (icon.type === "image/png") {
+        const png = readFileSync(assetPath);
+        const width = png.readUInt32BE(16);
+        const height = png.readUInt32BE(20);
+        expect(icon.sizes).toBe(`${width}x${height}`);
+      }
+    }
 
     const llms = readFileSync(resolve(process.cwd(), "public/llms.txt"), "utf8");
     expect(llms).toContain("https://pescaoferta.com");
