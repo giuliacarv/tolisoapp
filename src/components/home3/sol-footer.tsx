@@ -68,7 +68,7 @@ function ColumnLink({ link }: { link: FooterLink }) {
 export function SolFooter() {
   return (
     <footer className="tl relative mx-3 mb-3 mt-7 overflow-hidden rounded-[30px] bg-[var(--brand)] text-[var(--on-brand)] lg:rounded-[40px]">
-      <div className="flex flex-col gap-[18px] px-5 pb-[22px] pt-[26px] lg:mx-auto lg:w-[90%] lg:max-w-[180rem] lg:gap-[clamp(1.25rem,3svh,2.5rem)] lg:px-0 lg:pb-0 lg:pt-[clamp(2rem,5svh,4rem)]">
+      <div className="flex flex-col gap-[18px] px-5 pb-[22px] pt-[26px] lg:mx-auto lg:w-[90%] lg:max-w-[180rem] lg:gap-[clamp(1.25rem,3svh,2.5rem)] lg:px-0 lg:pb-8 lg:pt-[clamp(2rem,5svh,4rem)]">
         <img
           src={brand.logoNegativo}
           alt="PescaOferta"
@@ -156,7 +156,7 @@ export function SolFooter() {
         </div>
         {/* Logo gigante do rodapé: proporção integral (1024×529) respeitando a altura da tela
             para o rodapé inteiro caber sem cortar o mascote nem o ponto final. */}
-        <div className="relative hidden aspect-[1024/529] lg:mx-auto lg:mb-8 lg:block lg:w-[min(100%,max(22rem,calc((100svh-var(--header-compact,6.5rem)-27rem)*1.936)))]">
+        <div className="relative hidden aspect-[1024/529] lg:mx-auto lg:block lg:w-[min(100%,max(22rem,calc((100svh-var(--header-compact,6.5rem)-27rem)*1.936)))]">
           <img
             src={brand.logoNegativo}
             alt=""
