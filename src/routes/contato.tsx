@@ -4,8 +4,9 @@ import { ArrowRight, ChevronRight, HelpCircle, MessageSquareOff, ShieldCheck } f
 import { brand } from "@/components/brand/assets";
 import { FAQ_ACCENT_BADGE, FAQ_CATEGORY_ICON } from "@/components/faq/faq-category-styles";
 import { Shell, SolPageShell } from "@/components/home3/shell";
-import { SITE_NAME, SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
 import { FAQ_CATEGORIES, FAQ_CATEGORY_META, FAQ_ENTRIES } from "@/data/faq";
+import { buildPageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const TITLE = `Contato | ${SITE_NAME}`;
@@ -20,22 +21,12 @@ const CATEGORY_COUNTS = Object.fromEntries(
 ) as Record<(typeof FAQ_CATEGORIES)[number], number>;
 
 export const Route = createFileRoute("/contato")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: `${SITE_URL}/contato` },
-      { property: "og:image", content: `${SITE_URL}/og-descontai.jpg` },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: `${SITE_URL}/og-descontai.jpg` },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/contato` }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: TITLE,
+      description: DESCRIPTION,
+      path: "/contato",
+    }),
   component: ContactPage,
 });
 
