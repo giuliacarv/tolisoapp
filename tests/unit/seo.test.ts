@@ -146,14 +146,20 @@ describe("identidade e ativos SEO (PescaOferta / pescaoferta.com)", () => {
     const icoHeader = readFileSync(icoPath).subarray(0, 4);
     expect([...icoHeader]).toEqual([0, 0, 1, 0]);
 
+    const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     for (const icon of manifest.icons) {
       const assetPath = resolve(process.cwd(), "public", icon.src.replace(/^\/+/, ""));
       expect(existsSync(assetPath)).toBe(true);
       if (icon.type === "image/png") {
         const png = readFileSync(assetPath);
+        expect([...png.subarray(0, 8)]).toEqual(pngSignature);
         const width = png.readUInt32BE(16);
         const height = png.readUInt32BE(20);
         expect(icon.sizes).toBe(`${width}x${height}`);
+        // iOS preenche transparência de apple-touch-icon com preto; exige PNG opaco (RGB = 2).
+        if (icon.src === "/apple-touch-icon.png") {
+          expect(png[25]).toBe(2);
+        }
       }
     }
 
@@ -252,6 +258,15 @@ describe("dados estruturados JSON-LD", () => {
     const parsed = JSON.parse(raw) as { "@graph": Array<Record<string, unknown>> };
     const types = parsed["@graph"].map((node) => node["@type"]);
     expect(types).toEqual(["Organization", "WebSite", "WebPage"]);
+
+    const org = parsed["@graph"][0] as {
+      logo?: { url?: string; width?: number; height?: number };
+    };
+    expect(org.logo).toMatchObject({
+      url: "https://pescaoferta.com/apple-touch-icon.png",
+      width: 180,
+      height: 180,
+    });
 
     const website = parsed["@graph"][1] as {
       potentialAction?: { target?: { urlTemplate?: string } };
