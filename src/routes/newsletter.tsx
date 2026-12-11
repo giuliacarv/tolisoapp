@@ -2,8 +2,9 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { Shell, SolPageHero, SolPageShell, SolSection } from "@/components/home3/shell";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
-import { SITE_NAME, SITE_URL } from "@/config/site";
+import { SITE_NAME } from "@/config/site";
 import { NEWSLETTER_ENABLED } from "@/domain/newsletter";
+import { buildPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/newsletter")({
   beforeLoad: () => {
@@ -12,17 +13,11 @@ export const Route = createFileRoute("/newsletter")({
   head: () => {
     const title = `Newsletter | ${SITE_NAME}`;
     const description = `Receba no seu e-mail ofertas e cupons selecionados pela equipe ${SITE_NAME}.`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:type", content: "website" },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: `${SITE_URL}/newsletter` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE_URL}/newsletter` }],
-    };
+    return buildPageHead({
+      title,
+      description,
+      path: "/newsletter",
+    });
   },
   component: NewsletterPage,
 });
